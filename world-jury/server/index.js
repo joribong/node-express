@@ -116,7 +116,9 @@ app.get('/og/:id.jpg', limit('og', 60), wrap(async (req, res) => {
 
 // ---------- 화면 ----------
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const page = name => fs.readFileSync(path.join(PUBLIC, name), 'utf8');
+// 새로 배포하면 화면 파일의 주소(?v=...)가 바뀝니다. 브라우저가 저장해 둔 옛 파일을 쓰거나 새 파일과 섞어 쓰지 않습니다.
+const version = crypto.createHash('sha256').update(fs.readdirSync(PUBLIC).sort().map(f => f + '\0' + fs.readFileSync(path.join(PUBLIC, f), 'utf8')).join('\0')).digest('hex').slice(0, 10);
+const page = name => fs.readFileSync(path.join(PUBLIC, name), 'utf8').replace(/((?:src|href)="\/[\w-]+\.(?:js|css))"/g, `$1?v=${version}"`);
 const langOf = req => pickLang([req.query.l, ...req.acceptsLanguages()]);
 const home = wrap(async (req, res) => {
   const l = langOf(req), w = WORDS[l], id = req.params.id;
@@ -130,9 +132,9 @@ const home = wrap(async (req, res) => {
   res.set('Cache-Control', 'no-cache').type('html').send(page('index.html').replace('<!--head-->', () => head).replace('lang="en"', `lang="${l}" dir="${dirOf(l)}"`));
 });
 app.get('/', home); app.get('/q/:id', home);
-['business', 'terms', 'privacy'].forEach(n => app.get('/' + n, (req, res) => res.set('Cache-Control', 'no-cache').sendFile(path.join(PUBLIC, n + '.html'))));
+['business', 'terms', 'privacy'].forEach(n => app.get('/' + n, (req, res) => res.set('Cache-Control', 'no-cache').type('html').send(page(n + '.html'))));
 // 보고서와 운영 화면은 검색에 나오지 않고, 다른 사이트로 주소가 넘어가지 않게 합니다.
-const secret = name => (req, res) => res.set({ 'X-Robots-Tag': 'noindex', 'Referrer-Policy': 'no-referrer', 'Cache-Control': 'no-store' }).sendFile(path.join(PUBLIC, name + '.html'));
+const secret = name => (req, res) => res.set({ 'X-Robots-Tag': 'noindex', 'Referrer-Policy': 'no-referrer', 'Cache-Control': 'no-store' }).type('html').send(page(name + '.html'));
 app.get('/r/:key', secret('report')); app.get('/admin', secret('admin'));
 app.get('/robots.txt', (req, res) => res.type('text').send('User-agent: *\nDisallow: /r/\nDisallow: /admin\nDisallow: /api/\n'));
 ['black-han-sans', 'dela-gothic-one', 'lalezar', 'baloo-2'].forEach(f => app.use('/font/' + f, express.static(path.join(__dirname, '..', 'node_modules', '@fontsource', f), { maxAge: '30d', immutable: true })));
