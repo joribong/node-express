@@ -30,6 +30,7 @@ create table if not exists orders (
   status text not null check (status in ('pending','paid','delivered','refund_due','refunded')),
   polar_order text unique, net int, refund_tries int not null default 0, note text,
   created_at timestamptz not null default now(), paid_at timestamptz, deliver_by timestamptz);
+create table if not exists trials (type text not null, country text not null, n int not null default 0, primary key (type, country));
 create table if not exists webhook_events (id text primary key, at timestamptz not null default now());
 alter table people add column if not exists makes int not null default 0;
 alter table orders add column if not exists person uuid references people(id) on delete set null;
