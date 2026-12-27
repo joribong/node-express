@@ -9,6 +9,7 @@ const polar = require('./polar');
 const images = require('./images');
 const { WORDS, pickLang, dirOf } = require('../public/words');
 const { QUESTIONS } = require('../public/art');
+const { TRIAL } = require('../public/trial-words');
 
 const PUBLIC = path.join(__dirname, '..', 'public');
 const app = express();
@@ -131,6 +132,14 @@ const home = wrap(async (req, res) => {
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:image" content="${esc(cfg.siteUrl + image)}"><meta property="og:url" content="${esc(cfg.siteUrl + url)}"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">`;
   res.set('Cache-Control', 'no-cache').type('html').send(page('index.html').replace('<!--head-->', () => head).replace('lang="en"', `lang="${l}" dir="${dirOf(l)}"`));
 });
+// 성격 재판. 친구가 고른 답은 주소의 # 뒤에 있어 서버는 받지 않습니다.
+app.get('/trial', (req, res) => {
+  const l = langOf(req), t = TRIAL.WORDS[l] ? l : 'en', w = TRIAL.WORDS[t], title = w.invite;
+  const head = `<title>${esc(w.name + ' | ' + WORDS[t].name)}</title><meta name="description" content="${esc(w.about)}">
+<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(w.about)}"><meta property="og:image" content="${esc(cfg.siteUrl + '/trial/og.jpg')}"><meta property="og:url" content="${esc(cfg.siteUrl + '/trial')}"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">`;
+  res.set('Cache-Control', 'no-cache').type('html').send(page('trial.html').replace('<!--head-->', () => head).replace('lang="en"', `lang="${t}" dir="${dirOf(t)}"`));
+});
+app.use('/trial', express.static(path.join(__dirname, 'trial'), { index: false, redirect: false, maxAge: '1d' }));
 app.get('/', home); app.get('/q/:id', home);
 ['business', 'terms', 'privacy'].forEach(n => app.get('/' + n, (req, res) => res.set('Cache-Control', 'no-cache').type('html').send(page(n + '.html'))));
 // 보고서와 운영 화면은 검색에 나오지 않고, 다른 사이트로 주소가 넘어가지 않게 합니다.

@@ -83,6 +83,7 @@
       try { if (navigator.share && matchMedia('(pointer: coarse)').matches) await navigator.share({ title: titleOf(q), url }); else { await navigator.clipboard.writeText(url); b.textContent = t('copied'); } } catch (x) { if (x.name !== 'AbortError') prompt(t('share'), url); }
     }));
     if (!q.art) tools.append(report(q));
+    const trial = self.TRIAL.WORDS[state.lang]; if (trial) { const x = el('a', 'link', trial.name); x.href = '/trial'; tools.append(x); }
     right.append(tools); side.append(left, right, next); $('vote').append(side); next.focus({ preventScroll: true });
     ready = load(); ready.catch(() => {});
   }

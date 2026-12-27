@@ -214,3 +214,22 @@ test('때가 지난 기본 질문은 더 나오지 않고, 기본 질문은 모�
   const next = Date.now; Date.now = () => Date.parse('2030-01-01');
   try { const p = await db.q('insert into people (id, country) values (gen_random_uuid(), $1) returning *', ['KR']), seen = []; for (;;) { const q = await store.next(p[0], seen); if (!q) break; seen.push(q.id); } assert.ok(!seen.some(id => dated.find(q => q.id === id))); assert.ok(seen.includes('pizza')); } finally { Date.now = next; }
 });
+
+test('성격 재판: 모든 답에 유형과 증거가 나오고, 언어마다 글이 빠짐없으며, 사진이 모두 있음', async () => {
+  const { TRIAL: T } = require('../public/trial-words'), { WORDS } = require('../public/words'), seen = new Set(), n = T.SCENES.length;
+  for (let v = 0; v < 2 ** n; v++) {
+    const a = T.SCENES.map((_, i) => v >> i & 1), k = T.typeOf(a), used = T.proof(a); seen.add(k);
+    assert.ok(T.TYPES[k], k); assert.equal(used.length, 3); assert.deepEqual(T.unpack('#v=' + T.pack(a)), a);
+  }
+  assert.deepEqual([...seen].sort(), Object.keys(T.TYPES).sort());
+  // 기준마다 정확히 세 장면이 표를 냅니다.
+  for (const x of T.AXES) assert.equal(T.SCENES.filter(([a, b]) => (a[0].includes(x[0]) && b[0].includes(x[1])) || (a[0].includes(x[1]) && b[0].includes(x[0]))).length, 3, x);
+  for (const bad of ['', '#v=', '#v=0101', '#v=010102', '#vote']) assert.equal(T.unpack(bad), null);
+  const shape = x => (Array.isArray(x) ? x.map(shape) : x && typeof x === 'object' ? Object.fromEntries(Object.keys(x).sort().map(k => [k, shape(x[k])])) : (assert.ok(typeof x === 'string' && x), 1));
+  for (const l of Object.keys(T.WORDS)) { assert.ok(WORDS[l], l); assert.deepEqual(shape(T.WORDS[l]), shape(T.WORDS.ko), l); }
+  const p = new Person(), photos = [...T.SCENES.flat().map(x => x[1]), ...Object.values(T.TYPES)];
+  assert.deepEqual([...new Set(photos)].sort(), Object.keys(T.PHOTOS).sort());
+  for (const f of [...photos, 'og']) { const r = await p.go(`/trial/${f}.jpg`); assert.equal(r.status, 200, f); assert.match(r.headers.get('content-type'), /jpeg/); }
+  const ko = await p.go('/trial?l=ko'), other = await p.go('/trial?l=xx');
+  assert.equal(ko.status, 200); assert.match(String(ko.body), /<html lang="ko"[\s\S]*내 성격 재판/); assert.match(String(other.body), /<html lang="en"/);
+});
