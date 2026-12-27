@@ -215,8 +215,24 @@ test('때가 지난 기본 질문은 더 나오지 않고, 기본 질문은 모�
   try { const p = await db.q('insert into people (id, country) values (gen_random_uuid(), $1) returning *', ['KR']), seen = []; for (;;) { const q = await store.next(p[0], seen); if (!q) break; seen.push(q.id); } assert.ok(!seen.some(id => dated.find(q => q.id === id))); assert.ok(seen.includes('pizza')); } finally { Date.now = next; }
 });
 
+test('결과 카드: 표가 적으면 숫자나 나라 비교를 보여 주지 않음', () => {
+  const { compare } = require('../public/card'), kr = { c: 'KR', a: 8, b: 2 }, us = { c: 'US', a: 3, b: 7 };
+  assert.equal(compare([], 'KR').show, 'none'); assert.equal(compare([{ c: 'KR', a: 5, b: 4 }], 'KR').show, 'none');
+  assert.equal(compare([kr], 'KR').show, 'all'); assert.equal(compare([kr, { c: 'US', a: 9, b: 0 }], 'KR').show, 'all'); assert.equal(compare([kr, us], 'JP').show, 'all');
+  assert.equal(compare([{ ...kr, c: 'ZZ' }, us], 'ZZ').show, 'all', '나라를 모르면 비교하지 않음');
+  const both = compare([kr, us], 'KR'); assert.equal(both.show, 'both'); assert.equal(both.same, false); assert.deepEqual([both.mine, both.rest], [{ a: 8, b: 2 }, { a: 3, b: 7 }], '우리나라 표는 다른 나라에 섞이지 않음');
+  assert.equal(compare([kr, { ...us, a: 7, b: 3 }], 'KR').same, true); assert.equal(compare([kr, { c: 'US', a: 48, b: 52 }], 'KR').same, null, '48 대 52'); assert.equal(compare([kr, { ...us, a: 5, b: 5 }], 'KR').same, null, '팽팽하면 어느 쪽이라고 말하지 않음');
+});
+
+test('공유 링크: 친구는 투표하기 전에는 결과를 받지 않고, 투표하면 링크로 온 표로 셈', async () => {
+  const friend = new Person('JP'), before = (await friend.go('/api/q/toast')).body.question;
+  assert.ok(before.token); assert.ok(!before.result && !before.done);
+  const old = (await admin('/api/admin')).body.links_week, r = await friend.go('/api/vote', { token: before.token, side: 0 });
+  assert.equal(r.status, 200); assert.ok(r.body.result.n > 0); assert.equal((await admin('/api/admin')).body.links_week, old + 1);
+});
+
 test('성격 재판: 모든 답에 유형과 증거가 나오고, 언어마다 글이 빠짐없으며, 사진이 모두 있음', async () => {
-  const { TRIAL: T } = require('../public/trial-words'), { WORDS } = require('../public/words'), seen = new Set(), n = T.SCENES.length;
+  const { TRIAL: T } = require('../public/trial-more'), { WORDS } = require('../public/words'), seen = new Set(), n = T.SCENES.length;
   for (let v = 0; v < 2 ** n; v++) {
     const a = T.SCENES.map((_, i) => v >> i & 1), k = T.typeOf(a), used = T.proof(a); seen.add(k);
     assert.ok(T.TYPES[k], k); assert.equal(used.length, 3); assert.deepEqual(T.unpack('#v=' + T.pack(a)), a);
@@ -226,7 +242,8 @@ test('성격 재판: 모든 답에 유형과 증거가 나오고, 언어마다 �
   for (const x of T.AXES) assert.equal(T.SCENES.filter(([a, b]) => (a[0].includes(x[0]) && b[0].includes(x[1])) || (a[0].includes(x[1]) && b[0].includes(x[0]))).length, 3, x);
   for (const bad of ['', '#v=', '#v=0101', '#v=010102', '#vote']) assert.equal(T.unpack(bad), null);
   const shape = x => (Array.isArray(x) ? x.map(shape) : x && typeof x === 'object' ? Object.fromEntries(Object.keys(x).sort().map(k => [k, shape(x[k])])) : (assert.ok(typeof x === 'string' && x), 1));
-  for (const l of Object.keys(T.WORDS)) { assert.ok(WORDS[l], l); assert.deepEqual(shape(T.WORDS[l]), shape(T.WORDS.ko), l); }
+  assert.deepEqual(Object.keys(T.WORDS).sort(), Object.keys(WORDS).sort());
+  for (const l of Object.keys(T.WORDS)) { assert.equal(WORDS[l].trial, T.WORDS[l].name, l); assert.deepEqual(shape(T.WORDS[l]), shape(T.WORDS.ko), l); }
   const p = new Person(), photos = [...T.SCENES.flat().map(x => x[1]), ...Object.values(T.TYPES)];
   assert.deepEqual([...new Set(photos)].sort(), Object.keys(T.PHOTOS).sort());
   for (const f of [...photos, 'og']) { const r = await p.go(`/trial/${f}.jpg`); assert.equal(r.status, 200, f); assert.match(r.headers.get('content-type'), /jpeg/); }
@@ -268,7 +285,7 @@ test('이야기 묶음: 순서대로 이어지고, 중간 질문이 먼저 나�
 });
 
 test('성격 재판 비율: 유형과 나라별 인원만 세고, 쿠키를 만들지 않고, 30명 전에는 비율이 없음', async () => {
-  const { TRIAL: T } = require('../public/trial-words'), kr = new Person('KR'), before = (await kr.go('/api/trial')).body.world, sum = x => Object.values(x).reduce((s, n) => s + n, 0);
+  const { TRIAL: T } = require('../public/trial-more'), kr = new Person('KR'), before = (await kr.go('/api/trial')).body.world, sum = x => Object.values(x).reduce((s, n) => s + n, 0);
   assert.equal(sum(before), 0); assert.equal(kr.cookie, '');
   for (let i = 0; i < 7; i++) await kr.go('/api/trial', { type: 'GTH' }); // 같은 주소에서는 다섯 번까지만
   assert.equal(kr.cookie, ''); assert.equal((await new Person().go('/api/trial', { type: 'XXX' })).status, 400); assert.equal((await new Person().go('/api/trial', {})).status, 400);

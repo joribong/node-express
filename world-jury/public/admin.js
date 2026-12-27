@@ -23,7 +23,7 @@
     if (d.sandbox) a.append(el('p', 'warn', '시험 결제 상태입니다. 실제 돈이 들어오지 않습니다. 연습이 끝나면 POLAR_ENV를 production으로 바꾸고 실제 Polar의 값을 넣으세요.'));
     a.append(table(['지금 상태', ''], [
       ['다음 날 다시 투표한 사람', d.cohort ? Math.round(d.back / d.cohort * 100) + '% (' + d.back + '/' + d.cohort + '명)' : '아직 없음'],
-      ['최근 하루 투표', d.votes_day + '표'], ['최근 7일 투표', d.votes_week + '표'], ['최근 7일 새 투표자', d.people_week + '명'],
+      ['최근 하루 투표', d.votes_day + '표'], ['최근 7일 투표', d.votes_week + '표'], ['최근 7일 공유 링크로 온 투표', d.links_week + '표'], ['최근 7일 새 투표자', d.people_week + '명'],
       ['7일 동안 5번 이상 투표한 사람', d.capacity.people + '명 (100명부터 9달러, 400명부터 29달러 상품이 열립니다)'], ['아직 채워야 할 유료 표', d.capacity.due + '표'],
       ['최근 30일 매출 (수수료 빼기 전)', money(d.money) + ', ' + d.orders + '건'], ['서버가 본 내 접속 주소', d.yourIp]]));
     b.append(el('h2', '', '확인할 사진 ' + d.queue.length + '건'), el('p', 'note', '얼굴이 나온 미성년자, 노출, 폭력, 다른 사람의 상표나 사진을 훔쳐 쓴 것은 거절하세요. 거절하면 사진이 지워지고, 유료 질문은 전액 환불됩니다.'));

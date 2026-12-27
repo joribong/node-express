@@ -12,7 +12,7 @@ const { WORDS, pickLang, dirOf } = require('../public/words');
 const { QUESTIONS } = require('../public/series');
 const { MAKE } = require('../public/make-words');
 const { MAKE_PHOTOS } = require('../public/make-photos');
-const { TRIAL } = require('../public/trial-words');
+const { TRIAL } = require('../public/trial-more');
 
 const PUBLIC = path.join(__dirname, '..', 'public');
 const app = express();
