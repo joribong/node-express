@@ -232,7 +232,7 @@ test('공유 링크: 친구는 투표하기 전에는 결과를 받지 않고, �
 });
 
 test('성격 재판: 모든 답에 유형과 증거가 나오고, 언어마다 글이 빠짐없으며, 사진이 모두 있음', async () => {
-  const { TRIAL: T } = require('../public/trial-words'), { WORDS } = require('../public/words'), seen = new Set(), n = T.SCENES.length;
+  const { TRIAL: T } = require('../public/trial-more'), { WORDS } = require('../public/words'), seen = new Set(), n = T.SCENES.length;
   for (let v = 0; v < 2 ** n; v++) {
     const a = T.SCENES.map((_, i) => v >> i & 1), k = T.typeOf(a), used = T.proof(a); seen.add(k);
     assert.ok(T.TYPES[k], k); assert.equal(used.length, 3); assert.deepEqual(T.unpack('#v=' + T.pack(a)), a);
@@ -242,7 +242,8 @@ test('성격 재판: 모든 답에 유형과 증거가 나오고, 언어마다 �
   for (const x of T.AXES) assert.equal(T.SCENES.filter(([a, b]) => (a[0].includes(x[0]) && b[0].includes(x[1])) || (a[0].includes(x[1]) && b[0].includes(x[0]))).length, 3, x);
   for (const bad of ['', '#v=', '#v=0101', '#v=010102', '#vote']) assert.equal(T.unpack(bad), null);
   const shape = x => (Array.isArray(x) ? x.map(shape) : x && typeof x === 'object' ? Object.fromEntries(Object.keys(x).sort().map(k => [k, shape(x[k])])) : (assert.ok(typeof x === 'string' && x), 1));
-  for (const l of Object.keys(T.WORDS)) { assert.ok(WORDS[l], l); assert.deepEqual(shape(T.WORDS[l]), shape(T.WORDS.ko), l); }
+  assert.deepEqual(Object.keys(T.WORDS).sort(), Object.keys(WORDS).sort());
+  for (const l of Object.keys(T.WORDS)) { assert.equal(WORDS[l].trial, T.WORDS[l].name, l); assert.deepEqual(shape(T.WORDS[l]), shape(T.WORDS.ko), l); }
   const p = new Person(), photos = [...T.SCENES.flat().map(x => x[1]), ...Object.values(T.TYPES)];
   assert.deepEqual([...new Set(photos)].sort(), Object.keys(T.PHOTOS).sort());
   for (const f of [...photos, 'og']) { const r = await p.go(`/trial/${f}.jpg`); assert.equal(r.status, 200, f); assert.match(r.headers.get('content-type'), /jpeg/); }
@@ -284,7 +285,7 @@ test('이야기 묶음: 순서대로 이어지고, 중간 질문이 먼저 나�
 });
 
 test('성격 재판 비율: 유형과 나라별 인원만 세고, 쿠키를 만들지 않고, 30명 전에는 비율이 없음', async () => {
-  const { TRIAL: T } = require('../public/trial-words'), kr = new Person('KR'), before = (await kr.go('/api/trial')).body.world, sum = x => Object.values(x).reduce((s, n) => s + n, 0);
+  const { TRIAL: T } = require('../public/trial-more'), kr = new Person('KR'), before = (await kr.go('/api/trial')).body.world, sum = x => Object.values(x).reduce((s, n) => s + n, 0);
   assert.equal(sum(before), 0); assert.equal(kr.cookie, '');
   for (let i = 0; i < 7; i++) await kr.go('/api/trial', { type: 'GTH' }); // 같은 주소에서는 다섯 번까지만
   assert.equal(kr.cookie, ''); assert.equal((await new Person().go('/api/trial', { type: 'XXX' })).status, 400); assert.equal((await new Person().go('/api/trial', {})).status, 400);
