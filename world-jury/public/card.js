@@ -20,7 +20,7 @@
   const picture = src => new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => no(Object.assign(new Error('net'), { code: 'net' })); im.src = src; });
   const drawing = svg => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="700" height="700" '));
 
-  // q: {title, sides: [왼쪽, 오른쪽] 그림, mine: 내가 고른 자리나 null, list: 화면 순서로 맞춘 나라별 표, home}
+  // q: {title, sides: [왼쪽, 오른쪽] 그림, credits: 사진마다 찍은 사람, mine: 내가 고른 자리나 null, list: 화면 순서로 맞춘 나라별 표, home}
   async function draw(q) {
     const cv = el('canvas'), g = cv.getContext('2d'), look = compare(q.list, q.home); cv.width = W; cv.height = H;
     const probe = el('h1'); probe.hidden = true; document.body.append(probe); const { fontFamily, fontWeight } = getComputedStyle(probe); probe.remove();
@@ -33,7 +33,7 @@
     const box = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
     const start = rtl ? W - PAD : PAD, end = rtl ? PAD : W - PAD;
     const put = (s, x, y, font, c, align = 'start', dir = rtl ? 'rtl' : 'ltr') => { g.font = font; g.fillStyle = c; g.direction = dir; g.textAlign = align; g.textBaseline = 'alphabetic'; g.fillText(s, x, y); };
-    const fit = (s, max, size, font) => { do { g.font = font(size); } while (g.measureText(s).width > max && --size > 20); return size; };
+    const fit = (s, max, size, font) => { do { g.font = font(size); } while (g.measureText(s).width > max && --size > 14); return size; };
     // 줄바꿈: 띄어쓰기가 없는 중국어와 일본어는 낱말 단위로 나눕니다.
     const parts = s => {
       if (!/^(zh|ja)/.test(state.lang) || !Intl.Segmenter) return s.split(/(?<= )/);
@@ -44,14 +44,16 @@
     box(0, 0, W, H, '#fff');
     // 질문
     const TOP = 224, FOOT = 176; box(0, 0, W, TOP, INK);
-    let size = 84, lines; do { g.font = big(size); lines = wrap(q.title, W - PAD * 2); } while ((lines.length > 2 || lines.some(x => g.measureText(x).width > W - PAD * 2)) && --size > 30);
-    if (lines.length === 2) for (let w = W - PAD * 2; w > 300; w -= 20) { const l = wrap(q.title, w); if (l.length > 2) break; lines = l; }
+    let size = 84, lines; do { g.font = big(size); lines = wrap(q.title, W - PAD * 2); } while ((lines.length > 3 || lines.length * size > 168 || lines.some(x => g.measureText(x).width > W - PAD * 2)) && --size > 30);
+    if (lines.length > 1) { const most = lines.length; for (let w = W - PAD * 2; w > 300; w -= 20) { const l = wrap(q.title, w); if (l.length > most || l.some(x => g.measureText(x).width > w)) break; lines = l; } }
     lines.forEach((l, i) => put(l, W / 2, TOP / 2 + size * 0.36 + (i - (lines.length - 1) / 2) * size * 1.2, big(size), '#fff', 'center'));
 
     // 그림 두 장과 점수판. 아랍어에서도 화면과 같이 A는 왼쪽입니다.
     const tall = { both: 520, all: 700, none: H - TOP - FOOT }[look.show], half = (W - 8) / 2;
     const cover = (im, x) => { const iw = im.naturalWidth || 700, ih = im.naturalHeight || 700, k = Math.max(half / iw, tall / ih), w = half / k, h = tall / k; g.drawImage(im, (iw - w) / 2, (ih - h) / 2, w, h, x, TOP, half, tall); };
     box(0, TOP, W, tall, INK); cover(left, 0); cover(right, half + 8);
+    // 카드 그림만 따로 퍼지므로, 찍은 사람과 이용 조건을 사진 위에 적습니다.
+    q.credits.forEach((c, i) => { const x = i * (half + 8); box(x, TOP, half, 32, '#111314b8'); put(c, x + 12, TOP + 23, plain(fit(c, half - 24, 20, plain)), '#fff', 'left', 'ltr'); });
     const pa = share(look.all.a, look.all.b), num_ = look.show === 'none' ? ['?', '?'] : [pa, 100 - pa];
     [[0, A], [1, B]].forEach(([i, c]) => {
       const s = num_[i] + '%', by = TOP + tall; g.font = big(112); const wide = g.measureText(s).width, w = wide + 132, x = i ? W - w : 0;
@@ -59,7 +61,7 @@
     });
     if (q.mine === 0 || q.mine === 1) {
       const s = t('cardMine'), f = fit(s, 320, 52, big); g.font = big(f); const w = g.measureText(s).width + 56;
-      g.save(); g.translate(q.mine * (half + 8) + half / 2, TOP + 96); g.rotate(-0.12); box(-w / 2 - 8, -52, w + 16, 104, INK); box(-w / 2 - 4, -48, w + 8, 96, ME); put(s, 0, f * 0.36, big(f), INK, 'center'); g.restore();
+      g.save(); g.translate(q.mine * (half + 8) + half / 2, TOP + (q.credits.length ? 124 : 96)); g.rotate(-0.12); box(-w / 2 - 8, -52, w + 16, 104, INK); box(-w / 2 - 4, -48, w + 8, 96, ME); put(s, 0, f * 0.36, big(f), INK, 'center'); g.restore();
     }
 
     // 비율 막대. 몇 표인지 늘 같이 적습니다.

@@ -21,9 +21,9 @@ class Person {
     const type = res.headers.get('content-type') || '';
     return { status: res.status, headers: res.headers, body: type.includes('json') ? await res.json() : Buffer.from(await res.arrayBuffer()) };
   }
-  // 질문 id가 나올 때까지 건너뛰고 그 질문에 투표합니다. pick은 원래의 A(0) 또는 B(1)
+  // 다른 질문을 건너뛰고 그 질문에 투표합니다. pick은 원래의 A(0) 또는 B(1)
   async voteOn(id, pick) {
-    const skip = [];
+    const skip = require('../public/series').QUESTIONS.map(q => q.id).filter(x => x !== id);
     for (let i = 0; i < 40; i++) {
       const { body } = await this.go('/api/next?skip=' + skip.join(','));
       if (!body.question) return null;
@@ -186,7 +186,7 @@ test('우연인지 판단하는 계산', () => {
   assert.equal(verdict(27, 23).sure, false); assert.ok(verdict(27, 23).more > 500); assert.equal(verdict(25, 25).more, null); assert.equal(verdict(0, 0).sure, false);
 });
 test('모든 언어의 문구가 빠짐없이 같음', () => {
-  const { WORDS, LANGS } = require('../public/words'), { QUESTIONS } = require('../public/art'), flat = (o, p = '') => Object.entries(o).flatMap(([k, v]) => (typeof v === 'object' ? flat(v, p + k + '.') : [p + k + ':' + (v.match(/\{\w+\}/g) || []).sort()]));
+  const { WORDS, LANGS } = require('../public/words'), { QUESTIONS } = require('../public/series'), flat = (o, p = '') => Object.entries(o).flatMap(([k, v]) => (typeof v === 'object' ? flat(v, p + k + '.') : [p + k + ':' + (v.match(/\{\w+\}/g) || []).sort()]));
   for (const l in WORDS) assert.deepEqual(flat(WORDS[l]), flat(WORDS.ko), l);
   assert.deepEqual(LANGS.map(x => x[0]).sort(), Object.keys(WORDS).sort());
   for (const q of QUESTIONS) assert.deepEqual(Object.keys(q.t).sort(), Object.keys(WORDS).sort(), q.id);
@@ -206,7 +206,7 @@ test('브라우저 언어에 맞는 화면: 중국어 간체와 번체, 아랍�
 });
 
 test('때가 지난 기본 질문은 더 나오지 않고, 기본 질문은 모두 데이터베이스에 들어감', async () => {
-  const { QUESTIONS } = require('../public/art'), dated = QUESTIONS.filter(q => q.until);
+  const { QUESTIONS } = require('../public/series'), dated = QUESTIONS.filter(q => q.until);
   assert.equal(new Set(QUESTIONS.map(q => q.id)).size, QUESTIONS.length, '번호가 겹치지 않음');
   assert.equal((await db.q(`select 1 from questions where kind = 'seed'`)).length, QUESTIONS.length);
   assert.ok(dated.length); assert.deepEqual(store.stale(0), []);
@@ -229,4 +229,37 @@ test('공유 링크: 친구는 투표하기 전에는 결과를 받지 않고, �
   assert.ok(before.token); assert.ok(!before.result && !before.done);
   const old = (await admin('/api/admin')).body.links_week, r = await friend.go('/api/vote', { token: before.token, side: 0 });
   assert.equal(r.status, 200); assert.ok(r.body.result.n > 0); assert.equal((await admin('/api/admin')).body.links_week, old + 1);
+});
+
+test('주제: 고른 주제만 나오고, 사회와 정책은 직접 고를 때만 나오며, 그림이 모두 있음', async () => {
+  const { QUESTIONS, TOPICS } = require('../public/series'), { PHOTOS } = require('../public/photos'), topicOf = id => QUESTIONS.find(q => q.id === id).topic;
+  for (const q of QUESTIONS) { assert.ok(TOPICS.includes(q.topic), q.id); assert.ok(PHOTOS[q.id] || (q.a && q.b), q.id); }
+  const p = new Person('KR'), all = async topic => { const seen = []; for (;;) { const { question: q } = (await p.go('/api/next?topic=' + topic + '&skip=' + seen.join(','))).body; if (!q) return seen; seen.push(q.id); } };
+  const issue = await all('issue'); assert.deepEqual(issue.map(topicOf).filter(x => x !== 'issue'), []); assert.equal(issue.length, QUESTIONS.filter(q => q.topic === 'issue').length);
+  const mix = await all(''); assert.equal(mix.length, QUESTIONS.length - issue.length); assert.ok(!mix.some(id => (QUESTIONS.find(q => q.id === id) || {}).topic === 'issue'));
+  const r = await p.go('/art/robot/0.jpg'), ok = await p.go('/art/ruler-1/0.jpg'), og = await p.go('/og/ruler-1.jpg');
+  assert.equal(r.status, 404); assert.equal(ok.status, 200); assert.match(ok.headers.get('content-type'), /jpeg/); assert.equal(og.status, 200);
+});
+
+test('진짜 사진: 찍은 사람과 이용 조건이 모두 적혀 있고 파일이 있음', async () => {
+  const { PHOTOS, artUrl } = require('../public/photos'), { QUESTIONS } = require('../public/series');
+  for (const [id, pair] of Object.entries(PHOTOS)) {
+    const q = QUESTIONS.find(x => x.id === id); assert.ok(q, id); assert.equal(pair.length, 2);
+    pair.forEach(([by, page, license]) => { assert.ok(by, id); assert.match(page, /^https:/); assert.match(license, /^https:\/\/(creativecommons\.org\/licenses\/by\/2\.0\/|unsplash\.com\/license)$/); });
+    for (const s of [0, 1]) { const m = await sharp(require('../server/images').photo(id, s)).metadata(); assert.deepEqual([m.format, m.width, m.height], ['jpeg', 900, 900]); assert.equal(artUrl(q, s), `/art/${id}/${s}.jpg`); }
+  }
+  const [id] = Object.keys(PHOTOS), r = await new Person().go(`/art/${id}/0.jpg`); assert.equal(r.status, 200); assert.match(r.headers.get('content-type'), /jpeg/);
+  assert.equal((await new Person().go('/art/pizza/0.jpg')).status, 404); assert.equal((await new Person().go(`/og/${id}.jpg`)).status, 200);
+});
+
+test('이야기 묶음: 순서대로 이어지고, 중간 질문이 먼저 나오지 않고, 건너뛰어도 다음으로 감', async () => {
+  const { SERIES, QUESTIONS } = require('../public/series'), { LANGS } = require('../public/words'), topicOf = id => QUESTIONS.find(q => q.id === id).topic;
+  for (const s of SERIES) { assert.equal(s.ids.length, 5, s.id); assert.deepEqual(Object.keys(s.t).sort(), LANGS.map(x => x[0]).sort(), s.id); }
+  const [one, two] = SERIES, p = new Person('KR'), ask = async (skip = '') => (await p.go('/api/next?skip=' + skip)).body.question.id;
+  assert.equal(await ask(), one.ids[0]); assert.equal(await ask(one.ids[0]), one.ids[1]);
+  await p.voteOn(one.ids[0], 0); assert.equal(await ask(), one.ids[1]); assert.equal(await ask(one.ids[1]), one.ids[2]);
+  for (const id of one.ids.slice(1)) await p.voteOn(id, 1);
+  assert.equal(await ask(), two.ids[0]);
+  // 뒤 묶음을 중간까지 한 사람은 앞 묶음보다 하던 이야기를 먼저 이어 갑니다.
+  const last = SERIES.filter(s => topicOf(s.ids[0]) !== 'issue').pop(), q = new Person('US'); await q.voteOn(last.ids[0], 0); assert.equal((await q.go('/api/next')).body.question.id, last.ids[1]);
 });
