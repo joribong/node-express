@@ -215,6 +215,25 @@ test('때가 지난 기본 질문은 더 나오지 않고, 기본 질문은 모�
   try { const p = await db.q('insert into people (id, country) values (gen_random_uuid(), $1) returning *', ['KR']), seen = []; for (;;) { const q = await store.next(p[0], seen); if (!q) break; seen.push(q.id); } assert.ok(!seen.some(id => dated.find(q => q.id === id))); assert.ok(seen.includes('pizza')); } finally { Date.now = next; }
 });
 
+test('성격 재판: 모든 답에 유형과 증거가 나오고, 언어마다 글이 빠짐없으며, 사진이 모두 있음', async () => {
+  const { TRIAL: T } = require('../public/trial-words'), { WORDS } = require('../public/words'), seen = new Set(), n = T.SCENES.length;
+  for (let v = 0; v < 2 ** n; v++) {
+    const a = T.SCENES.map((_, i) => v >> i & 1), k = T.typeOf(a), used = T.proof(a); seen.add(k);
+    assert.ok(T.TYPES[k], k); assert.equal(used.length, 3); assert.deepEqual(T.unpack('#v=' + T.pack(a)), a);
+  }
+  assert.deepEqual([...seen].sort(), Object.keys(T.TYPES).sort());
+  // 기준마다 정확히 세 장면이 표를 냅니다.
+  for (const x of T.AXES) assert.equal(T.SCENES.filter(([a, b]) => (a[0].includes(x[0]) && b[0].includes(x[1])) || (a[0].includes(x[1]) && b[0].includes(x[0]))).length, 3, x);
+  for (const bad of ['', '#v=', '#v=0101', '#v=010102', '#vote']) assert.equal(T.unpack(bad), null);
+  const shape = x => (Array.isArray(x) ? x.map(shape) : x && typeof x === 'object' ? Object.fromEntries(Object.keys(x).sort().map(k => [k, shape(x[k])])) : (assert.ok(typeof x === 'string' && x), 1));
+  for (const l of Object.keys(T.WORDS)) { assert.ok(WORDS[l], l); assert.deepEqual(shape(T.WORDS[l]), shape(T.WORDS.ko), l); }
+  const p = new Person(), photos = [...T.SCENES.flat().map(x => x[1]), ...Object.values(T.TYPES)];
+  assert.deepEqual([...new Set(photos)].sort(), Object.keys(T.PHOTOS).sort());
+  for (const f of [...photos, 'og']) { const r = await p.go(`/trial/${f}.jpg`); assert.equal(r.status, 200, f); assert.match(r.headers.get('content-type'), /jpeg/); }
+  const ko = await p.go('/trial?l=ko'), other = await p.go('/trial?l=xx');
+  assert.equal(ko.status, 200); assert.match(String(ko.body), /<html lang="ko"[\s\S]*내 성격 재판/); assert.match(String(other.body), /<html lang="en"/);
+});
+
 test('주제: 고른 주제만 나오고, 사회와 정책은 직접 고를 때만 나오며, 그림이 모두 있음', async () => {
   const { QUESTIONS, TOPICS } = require('../public/series'), { PHOTOS } = require('../public/photos'), topicOf = id => QUESTIONS.find(q => q.id === id).topic;
   for (const q of QUESTIONS) { assert.ok(TOPICS.includes(q.topic), q.id); assert.ok(PHOTOS[q.id] || (q.a && q.b), q.id); }
@@ -246,4 +265,14 @@ test('이야기 묶음: 순서대로 이어지고, 중간 질문이 먼저 나�
   assert.equal(await ask(), two.ids[0]);
   // 뒤 묶음을 중간까지 한 사람은 앞 묶음보다 하던 이야기를 먼저 이어 갑니다.
   const last = SERIES.filter(s => topicOf(s.ids[0]) !== 'issue').pop(), q = new Person('US'); await q.voteOn(last.ids[0], 0); assert.equal((await q.go('/api/next')).body.question.id, last.ids[1]);
+});
+
+test('성격 재판 비율: 유형과 나라별 인원만 세고, 쿠키를 만들지 않고, 30명 전에는 비율이 없음', async () => {
+  const { TRIAL: T } = require('../public/trial-words'), kr = new Person('KR'), before = (await kr.go('/api/trial')).body.world, sum = x => Object.values(x).reduce((s, n) => s + n, 0);
+  assert.equal(sum(before), 0); assert.equal(kr.cookie, '');
+  for (let i = 0; i < 7; i++) await kr.go('/api/trial', { type: 'GTH' }); // 같은 주소에서는 다섯 번까지만
+  assert.equal(kr.cookie, ''); assert.equal((await new Person().go('/api/trial', { type: 'XXX' })).status, 400); assert.equal((await new Person().go('/api/trial', {})).status, 400);
+  const r = (await new Person('US').go('/api/trial', { type: 'PSR' })).body; assert.equal(r.world.GTH, 5); assert.equal(r.world.PSR, 1); assert.equal(r.home.GTH, 0); assert.equal(r.home.PSR, 1); assert.equal(sum(r.world), 6);
+  assert.deepEqual(Object.keys((await db.q('select * from trials limit 1'))[0]).sort(), ['country', 'n', 'type']);
+  assert.deepEqual(T.share(r.world, 'GTH'), { n: 6, p: null }); assert.deepEqual(T.share({ GTH: 10, PSR: 20 }, 'GTH'), { n: 30, p: 33 });
 });
