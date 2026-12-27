@@ -35,8 +35,8 @@
       r.append(btn('go', '승인', act(true)), no); post.append(el('p', 'state', (q.kind === 'paid' ? '유료' : '무료') + ' · ' + words().cats[q.cat] + ' · ' + when(q.created_at) + (q.reports ? ' · 신고 ' + q.reports + '건' : '')), duo, r); b.append(post);
     });
     // AI 질문 만들기: 이번 달 비용과, 내 사진이 들어 있거나 신고된 묶음
-    const m = d.maker, k = el('section', 'form'), usd = n => '$' + (n / 1e6).toFixed(2);
-    k.append(el('h2', '', 'AI 질문 만들기'), table([m.on ? '켜짐 (' + m.model + ')' : '꺼짐', ''], [['이번 달에 만든 묶음', m.made + '개'], ['이번 달 AI 비용 (어림)', usd(m.total)], ['그중 무료로 쓴 비용 / 한도', usd(m.spent) + ' / $' + m.budget]]));
+    const m = d.maker, k = el('section', 'form'), usd = n => '$' + (n / 1e6).toFixed(3);
+    k.append(el('h2', '', 'AI 질문 만들기'), table([m.on ? '켜짐' : '꺼짐', ''], [['글을 쓰는 AI', m.model], ['이번 달에 만든 묶음', m.made + '개'], ['이번 달 AI 비용 (어림)', usd(m.total)], ['그중 무료로 쓴 비용 / 한도', usd(m.spent) + ' / $' + m.budget]]));
     if (!m.on) k.append(el('p', 'note', 'Render의 Environment에 ANTHROPIC_API_KEY를 넣으면 켜집니다.'));
     if (m.lastError) k.append(el('p', 'warn', '마지막 AI 오류 (' + when(m.lastError.at) + '): ' + m.lastError.text));
     m.queue.forEach(s => {
