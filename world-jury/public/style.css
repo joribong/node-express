@@ -72,7 +72,7 @@ main { padding-bottom: calc(var(--nav) + env(safe-area-inset-bottom)); }
 .map { position: relative; margin-top: 12px; } .map canvas { display: block; touch-action: pan-y; }
 .tip { position: absolute; z-index: 1; padding: 5px 10px; background: var(--ink); color: var(--bg); font-size: 14px; font-weight: 700; white-space: pre; pointer-events: none; }
 .rows { display: grid; }
-.row { display: grid; grid-template-columns: minmax(84px, 7.4em) 1fr 4.6em; align-items: center; gap: 12px; min-height: 36px; font-size: 15px; }
+.row { display: grid; grid-template-columns: minmax(84px, 7.4em) 1fr 6em; align-items: center; gap: 12px; min-height: 36px; font-size: 15px; }
 .land { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .split { display: flex; gap: 2px; height: 18px; } .split i { flex: 1 1 0; min-width: 3px; background: var(--a); } .split .b { background: var(--b); } .split:empty { background: var(--fill); }
 .n { text-align: end; font-variant-numeric: tabular-nums; color: var(--soft); white-space: nowrap; }
