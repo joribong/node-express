@@ -108,6 +108,12 @@ main { padding-bottom: calc(var(--nav) + env(safe-area-inset-bottom)); }
 .sub { min-height: 60px; padding: 10px 22px; border: 2px solid var(--ink); background: none; font-weight: 700; } .small { min-height: 44px; margin-top: 16px; }
 .wrap { max-width: 1160px; margin: auto; padding: 24px 16px 0; }
 
+/* 결과 카드 창 */
+.send { width: 100%; margin-top: 16px; }
+.sheet_ { width: min(440px, 100vw - 24px); max-height: calc(100dvh - 24px); padding: 16px; border: 0; background: var(--bg); color: var(--ink); overflow-y: auto; } .sheet_[open] { display: grid; gap: 12px; } .sheet_::backdrop { background: #000a; }
+.sheet_ .note { margin: 0; } .frame { display: grid; place-items: center; aspect-ratio: 4 / 5; width: min(100%, 44dvh); margin: auto; background: var(--fill); } .frame img { display: block; width: 100%; height: auto; }
+.pics { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; } .pics:empty, .sheet_ .note:empty { display: none; } .pics .sub { padding: 8px 10px; line-height: 1.25; } .sheet_ > .link { justify-self: center; }
+
 /* 묻기 */
 .form { display: grid; gap: 20px; } .form .note { margin: 0; } .form.wrap, .posts.wrap { max-width: 760px; }
 fieldset { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; border: 0; } legend { padding: 0; margin-bottom: 10px; font-weight: 800; }
@@ -161,7 +167,7 @@ select, .text { min-height: 50px; width: 100%; padding: 0 12px; border: 2px soli
   .over.tools { top: 100px; right: 16px; } .stamp { right: auto; left: 50%; top: 40%; translate: -50% -50%; font-size: 30px; padding: 12px 20px 8px; }
   @keyframes down { from { transform: translateX(-40%); } } @keyframes up { from { transform: translateX(40%); } }
   .shown .stage { height: clamp(340px, 46dvh, 480px); }
-  .panel { grid-template: auto auto / 7fr 5fr; gap: 20px 60px; max-width: 1160px; margin: auto; padding: 30px 16px 40px; } .panel .left { grid-row: 1 / 3; } .panel .go { position: static; margin: 0; } .row.home { margin-inline: -14px; padding-inline: 14px; } .say { font-size: 34px; } .say:not(:lang(ko)) { font-size: 26px; }
+  .panel { grid-template: auto 1fr / 7fr 5fr; gap: 20px 60px; max-width: 1160px; margin: auto; padding: 30px 16px 40px; } .panel .left { grid-row: 1 / 3; } .panel .go { position: static; margin: 0; } .row.home { margin-inline: -14px; padding-inline: 14px; } .say { font-size: 34px; } .say:not(:lang(ko)) { font-size: 26px; }
   .panel .right { grid-column: 2; grid-row: 2; } .panel .go { grid-column: 2; grid-row: 1; }
   .wrap.two { grid-template-columns: 7fr 5fr; gap: 20px 60px; align-items: center; } .wrap { padding-top: 40px; } .end { max-width: 1160px; margin: auto; }
   .slot .letter { left: 24px; } .slot.a .letter { bottom: 10px; } .stage:not(.flat) .slot.b .letter { top: auto; bottom: 10px; } .stage:not(.flat) .slot.b.has .letter { bottom: 0; } .add { right: 24px; }

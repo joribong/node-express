@@ -65,6 +65,11 @@
     say.setAttribute('role', 'status');
     if (r.closed) say.textContent = t('closed'); else if (pos === null || !n) say.textContent = t('votes', { n: num(n) }); else say.textContent = n === 1 ? t('first') : t('same', { n: num(n), p: share(...(pos ? [y, x] : [x, y])) });
     left.append(say); if (n > 1 && n < 10) left.append(el('p', 'note', t('few_', { n })));
+    if (!q.paid) left.append(btn('sub send', t('card'), () => {
+      const art = q.art && self.QUESTIONS.find(x => x.id === q.art);
+      WJ.card.open({ title: titleOf(q), url: location.origin + '/q/' + q.id + '?l=' + state.lang, mine: pos, home: me.country, sides: q.sides.map(s => (art ? self.artUrl(art, s) || WJ.card.drawing(s ? art.b : art.a) : s)),
+        credits: art && self.PHOTOS[art.id] ? q.sides.map(s => { const [name, , license] = self.PHOTOS[art.id][s]; return 'Photo: ' + name + ' / ' + (license.includes('unsplash') ? 'Unsplash' : 'CC BY 2.0') + ' (cropped)'; }) : [], list: r.result.countries.map(c => { const [a, b] = at(c); return { c: c.c, a, b }; }) });
+    }));
     const list = r.result.countries, home = list.find(c => c.c === me.country) || { c: me.country, a: 0, b: 0 }, rest = list.filter(c => c !== home && c.c !== me.country);
     if (list.length) {
       const by = {}; list.forEach(c => { const [a, b] = at(c); by[c.c] = { a, b }; }); left.append(WJ.map({ by, home: me.country, move: true }), el('p', 'note', t('mapNote')));
@@ -80,10 +85,6 @@
       left.append(f);
     }
     const tools = el('div', 'tools');
-    if (!q.paid) tools.append(btn('link', t('share'), async e => {
-      const url = location.origin + '/q/' + q.id + '?l=' + state.lang, b = e.target;
-      try { if (navigator.share && matchMedia('(pointer: coarse)').matches) await navigator.share({ title: titleOf(q), url }); else { await navigator.clipboard.writeText(url); b.textContent = t('copied'); } } catch (x) { if (x.name !== 'AbortError') prompt(t('share'), url); }
-    }));
     if (!q.art) tools.append(report(q));
     // 이야기 한 묶음을 마치면 성격 재판으로 가는 길을 단추로 크게, 그 밖에는 작은 링크로 보여 줍니다.
     const story = q.art && self.seriesOf(q.art), done = story && story.ids.indexOf(q.art) === story.ids.length - 1;
