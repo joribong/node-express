@@ -13,7 +13,7 @@ const WJ = (() => {
   const mark = () => { document.documentElement.lang = state.lang; document.documentElement.dir = self.dirOf(state.lang); }; mark();
   const words = () => W[state.lang];
   const fill = (s, v = {}) => s.replace(/\{(\w+)\}/g, (_, k) => v[k]);
-  const t = (k, v) => fill(words()[k], v);
+  const t = (k, v) => fill(words()[k] ?? W.en[k], v);
   // 화면의 %와 점수가 모두 0-9 숫자라서, 아랍어의 숫자와 날짜도 같은 숫자로 맞춥니다.
   const local = () => state.lang + '-u-nu-latn';
   const num = n => n.toLocaleString(local());
@@ -95,17 +95,56 @@ const WJ = (() => {
     return s;
   }
   // 사진 두 장 고르기. 투표 화면과 같은 무대에 올립니다. draft = {a, b}
+  // 눌러서 고르기, 끌어다 놓기, 붙여넣기가 모두 put 하나로 모입니다.
+  let board; // 지금 화면에 있는 사진 칸. 끌어다 놓기와 붙여넣기는 화면 전체에서 받습니다.
   function slots(draft, changed, warn, title) {
-    const box = el('div', 'stage slots' + (title ? '' : ' flat'));
+    const box = el('div', 'stage slots' + (title ? '' : ' flat')), cells = {}, turn = { a: 0, b: 0 }, busy = { a: false, b: false };
+    let last = 'a';
+    const put = async (k, file) => {
+      const my = ++turn[k]; last = k; busy[k] = true; warn.textContent = '';
+      let url; try { url = await shrink(file); } catch {}
+      if (my !== turn[k]) return; // 그사이 같은 칸에 다른 사진을 넣었습니다.
+      busy[k] = false; if (url) draft[k] = url; else warn.textContent = t('bad');
+      cells[k].paint(); changed();
+    };
     ['a', 'b'].forEach((k, i) => {
       const s = el('label', 'pick slot ' + k), input = el('input'), say = el('span', 'add'); input.type = 'file'; input.accept = 'image/*'; input.id = 'photo-' + k;
-      const paint = () => { s.querySelectorAll('img').forEach(x => x.remove()); s.classList.toggle('has', !!draft[k]); if (draft[k]) { const im = el('img'); im.src = draft[k]; im.alt = ''; s.prepend(im); } say.textContent = draft[k] ? t('change') : t('add'); };
-      s.append(el('b', 'letter', 'AB'[i]), say, input);
-      input.onchange = async () => { const f = input.files[0]; if (!f) return; warn.textContent = ''; try { draft[k] = await shrink(f); } catch { warn.textContent = t('bad'); } input.value = ''; paint(); changed(); };
+      const paint = () => {
+        s.querySelectorAll('img').forEach(x => x.remove()); s.classList.toggle('has', !!draft[k]);
+        if (draft[k]) { const im = el('img'); im.src = draft[k]; im.alt = ''; im.draggable = false; s.prepend(im); }
+        say.textContent = draft[k] ? t('change') : t('add');
+        if (!draft[k]) say.append(el('small', 'how', t('drop', { k: /Mac/.test(navigator.platform) ? '⌘V' : 'Ctrl+V' })));
+      };
+      s.append(el('b', 'letter', 'AB'[i]), say, input); cells[k] = { s, paint };
+      input.onchange = () => { const f = input.files[0]; if (f) put(k, f); input.value = ''; };
       paint(); if (i && title) { const band = el('div', 'band'); band.append(el('h1', '', title)); box.append(band); } box.append(s);
     });
+    const other = k => (k === 'a' ? 'b' : 'a'), free = k => !draft[k] && !busy[k];
+    board = {
+      on: () => box.isConnected && box.getClientRects().length > 0,
+      at: node => ['a', 'b'].find(k => cells[k].s.contains(node)),
+      mark: k => ['a', 'b'].forEach(x => cells[x].s.classList.toggle('drop', x === k)),
+      // 놓은 칸이 있으면 그 칸, 없으면 빈칸부터 채웁니다. 둘 다 찼으면 가리키고 있는 칸이나 마지막에 넣은 칸을 바꿉니다.
+      spot: k => k || ['a', 'b'].find(free) || ['a', 'b'].find(x => cells[x].s.matches(':hover, :focus-within')) || last,
+      take(files, k) {
+        const pics = files.filter(f => f.type.startsWith('image/')).slice(0, 2);
+        if (!pics.length) { warn.textContent = t('bad'); return; }
+        const to = pics.length > 1 ? k || 'a' : board.spot(k);
+        pics.forEach((f, i) => put(i ? other(to) : to, f));
+      }
+    };
     return box;
   }
+  // 칸 밖에 놓아도 브라우저가 사진 파일을 열어 버리지 않게 화면 전체에서 막습니다.
+  const carries = e => board && board.on() && [...e.dataTransfer.types].some(x => x === 'Files' || x === 'text/uri-list');
+  addEventListener('dragover', e => { if (!carries(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; board.mark(board.spot(board.at(e.target))); });
+  addEventListener('dragleave', e => { if (board && !e.relatedTarget) board.mark(); });
+  addEventListener('drop', e => { if (!carries(e)) return; e.preventDefault(); board.mark(); board.take([...e.dataTransfer.files], board.at(e.target)); });
+  addEventListener('paste', e => {
+    const files = e.clipboardData ? [...e.clipboardData.files] : [];
+    if (!files.length || !board || !board.on()) return;
+    e.preventDefault(); board.take(files);
+  });
   function chips(name, options, value, fn) {
     const f = el('fieldset'); f.append(el('legend', '', name[1]));
     options.forEach(([k, text]) => { const l = el('label', 'chip'), r = el('input'); r.type = 'radio'; r.name = name[0]; r.id = name[0] + '-' + k; r.checked = k === value; r.onchange = () => fn(k); l.append(r, el('span', '', text)); f.append(l); });
