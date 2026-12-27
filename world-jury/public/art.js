@@ -1,5 +1,5 @@
-/* 처음 들어 있는 질문의 그림. 모두 직접 그린 SVG입니다. 가운데 300x300 안쪽이 어느 화면에서나 보입니다. */
-(function () {
+/* 기본 질문의 그림. 모두 직접 그린 SVG입니다. 가운데 300x300 안쪽이 어느 화면에서나 보입니다. 브라우저와 서버(공유용 그림)에서 같이 씁니다. */
+(function (root) {
   'use strict';
   var uid = 0;
   function pic(bg, body) { return '<svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="400" fill="' + bg + '"/>' + body + '</svg>'; }
@@ -84,7 +84,7 @@
         : '<g transform="translate(200 214)"><path d="M-46-20h26v26q0 14 20 14T20 6v-26h26V8q0 40-46 40T-46 8z" fill="#173f3a"/><path d="M-46-42h92" stroke="#ff7a4d" stroke-width="13"/></g>'));
   }
 
-  window.QUESTIONS = [
+  root.QUESTIONS = [
     { id: 'paper', a: paper(true), b: paper(false), t: { ko: '휴지는 어느 쪽으로 걸까?', en: 'Which way should it hang?', es: '¿Hacia qué lado va el papel?', ja: 'トイレットペーパーの向きは？' } },
     { id: 'pizza', a: pizza(false), b: pizza(true), t: { ko: '피자에 파인애플, 괜찮을까?', en: 'Pineapple on pizza?', es: '¿Piña en la pizza?', ja: 'ピザにパイナップル、あり？' } },
     { id: 'door', a: door('#f5b700', '#c98d00'), b: door('#b3222c', '#7f141c'), t: { ko: '우리 집 현관문, 어떤 색?', en: 'Which front door?', es: '¿Qué puerta de entrada?', ja: '玄関のドアは何色？' } },
@@ -98,4 +98,4 @@
     { id: 'logo', a: logo(true), b: logo(false), t: { ko: '새 카페 로고, 뭐가 나을까?', en: 'Which logo for my new café?', es: '¿Qué logo para mi café?', ja: '新しいカフェのロゴは？' } },
     { id: 'flowers', a: flowers(true), b: flowers(false), t: { ko: '엄마께 드릴 꽃은?', en: 'Flowers for mom?', es: '¿Flores para mamá?', ja: 'お母さんに贈る花は？' } }
   ];
-})();
+})(typeof module === 'object' && module.exports ? module.exports : self);

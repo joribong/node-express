@@ -1,0 +1,42 @@
+/* 운영 화면 (한국어). 열쇠는 이 탭에서만 기억합니다. */
+{
+  'use strict';
+  const { $, el, btn, api, money, words } = WJ; WJ.setLang('ko'); WJ.label();
+  let key = sessionStorage.getItem('wj.admin') || ''; const main = $('main'), urls = [];
+  const headers = () => ({ 'X-Admin-Key': key });
+  const when = d => (d ? new Date(d).toLocaleString('ko', { month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' }) : '-');
+  const STATE = { paid: '투표 중', delivered: '완료', refund_due: '환불 처리 중', refunded: '환불함' };
+  function login(msg) {
+    const f = el('form', 'form'), i = el('input', 'text'), b = el('button', 'go', '들어가기'), l = el('label', 'field'); i.type = 'password'; i.id = 'key'; i.autocomplete = 'current-password'; l.append(el('span', '', '운영자 열쇠'), i);
+    f.onsubmit = e => { e.preventDefault(); key = i.value; load(); }; f.append(el('h1', '', '운영 화면'), l, el('p', 'warn', msg || ''), b); main.replaceChildren(f);
+  }
+  async function image(id, side) { const im = el('img'); im.alt = side ? 'B' : 'A'; const r = await fetch(`/p/${id}/${side}.jpg`, { headers: headers() }); if (r.ok) { const u = URL.createObjectURL(await r.blob()); urls.push(u); im.src = u; } return im; }
+  async function load() {
+    let d; try { d = await api('/admin', { headers: headers() }); } catch (e) { return login(key && (e.code === 'admin' ? '열쇠가 맞지 않습니다.' : WJ.oops(e))); }
+    try { sessionStorage.setItem('wj.admin', key); } catch {}
+    urls.splice(0).forEach(u => URL.revokeObjectURL(u));
+    const table = (head, rows) => { const w = el('div', 'report'), t = el('table'), h = el('tr'); head.forEach(x => h.append(el('th', '', x))); t.append(h); rows.forEach(r => { const tr = el('tr'); r.forEach(x => { const td = el('td'); td.append(x); tr.append(td); }); t.append(tr); }); w.append(t); return w; };
+    const a = el('section', 'form'), b = el('section', 'form'), c = el('section', 'form');
+    a.append(el('h1', '', '운영 화면'));
+    if (!d.ipOk) a.append(el('p', 'warn', '방문자 주소를 받지 못하고 있습니다. CLIENT_IP_HEADER 설정을 확인하세요. 지금은 질문마다 표가 몇 개만 집계됩니다.'));
+    if (!d.payments) a.append(el('p', 'warn', '결제가 꺼져 있습니다. Polar 설정값을 넣으면 켜집니다.'));
+    if (d.sandbox) a.append(el('p', 'warn', '시험 결제 상태입니다. 실제 돈이 들어오지 않습니다. 연습이 끝나면 POLAR_ENV를 production으로 바꾸고 실제 Polar의 값을 넣으세요.'));
+    a.append(table(['지금 상태', ''], [
+      ['다음 날 다시 투표한 사람', d.cohort ? Math.round(d.back / d.cohort * 100) + '% (' + d.back + '/' + d.cohort + '명)' : '아직 없음'],
+      ['최근 하루 투표', d.votes_day + '표'], ['최근 7일 투표', d.votes_week + '표'], ['최근 7일 새 투표자', d.people_week + '명'],
+      ['7일 동안 5번 이상 투표한 사람', d.capacity.people + '명 (100명부터 9달러, 400명부터 29달러 상품이 열립니다)'], ['아직 채워야 할 유료 표', d.capacity.due + '표'],
+      ['최근 30일 매출 (수수료 빼기 전)', money(d.money) + ', ' + d.orders + '건'], ['서버가 본 내 접속 주소', d.yourIp]]));
+    b.append(el('h2', '', '확인할 사진 ' + d.queue.length + '건'), el('p', 'note', '얼굴이 나온 미성년자, 노출, 폭력, 다른 사람의 상표나 사진을 훔쳐 쓴 것은 거절하세요. 거절하면 사진이 지워지고, 유료 질문은 전액 환불됩니다.'));
+    d.queue.forEach(q => {
+      const post = el('article', 'post'), duo = el('div', 'duo'), r = el('div', 'btns');
+      [0, 1].forEach(async s => { const p = el('div', 'pick'), x = el('span', 'art'); p.append(x, el('b', 'tag', 'AB'[s])); duo.append(p); x.append(await image(q.id, s)); });
+      const act = ok => async e => { [...r.children].forEach(x => { x.disabled = true; }); try { await api('/admin/review', { headers: headers(), body: { id: q.id, ok } }); load(); } catch (x) { e.target.textContent = WJ.oops(x); } };
+      const no = btn('sub', '거절', e => { if (!no.dataset.sure) { no.dataset.sure = 1; no.textContent = q.kind === 'paid' ? '한 번 더 누르면 거절하고 환불' : '한 번 더 누르면 거절'; } else act(false)(e); });
+      r.append(btn('go', '승인', act(true)), no); post.append(el('p', 'state', (q.kind === 'paid' ? '유료' : '무료') + ' · ' + words().cats[q.cat] + ' · ' + when(q.created_at) + (q.reports ? ' · 신고 ' + q.reports + '건' : '')), duo, r); b.append(post);
+    });
+    c.append(el('h2', '', '주문'));
+    c.append(d.orders_.length ? table(['상품', '상태', '표', '기한', '보고서'], d.orders_.map(o => { const l = el('a', '', '열기'); l.href = '/r/' + o.key; const note = o.note ? ' (' + o.note + (o.status === 'refund_due' && o.refund_tries >= 5 ? '. 자동 환불 실패, Polar에서 직접 환불하세요' : '') + ')' : ''; return [words()['p_' + o.plan] + ' ' + money(o.price), STATE[o.status] + note, o.got + '/' + (o.target || '-'), when(o.deliver_by), l]; })) : el('p', '', '아직 주문이 없습니다.'));
+    main.replaceChildren(a, b, c);
+  }
+  key ? load() : login();
+}

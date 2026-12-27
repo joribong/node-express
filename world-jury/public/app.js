@@ -1,0 +1,151 @@
+/* 투표, 묻기, 나 화면 */
+{
+  'use strict';
+  const { $, el, btn, t, words, api, oops, duo, split, share, land, num, state, calm } = WJ;
+  let me = { country: WJ.country(), votes: 0, tickets: 0, toTicket: 10 }, timer = 0, turn = 0, linked = (/^\/q\/([\w-]+)$/.exec(location.pathname) || [])[1];
+  const skipped = new Set(), draft = { a: '', b: '', cat: 'any' };
+  let ready = null; // 결과를 보는 동안 다음 질문을 미리 받아 둡니다.
+  const load = async () => { const r = await api('/next?skip=' + [...skipped].join(',')); setMe(r.me); return r.question; };
+  const titleOf = q => (q.art ? self.QUESTIONS.find(x => x.id === q.art).t[state.lang] : words().titles[q.cat]);
+
+  function setMe(m) {
+    me = m; const got = m.votes % 10;
+    $('pips').replaceChildren(...Array.from({ length: 10 }, (_, i) => el('i', i < got ? 'on' : '')));
+    $('left').textContent = t('left', { n: m.toTicket }); $('tickets').textContent = t('ticket') + ' ' + m.tickets;
+  }
+  const failed = (v, e, again) => { const b = el('div', 'end'), r = el('div', 'btns'); r.append(btn('go', t('retry'), again)); b.append(el('h1', '', oops(e)), r); v.className = 'view'; v.replaceChildren(b); };
+
+  // ---------- 투표 ----------
+  async function voteView() {
+    const v = $('vote'), my = ++turn; v.choose = null;
+    if (!v.childElementCount) v.replaceChildren(el('p', 'note wait', t('loading')));
+    let q;
+    try {
+      if (linked) { const r = await api('/q/' + linked); q = r.question; setMe(r.me); } else { q = await (ready || load()); ready = null; }
+    } catch (e) { ready = null; if (my !== turn) return; if (linked && e.code === 'gone') { leave(); return voteView(); } return failed(v, e, voteView); }
+    if (my !== turn) return;
+    v.className = 'view';
+    if (!q) {
+      const e = el('div', 'end'), r = el('div', 'btns'); r.append(btn('go', t('ask'), () => { location.hash = 'ask'; }), btn('sub', t('again'), () => { skipped.clear(); voteView(); }));
+      e.append(el('h1', '', t('endT')), el('p', '', t('endP')), r); v.replaceChildren(e); return;
+    }
+    const head = el('div', 'head'), warn = el('p', 'warn'), tools = el('div', 'tools'), d = duo(q, q.done ? null : choose);
+    warn.setAttribute('role', 'status'); head.append(el('h1', '', titleOf(q))); if (q.paid) head.append(el('span', 'paid', t('paid')));
+    v.replaceChildren(head, d, warn, tools);
+    if (q.done) { v.classList.add('shown'); tools.remove(); return result(q, d, q.mine, { result: q.result }); }
+    v.classList.add('open'); v.choose = choose;
+    tools.append(btn('link', t('skip'), () => { skipped.add(q.id); leave(); voteView(); })); if (!q.art) tools.append(report(q));
+
+    let busy = false;
+    async function choose(i) {
+      if (busy) return; busy = true; warn.textContent = ''; d.cards[i].classList.add('mine');
+      try {
+        const r = await api('/vote', { body: { token: q.token, side: i } });
+        if (my !== turn) return;
+        v.choose = null; setMe(r.me); v.classList.replace('open', 'shown'); tools.remove(); result(q, d, i, r);
+      } catch (e) {
+        if (my !== turn) return;
+        busy = false; d.cards[i].classList.remove('mine');
+        if (['again', 'gone', 'old', 'token'].includes(e.code)) { leave(); return voteView(); }
+        warn.textContent = oops(e);
+      }
+    }
+  }
+  const leave = () => { if (linked) { linked = ''; history.replaceState(null, '', '/#vote'); } };
+  const report = q => btn('link', t('report'), async e => { e.target.disabled = true; try { await api('/report', { body: { id: q.id } }); skipped.add(q.id); e.target.textContent = t('reported'); } catch (x) { e.target.disabled = false; e.target.textContent = oops(x); } });
+
+  // pos: 내가 고른 자리(0 왼쪽, 1 오른쪽). 서버의 a, b를 화면에 보이는 순서로 바꿔 그립니다.
+  function result(q, d, pos, r) {
+    const flip = q.order[0] === 1, at = x => (flip ? [x.b, x.a] : [x.a, x.b]), [x, y] = at(r.result), n = x + y;
+    d.cards.forEach((c, k) => { c.disabled = true; if (k === pos) { c.classList.add('mine'); c.append(el('em', '', t('mine'))); } });
+    d.percent(x, y);
+    const side = el('div', 'panel'), say = el('p', 'say'), next = btn('go', t('next'), () => { leave(); voteView(); scrollTo(0, 0); });
+    say.setAttribute('role', 'status');
+    if (r.closed) say.textContent = t('closed'); else if (pos === null || !n) say.textContent = t('votes', { n: num(n) }); else say.textContent = n === 1 ? t('first') : t('same', { n: num(n), p: share(...(pos ? [y, x] : [x, y])) });
+    side.append(say); if (n > 1 && n < 10) side.append(el('p', 'note', t('few_', { n })));
+    const list = r.result.countries, home = list.find(c => c.c === me.country) || { c: me.country, a: 0, b: 0 }, rest = list.filter(c => c !== home && c.c !== me.country);
+    if (list.length) {
+      const top = rest.slice(0, 7), more = rest.slice(7).reduce((s, c) => ({ c: 'ZZ', a: s.a + c.a, b: s.b + c.b }), { c: 'ZZ', a: 0, b: 0 }), box = el('div', 'rows');
+      if (more.a + more.b) top.push(more);
+      [home, ...top].forEach((c, i) => { const row = el('div', 'row' + (i ? '' : ' home')); row.append(el('span', 'land', land(c.c)), split(...at(c)), el('span', 'n', t('votes', { n: num(c.a + c.b) }))); box.append(row); });
+      side.append(box);
+    }
+    if (r.gained) side.append(el('p', 'gain', t('gain')));
+    if (!q.art && !q.done && !r.closed) {
+      const f = el('div', 'why'); f.append(el('p', 'note', t('why')));
+      Object.entries(words().reasons).forEach(([k, name]) => f.append(btn('tiny', name, async () => { try { await api('/reason', { body: { id: q.id, why: k } }); f.replaceChildren(el('p', 'note', t('thanks'))); } catch (e) { f.replaceChildren(el('p', 'warn', oops(e))); } })));
+      side.append(f);
+    }
+    const tools = el('div', 'tools');
+    if (!q.paid) tools.append(btn('link', t('share'), async e => {
+      const url = location.origin + '/q/' + q.id + '?l=' + state.lang, b = e.target;
+      try { if (navigator.share && matchMedia('(pointer: coarse)').matches) await navigator.share({ title: titleOf(q), url }); else { await navigator.clipboard.writeText(url); b.textContent = t('copied'); } } catch (x) { if (x.name !== 'AbortError') prompt(t('share'), url); }
+    }));
+    if (!q.art) tools.append(report(q));
+    side.append(next, tools); $('vote').append(side); next.focus({ preventScroll: true });
+    ready = load(); ready.catch(() => {});
+  }
+
+  // ---------- 묻기 ----------
+  function askView() {
+    const v = $('ask'), form = el('div', 'form'), warn = el('p', 'warn'), list = el('div', 'posts'); warn.setAttribute('role', 'status');
+    const ok = WJ.agree(check), go = btn('go', '', async () => {
+      if (!me.tickets) { location.hash = 'vote'; return; }
+      go.disabled = true; warn.textContent = '';
+      try { await api('/ask', { body: { cat: draft.cat, photos: [draft.a, draft.b] } }); draft.a = draft.b = ''; setMe(await api('/me')); askView(); $('ask').querySelector('.posts').scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }); }
+      catch (e) { warn.textContent = oops(e); check(); }
+    });
+    function check() { const full = draft.a && draft.b; go.disabled = me.tickets > 0 && !(full && ok.ok()); go.textContent = !me.tickets ? t('noTicket', { n: me.toTicket }) : full ? t('go') : t('need'); }
+    form.append(el('h1', '', t('askT')), el('p', '', t('askP', { n: 30 })), WJ.slots(draft, check, warn), WJ.chips(['cat', t('about')], Object.entries(words().cats), draft.cat, k => { draft.cat = k; }), ok, warn, go, el('p', 'note', t('keep')));
+    v.replaceChildren(form, list); check();
+    const paint = async () => {
+      let r; try { r = await api('/mine'); } catch { return; }
+      setMe(r.me); check(); if (!r.list.length) return list.replaceChildren();
+      list.replaceChildren(el('h2', '', t('mineT')), ...r.list.map(p => {
+        const box = el('article', 'post'), d = duo(p), side = el('div', 'panel'), n = p.result.n; d.percent(p.result.a, p.result.b);
+        side.append(el('p', 'state' + (p.status === 'live' ? ' on' : ''), WJ.fill(words().status[p.status], { n, t: p.target })));
+        if (n) { const rows = el('div', 'rows'); p.result.countries.slice(0, 8).forEach(c => { const row = el('div', 'row'); row.append(el('span', 'land', land(c.c)), split(c.a, c.b), el('span', 'n', t('votes', { n: num(c.a + c.b) }))); rows.append(row); }); side.append(rows); }
+        const kill = btn('sub small', t('del'), async () => { if (!kill.dataset.sure) { kill.dataset.sure = 1; kill.textContent = t('sure'); return; } try { await api('/mine/' + p.id, { method: 'DELETE' }); paint(); } catch (e) { kill.textContent = oops(e); } });
+        side.append(kill); box.append(d, side); return box;
+      }));
+    };
+    paint(); clearInterval(timer);
+    timer = setInterval(() => { if (!document.hidden && list.childElementCount && !list.querySelector('[data-sure]')) paint(); }, 15000);
+  }
+
+  // ---------- 나 ----------
+  async function meView() {
+    const v = $('me'), a = el('div', 'close'), s = el('div', 'set'); v.replaceChildren(a, s);
+    s.append(el('h2', '', t('set')));
+    const field = (label, x) => { const l = el('label', 'field'); l.append(el('span', '', label), x); s.append(l); };
+    field(t('country'), WJ.select('country', me.country === 'ZZ' ? [['ZZ', t('others')], ...WJ.lands()] : WJ.lands(), me.country, async c => { try { setMe(await api('/me', { body: { country: c } })); WJ.setCountry(c); } catch (e) { warn.textContent = oops(e); } }));
+    field(t('lang'), WJ.select('lang', WJ.LANGS, state.lang, l => { WJ.setLang(l); WJ.label(); setMe(me); meView(); $('lang').focus(); }));
+    const warn = el('p', 'warn'), wipe = btn('sub small', t('wipe'), async () => { if (!wipe.dataset.sure) { wipe.dataset.sure = 1; wipe.textContent = t('wiped'); return; } try { await api('/me', { method: 'DELETE' }); draft.a = draft.b = ''; ready = null; setMe(await api('/me')); meView(); scrollTo(0, 0); } catch (e) { warn.textContent = oops(e); } });
+    const links = el('p', 'links'); [['/business', 'biz'], ['/terms', 'terms'], ['/privacy', 'privacy']].forEach(([h, k]) => { const x = el('a', '', t(k)); x.href = h; links.append(x); });
+    s.append(wipe, warn, links);
+    try {
+      const r = await api('/close');
+      if (!r.list.length) { a.replaceChildren(el('h1', '', t('meE')), el('p', '', t('meFew', { n: r.votes })), btn('go', t('toVote'), () => { location.hash = 'vote'; })); return; }
+      const bars = el('div', 'bars');
+      [...r.list.map((x, i) => [land(x.c), x.percent, i ? '' : 'first']), [t('world'), r.world, 'all']].forEach(([name, p, cls]) => { const row = el('div', 'bar ' + cls), track = el('span', 'track'), f = el('i'); f.style.width = p + '%'; track.append(f); row.append(el('span', '', name), track, el('b', '', p + '%')); bars.append(row); });
+      a.replaceChildren(el('h1', '', t('meT', { c: land(r.list[0].c) })), el('p', '', t('meP')), bars);
+    } catch (e) { a.replaceChildren(el('p', 'warn', oops(e))); }
+  }
+
+  // ---------- 틀 ----------
+  const VIEWS = { vote: voteView, ask: askView, me: meView };
+  function route() {
+    const name = VIEWS[location.hash.slice(1)] ? location.hash.slice(1) : 'vote'; clearInterval(timer); turn++; document.body.dataset.view = name;
+    Object.keys(VIEWS).forEach(k => { $(k).hidden = k !== name; });
+    document.querySelectorAll('nav a').forEach(a => { if (a.hash === '#' + name) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    VIEWS[name](); scrollTo(0, 0);
+  }
+  addEventListener('hashchange', route);
+  addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey || document.body.dataset.view !== 'vote' || !$('vote').choose) return;
+    const i = { ArrowLeft: 0, a: 0, 1: 0, ArrowRight: 1, b: 1, 2: 1 }[e.key]; if (i !== undefined) { e.preventDefault(); $('vote').choose(i); }
+  });
+  WJ.label();
+  // 처음 온 사람의 쿠키는 이 요청에서 한 번만 만들어집니다.
+  api('/me').then(m => { setMe(m); route(); }, e => failed($('vote'), e, () => location.reload()));
+}

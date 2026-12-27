@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!--head-->
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/font/400.css">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <a class="logo" href="/#vote"><img src="/icon.svg" width="34" height="34" alt=""><span data-t="name"></span></a>
+  <div class="meter"><span id="pips" aria-hidden="true"></span><span id="left"></span></div>
+  <a class="biz" href="/business" data-t="biz"></a>
+  <a class="tickets" id="tickets" href="#ask"></a>
+</header>
+<main>
+  <section class="view" id="vote"></section>
+  <section class="view" id="ask" hidden></section>
+  <section class="view" id="me" hidden></section>
+</main>
+<nav>
+  <a href="#vote" data-t="vote"></a>
+  <a href="#ask" data-t="ask"></a>
+  <a href="#me" data-t="me"></a>
+</nav>
+<script src="/words.js"></script>
+<script src="/art.js"></script>
+<script src="/common.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

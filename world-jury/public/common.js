@@ -1,0 +1,108 @@
+/* 모든 화면이 같이 쓰는 도구: 언어, 나라, 서버 요청, 사진 줄이기, 막대 */
+const WJ = (() => {
+  'use strict';
+  const W = self.WORDS;
+  const $ = id => document.getElementById(id);
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
+  const btn = (cls, text, fn) => { const b = el('button', cls, text); b.type = 'button'; b.onclick = fn; return b; };
+  const get = (k, d) => { try { return JSON.parse(localStorage.getItem('wj.' + k)) ?? d; } catch { return d; } };
+  const set = (k, v) => { try { localStorage.setItem('wj.' + k, JSON.stringify(v)); } catch {} };
+
+  const ask = new URLSearchParams(location.search).get('l'), nav = navigator.language.slice(0, 2);
+  const state = { lang: [get('lang'), ask, nav, 'en'].find(l => l && Object.hasOwn(W, l)) };
+  document.documentElement.lang = state.lang;
+  const words = () => W[state.lang];
+  const fill = (s, v = {}) => s.replace(/\{(\w+)\}/g, (_, k) => v[k]);
+  const t = (k, v) => fill(words()[k], v);
+  const num = n => n.toLocaleString(state.lang);
+  const day = d => new Date(d).toLocaleDateString(state.lang, { year: 'numeric', month: 'long', day: 'numeric' });
+  const money = cents => new Intl.NumberFormat(state.lang, { style: 'currency', currency: 'USD', currencyDisplay: 'narrowSymbol', minimumFractionDigits: 0 }).format(cents / 100);
+
+  // ---------- 나라 ----------
+  const COUNTRIES = 'AD AE AF AG AL AM AO AR AT AU AZ BA BB BD BE BF BG BH BI BJ BN BO BR BS BT BW BY BZ CA CD CF CG CH CI CL CM CN CO CR CU CV CY CZ DE DJ DK DM DO DZ EC EE EG ER ES ET FI FJ FM FR GA GB GD GE GH GM GN GQ GR GT GW GY HK HN HR HT HU ID IE IL IN IQ IR IS IT JM JO JP KE KG KH KI KM KN KP KR KW KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MG MH MK ML MM MN MO MR MT MU MV MW MX MY MZ NA NE NG NI NL NO NP NR NZ OM PA PE PG PH PK PL PR PS PT PW PY QA RO RS RU RW SA SB SC SD SE SG SI SK SL SM SN SO SR SS ST SV SY SZ TD TG TH TJ TL TM TN TO TR TT TV TW TZ UA UG US UY UZ VA VC VE VN VU WS XK YE ZA ZM ZW'.split(' ');
+  // 기기의 시간대로 나라를 짐작합니다. 위치 권한은 쓰지 않고, 설정에서 바꿀 수 있습니다.
+  const guess = () => {
+    try {
+      const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      const hit = COUNTRIES.find(c => { const l = new Intl.Locale('und-' + c); return (l.getTimeZones ? l.getTimeZones() : l.timeZones || []).includes(zone); });
+      if (hit) return hit;
+    } catch {}
+    const region = (navigator.language.split('-')[1] || '').toUpperCase();
+    return COUNTRIES.includes(region) ? region : 'ZZ';
+  };
+  let known; const country = () => known || (known = get('country') || guess());
+  const land = c => { if (c === 'ZZ') return t('others'); try { return new Intl.DisplayNames([state.lang], { type: 'region' }).of(c); } catch { return c; } };
+  const lands = () => COUNTRIES.map(c => [c, land(c)]).sort((a, b) => a[1].localeCompare(b[1], state.lang));
+
+  // ---------- 서버 ----------
+  async function api(path, { method, body, headers } = {}) {
+    let res;
+    try {
+      res = await fetch('/api' + path, { method: method || (body ? 'POST' : 'GET'), headers: { 'X-Country': country(), ...(body && { 'Content-Type': 'application/json' }), ...headers }, body: body && JSON.stringify(body) });
+    } catch { throw Object.assign(new Error('net'), { code: 'net' }); }
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok) throw Object.assign(new Error(j.error), { code: j.error || 'server' });
+    return j;
+  }
+  const oops = e => { if (!e.code) console.error(e); return words().errors[e.code] || words().errors.server; };
+
+  // 올리기 전에 사진을 줄입니다. 위치 정보 같은 숨은 정보도 이때 사라집니다.
+  function shrink(file) {
+    return new Promise((ok, no) => {
+      const u = URL.createObjectURL(file), im = new Image(), bad = () => { URL.revokeObjectURL(u); no(Object.assign(new Error('photo'), { code: 'photo' })); };
+      im.onload = () => {
+        if (im.naturalWidth < 100 || im.naturalHeight < 100) return bad();
+        const k = Math.min(1, 900 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+        c.width = Math.max(100, Math.round(im.naturalWidth * k)); c.height = Math.max(100, Math.round(im.naturalHeight * k));
+        const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(u); ok(c.toDataURL('image/jpeg', 0.85));
+      };
+      im.onerror = bad; im.src = u;
+    });
+  }
+
+  // ---------- 그림 두 장 ----------
+  function duo(q, onPick) {
+    const art = q.art && self.QUESTIONS.find(x => x.id === q.art), box = el('div', 'duo');
+    box.cards = q.sides.map((s, i) => {
+      const c = onPick ? btn('pick', undefined, () => onPick(i)) : el('div', 'pick'), a = el('span', 'art');
+      if (art) a.innerHTML = s ? art.b : art.a; else { const im = el('img'); im.src = s; im.alt = ''; a.append(im); }
+      c.append(a, el('b', 'tag', 'AB'[i]), el('strong', 'pc')); if (onPick) c.setAttribute('aria-label', 'AB'[i]);
+      box.append(c); return c;
+    });
+    box.percent = (x, y) => { const p = share(x, y); box.cards.forEach((c, i) => { c.querySelector('.pc').textContent = p === null ? '' : (i ? 100 - p : p) + '%'; }); };
+    return box;
+  }
+  const share = (x, y) => (x + y ? Math.round(x / (x + y) * 100) : null);
+  // 왼쪽은 A, 오른쪽은 B. 두 조각 사이의 빈틈이 경계입니다.
+  function split(x, y) {
+    const s = el('span', 'split'), p = share(x, y); s.title = 'A ' + x + ' · B ' + y;
+    if (p === null) return s;
+    [['a', x], ['b', y]].forEach(([c, n]) => { if (n) { const i = el('i', c); i.style.flexGrow = n; s.append(i); } });
+    return s;
+  }
+  // 사진 두 장 고르기. draft = {a, b}
+  function slots(draft, changed, warn) {
+    const box = el('div', 'slots');
+    ['a', 'b'].forEach((k, i) => {
+      const s = el('label', 'slot ' + k), input = el('input'), say = el('span', 'add'); input.type = 'file'; input.accept = 'image/*'; input.id = 'photo-' + k;
+      const paint = () => { s.querySelectorAll('img').forEach(x => x.remove()); s.classList.toggle('has', !!draft[k]); if (draft[k]) { const im = el('img'); im.src = draft[k]; im.alt = ''; s.prepend(im); } say.textContent = draft[k] ? t('change') : t('add'); };
+      s.append(el('b', 'tag', 'AB'[i]), say, input);
+      input.onchange = async () => { const f = input.files[0]; if (!f) return; warn.textContent = ''; try { draft[k] = await shrink(f); } catch { warn.textContent = t('bad'); } input.value = ''; paint(); changed(); };
+      paint(); box.append(s);
+    });
+    return box;
+  }
+  function chips(name, options, value, fn) {
+    const f = el('fieldset'); f.append(el('legend', '', name[1]));
+    options.forEach(([k, text]) => { const l = el('label', 'chip'), r = el('input'); r.type = 'radio'; r.name = name[0]; r.id = name[0] + '-' + k; r.checked = k === value; r.onchange = () => fn(k); l.append(r, el('span', '', text)); f.append(l); });
+    return f;
+  }
+  function agree(changed) { const l = el('label', 'agree'), c = el('input'); c.type = 'checkbox'; c.id = 'agree'; c.onchange = changed; l.append(c, el('span', '', t('agree'))); l.ok = () => c.checked; return l; }
+  function select(id, options, value, fn) { const x = el('select'); x.id = id; options.forEach(([k, n]) => { const o = el('option', '', n); o.value = k; x.append(o); }); x.value = value; x.onchange = () => fn(x.value); return x; }
+  const LANGS = [['ko', '한국어'], ['en', 'English'], ['es', 'Español'], ['ja', '日本語']];
+  const setLang = l => { state.lang = l; set('lang', l); document.documentElement.lang = l; };
+  const label = () => document.querySelectorAll('[data-t]').forEach(n => { n.textContent = t(n.dataset.t); });
+
+  return { $, el, btn, get, set, state, words, t, fill, num, day, money, country, setCountry: c => { known = c; set('country', c); }, land, lands, api, oops, duo, share, split, slots, chips, agree, select, LANGS, setLang, label, calm: matchMedia('(prefers-reduced-motion: reduce)').matches };
+})();

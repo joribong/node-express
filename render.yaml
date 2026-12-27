@@ -1,9 +1,11 @@
-# Render(https://render.com) 배포 설정입니다.
-# Render에서 New > Blueprint 를 누르고 이 저장소를 고르면 이 파일을 읽어 서버를 만듭니다.
+# Render(https://render.com) 배포 설정: 세계 배심원
+# Render에서 New > Blueprint 를 누르고 이 저장소와 브랜치를 고르면 이 파일을 읽어 서버를 만듭니다.
+# sync: false 인 값은 Render가 화면에서 직접 물어봅니다. 비밀 값을 이 파일에 적지 마세요.
 services:
   - type: web
-    name: hapgyeok-circuit
+    name: world-jury
     runtime: node
+    rootDir: world-jury
     plan: free
     region: singapore
     buildCommand: npm ci
@@ -12,3 +14,27 @@ services:
     envVars:
       - key: NODE_ENV
         value: production
+      - key: SECRET
+        generateValue: true
+      - key: ADMIN_KEY
+        generateValue: true
+      - key: CLIENT_IP_HEADER
+        value: cf-connecting-ip
+      - key: DATABASE_URL
+        sync: false
+      - key: CONTACT_EMAIL
+        sync: false
+      - key: OPERATOR_NAME
+        sync: false
+      - key: BUSINESS_INFO
+        sync: false
+      - key: POLAR_ENV
+        value: sandbox # 연습이 끝나면 production으로
+      - key: POLAR_TOKEN
+        sync: false
+      - key: POLAR_WEBHOOK_SECRET
+        sync: false
+      - key: POLAR_PRODUCT_QUICK
+        sync: false
+      - key: POLAR_PRODUCT_DEEP
+        sync: false

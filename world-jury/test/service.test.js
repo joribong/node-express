@@ -1,0 +1,191 @@
+// 실제 서버를 띄우고 요청을 보내 확인합니다. Polar는 같은 형식으로 답하는 가짜 서버로 대신합니다.
+// TEST_DATABASE_URL을 주면 진짜 PostgreSQL로, 없으면 PGlite로 돌립니다.
+const http = require('node:http');
+const crypto = require('node:crypto');
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const sharp = require('sharp');
+
+const SECRET = 'polar_whs_' + crypto.randomBytes(12).toString('hex');
+Object.assign(process.env, {
+  NODE_ENV: 'test', DATABASE_URL: process.env.TEST_DATABASE_URL || '', SECRET: 'x'.repeat(40), ADMIN_KEY: 'admin-key-for-tests', MIN_LOOK_MS: '0', CLIENT_IP_HEADER: 'x-test-ip',
+  FREE_TARGET: '4', PER_NETWORK: '5', POLAR_TOKEN: 'tok', POLAR_WEBHOOK_SECRET: SECRET, POLAR_PRODUCT_QUICK: 'prod_quick', POLAR_PRODUCT_DEEP: 'prod_deep'
+});
+let base, server, fake, db, store, jpg = [], calls = [], refundFails = false, seq = 0;
+
+class Person {
+  constructor(country = 'KR', ip = '10.0.' + (++seq >> 8) + '.' + (seq & 255)) { Object.assign(this, { country, ip, cookie: '' }); }
+  async go(path, body, method, headers = {}) {
+    const res = await fetch(base + path, { method: method || (body ? 'POST' : 'GET'), headers: { 'x-country': this.country, 'x-test-ip': this.ip, cookie: this.cookie, ...(body && { 'content-type': 'application/json' }), ...headers }, body: body && JSON.stringify(body) });
+    const set = res.headers.get('set-cookie'); if (set) this.cookie = set.split(';')[0];
+    const type = res.headers.get('content-type') || '';
+    return { status: res.status, headers: res.headers, body: type.includes('json') ? await res.json() : Buffer.from(await res.arrayBuffer()) };
+  }
+  // 질문 id가 나올 때까지 건너뛰고 그 질문에 투표합니다. pick은 원래의 A(0) 또는 B(1)
+  async voteOn(id, pick) {
+    const skip = [];
+    for (let i = 0; i < 40; i++) {
+      const { body } = await this.go('/api/next?skip=' + skip.join(','));
+      if (!body.question) return null;
+      if (body.question.id !== id) { skip.push(body.question.id); continue; }
+      return this.go('/api/vote', { token: body.question.token, side: body.question.order.indexOf(pick) });
+    }
+  }
+}
+const admin = (path, body) => new Person().go(path, body, undefined, { 'x-admin-key': 'admin-key-for-tests' });
+const event = (type, data, { id = 'evt_' + crypto.randomUUID(), at = Math.floor(Date.now() / 1000), secret = SECRET } = {}) => {
+  const body = JSON.stringify({ type, timestamp: new Date().toISOString(), data });
+  const sig = crypto.createHmac('sha256', secret).update(id + '.' + at + '.' + body).digest('base64');
+  return fetch(base + '/webhooks/polar', { method: 'POST', headers: { 'content-type': 'application/json', 'webhook-id': id, 'webhook-timestamp': String(at), 'webhook-signature': 'v1,' + sig }, body });
+};
+// 주문을 받을 수 있을 만큼 '활발한 투표자'가 있는 상태를 만듭니다.
+async function crowd(n, country = 'US') {
+  await db.q(`insert into people (id, country, votes) select gen_random_uuid(), $2::text, 6 from generate_series(1, $1::int)`, [n, country]);
+  await db.q(`insert into votes (question_id, person_id, pick, country, source, counted) select q.id, p.id, 0, p.country, 'feed', false from people p cross join (select id from questions where kind = 'seed' order by id limit 6) q where p.votes = 6 on conflict do nothing`);
+}
+const buy = async (who, plan = 'quick', extra = {}) => {
+  const o = await who.go('/api/order', { plan, cat: 'shop', photos: jpg, ...extra }); assert.equal(o.status, 200, JSON.stringify(o.body));
+  const [row] = await db.q('select * from orders where key = $1', [o.body.key]); return { ...row, url: o.body.url };
+};
+const paid = (o, over = {}) => ({ id: 'ord_' + o.id, status: 'paid', product_id: 'prod_' + o.plan, net_amount: o.price, total_amount: o.price + 90, refunded_amount: 0, metadata: { order: o.id }, ...over });
+
+test.before(async () => {
+  fake = http.createServer(async (req, res) => {
+    let s = ''; for await (const c of req) s += c; const body = JSON.parse(s); calls.push({ path: req.url, body, auth: req.headers.authorization, version: req.headers['polar-version'] });
+    const down = refundFails && req.url === '/v1/refunds/'; res.writeHead(down ? 500 : 201, { 'content-type': 'application/json' }); res.end(JSON.stringify(down ? {} : { id: 'x', url: 'https://polar.example/checkout/1' }));
+  });
+  await new Promise(ok => fake.listen(0, ok)); process.env.POLAR_API_URL = 'http://127.0.0.1:' + fake.address().port;
+  db = require('../server/db'); store = require('../server/store');
+  if (process.env.TEST_DATABASE_URL) { assert.match(process.env.TEST_DATABASE_URL, /test/); await db.q('drop schema public cascade'); await db.q('create schema public'); }
+  server = await require('../server').start(0); base = 'http://127.0.0.1:' + server.address().port;
+  jpg = await Promise.all(['#d33', '#33d'].map(async c => 'data:image/jpeg;base64,' + (await sharp({ create: { width: 300, height: 200, channels: 3, background: c } }).withExif({ IFD0: { Copyright: 'SECRET-PLACE' } }).jpeg().toBuffer()).toString('base64')));
+});
+test.after(async () => { server.closeAllConnections(); server.close(); fake.close(); await db.close(); });
+
+test('투표: 한 사람은 질문마다 한 번, 좌우가 바뀌어도 원래의 A와 B로 집계', async () => {
+  const flips = new Set();
+  for (let i = 0; i < 24; i++) { const p = new Person('KR'), r = await p.voteOn('pizza', i < 18 ? 0 : 1); assert.equal(r.status, 200); assert.equal(r.body.pick, i < 18 ? 0 : 1); }
+  assert.deepEqual((({ a, b, n }) => ({ a, b, n }))(await store.tally('pizza')), { a: 18, b: 6, n: 24 });
+  const p = new Person('KR'); await p.go('/api/me');
+  for (let i = 0; i < 30; i++) flips.add((await p.go('/api/q/logo')).body.question.order[0]);
+  assert.equal(flips.size, 2);
+  const q = (await p.go('/api/q/logo')).body.question, q2 = (await p.go('/api/q/logo')).body.question;
+  const both = await Promise.all([q, q2].map(x => p.go('/api/vote', { token: x.token, side: 0 })));
+  assert.deepEqual(both.map(x => x.status).sort(), [200, 409]);
+});
+test('투표: 남의 표, 고친 표, 오래된 표는 받지 않음', async () => {
+  const a = new Person(), b = new Person(); await b.go('/api/me');
+  const { question: q } = (await a.go('/api/next')).body;
+  assert.equal((await b.go('/api/vote', { token: q.token, side: 0 })).body.error, 'token');
+  assert.equal((await a.go('/api/vote', { token: q.token.replace(/^./, 'x'), side: 0 })).status, 400);
+  assert.equal((await a.go('/api/vote', { token: q.token, side: 2 })).status, 400);
+  assert.equal((await a.go('/api/vote', { side: 0 })).status, 400);
+  assert.equal((await a.go('/api/vote', { token: q.token, side: 0 }, 'POST', { 'sec-fetch-site': 'cross-site' })).status, 403);
+  a.cookie = a.cookie.slice(0, -2) + 'xx'; const before = a.cookie; await a.go('/api/me'); assert.notEqual(a.cookie, before, '서명이 틀린 쿠키는 새 사람으로 처리');
+});
+test('같은 인터넷 주소에서는 질문마다 5표까지만 집계', async () => {
+  for (let i = 0; i < 8; i++) assert.equal((await new Person('BR', '99.9.9.9').voteOn('sofa', 0)).status, 200);
+  const r = await store.tally('sofa'); assert.equal(r.n, 5);
+});
+test('10번 투표하면 질문권, 사진은 승인 전에 남이 볼 수 없고 숨은 정보가 지워짐, 목표에 닿으면 끝', async () => {
+  const owner = new Person('JP'); let last;
+  for (let i = 0; i < 10; i++) { const { question } = (await owner.go('/api/next')).body; last = await owner.go('/api/vote', { token: question.token, side: 0 }); }
+  assert.equal(last.body.gained, true); assert.equal(last.body.me.tickets, 2);
+  assert.equal((await owner.go('/api/ask', { cat: 'look', photos: ['data:image/jpeg;base64,' + Buffer.from('<svg/>').toString('base64'), jpg[1]] })).body.error, 'photo');
+  const ids = []; for (let i = 0; i < 2; i++) { const r = await owner.go('/api/ask', { cat: 'look', photos: jpg }); assert.equal(r.status, 200); ids.push(r.body.id); }
+  assert.equal((await owner.go('/api/ask', { cat: 'look', photos: jpg })).body.error, 'ticket');
+  const [id] = ids, other = new Person();
+  assert.equal((await other.go(`/p/${id}/0.jpg`)).status, 404); assert.equal((await owner.go(`/p/${id}/0.jpg`)).status, 200);
+  assert.equal(await other.voteOn(id, 0), null); assert.equal((await other.go('/api/q/' + id)).status, 404);
+  assert.equal((await new Person().go('/api/admin/review', { id, ok: true })).status, 401);
+  assert.equal((await admin('/api/admin/review', { id, ok: true })).status, 200);
+  const photo = await other.go(`/p/${id}/0.jpg`); assert.equal(photo.status, 200); assert.ok(!photo.body.includes('SECRET-PLACE'));
+  assert.equal(await owner.voteOn(id, 0), null, '내 질문에는 투표할 수 없음');
+  for (let i = 0; i < 4; i++) assert.equal((await new Person('KR').voteOn(id, i ? 1 : 0)).status, 200);
+  const mine = (await owner.go('/api/mine')).body.list.find(x => x.id === id); assert.equal(mine.status, 'done'); assert.deepEqual([mine.result.a, mine.result.b], [1, 3]);
+  // 거절하면 사진이 사라짐
+  await admin('/api/admin/review', { id: ids[1], ok: false }); assert.equal((await owner.go(`/p/${ids[1]}/0.jpg`)).status, 404);
+});
+test('신고가 3건 쌓이면 숨기고, 기본 질문은 신고로 사라지지 않음', async () => {
+  const owner = new Person(), r = await owner.go('/api/ask', { cat: 'food', photos: jpg }), id = r.body.id; await admin('/api/admin/review', { id, ok: true });
+  const one = new Person(); await one.go('/api/me'); await one.go('/api/report', { id }); await one.go('/api/report', { id });
+  assert.equal(await one.voteOn(id, 0), null, '신고한 사람에게는 다시 보이지 않음');
+  for (let i = 0; i < 2; i++) { assert.equal((await new Person().go('/p/' + id + '/0.jpg')).status, 200); await new Person().go('/api/report', { id }); }
+  assert.equal((await new Person().go('/p/' + id + '/0.jpg')).status, 404);
+  for (let i = 0; i < 4; i++) await new Person().go('/api/report', { id: 'paper' }); assert.equal((await new Person().go('/api/q/paper')).status, 200);
+});
+
+test('투표자가 모자라면 팔지 않음', async () => {
+  const p = new Person(); let r = await p.go('/api/plans'); assert.equal(r.status, 200); assert.deepEqual(r.body.plans.map(x => x.open), [false, false]);
+  assert.equal((await p.go('/api/order', { plan: 'quick', cat: 'shop', photos: jpg })).body.error, 'full');
+  await crowd(120); r = await p.go('/api/plans'); assert.deepEqual(r.body.plans.map(x => x.open), [true, false]);
+  await crowd(400); r = await p.go('/api/plans'); assert.deepEqual(r.body.plans.map(x => x.open), [true, true]);
+  assert.equal((await p.go('/api/plans?countries=KR')).body.plans[1].open, false, '그 나라 투표자가 모자라면 닫힘');
+  const c = require('../server/config').polar; c.sandbox = true; assert.equal((await p.go('/api/plans?countries=KR')).body.plans[1].open, true, '시험 결제에서는 연습할 수 있게 열림'); c.sandbox = false;
+  assert.equal((await p.go('/api/order', { plan: 'constructor', cat: 'shop', photos: jpg })).status, 400);
+});
+test('주문: 결제 전에는 공개되지 않고, 서명이 맞는 알림만 받으며, 다 채우면 보고서 완성', async () => {
+  const buyer = new Person(), o = await buy(buyer), call = calls.at(-1);
+  assert.equal(o.url, 'https://polar.example/checkout/1'); assert.equal(call.path, '/v1/checkouts/'); assert.deepEqual(call.body.products, ['prod_quick']); assert.equal(call.body.metadata.order, o.id); assert.ok(call.body.success_url.endsWith('/r/' + o.key)); assert.equal(call.auth, 'Bearer tok'); assert.equal(call.version, '2026-10');
+  const state = async () => (await buyer.go('/api/r/' + o.key)).body;
+  await admin('/api/admin/review', { id: o.question_id, ok: true }); assert.equal((await state()).question, 'unpaid', '결제하지 않은 질문은 승인할 수 없음');
+  assert.equal((await event('order.paid', paid(o), { secret: 'wrong' })).status, 403);
+  assert.equal((await event('order.paid', paid(o), { at: Math.floor(Date.now() / 1000) - 900 })).status, 403);
+  assert.equal((await state()).status, 'pending');
+  const id = 'evt_same'; for (let i = 0; i < 3; i++) assert.equal((await event('order.paid', paid(o), { id })).status, 202);
+  assert.equal((await state()).status, 'paid'); assert.equal((await state()).question, 'review');
+  assert.equal((await new Person().go(`/p/${o.question_id}/0.jpg`)).status, 404); assert.equal((await new Person().go(`/p/${o.question_id}/0.jpg?key=${o.key}`)).status, 200);
+  await admin('/api/admin/review', { id: o.question_id, ok: true }); assert.ok(new Date((await state()).deliverBy) - Date.now() > 6.9 * 864e5);
+  assert.equal((await new Person().go('/api/q/' + o.question_id)).status, 404, '유료 질문은 링크로 투표할 수 없음');
+  for (let i = 0; i < 50; i++) {
+    const p = new Person(i % 2 ? 'KR' : 'US'), r = await p.voteOn(o.question_id, i < 10 ? 0 : 1); assert.equal(r.status, 200); assert.deepEqual(r.body.result.countries, [], '투표자에게 나라별 결과를 숨김');
+    if (i % 5 === 0) await p.go('/api/reason', { id: o.question_id, why: 'bold' });
+  }
+  const d = await state(); assert.equal(d.status, 'delivered'); assert.deepEqual([d.result.a, d.result.b], [10, 40]); assert.equal(d.verdict.sure, true); assert.equal(d.result.countries.length, 2); assert.equal(d.reasons.reduce((s, x) => s + x.n, 0), 10);
+  assert.equal(await new Person().voteOn(o.question_id, 0), null, '다 채운 질문은 더 나오지 않음');
+  const before = calls.length; await store.sweep(); assert.equal(calls.length, before, '완료한 주문은 환불하지 않음');
+});
+test('환불: 기한을 넘기거나 거절되면 전액 한 번만', async () => {
+  const start = calls.length, late = await buy(new Person()); await event('order.paid', paid(late)); await admin('/api/admin/review', { id: late.question_id, ok: true });
+  await new Person('KR').voteOn(late.question_id, 1); await db.q(`update orders set deliver_by = now() - interval '1 minute' where id = $1`, [late.id]);
+  refundFails = true; await store.sweep(); assert.equal((await new Person().go('/api/r/' + late.key)).body.status, 'refund_due'); refundFails = false;
+  await store.sweep(); await store.sweep();
+  const r = calls.slice(start).filter(c => c.path === '/v1/refunds/'); assert.equal(r.length, 2, '실패 한 번, 성공 한 번'); assert.deepEqual([r[1].body.order_id, r[1].body.amount, r[1].body.reason], ['ord_' + late.id, 900, 'service_disruption']);
+  const d = (await new Person().go('/api/r/' + late.key)).body; assert.equal(d.status, 'refunded'); assert.equal(d.result.n, 1, '모인 결과는 남음');
+  const no = await buy(new Person()); await event('order.paid', paid(no)); await admin('/api/admin/review', { id: no.question_id, ok: false }); await store.sweep();
+  assert.equal(calls.at(-1).body.order_id, 'ord_' + no.id); assert.equal((await new Person().go('/api/r/' + no.key)).body.status, 'refunded');
+  // 운영자가 사진 확인을 잊은 경우, 신고로 숨긴 채 기한이 지난 경우: 돈은 돌려주고 사진은 공개하지 않음
+  const slow = await buy(new Person()); await event('order.paid', paid(slow)); await db.q(`update orders set paid_at = now() - interval '4 days' where id = $1`, [slow.id]);
+  const hid = await buy(new Person()); await event('order.paid', paid(hid)); await admin('/api/admin/review', { id: hid.question_id, ok: true });
+  for (let i = 0; i < 3; i++) await new Person().go('/api/report', { id: hid.question_id }); await db.q(`update orders set deliver_by = now() - interval '1 minute' where id = $1`, [hid.id]); await store.sweep();
+  for (const o of [slow, hid]) { assert.equal((await new Person().go('/api/r/' + o.key)).body.status, 'refunded'); assert.equal((await new Person().go('/p/' + o.question_id + '/0.jpg')).status, 404); }
+  // 금액이나 상품이 다르면 투표를 시작하지 않고 돌려줌
+  const odd = await buy(new Person()); await event('order.paid', paid(odd, { net_amount: 100 })); await store.sweep(); assert.equal(calls.at(-1).body.amount, 100); assert.equal((await new Person().go('/api/r/' + odd.key)).body.question, 'rejected');
+  // Polar 화면에서 직접 환불한 경우
+  const hand = await buy(new Person()); await event('order.paid', paid(hand)); await admin('/api/admin/review', { id: hand.question_id, ok: true }); await event('order.refunded', paid(hand, { status: 'refunded', refunded_amount: 900 }));
+  assert.equal(await new Person().voteOn(hand.question_id, 0), null);
+});
+test('결제 서버가 죽으면 주문이 남지 않고, 나라를 고른 주문은 그 나라 사람에게만', async () => {
+  const [{ n }] = await db.q('select count(*)::int as n from orders'), url = require('../server/config').polar; const keep = url.api; url.api = 'http://127.0.0.1:1';
+  assert.equal((await new Person().go('/api/order', { plan: 'quick', cat: 'shop', photos: jpg })).body.error, 'pay'); url.api = keep; assert.equal((await db.q('select count(*)::int as n from orders'))[0].n, n);
+  const o = await buy(new Person(), 'deep', { countries: ['US'] }); await event('order.paid', paid(o)); await admin('/api/admin/review', { id: o.question_id, ok: true });
+  assert.equal(await new Person('KR').voteOn(o.question_id, 0), null); assert.equal((await new Person('US').voteOn(o.question_id, 0)).status, 200);
+});
+test('내 기록 지우기: 사진과 질문은 삭제, 표는 익명으로 남음', async () => {
+  const p = new Person('DE'); await p.voteOn('egg', 1); const { id } = (await p.go('/api/ask', { cat: 'any', photos: jpg })).body, before = await store.tally('egg');
+  await p.go('/api/me', undefined, 'DELETE'); assert.equal((await db.q('select 1 from questions where id = $1', [id])).length, 0); assert.deepEqual(await store.tally('egg'), before);
+  await store.sweep(); assert.equal((await admin('/api/admin')).status, 200);
+});
+test('나와 통하는 나라: 10표 이상 비교한 나라만', async () => {
+  const p = new Person('FR'); await p.voteOn('pizza', 0); const r = (await p.go('/api/close')).body;
+  assert.equal(r.list[0].c, 'KR'); assert.equal(r.list[0].percent, 75);
+});
+test('우연인지 판단하는 계산', () => {
+  const { verdict } = require('../server/stats'), near = (x, y) => assert.ok(Math.abs(x - y) < 0.001, x + ' ' + y);
+  const v = verdict(71, 129); near(v.low, 0.2920); near(v.high, 0.4233); assert.equal(v.sure, true);
+  assert.equal(verdict(27, 23).sure, false); assert.ok(verdict(27, 23).more > 500); assert.equal(verdict(25, 25).more, null); assert.equal(verdict(0, 0).sure, false);
+});
+test('네 언어의 문구가 빠짐없이 같음', () => {
+  const { WORDS } = require('../public/words'), flat = (o, p = '') => Object.entries(o).flatMap(([k, v]) => (typeof v === 'object' ? flat(v, p + k + '.') : [p + k + ':' + (v.match(/\{\w+\}/g) || []).sort()]));
+  for (const l in WORDS) assert.deepEqual(flat(WORDS[l]), flat(WORDS.ko), l);
+});
