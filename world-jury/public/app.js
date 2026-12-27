@@ -32,8 +32,8 @@
       const e = el('div', 'end'), r = el('div', 'btns'); r.append(btn('go', t('ask'), () => { location.hash = 'ask'; }), btn('sub', t('again'), () => { skipped.clear(); voteView(); })); if (topic()) r.append(topics());
       e.append(el('h1', '', t('endT')), el('p', '', t('endP')), r); v.replaceChildren(e); return;
     }
-    const warn = el('p', 'warn over'), tools = el('div', 'over tools'), d = stage(q, { title: titleOf(q), paid: q.paid, onPick: q.done ? null : choose });
-    warn.setAttribute('role', 'status'); d.append(warn, tools); v.replaceChildren(d);
+    const story = q.art && self.seriesOf(q.art), warn = el('p', 'warn over'), tools = el('div', 'over tools'), d = stage(q, { title: titleOf(q), paid: q.paid, onPick: q.done ? null : choose });
+    warn.setAttribute('role', 'status'); d.append(warn, tools); if (story) d.append(el('p', 'over story', story.t[state.lang] + ' ' + (story.ids.indexOf(q.art) + 1) + '/' + story.ids.length)); v.replaceChildren(d);
     if (q.done) { v.classList.add('shown'); tools.remove(); return result(q, d, q.mine, { result: q.result }); }
     v.classList.add('open'); v.choose = choose;
     tools.append(topics()); tools.append(btn('link', t('skip'), () => { skipped.add(q.id); leave(); voteView(); })); if (!q.art) tools.append(report(q));
@@ -88,7 +88,10 @@
     const by = q.art && self.PHOTOS[q.art];
     if (by) { const c = el('p', 'note'); c.dir = 'ltr'; c.append('Photos (cropped): '); by.filter((x, i) => !i || x[1] !== by[0][1]).forEach(([name, page, license], i) => { if (i) c.append(', '); [[name, page], [license.includes('unsplash') ? 'Unsplash' : 'CC BY 2.0', license]].forEach(([text, href], k) => { const l = el('a', '', text); l.href = href; l.target = '_blank'; l.rel = 'noopener'; if (k) c.append(' / '); c.append(l); }); }); left.append(c); }
     right.append(tools); side.append(left, right, next); $('vote').append(side); next.focus({ preventScroll: true });
-    ready = load(); ready.catch(() => {});
+    const mine = ready = load(); mine.then(n => {
+      // 같은 이야기가 이어지면 단추에 다음 질문의 첫 문장을 보여 줍니다.
+      if (mine === ready && n && n.art && q.art && self.seriesOf(q.art) && self.seriesOf(q.art) === self.seriesOf(n.art)) next.replaceChildren(el('small', '', t('next')), titleOf(n).split(/(?<=[.!?।。！？؟]["”」』»]?)\s*(?=\S)/)[0]);
+    }).catch(() => {});
   }
 
   // ---------- 묻기 ----------

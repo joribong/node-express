@@ -8,8 +8,7 @@ const S = require('./store');
 const polar = require('./polar');
 const images = require('./images');
 const { WORDS, pickLang, dirOf } = require('../public/words');
-const { QUESTIONS } = require('../public/more');
-const { pic } = require('./pics');
+const { QUESTIONS } = require('../public/series');
 
 const PUBLIC = path.join(__dirname, '..', 'public');
 const app = express();
@@ -103,11 +102,6 @@ app.get('/p/:id/:side(0|1).jpg', wrap(async (req, res) => {
   if (!p) return res.sendStatus(404);
   res.set('Cache-Control', p.public ? 'public, max-age=3600' : 'private, no-store').type('jpeg').send(p.jpeg);
 }));
-app.get('/art/:id/:side(0|1).svg', (req, res) => {
-  const svg = pic(req.params.id, +req.params.side);
-  if (!svg) return res.sendStatus(404);
-  res.set('Cache-Control', 'public, max-age=86400').type('svg').send(svg);
-});
 app.use('/art', (req, res, next) => { const m = /^\/([\w-]+)\/([01])\.jpg$/.exec(req.path), file = m && images.photo(m[1], m[2]); if (!file) return res.sendStatus(404); res.sendFile(file, { maxAge: '1d' }); });
 const cards = new Map(); // 공유용 그림은 만드는 데 시간이 걸려 최근 100개를 기억합니다.
 app.get('/og/:id.jpg', limit('og', 60), wrap(async (req, res) => {

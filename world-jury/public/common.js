@@ -75,7 +75,7 @@ const WJ = (() => {
       return c;
     });
     box.append(box.cards[0]);
-    if (title) { const band = el('div', 'band'); band.append(el('h1', '', title)); if (paid) band.append(el('span', 'paid', t('paid'))); box.append(band); }
+    if (title) { const band = el('div', 'band'); band.append(el('h1', title.length > 48 ? 'long' : '', title)); if (paid) band.append(el('span', 'paid', t('paid'))); box.append(band); }
     box.append(box.cards[1]);
     box.score = (x, y, move) => {
       const p = share(x, y); if (p === null) return;
@@ -120,7 +120,7 @@ const WJ = (() => {
       };
       s.append(el('b', 'letter', 'AB'[i]), say, input); cells[k] = { s, paint };
       input.onchange = () => { const f = input.files[0]; if (f) put(k, f); input.value = ''; };
-      paint(); if (i && title) { const band = el('div', 'band'); band.append(el('h1', '', title)); box.append(band); } box.append(s);
+      paint(); if (i && title) { const band = el('div', 'band'); band.append(el('h1', title.length > 48 ? 'long' : '', title)); box.append(band); } box.append(s);
     });
     const other = k => (k === 'a' ? 'b' : 'a'), free = k => !draft[k] && !busy[k];
     board = {
