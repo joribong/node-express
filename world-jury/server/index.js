@@ -9,7 +9,7 @@ const polar = require('./polar');
 const images = require('./images');
 const { WORDS, pickLang, dirOf } = require('../public/words');
 const { QUESTIONS } = require('../public/series');
-const { TRIAL } = require('../public/trial-words');
+const { TRIAL } = require('../public/trial-more');
 
 const PUBLIC = path.join(__dirname, '..', 'public');
 const app = express();

@@ -97,7 +97,7 @@
     const big = s => `400 ${s}px ${font}`, plain = s => `700 ${s}px system-ui, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif`;
     const box = (x, y, bw, h, c) => { g.fillStyle = c; g.fillRect(x, y, bw, h); }, put = (s, x, y, f, c, al = 'center') => { g.font = f; g.fillStyle = c; g.textAlign = al; g.fillText(s, x, y); };
     const fit = (s, max, n, f) => { do g.font = f(n); while (g.measureText(s).width > max && --n > 20); return f(n); };
-    cv.width = W; cv.height = H; const im = img(T.TYPES[k]), line = fill(w.crime, { x: crime }), site = `${self.WORDS[lang].name}   ${location.host}   ${w.short}`;
+    cv.width = W; cv.height = H; g.direction = document.documentElement.dir; const im = img(T.TYPES[k]), line = fill(w.crime, { x: crime }), site = `${self.WORDS[lang].name}   ${location.host}   ${w.short}`;
     await Promise.all([im.decode(), document.fonts.load(big(60), name + w.name + w.guilty + w.dare).catch(() => {})]);
     box(0, 0, W, H, '#fff'); box(0, 0, W, 120, INK); put(w.name, W / 2, 82, fit(w.name, W - 100, 60, big), '#fff');
     const cut = im.naturalHeight * 560 / W; g.drawImage(im, 0, (im.naturalHeight - cut) / 2, im.naturalWidth, cut, 0, 120, W, 560);
