@@ -17,4 +17,4 @@ function draw([bg, spec]) {
 }
 const MADE = new Map(QUESTIONS.filter(q => q.pics).map(q => [q.id, q.pics.map(draw)]));
 
-module.exports = { pic: (id, side) => (MADE.get(id) || [])[side] };
+module.exports = { mark, pic: (id, side) => (MADE.get(id) || [])[side] };

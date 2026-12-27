@@ -69,7 +69,8 @@ const WJ = (() => {
     const art = q.art && self.QUESTIONS.find(x => x.id === q.art), box = el('div', 'stage' + (title ? '' : ' flat'));
     box.cards = q.sides.map((s, i) => {
       const c = onPick ? btn('pick ' + 'ab'[i], undefined, () => onPick(i)) : el('div', 'pick ' + 'ab'[i]), a = el('span', 'art'), score = el('strong', 'score');
-      if (art && !art.pics) a.innerHTML = s ? art.b : art.a; else { const im = el('img'); im.src = art ? '/art/' + q.art + '/' + s + '.svg' : s; im.alt = ''; a.append(im); }
+      const src = art ? self.artUrl(art, s) : s;
+      if (!src) a.innerHTML = s ? art.b : art.a; else { const im = el('img'); im.src = src; im.alt = ''; a.append(im); }
       score.append(el('b', '', 'AB'[i]), el('span', 'pc')); c.append(a, score); if (onPick) c.setAttribute('aria-label', 'AB'[i]);
       return c;
     });

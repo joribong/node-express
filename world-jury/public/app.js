@@ -85,6 +85,8 @@
       try { if (navigator.share && matchMedia('(pointer: coarse)').matches) await navigator.share({ title: titleOf(q), url }); else { await navigator.clipboard.writeText(url); b.textContent = t('copied'); } } catch (x) { if (x.name !== 'AbortError') prompt(t('share'), url); }
     }));
     if (!q.art) tools.append(report(q));
+    const by = q.art && self.PHOTOS[q.art];
+    if (by) { const c = el('p', 'note'); c.dir = 'ltr'; c.append('Photos (cropped): '); by.filter((x, i) => !i || x[1] !== by[0][1]).forEach(([name, page, license], i) => { if (i) c.append(', '); [[name, page], ['CC BY 2.0', license]].forEach(([text, href], k) => { const l = el('a', '', text); l.href = href; l.target = '_blank'; l.rel = 'noopener'; if (k) c.append(' / '); c.append(l); }); }); left.append(c); }
     right.append(tools); side.append(left, right, next); $('vote').append(side); next.focus({ preventScroll: true });
     ready = load(); ready.catch(() => {});
   }

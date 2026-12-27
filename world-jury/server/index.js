@@ -108,6 +108,7 @@ app.get('/art/:id/:side(0|1).svg', (req, res) => {
   if (!svg) return res.sendStatus(404);
   res.set('Cache-Control', 'public, max-age=86400').type('svg').send(svg);
 });
+app.use('/art', (req, res, next) => { const m = /^\/([\w-]+)\/([01])\.jpg$/.exec(req.path), file = m && images.photo(m[1], m[2]); if (!file) return res.sendStatus(404); res.sendFile(file, { maxAge: '1d' }); });
 const cards = new Map(); // 공유용 그림은 만드는 데 시간이 걸려 최근 100개를 기억합니다.
 app.get('/og/:id.jpg', limit('og', 60), wrap(async (req, res) => {
   const id = req.params.id; let pair = images.art(id);
