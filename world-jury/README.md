@@ -81,8 +81,9 @@ npm test
 - `public/app.js` 투표 화면, `public/business.js` 주문, `public/report-view.js` 보고서, `public/admin.js` 운영
 - `server/maker.js` AI 질문 만들기의 규칙, 한도, 안전 검사. 화면은 `public/make.*`, 사진은 `server/maker/`와 `public/make-photos.js`
 - `server/hall.js` 방문자가 공개한 묶음의 좋아요와 인기 순위(최근 7일 좋아요 순서). 화면은 `public/hall.*`, 문구는 `public/hall-words.js`(13개 언어)
+- `public/card.js` 투표 뒤 공유하는 결과 카드 그림. 전체 10표부터 비율을, 우리나라와 다른 나라가 각각 10표부터 나라 비교를 보여 줍니다. 공유 링크로 온 투표 수는 `/admin`에서 봅니다.
 - `public/style.css` 디자인. A는 주황, B는 파랑, 노랑은 '나'(내 선택, 내 나라, 질문권)와 다음 단추에만 씁니다.
 - `public/map.js` 점으로 된 세계 지도. 지도 모양(`map-data.js`)은 `scripts/make-map.js`로 만들었고, 원본은 퍼블릭 도메인인 Natural Earth입니다.
-- `public/trial.js`, `trial.css`, `trial-words.js` 성격 재판(`/trial`). 장면과 유형, 언어별 글은 `trial-words.js`에 있고 사진은 `server/trial`에 있습니다. 글이 없는 언어에서는 영어로 나오고 투표 화면에 링크가 보이지 않습니다. 고른 답은 서버로 보내지 않고 유형과 나라별 인원만 `trials` 표에 셉니다. 30명부터 비율을 보여 줍니다.
+- `public/trial.js`, `trial.css`, `trial-words.js` 성격 재판(`/trial`). 장면과 유형, 한국어와 영어 글은 `trial-words.js`에, 나머지 언어는 `trial-more.js`에 있고 사진은 `server/trial`에 있습니다. 새 언어를 더할 때는 `trial-more.js`와 `words.js`의 `trial`(테스트 이름)에도 넣습니다. 고른 답은 서버로 보내지 않고 유형과 나라별 인원만 `trials` 표에 셉니다. 30명부터 비율을 보여 줍니다.
 - `public/words.js` 13개 언어 문구와 언어 목록, `public/art.js` 처음 만든 기본 질문 32개의 그림과 언어별 제목, `public/series.js` 이야기로 이어지는 질문 묶음과 주제. `until` 날짜가 있는 질문은 그날부터 새로 나오지 않습니다. 언어를 더할 때는 이 세 파일에 추가합니다.
 - `server/photos/` 질문에 쓰는 진짜 사진, `public/photos.js` 찍은 사람과 이용 조건. `scripts/add-photos.js`로 넣습니다.
