@@ -9,12 +9,14 @@
 <link rel="stylesheet" href="/font/black-han-sans/400.css">
 <link rel="stylesheet" href="/font/dela-gothic-one/400.css">
 <link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/hall.css">
 </head>
 <body>
 <header>
   <a class="logo" href="/#vote"><img src="/icon.svg" width="36" height="36" alt=""><span data-t="name"></span></a>
-  <nav>
+  <nav class="four">
     <a href="#vote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3a9 9 0 0 0 0 18zM13 3a9 9 0 0 1 0 18z"/></svg><span data-t="vote"></span></a>
+    <a href="#hall"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C5 15.500 2 12 2 8.300A5.300 5.300 0 0 1 12 5.800 5.300 5.300 0 0 1 22 8.300C22 12 19 15.500 12 21z"/></svg><span data-t="hall.tab"></span></a>
     <a href="#ask"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M8.500 4 7 6.500H2.500V20h19V6.500H17L15.500 4zM12 8.700a4.300 4.300 0 1 1 0 8.600 4.300 4.300 0 0 1 0-8.600zm0 2.200a2.100 2.100 0 1 0 0 4.200 2.100 2.100 0 0 0 0-4.200z"/></svg><span data-t="ask"></span></a>
     <a href="#me"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12.500a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM3 21.500a9 7.500 0 0 1 18 0z"/></svg><span data-t="me"></span></a>
   </nav>
@@ -23,10 +25,12 @@
 </header>
 <main>
   <section class="view" id="vote"></section>
+  <section class="view" id="hall" hidden></section>
   <section class="view" id="ask" hidden></section>
   <section class="view" id="me" hidden></section>
 </main>
 <script src="/words.js"></script>
+<script src="/hall-words.js"></script>
 <script src="/art.js"></script>
 <script src="/series.js"></script>
 <script src="/photos.js"></script>
@@ -34,6 +38,7 @@
 <script src="/common.js"></script>
 <script src="/map-data.js"></script>
 <script src="/map.js"></script>
+<script src="/hall.js"></script>
 <script src="/app.js"></script>
 </body>
 </html>

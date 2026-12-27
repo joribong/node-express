@@ -6,9 +6,10 @@ const cfg = require('./config');
 const db = require('./db');
 const S = require('./store');
 const M = require('./maker');
+const H = require('./hall');
 const polar = require('./polar');
 const images = require('./images');
-const { WORDS, pickLang, dirOf } = require('../public/words');
+const { WORDS, pickLang, dirOf } = require('../public/hall-words');
 const { QUESTIONS } = require('../public/series');
 const { MAKE } = require('../public/make-words');
 const { MAKE_PHOTOS } = require('../public/make-photos');
@@ -72,7 +73,7 @@ const adminOnly = (req, res, next) => (admin(req) ? next() : next(S.fail(401, 'a
 api.get('/admin', limit('admin', 30), adminOnly, wrap(async (req, res) => res.json({ ...await S.dashboard(), maker: await M.dashboard(), payments: polar.ready(), sandbox: cfg.polar.sandbox, yourIp: ipOf(req), ipOk: !cfg.production || !!(cfg.ipHeader && req.headers[cfg.ipHeader]) })));
 api.post('/admin/review', adminOnly, express.json(), wrap(async (req, res) => { await S.review(String(req.body.id), req.body.ok === true); S.sweep().catch(e => console.error(e.message)); res.json({}); }));
 
-api.post('/admin/set', adminOnly, express.json(), wrap(async (req, res) => { await M.review(String(req.body.id), req.body.ok === true); res.json({}); }));
+api.post('/admin/set', adminOnly, express.json(), wrap(async (req, res) => { await M.review(String(req.body.id), req.body.ok === true, req.body.linkOnly === true); res.json({}); }));
 
 // ---------- 보고서와 가격 (쿠키 없이도 열립니다) ----------
 api.get('/r/:key', wrap(async (req, res) => res.json(await S.receipt(req.params.key))));
@@ -105,8 +106,11 @@ api.post('/make', limit('make', 6), small, wrap(async (req, res) => res.json(awa
 api.post('/make/send', limit('send', 6), big, wrap(async (req, res) => { const own = Array.isArray(req.body.photos) ? req.body.photos.slice(0, 10) : []; res.json(await M.send(req.person, ipOf(req), req.body, await Promise.all(own.map(images.clean)))); }));
 api.post('/make/buy', limit('order', 6), small, wrap(async (req, res) => res.json(await M.buy(req.person))));
 api.get('/set/:id', wrap(async (req, res) => res.json(await M.open(req.params.id, req.person))));
-api.post('/set/:id', small, wrap(async (req, res) => res.json(await M.answer(req.params.id, req.person, req.body.picks))));
-api.post('/set/:id/report', small, wrap(async (req, res) => { await M.report(req.params.id, req.person); res.json({}); }));
+api.post('/set/:id', small, wrap(async (req, res) => res.json(await M.answer(req.params.id, req.person, req.body.picks, ipOf(req)))));
+api.post('/set/:id/report', small, wrap(async (req, res) => { await M.report(req.params.id, req.person, ipOf(req)); res.json({}); }));
+api.post('/set/:id/like', small, wrap(async (req, res) => res.json(await H.like(req.params.id, req.person, req.body.on === true))));
+api.post('/set/:id/share', small, wrap(async (req, res) => res.json(await H.share(req.params.id, req.person, req.body.on === true))));
+api.get('/hall', wrap(async (req, res) => res.json({ list: await H.list(req.person, String(req.query.sort || ''), String(req.query.lang || '')) })));
 api.delete('/set/:id', wrap(async (req, res) => { await M.remove(req.params.id, req.person); res.json({}); }));
 app.use('/api', api);
 
@@ -146,7 +150,7 @@ const home = wrap(async (req, res) => {
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:image" content="${esc(cfg.siteUrl + image)}"><meta property="og:url" content="${esc(cfg.siteUrl + url)}"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">`;
   res.set('Cache-Control', 'no-cache').type('html').send(page('index.html').replace('<!--head-->', () => head).replace('lang="en"', `lang="${l}" dir="${dirOf(l)}"`));
 });
-// AI 질문 만들기(/make)와 친구가 받은 링크(/m/번호). 꺼져 있으면 만들기 화면은 첫 화면으로 보냅니다.
+// 질문 만들기(/make)와 받은 링크(/m/번호). AI가 꺼져 있어도 직접 쓰는 만들기는 됩니다.
 const stock = k => path.join(__dirname, 'maker', k + '.jpg');
 app.use('/make/p', express.static(path.join(__dirname, 'maker'), { index: false, redirect: false, maxAge: '7d' }));
 app.get('/make/own/:id/:n(\\d).jpg', wrap(async (req, res) => {
@@ -163,12 +167,12 @@ app.get('/make/og/:id.jpg', limit('og', 60), wrap(async (req, res) => {
   res.set('Cache-Control', 'public, max-age=3600').type('jpeg').send(cards.get(k));
 }));
 const maker = wrap(async (req, res) => {
-  const id = req.params.id; if (!id && !M.on()) return res.redirect(302, '/');
-  const s = id && await M.get(id), live = s && s.status === 'live', l = live ? s.lang : MAKE[langOf(req)] ? langOf(req) : 'en', w = MAKE[l];
-  const title = live ? s.title : w.name, desc = live ? w.dare : w.about, image = live ? '/make/og/' + s.id + '.jpg' : '/og/paper.jpg';
-  const head = `<title>${esc(title + ' | ' + WORDS[l].name)}</title><meta name="description" content="${esc(desc)}">${id ? '<meta name="robots" content="noindex">' : ''}
+  const id = req.params.id;
+  const s = id && await M.get(id), live = s && s.status === 'live', l = live ? s.lang : MAKE[langOf(req)] ? langOf(req) : 'en', w = MAKE[l] || MAKE.en, open = live && s.share === 'yes';
+  const title = live ? s.title : M.on() ? w.name : w.handT, desc = live ? (open ? w.dareAll : w.dare) : M.on() ? w.about : w.handP, image = live ? '/make/og/' + s.id + '.jpg' : '/og/paper.jpg';
+  const head = `<title>${esc(title + ' | ' + WORDS[l].name)}</title><meta name="description" content="${esc(desc)}">${id && !open ? '<meta name="robots" content="noindex">' : ''}
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:image" content="${esc(cfg.siteUrl + image)}"><meta property="og:url" content="${esc(cfg.siteUrl + (live ? '/m/' + s.id : '/make'))}"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">`;
-  res.status(id && !s ? 404 : 200).set('Cache-Control', 'no-cache').type('html').send(page('make.html').replace('<!--head-->', () => head).replace('lang="en"', `lang="${l}"`));
+  res.status(id && !s ? 404 : 200).set('Cache-Control', 'no-cache').type('html').send(page('make.html').replace('<!--head-->', () => head).replace('lang="en"', `lang="${l}" dir="${dirOf(l)}"`));
 });
 app.get('/make', maker); app.get('/m/:id', maker);
 app.get('/', home); app.get('/q/:id', home);

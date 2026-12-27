@@ -36,14 +36,14 @@
     });
     // AI 질문 만들기: 이번 달 비용과, 내 사진이 들어 있거나 신고된 묶음
     const m = d.maker, k = el('section', 'form'), usd = n => '$' + (n / 1e6).toFixed(2);
-    k.append(el('h2', '', 'AI 질문 만들기'), table([m.on ? '켜짐 (' + m.model + ')' : '꺼짐', ''], [['이번 달에 만든 묶음', m.made + '개'], ['이번 달 AI 비용 (어림)', usd(m.total)], ['그중 무료로 쓴 비용 / 한도', usd(m.spent) + ' / $' + m.budget]]));
+    k.append(el('h2', '', '방문자가 만든 질문 묶음 ' + m.queue.length + '건'), table([m.on ? '켜짐 (' + m.model + ')' : '꺼짐', ''], [['이번 달에 만든 묶음', m.made + '개'], ['이번 달 AI 비용 (어림)', usd(m.total)], ['그중 무료로 쓴 비용 / 한도', usd(m.spent) + ' / $' + m.budget]]));
     if (!m.on) k.append(el('p', 'note', 'Render의 Environment에 ANTHROPIC_API_KEY를 넣으면 켜집니다.'));
     if (m.lastError) k.append(el('p', 'warn', '마지막 AI 오류 (' + when(m.lastError.at) + '): ' + m.lastError.text));
     m.queue.forEach(s => {
-      const post = el('article', 'post'), r = el('div', 'btns'), own = el('div', 'btns'), act = ok => async e => { [...r.children].forEach(x => { x.disabled = true; }); try { await api('/admin/set', { headers: headers(), body: { id: s.id, ok } }); load(); } catch (x) { e.target.textContent = WJ.oops(x); } };
+      const post = el('article', 'post'), r = el('div', 'btns'), own = el('div', 'btns'), act = how => async e => { [...r.children].forEach(x => { x.disabled = true; }); try { await api('/admin/set', { headers: headers(), body: { id: s.id, ...how } }); load(); } catch (x) { e.target.textContent = WJ.oops(x); } };
       [...new Set(s.q.flatMap(q => [q.a.photo, q.b.photo]))].filter(x => /^own\d$/.test(x)).forEach(async x => { const res = await fetch('/make/own/' + s.id + '/' + x[3] + '.jpg', { headers: headers() }); if (!res.ok) return; const u = URL.createObjectURL(await res.blob()), im = el('img'); urls.push(u); im.src = u; im.alt = x; im.width = 160; own.append(im); });
-      r.append(btn('go', '승인', act(true)), btn('sub', '거절', act(false)));
-      post.append(el('p', 'state', s.title + ' · ' + when(s.created_at) + (s.reports ? ' · 신고 ' + s.reports + '건' : '')), ...s.q.map(q => el('p', 'note', q.text + ' (' + q.a.label + ' / ' + q.b.label + ')')), own, r); k.append(post);
+      r.append(btn('go', s.share === 'ask' ? '승인하고 인기 순위에 공개' : '승인', act({ ok: true }))); if (s.share === 'ask' || (s.status === 'hidden' && s.share === 'yes')) r.append(btn('sub', '링크로만 허용', act({ linkOnly: true }))); r.append(btn('sub', '거절하고 닫기', act({ ok: false })));
+      post.append(el('p', 'state', [s.status === 'hidden' ? '신고로 숨김' : s.share === 'ask' ? '공개 신청' : '링크 열기', s.hand ? '직접 씀' : 'AI로 만듦', s.lang].join(' · ')), el('p', 'state', s.title + ' · ' + when(s.created_at) + (s.reports ? ' · 신고 ' + s.reports + '건' : '')), ...s.q.map(q => el('p', 'note', q.text + ' (' + q.a.label + ' / ' + q.b.label + ')')), own, r); k.append(post);
     });
     c.append(el('h2', '', '주문'));
     c.append(d.orders_.length ? table(['상품', '상태', '표', '기한', '보고서'], d.orders_.map(o => { const l = el('a', '', '열기'); l.href = o.plan === 'more' ? '/make' : '/r/' + o.key; const note = o.note ? ' (' + o.note + (o.status === 'refund_due' && o.refund_tries >= 5 ? '. 자동 환불 실패, Polar에서 직접 환불하세요' : '') + ')' : ''; return [(o.plan === 'more' ? 'AI 추가 횟수' : words()['p_' + o.plan]) + ' ' + money(o.price), STATE[o.status] + note, o.got + '/' + (o.target || '-'), when(o.deliver_by), l]; })) : el('p', '', '아직 주문이 없습니다.'));

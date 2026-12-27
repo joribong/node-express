@@ -146,7 +146,7 @@
   }
 
   // ---------- 틀 ----------
-  const VIEWS = { vote: voteView, ask: askView, me: meView };
+  const VIEWS = { vote: voteView, hall: WJ.hallView, ask: askView, me: meView };
   function route() {
     const name = VIEWS[location.hash.slice(1)] ? location.hash.slice(1) : 'vote'; clearInterval(timer); turn++; document.body.dataset.view = name;
     Object.keys(VIEWS).forEach(k => { $(k).hidden = k !== name; });

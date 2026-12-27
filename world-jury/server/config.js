@@ -36,6 +36,8 @@ module.exports = {
     quick: { votes: 50, price: 900, countries: false, product: env.POLAR_PRODUCT_QUICK || '' },
     deep: { votes: 200, price: 2900, countries: true, product: env.POLAR_PRODUCT_DEEP || '' }
   },
+  setsPerDay: num('SETS_PER_DAY', 5),       // 한 사람이 24시간 동안 AI 없이 직접 만들어 올리는 묶음
+  setsWaiting: num('SETS_WAITING', 200),    // 운영자 확인을 기다리는 묶음이 이만큼 쌓이면 새로 받지 않음
   // AI 질문 만들기. 열쇠가 비어 있으면 기능 전체가 꺼집니다. 글이 아쉬우면 MAKER_MODEL만 바꿉니다(claude-sonnet-5-6, claude-opus-5-6).
   maker: {
     key: env.ANTHROPIC_API_KEY || '', model: env.MAKER_MODEL || 'claude-haiku-5-5',

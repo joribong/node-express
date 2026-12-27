@@ -29,26 +29,38 @@
     try { info = await api('/make'); } catch (e) { return show(wrap(el('h1', '', oops(e)), btn('go', WJ.t('retry'), () => home()))); }
     const st = el('section', 'duel first'), a = el('div', 'half a'), b = el('div', 'half b'), band = el('div', 'talk'), f = el('form'), line = el('div', 'line'), inp = el('input'), go = el('button', 'go', t('make')), warn = status('warn', msg), can = info.left + info.makes > 0;
     const im = k => { const i = el('img'); i.src = '/make/p/' + k + '.jpg'; i.alt = ''; return i; };
-    a.append(im('lion'), el('span', 'tag', t('tagA'))); b.append(im('panda'), el('span', 'tag', t('tagB')));
+    a.append(im('lion')); b.append(im('panda')); if (info.on) { a.append(el('span', 'tag', t('tagA'))); b.append(el('span', 'tag', t('tagB'))); }
     inp.id = 'topic'; inp.maxLength = 40; inp.placeholder = t('hint'); inp.value = typed; inp.autocomplete = 'off'; inp.setAttribute('aria-label', t('topic')); inp.oninput = () => { typed = inp.value; }; go.disabled = !can;
     const count = status('', !info.left && !info.makes ? t('none') : [info.left ? t('left', { n: info.left }) : '', info.makes ? t('extra', { n: info.makes }) : ''].filter(Boolean).join(' '));
-    line.append(inp, go); f.append(el('h1', '', t('head')), line, warn, count);
+    line.append(inp, go); if (info.on) f.append(el('h1', '', t('head')), line, warn, count); else { warn.textContent = msg || ''; f.append(el('h1', '', t('handT')), el('p', '', t('handP')), btn('go', t('handStart'), hand), warn); }
     f.onsubmit = e => { e.preventDefault(); const x = inp.value.trim(); if (x.length < 2) { warn.textContent = t('short'); inp.focus(); return; } make(x); };
     band.append(f); st.append(a, band, b);
     const w = wrap(), ideas = el('div', 'ideas');
     if (info.pack) { const no = status('warn'); w.append(btn(can ? 'sub' : 'go', t('buy', { n: info.pack.makes, p: WJ.money(info.pack.price) }), async e => { e.target.disabled = true; try { location.href = (await api('/make/buy', { body: {} })).url; } catch (x) { no.textContent = oops(x); e.target.disabled = false; } }), no, el('p', 'note', t('buyNote'))); }
-    const old = S || WJ.get('make'); if (old && old.q && old.make) w.append(btn('link', t('resume') + ': ' + old.title, () => { S = old; edit(); }));
-    self.MAKE[L].ideas.forEach(x => ideas.append(btn('tiny', x, () => { typed = inp.value = x; inp.focus(); scrollTo({ top: 0, behavior: state.calm ? 'auto' : 'smooth' }); })));
-    w.append(el('h2', '', t('ideasT')), ideas);
+    const old = S || WJ.get('make'); if (info.on) w.append(btn('sub', t('handGo'), hand)); w.append(el('p', 'note', t('handNote')));
+    if (old && old.q) w.append(btn('link', t('resume') + (old.title ? ': ' + old.title : ''), () => { S = old; edit(); }));
+    if (info.on) self.MAKE[L].ideas.forEach(x => ideas.append(btn('tiny', x, () => { typed = inp.value = x; inp.focus(); scrollTo({ top: 0, behavior: state.calm ? 'auto' : 'smooth' }); })));
+    if (info.on) w.append(el('h2', '', t('ideasT')), ideas);
     if (info.sets.length) w.append(el('h2', '', t('mineT')), list(info.sets));
-    w.append(el('p', 'note', t('send_')), credits(Object.keys(PH))); show(st, w);
+    if (info.on) w.append(el('p', 'note', t('send_'))); w.append(hallLink(), credits(Object.keys(PH))); show(st, w);
+  }
+  const hallLink = () => { const a = el('a', 'link', t('hall')); a.href = '/#hall'; return a; };
+  // 직접 만들기: 사진을 아무거나 채워 두어, 사진을 보고 이야기를 떠올릴 수 있게 합니다.
+  const mix = () => { const k = Object.keys(PH); for (let i = k.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [k[i], k[j]] = [k[j], k[i]]; } return k; };
+  function hand() { const k = mix(); S = { hand: true, topic: '', title: '', own: [], q: [0, 1, 2, 3, 4].map(i => ({ text: '', a: { photo: k[i * 2], label: '' }, b: { photo: k[i * 2 + 1], label: '' } })) }; edit(); }
+  // 모두에게 공개: 신청하면 운영자가 확인한 뒤 인기 순위에 올라갑니다.
+  function opener(s) {
+    const box = el('section', 'open_'), warn = status('warn'), act = on => async e => { e.target.disabled = true; try { s.share = (await api('/set/' + s.id + '/share', { body: { on } })).share; draw(); } catch (x) { warn.textContent = oops(x); e.target.disabled = false; } };
+    const draw = () => { box.replaceChildren(el('h2', '', s.share === 'no' ? t('shareT') : self.MAKE[L].shares[s.share])); if (s.share === 'no') box.append(el('p', '', t('shareP')), btn('go', t('shareGo'), act(true))); else if (s.share !== 'never') box.append(el('p', 'note', t(s.share === 'yes' ? 'openP' : 'shareP')), btn('link', t('unshare'), act(false))); box.append(warn); };
+    draw(); return box;
   }
   const wrap = (...n) => { const w = el('div', 'wrap'); w.append(...n); return w; };
   function list(sets) {
     const box = el('div', 'had');
     sets.forEach(s => {
       const row = el('article'), x = el('div'), a = el('a', '', t('openIt')), kill = btn('link', t('del'), async () => { if (!kill.dataset.sure) { kill.dataset.sure = 1; kill.textContent = t('sure'); return; } try { await api('/set/' + s.id, { method: 'DELETE' }); row.remove(); } catch (e) { kill.textContent = oops(e); } });
-      a.href = '/m/' + s.id; x.append(el('b', '', s.title), el('span', 'note', WJ.fill(self.MAKE[L].status[s.status], { n: s.n }))); row.append(x, a, kill); box.append(row);
+      a.href = '/m/' + s.id; const said = [WJ.fill(self.MAKE[L].status[s.status], { n: s.n })]; if (s.status === 'live') said.push(WJ.fill(WJ.words().hall.likes, { n: s.likes }), self.MAKE[L].shares[s.share]); if (s.place) said.push(t('place', { n: s.place }));
+      x.append(el('b', '', s.title), el('span', 'note', said.join(' · '))); row.append(x, a, kill); box.append(row);
     });
     return box;
   }
@@ -65,18 +77,19 @@
 
   // ---------- 고치기 ----------
   const LIMIT = L === 'ko' ? { title: 40, text: 90, label: 24 } : { title: 60, text: 140, label: 32 };
-  const area = (cls, v, label, max, fn) => { const x = el('textarea', 'edit_ ' + cls); x.rows = 1; x.maxLength = max; x.value = v; x.setAttribute('aria-label', label); const fit = () => { x.style.height = 'auto'; x.style.height = x.scrollHeight + 'px'; }; x.oninput = () => { x.value = x.value.replace(/\n/g, ' '); fn(x.value); fit(); save(); }; requestAnimationFrame(fit); document.fonts.ready.then(fit); return x; };
+  const area = (cls, v, label, max, fn, hint) => { const x = el('textarea', 'edit_ ' + cls); x.placeholder = hint; x.rows = 1; x.maxLength = max; x.value = v; x.setAttribute('aria-label', label); const fit = () => { x.style.height = 'auto'; x.style.height = x.scrollHeight + 'px'; }; x.oninput = () => { x.value = x.value.replace(/\n/g, ' '); fn(x.value); fit(); save(); }; requestAnimationFrame(fit); document.fonts.ready.then(fit); return x; };
   function edit(msg) {
     save();
     const w = wrap(), foot = el('div', 'foot'), warn = status('warn', msg), tools = el('div', 'btns');
-    w.append(el('p', 'note', t('fix')), warn, area('top_', S.title, t('title'), LIMIT.title, v => { S.title = v; }));
+    w.append(el('p', 'note', t('fix')), warn, area('top_', S.title, t('title'), LIMIT.title, v => { S.title = v; }, t('titleHint')));
     S.q.forEach((q, n) => {
       const box = el('section', 'ques'), pair = el('div', 'pair');
       [0, 1].forEach(i => { const h = half(q, i, () => choose(q, i)); h.setAttribute('aria-label', t('q', { n: n + 1 }) + ' ' + 'AB'[i] + ' ' + t('change')); h.append(el('span', 'swap', t('change'))); pair.append(h); });
-      [0, 1].forEach(i => { const o = sideOf(q, i), x = el('input', 'ab'[i]); x.value = o.label; x.maxLength = LIMIT.label; x.setAttribute('aria-label', t('side', { n: n + 1, s: 'AB'[i] })); x.oninput = () => { o.label = x.value; save(); }; pair.append(x); });
-      box.append(area('', q.text, t('q', { n: n + 1 }), LIMIT.text, v => { q.text = v; }), pair); w.append(box);
+      [0, 1].forEach(i => { const o = sideOf(q, i), x = el('input', 'ab'[i]); x.value = o.label; x.placeholder = t('sideHint', { s: 'AB'[i] }); x.maxLength = LIMIT.label; x.setAttribute('aria-label', t('side', { n: n + 1, s: 'AB'[i] })); x.oninput = () => { o.label = x.value; save(); }; pair.append(x); });
+      box.append(area('', q.text, t('q', { n: n + 1 }), LIMIT.text, v => { q.text = v; }, t('textHint')), pair, btn('link', t(isYes(q) ? 'toTwo' : 'toYes'), () => { const y = scrollY; q.b.photo = isYes(q) ? mix().find(k => !used().includes(k)) : q.a.photo; edit(); scrollTo(0, y); })); w.append(box);
     });
-    tools.append(btn('link', t('other'), () => { typed = ''; home(); }), btn('link', t('again'), () => make(S.topic)));
+    if (S.make) tools.append(btn('link', t('other'), () => { typed = ''; home(); }), btn('link', t('again'), () => make(S.topic)));
+    else tools.append(btn('link', t('shuffle'), () => { const k = mix(), y = scrollY; S.q.forEach((q, i) => { const yes_ = isYes(q); q.a.photo = k[i * 2]; q.b.photo = k[i * 2 + (yes_ ? 0 : 1)]; }); edit(); scrollTo(0, y); }), btn('link', t('home'), () => { typed = ''; home(); }));
     foot.append(btn('go', t('toPlay'), () => { if (!S.title.trim() || S.q.some(q => !q.text.trim() || !q.a.label.trim() || !q.b.label.trim())) { warn.textContent = self.MAKE[L].errors.empty; warn.scrollIntoView({ block: 'center' }); return; } play(0, [], send); }));
     w.append(tools, foot); show(w);
   }
@@ -98,7 +111,7 @@
   // ---------- 고르기 ----------
   // 친구의 답은 다섯 개를 다 고른 뒤에 서버가 알려 줍니다.
   function play(n, got, finish) {
-    const q = S.q[n], st = el('section', 'duel play'), bar = el('div', 'bar_'), dots = el('div', 'dots'), hint = el('p', 'tip_', t(id ? 'friendFirst' : 'mineFirst'));
+    const q = S.q[n], st = el('section', 'duel play'), bar = el('div', 'bar_'), dots = el('div', 'dots'), hint = el('p', 'tip_', t(id ? (S.share === 'yes' ? 'makerFirst' : 'friendFirst') : 'mineFirst'));
     S.q.forEach((_, i) => dots.append(el('i', i <= n ? 'on' : ''))); dots.setAttribute('role', 'img'); dots.setAttribute('aria-label', t('step', { n: n + 1 })); bar.append(el('b', '', S.title), dots);
     if (id) { const r = btn('link', t('report'), async () => { r.disabled = true; try { await api('/set/' + id + '/report', { body: {} }); r.textContent = t('reported'); } catch (e) { r.disabled = false; r.textContent = oops(e); } }); r.style.color = 'inherit'; bar.append(r); }
     const h = [0, 1].map(i => { const x = half(q, i, () => pick(i)); x.append(el('span', 'tag', sideOf(q, i).label)); return x; });
@@ -117,7 +130,7 @@
     try {
       // 쓰지 않는 사진 자리는 빼고 번호를 다시 매깁니다.
       const keep = [...new Set(used().filter(k => /^own/.test(k)))], name = k => (keep.includes(k) ? 'own' + keep.indexOf(k) : k), q = S.q.map(x => ({ text: x.text, a: { photo: name(x.a.photo), label: x.a.label }, b: { photo: name(x.b.photo), label: x.b.label } }));
-      const r = await api('/make/send', { body: { make: S.make, lang: L, title: S.title, q, picks, photos: keep.map(k => S.own[+k[3]]) } });
+      const r = await api('/make/send', { body: { make: S.make, lang: S.make ? L : state.lang, title: S.title, q, picks, photos: keep.map(k => S.own[+k[3]]) } });
       sent(r);
     } catch (e) { edit(oops(e)); }
   }
@@ -129,8 +142,8 @@
   function card() { const c = el('div', 'sent'), p = el('div', 'pair'), q = S.q.find(x => !isYes(x)) || S.q[0]; p.append(half(q, 0), half(q, 1)); c.append(p, el('b', '', S.title), el('span', '', t('dare'))); return c; }
   function sent(r) {
     const w = wrap(), live = r.status === 'live', back = () => { S = null; WJ.set('make', null); typed = ''; home(); };
-    w.append(el('h1', '', t(live ? 'readyT' : 'reviewT')), card(), el('p', 'note', t(live ? 'readyP' : 'reviewP'))); if (live) w.append(sharer(r.id));
-    const tools = el('div', 'btns'); tools.append(btn('link', t('edit'), () => edit()), btn('link', t('home'), back)); w.append(tools); show(w);
+    w.append(el('h1', '', t(live ? 'readyT' : S.make ? 'reviewT' : 'reviewHand')), card(), el('p', 'note', t(live ? 'readyP' : S.make ? 'reviewP' : 'reviewHandP'))); if (live) w.append(sharer(r.id)); w.append(opener({ id: r.id, share: 'no' }));
+    const tools = el('div', 'btns'); tools.append(btn('link', t('edit'), () => edit()), btn('link', t('home'), back)); w.append(tools); if (!S.make) WJ.set('make', null); show(w);
   }
 
   // ---------- 비교 ----------
@@ -139,9 +152,16 @@
     if (!r.owner) w.append(el('p', 'huge', same + ' / 5'), el('h1', '', self.MAKE[L].say[same])); else w.append(el('h1', '', S.title), el('p', '', WJ.fill(self.MAKE[L].status[r.status], { n: r.n })));
     r.picks.forEach((x, i) => { const ok = x === r.theirs[i], d = el('div', ok ? 'same' : ''); d.append(pic(sideOf(S.q[i], x).photo), el('i', '', r.owner ? 'AB'[x] : t(ok ? 'same' : 'diff'))); five.append(d); }); w.append(five);
     if (r.n) { const ul = el('ul'); r.each.forEach(([a, b], i) => ul.append(el('li', '', t('per', { n: i + 1, a, b, x: S.q[i].a.label, y: S.q[i].b.label })))); if (!r.owner) w.append(el('p', '', t('picked', { n: r.n }))); w.append(ul); }
+    if (r.owner) { if (r.status === 'live' || r.status === 'review') w.append(el('p', '', WJ.fill(WJ.words().hall.likes, { n: r.likes })), opener(r)); } else if (r.status === 'live') w.append(liker(r));
+    if (r.next) { const n = el('a', 'go make_', t('nextSet', { t: r.next.title })); n.href = '/m/' + r.next.id; w.append(n); }
     if (r.owner && r.status === 'live') w.append(sharer(r.id));
-    if (info && info.on) w.append(btn(r.owner ? 'link' : 'go', t('mineToo'), () => { location.href = '/make'; }));
-    const v = el('a', 'link', t('vote')); v.href = '/'; w.append(v, credits(used())); show(w);
+    if (info) w.append(btn(r.owner || r.next ? 'sub' : 'go', t('mineToo'), () => { location.href = '/make'; }));
+    const v = el('a', 'link', t('vote')); v.href = '/'; w.append(hallLink(), v, credits(used())); show(w);
+  }
+  function liker(r) {
+    const box = el('div', 'likebox'), b = btn('like', undefined, async () => { b.disabled = true; try { Object.assign(r, await api('/set/' + id + '/like', { body: { on: !r.liked } })); warn.textContent = ''; draw(); if (r.liked && navigator.vibrate) navigator.vibrate(12); } catch (e) { warn.textContent = oops(e); } b.disabled = false; }), warn = status('warn');
+    const draw = () => { b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C5 15.500 2 12 2 8.300A5.300 5.300 0 0 1 12 5.800 5.300 5.300 0 0 1 22 8.300C22 12 19 15.500 12 21z"/></svg>'; b.append(el('span', '', t(r.liked ? 'liked' : 'like')), el('span', '', WJ.num(r.likes))); b.setAttribute('aria-pressed', String(r.liked)); };
+    draw(); box.append(b, warn); return box;
   }
 
   // ---------- 시작 ----------

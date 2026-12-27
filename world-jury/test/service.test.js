@@ -186,7 +186,7 @@ test('우연인지 판단하는 계산', () => {
   assert.equal(verdict(27, 23).sure, false); assert.ok(verdict(27, 23).more > 500); assert.equal(verdict(25, 25).more, null); assert.equal(verdict(0, 0).sure, false);
 });
 test('모든 언어의 문구가 빠짐없이 같음', () => {
-  const { WORDS, LANGS } = require('../public/words'), { QUESTIONS } = require('../public/series'), flat = (o, p = '') => Object.entries(o).flatMap(([k, v]) => (typeof v === 'object' ? flat(v, p + k + '.') : [p + k + ':' + (v.match(/\{\w+\}/g) || []).sort()]));
+  const { WORDS, LANGS } = require('../public/hall-words'), { QUESTIONS } = require('../public/series'), flat = (o, p = '') => Object.entries(o).flatMap(([k, v]) => (typeof v === 'object' ? flat(v, p + k + '.') : [p + k + ':' + (v.match(/\{\w+\}/g) || []).sort()]));
   for (const l in WORDS) assert.deepEqual(flat(WORDS[l]), flat(WORDS.ko), l);
   assert.deepEqual(LANGS.map(x => x[0]).sort(), Object.keys(WORDS).sort());
   for (const q of QUESTIONS) assert.deepEqual(Object.keys(q.t).sort(), Object.keys(WORDS).sort(), q.id);
@@ -246,4 +246,58 @@ test('이야기 묶음: 순서대로 이어지고, 중간 질문이 먼저 나�
   assert.equal(await ask(), two.ids[0]);
   // 뒤 묶음을 중간까지 한 사람은 앞 묶음보다 하던 이야기를 먼저 이어 갑니다.
   const last = SERIES.filter(s => topicOf(s.ids[0]) !== 'issue').pop(), q = new Person('US'); await q.voteOn(last.ids[0], 0); assert.equal((await q.go('/api/next')).body.question.id, last.ids[1]);
+});
+
+// ---------- 방문자가 만든 묶음과 인기 순위 ----------
+const five = (over = {}) => ({ lang: 'ko', title: '비 오는 날의 다섯 고민', picks: [0, 1, 0, 1, 0], photos: [], q: ['뛸까, 기다릴까?', '라면, 피자?', '잘까, 볼까?', '전화할까, 말까?', '집, 바다?'].map(text => ({ text, a: { photo: 'umb1', label: '이쪽' }, b: { photo: 'ramen', label: '저쪽' } })), ...over });
+// 만들고, 공개를 신청하고, 운영자가 승인한 묶음
+async function opened(owner, over) {
+  const r = await owner.go('/api/make/send', five(over)); assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.equal((await owner.go(`/api/set/${r.body.id}/share`, { on: true })).body.share, 'ask'); await admin('/api/admin/set', { id: r.body.id, ok: true }); return r.body.id;
+}
+const play = (p, id, picks = [0, 0, 0, 0, 0]) => p.go('/api/set/' + id, { picks });
+const hall = async (sort = 'top', lang = 'ko', p = new Person()) => (await p.go(`/api/hall?sort=${sort}&lang=${lang}`)).body.list;
+
+test('직접 만든 묶음: AI 없이도 만들고, 운영자가 확인하기 전에는 아무도 못 보고, 공개를 신청해야 순위에 나옴', async () => {
+  const owner = new Person('KR'), r = await owner.go('/api/make/send', five()), id = r.body.id; assert.equal(r.body.status, 'review');
+  assert.equal((await new Person().go('/api/set/' + id)).body.error, 'review'); assert.equal((await play(new Person(), id)).status, 404);
+  assert.equal((await new Person().go(`/api/set/${id}/share`, { on: true })).status, 404, '남의 묶음은 공개할 수 없음');
+  await admin('/api/admin/set', { id, ok: true }); assert.equal((await new Person().go('/api/set/' + id)).status, 200); assert.ok(!(await hall()).some(s => s.id === id));
+  await owner.go(`/api/set/${id}/share`, { on: true }); assert.ok(!(await hall()).some(s => s.id === id), '승인 전에는 순위에 없음');
+  assert.ok((await admin('/api/admin')).body.maker.queue.some(s => s.id === id && s.share === 'ask')); await admin('/api/admin/set', { id, ok: true });
+  assert.ok((await hall()).some(s => s.id === id)); assert.ok(!(await hall('top', 'en')).some(s => s.id === id), '다른 언어 목록에는 없음'); assert.ok((await hall('new', '')).some(s => s.id === id));
+  assert.match((await new Person().go('/m/' + id)).body.toString(), /비 오는 날의 다섯 고민/);
+  await owner.go(`/api/set/${id}/share`, { on: false }); assert.ok(!(await hall()).some(s => s.id === id)); assert.equal((await new Person().go('/api/set/' + id)).status, 200, '링크는 그대로 열림');
+  // 공개만 거절하면 링크는 열려 있고 다시 신청할 수 없음
+  await owner.go(`/api/set/${id}/share`, { on: true }); await admin('/api/admin/set', { id, linkOnly: true });
+  assert.equal((await new Person().go('/api/set/' + id)).status, 200); assert.equal((await owner.go(`/api/set/${id}/share`, { on: true })).body.share, 'never'); assert.ok(!(await hall()).some(s => s.id === id));
+});
+test('직접 만든 묶음: 연락처, 빈칸, 모르는 사진, 하루 한도', async () => {
+  const p = new Person(), send = async over => { p.ip = new Person().ip; return (await p.go('/api/make/send', five(over))).body.error; };
+  for (const title of ['www.shop.com 오세요', '문의 010-1234-5678', 'me@site.kr로 연락']) assert.equal(await send({ title }), 'unsafe', title);
+  assert.equal(await send({ title: ' ' }), 'empty'); assert.equal(await send({ q: five().q.slice(1) }), 'empty'); assert.equal(await send({ picks: [0, 1] }), 'empty'); assert.equal(await send({ lang: 'constructor' }), 'empty');
+  assert.equal(await send({ q: five().q.map(q => ({ ...q, a: { photo: '../x', label: '가' } })) }), 'empty'); assert.equal(await send({ make: 'x' }), 'off', 'AI가 꺼져 있으면 AI로 만든 것은 받지 않음');
+  assert.equal(await send({ lang: 'ja', title: '雨の日の5つの悩み' }), undefined, '사이트의 다른 언어로도 쓸 수 있음');
+  for (let i = 0; i < 4; i++) { assert.equal(await send(), undefined); } assert.equal(await send(), 'day');
+});
+test('좋아요: 다 푼 사람만, 한 사람에 하나, 같은 주소는 다섯까지만 세고, 많이 받을수록 순위가 오름', async () => {
+  const owner = new Person('KR'), one = await opened(owner, { title: '먼저 만든 묶음' }), two = await opened(new Person('KR'), { title: '나중에 만든 묶음' });
+  const like = (p, id, on = true) => p.go(`/api/set/${id}/like`, { on }), at = async (id, sort) => (await hall(sort)).findIndex(s => s.id === id);
+  assert.ok(await at(two, 'new') < await at(one, 'new'));
+  const fan = new Person(); assert.equal((await like(fan, one)).status, 403, '풀기 전에는 누를 수 없음'); assert.equal((await like(owner, one)).status, 403, '내 것에는 누를 수 없음');
+  const end = (await play(fan, one, [0, 1, 0, 0, 0])).body; assert.deepEqual([end.n, end.likes, end.liked], [1, 0, false]); assert.deepEqual(end.theirs, [0, 1, 0, 1, 0]); assert.deepEqual(end.each[1], [0, 1]);
+  assert.equal((await like(fan, one)).body.likes, 1); assert.equal((await like(fan, one)).body.likes, 1); let top = await hall(); assert.equal(top[0].id, one); assert.equal(top[0].place, 1); assert.equal(top.find(s => s.id === two).place, null);
+  for (let i = 0; i < 2; i++) { const p = new Person(); await play(p, two); await like(p, two); } top = await hall(); assert.deepEqual(top.slice(0, 2).map(s => [s.id, s.place, s.likes]), [[two, 1, 2], [one, 2, 1]]);
+  for (let i = 0; i < 8; i++) { const p = new Person('KR', '88.8.8.8'); await play(p, one); await like(p, one); } assert.equal((await hall())[0].likes, 6, '같은 주소의 좋아요는 다섯 개까지만');
+  // 일주일이 지난 좋아요는 순위에 넣지 않습니다.
+  await db.q(`update set_answers set liked_at = now() - interval '8 days' where set_id = $1`, [one]); top = await hall(); assert.equal(top[0].id, two); assert.equal(top.find(s => s.id === one).place, null); assert.equal(top.find(s => s.id === one).likes, 6);
+  assert.equal((await like(fan, one, false)).body.likes, 5); const mine = (await owner.go('/api/make')).body.sets; assert.deepEqual([mine[0].likes, mine[0].share], [5, 'yes']);
+  assert.ok((await hall('top', 'ko', fan)).find(s => s.id === one).done); assert.ok((await fan.go('/api/set/' + one)).body.next, '아직 풀지 않은 묶음을 권함');
+});
+test('공개한 묶음: 신고는 서로 다른 주소만 세고, 숨기면 순위에서 빠지고, 90일 뒤에도 남음', async () => {
+  const id = await opened(new Person()), shown = async () => (await hall('new')).some(s => s.id === id);
+  for (let i = 0; i < 5; i++) await new Person('KR', '77.7.7.7').go(`/api/set/${id}/report`, {}); assert.ok(await shown(), '한 주소에서 여러 번 신고해도 내려가지 않음');
+  for (let i = 0; i < 2; i++) await new Person().go(`/api/set/${id}/report`, {}); assert.ok(!(await shown())); await admin('/api/admin/set', { id, ok: true }); assert.ok(await shown());
+  const link = (await new Person().go('/api/make/send', five())).body.id; await db.q(`update sets set created_at = now() - interval '91 days' where id = any($1::text[])`, [[id, link]]); await require('../server/maker').tidy();
+  assert.ok(await shown()); assert.equal((await db.q('select 1 from sets where id = $1', [link])).length, 0);
 });

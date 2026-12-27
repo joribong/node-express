@@ -13,7 +13,7 @@ const WJ = (() => {
   const mark = () => { document.documentElement.lang = state.lang; document.documentElement.dir = self.dirOf(state.lang); }; mark();
   const words = () => W[state.lang];
   const fill = (s, v = {}) => s.replace(/\{(\w+)\}/g, (_, k) => v[k]);
-  const t = (k, v) => fill(words()[k] ?? W.en[k], v);
+  const t = (k, v) => fill(k.startsWith('hall.') ? words().hall[k.slice(5)] : words()[k] ?? W.en[k], v);
   // 화면의 %와 점수가 모두 0-9 숫자라서, 아랍어의 숫자와 날짜도 같은 숫자로 맞춥니다.
   const local = () => state.lang + '-u-nu-latn';
   const num = n => n.toLocaleString(local());

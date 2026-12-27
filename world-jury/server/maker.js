@@ -5,7 +5,9 @@ const db = require('./db');
 const cfg = require('./config');
 const polar = require('./polar');
 const S = require('./store');
+const H = require('./hall');
 const { MAKE_PHOTOS } = require('../public/make-photos');
+const { WORDS } = require('../public/words');
 const { fail } = S, set = cfg.maker;
 
 const on = () => !!set.key;
@@ -154,50 +156,73 @@ async function make(p, ip, { topic, lang }) {
 }
 
 // ---------- 보내기 ----------
+// 직접 쓴 글은 AI가 보지 않는 대신 운영자가 확인할 때까지 링크가 열리지 않습니다. 광고나 연락처로 보이는 글은 처음부터 받지 않습니다.
+const CONTACT = /https?:|www\.|[^\s@]+@[^\s@]+\.|\b[\w-]+\.(com|net|org|io|me|kr|co|gg|ly|xyz|shop|link|site|app|dev|info|biz|ru|cn|jp|tv)\b|(\d[\s().-]*){8,}/iu;
+async function byHand(p, x, picks, lang, photos) {
+  if (CONTACT.test([x.title, ...x.q.flatMap(q => [q.text, q.a.label, q.b.label])].join('\n'))) throw fail(422, 'unsafe');
+  return db.tx(async q => {
+    await q('select pg_advisory_xact_lock(7302)'); // 동시에 눌러도 한도를 넘지 않게 줄을 세웁니다.
+    const [n] = await q(`select count(*) filter (where owner = $1 and created_at > now() - interval '24 hours')::int as mine, count(*) filter (where status = 'review')::int as waiting from sets where hand`, [p.id]);
+    if (n.mine >= cfg.setsPerDay) throw fail(429, 'day');
+    if (n.waiting >= cfg.setsWaiting) throw fail(429, 'full');
+    return { id: await store(q, p, x, picks, lang, 'review', photos, true), status: 'review' };
+  });
+}
+async function store(q, p, x, picks, lang, status, photos, hand) {
+  const id = S.rid(8);
+  await q('insert into sets (id, owner, lang, title, body, picks, status, hand) values ($1,$2,$3,$4,$5,$6,$7,$8)', [id, p.id, lang, x.title, JSON.stringify(x.q), picks, status, hand]);
+  for (const [i, jpeg] of photos.entries()) if (usedIn(x, i)) await q('insert into set_photos values ($1,$2,$3)', [id, i, jpeg]);
+  return id;
+}
+const usedIn = (x, i) => x.q.some(q => q.a.photo === 'own' + i || q.b.photo === 'own' + i);
 // 고친 글을 AI가 한 번 더 검사합니다. 내 사진을 넣은 묶음은 운영자가 확인할 때까지 링크가 열리지 않습니다.
 const picksOf = x => (Array.isArray(x) && x.length === 5 && x.every(i => i === 0 || i === 1) ? x : null);
 async function send(p, ip, body, photos) {
-  if (!on()) throw fail(404, 'off');
-  const x = check(body, body.lang, photos.length), picks = picksOf(body.picks);
+  if (body.make && !on()) throw fail(404, 'off');
+  // 직접 만든 묶음은 사이트의 모든 언어로 쓸 수 있습니다. 글자 수는 영어 기준을 따릅니다.
+  const lang = String(body.lang), x = check(body, !body.make && !Object.hasOwn(LANGS, lang) && Object.hasOwn(WORDS, lang) ? 'en' : lang, photos.length), picks = picksOf(body.picks);
   if (!x || !picks) throw fail(400, 'empty');
+  if (!body.make) return byHand(p, x, picks, lang, photos);
   const text = [x.title, ...x.q.map(q => [q.text, q.a.label, q.b.label].join(' / '))].join('\n').replace(/[<>]/g, ' ');
   const r = await run(p, S.netOf(ip), 'check', String(body.make || ''), REVIEW, '<text>\n' + text + '\n</text>', JUDGE, j => (j.ok === true ? { fine: true } : { no: true }));
   if (r.no) throw fail(422, 'unsafe');
-  const used = photos.map((_, i) => x.q.some(q => q.a.photo === 'own' + i || q.b.photo === 'own' + i)), id = S.rid(8), status = used.some(Boolean) ? 'review' : 'live';
-  await db.tx(async q => {
-    await q('insert into sets (id, owner, lang, title, body, picks, status) values ($1,$2,$3,$4,$5,$6,$7)', [id, p.id, body.lang, x.title, JSON.stringify(x.q), picks, status]);
-    for (const [i, jpeg] of photos.entries()) if (used[i]) await q('insert into set_photos values ($1,$2,$3)', [id, i, jpeg]);
-  });
-  return { id, status };
+  const status = photos.some((_, i) => usedIn(x, i)) ? 'review' : 'live';
+  return { id: await db.tx(q => store(q, p, x, picks, lang, status, photos, false)), status };
 }
 
 // ---------- 받은 사람 ----------
 const get = async id => (await db.q('select * from sets where id = $1', [String(id)]))[0];
-const face = s => ({ id: s.id, lang: s.lang, title: s.title, q: s.body, status: s.status });
+const face = s => ({ id: s.id, lang: s.lang, title: s.title, q: s.body, status: s.status, share: s.share });
 // 질문마다 A를 고른 사람과 B를 고른 사람의 수. 만든 사람의 답은 넣지 않습니다.
 async function counts(id) {
-  const rows = await db.q('select picks from set_answers where set_id = $1', [id]);
-  return { n: rows.length, each: [0, 1, 2, 3, 4].map(i => { const b = rows.filter(r => r.picks[i]).length; return [rows.length - b, b]; }) };
+  const [r] = await db.q(`select count(*)::int as n, array[${[1, 2, 3, 4, 5].map(i => `coalesce(sum(picks[${i}]), 0)::int`)}] as b from set_answers where set_id = $1 and counted`, [id]);
+  return { n: r.n, each: r.b.map(b => [r.n - b, b]) };
 }
 async function open(id, p) {
   const s = await get(id), mine = s && s.owner === p.id;
   if (!s || (s.status !== 'live' && !mine)) throw fail(404, s && s.status === 'review' ? 'review' : 'gone');
-  if (mine) return { ...face(s), owner: true, theirs: s.picks, picks: s.picks, ...await counts(id) };
-  const [a] = await db.q('select picks from set_answers where set_id = $1 and person_id = $2', [id, p.id]);
-  return a ? { ...face(s), theirs: s.picks, picks: a.picks, ...await counts(id) } : face(s); // 고르기 전에는 친구의 답을 보내지 않습니다.
+  if (mine) return { ...face(s), owner: true, theirs: s.picks, picks: s.picks, ...await counts(id), ...await H.extra(s, p) };
+  const [a] = await db.q('select picks, liked_at from set_answers where set_id = $1 and person_id = $2', [id, p.id]);
+  return a ? { ...face(s), theirs: s.picks, picks: a.picks, ...await counts(id), ...await H.extra(s, p, a) } : face(s); // 고르기 전에는 친구의 답을 보내지 않습니다.
 }
-async function answer(id, p, picks) {
+async function answer(id, p, picks, ip) {
   const s = await get(id);
   if (!s || s.status !== 'live') throw fail(404, 'gone');
   if (!picksOf(picks)) throw fail(400, 'empty');
-  if (s.owner !== p.id) await db.q('insert into set_answers (set_id, person_id, picks) values ($1,$2,$3) on conflict do nothing', [id, p.id, picks]);
+  // 같은 인터넷 주소에서 온 답은 몇 개까지만 세고, 세지 않은 답의 좋아요도 순위에 넣지 않습니다.
+  if (s.owner !== p.id) await db.tx(async q => {
+    await q('select 1 from sets where id = $1 for update', [id]);
+    const net = S.netOf(ip), [same] = await q('select count(*)::int as n from set_answers where set_id = $1 and net = $2', [id, net]);
+    await q('insert into set_answers (set_id, person_id, picks, counted, net) values ($1,$2,$3,$4,$5) on conflict do nothing', [id, p.id, picks, same.n < cfg.perNetwork, net]);
+  });
   return open(id, p);
 }
-async function report(id, p) {
+// 서로 다른 인터넷 주소의 신고만 셉니다. 한 사람이 쿠키를 지워 가며 남의 질문을 내리지 못하게 합니다.
+async function report(id, p, ip) {
   await db.tx(async q => {
     const [s] = await q(`select 1 from sets where id = $1 and status = 'live' for update`, [id]); if (!s) return;
-    await q('insert into set_reports (set_id, person_id) values ($1,$2) on conflict do nothing', [id, p.id]);
-    const [c] = await q('select count(*)::int as n from set_reports where set_id = $1', [id]);
+    await q('insert into set_reports (set_id, person_id, net) values ($1,$2,$3) on conflict do nothing', [id, p.id, S.netOf(ip)]);
+    const [c] = await q('select count(distinct coalesce(net, person_id::text))::int as n from set_reports where set_id = $1', [id]);
     if (c.n >= cfg.reportsToHide) await q(`update sets set status = 'hidden' where id = $1`, [id]);
   });
 }
@@ -215,8 +240,7 @@ async function left(p) {
   return { free: set.free, left: Math.max(0, set.free - n.used), makes: n.makes || 0, pack: selling() ? { makes: set.pack.makes, price: set.pack.price } : null };
 }
 async function home(p) {
-  const sets = await db.q(`select s.id, s.title, s.status, (select count(*)::int from set_answers a where a.set_id = s.id) as n from sets s where owner = $1 order by created_at desc limit 30`, [p.id]);
-  return { on: on(), ...await left(p), sets };
+  return { on: on(), ...await left(p), sets: await H.mine(p) };
 }
 async function buy(p) {
   if (!selling()) throw fail(409, 'shut');
@@ -231,12 +255,16 @@ async function buy(p) {
 
 // ---------- 운영 ----------
 async function dashboard() {
-  const queue = await db.q(`select s.id, s.title, s.body as q, s.status, s.created_at, (select count(*)::int from set_reports r where r.set_id = s.id) as reports from sets s where status in ('review','hidden') order by created_at limit 30`);
+  const queue = await db.q(`select s.id, s.title, s.lang, s.body as q, s.status, s.share, s.hand, s.created_at, (select count(*)::int from set_reports r where r.set_id = s.id) as reports from sets s where status in ('review','hidden') or (status = 'live' and share = 'ask') order by (status = 'hidden') desc, created_at limit 30`);
   return { on: on(), model: set.model, budget: set.budget, ...await month(), lastError, queue };
 }
-async function review(id, good) {
+// good: 열기. 공개를 신청한 묶음이면 인기 순위에도 올립니다. 공개만 거절하면(linkOnly) 링크는 그대로 열립니다.
+async function review(id, good, linkOnly) {
   await db.tx(async q => {
-    const [s] = await q(`update sets set status = $2 where id = $1 and status in ('review','hidden') returning id`, [id, good ? 'live' : 'rejected']); if (!s) return;
+    const [was] = await q(`select status, share from sets where id = $1 and (status in ('review','hidden') or (status = 'live' and share = 'ask')) for update`, [id]); if (!was) return;
+    if (linkOnly) good = true;
+    const share = was.share === 'ask' ? (linkOnly ? 'never' : good ? 'yes' : 'never') : linkOnly && was.share === 'yes' ? 'never' : was.share;
+    await q(`update sets set status = $2, share = $3, shared_at = case when $3 = 'yes' then coalesce(shared_at, now()) else shared_at end where id = $1`, [id, good ? 'live' : 'rejected', share]);
     await q(`delete from ${good ? 'set_reports' : 'set_photos'} where set_id = $1`, [id]);
   });
 }
@@ -245,7 +273,9 @@ async function tidy() {
   for (const c of await db.q(`select id, cost from ai_calls where state = 'wait' and at < now() - interval '10 minutes'`)) await settle(c.id, false, c.cost);
   await db.q(`update ai_calls set net = null where net is not null and at < now() - interval '2 days'`);
   await db.q(`delete from ai_calls where at < now() - interval '70 days'`);
-  await db.q('delete from sets where created_at < now() - make_interval(days => $1::int)', [cfg.keepDays]);
+  for (const t of ['set_answers', 'set_reports']) await db.q(`update ${t} set net = null where net is not null and created_at < now() - interval '2 days'`);
+  // 모두에게 공개한 묶음은 순위에 남아 있어야 하므로 지우지 않습니다.
+  await db.q(`delete from sets where share <> 'yes' and created_at < now() - make_interval(days => $1::int)`, [cfg.keepDays]);
 }
 
 module.exports = { on, make, send, open, answer, report, photo, remove, home, buy, dashboard, review, tidy, get, check, LANGS };
