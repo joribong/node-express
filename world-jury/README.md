@@ -42,6 +42,23 @@ npm test
 3. 웹훅 주소를 `주소/webhooks/polar`로 등록하고 `order.paid`, `order.refunded`를 고릅니다. 비밀 값은 `POLAR_WEBHOOK_SECRET`에 넣습니다.
 4. 실제로 받을 때 `POLAR_ENV`를 `production`으로 바꿉니다.
 
+### 4. AI 질문 만들기 (Anthropic)
+열쇠를 넣기 전에는 꺼져 있고 화면에도 나오지 않습니다.
+
+1. [platform.claude.com](https://platform.claude.com)에 가입하고 Billing에서 5달러를 충전합니다. 자동 충전(auto-reload)은 끕니다. 그러면 넣어 둔 돈보다 많이 나갈 수 없습니다.
+2. API key를 만들어 Render의 Environment에 `ANTHROPIC_API_KEY`로 넣습니다. 저장하면 서버가 다시 켜지면서 기능이 켜집니다. 값을 지우면 꺼집니다.
+3. 추가 횟수를 팔려면 Polar에 3달러짜리 상품을 만들고 상품 ID를 `POLAR_PRODUCT_MORE`에 넣습니다. 가격과 횟수는 `server/config.js`의 `maker.pack`에 있습니다.
+
+| 설정 | 기본값 | 뜻 |
+|---|---|---|
+| `MAKER_MODEL` | `claude-haiku-5-5` | 글을 쓰는 AI. 아쉬우면 `claude-sonnet-5-6`, `claude-opus-5-6` |
+| `MAKER_FREE_PER_DAY` | 5 | 한 사람이 24시간 동안 무료로 만드는 횟수 |
+| `MAKER_PER_NETWORK` | 15 | 같은 인터넷 주소에서 24시간 동안 무료로 만드는 횟수 |
+| `MAKER_PER_SITE` | 300 | 사이트 전체에서 24시간 동안 무료로 만드는 횟수 |
+| `MAKER_BUDGET_USD` | 10 | 무료로 만드는 데 한 달에 쓸 수 있는 달러. 다 쓰면 다음 달까지 멈춤 |
+
+이번 달에 쓴 비용은 `/admin`에서 봅니다. 산 횟수로 만든 비용은 한도에 넣지 않습니다.
+
 토큰과 비밀 값은 Render의 Environment에만 넣고, 코드나 채팅에 적지 마세요.
 
 ## 날마다 할 일
@@ -62,6 +79,7 @@ npm test
 - `server/index.js` 주소와 보안 설정, `server/polar.js` 결제, `server/stats.js` 우연인지 판단
 - `server/db.js` 데이터베이스, `server/images.js` 사진 검사와 공유용 그림, `server/config.js` 설정
 - `public/app.js` 투표 화면, `public/business.js` 주문, `public/report-view.js` 보고서, `public/admin.js` 운영
+- `server/maker.js` AI 질문 만들기의 규칙, 한도, 안전 검사. 화면은 `public/make.*`, 사진은 `server/maker/`와 `public/make-photos.js`
 - `public/style.css` 디자인. A는 주황, B는 파랑, 노랑은 '나'(내 선택, 내 나라, 질문권)와 다음 단추에만 씁니다.
 - `public/map.js` 점으로 된 세계 지도. 지도 모양(`map-data.js`)은 `scripts/make-map.js`로 만들었고, 원본은 퍼블릭 도메인인 Natural Earth입니다.
 - `public/words.js` 13개 언어 문구와 언어 목록, `public/art.js` 처음 만든 기본 질문 32개의 그림과 언어별 제목, `public/series.js` 이야기로 이어지는 질문 묶음과 주제. `until` 날짜가 있는 질문은 그날부터 새로 나오지 않습니다. 언어를 더할 때는 이 세 파일에 추가합니다.

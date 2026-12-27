@@ -85,6 +85,7 @@
       try { if (navigator.share && matchMedia('(pointer: coarse)').matches) await navigator.share({ title: titleOf(q), url }); else { await navigator.clipboard.writeText(url); b.textContent = t('copied'); } } catch (x) { if (x.name !== 'AbortError') prompt(t('share'), url); }
     }));
     if (!q.art) tools.append(report(q));
+    if (me.make && self.MAKE[state.lang]) { const x = el('a', 'link', self.MAKE[state.lang].name); x.href = '/make'; tools.append(x); }
     const by = q.art && self.PHOTOS[q.art];
     if (by) { const c = el('p', 'note'); c.dir = 'ltr'; c.append('Photos (cropped): '); by.filter((x, i) => !i || x[1] !== by[0][1]).forEach(([name, page, license], i) => { if (i) c.append(', '); [[name, page], [license.includes('unsplash') ? 'Unsplash' : 'CC BY 2.0', license]].forEach(([text, href], k) => { const l = el('a', '', text); l.href = href; l.target = '_blank'; l.rel = 'noopener'; if (k) c.append(' / '); c.append(l); }); }); left.append(c); }
     right.append(tools); side.append(left, right, next); $('vote').append(side); next.focus({ preventScroll: true });
@@ -104,6 +105,7 @@
       catch (e) { warn.textContent = oops(e); check(); }
     });
     function check() { const full = draft.a && draft.b; go.disabled = me.tickets > 0 && !(full && ok.ok()); go.textContent = !me.tickets ? t('noTicket', { n: me.toTicket }) : full ? t('go') : t('need'); }
+    if (me.make && self.MAKE[state.lang]) { const x = el('a', 'link', self.MAKE[state.lang].enter); x.href = '/make'; form.append(x); }
     form.append(el('p', 'lead', t('askP', { n: 30 })), WJ.chips(['cat', t('about')], Object.entries(words().cats), draft.cat, k => { draft.cat = k; }), ok, warn, go, el('p', 'note', t('keep')));
     v.replaceChildren(WJ.slots(draft, check, warn, t('askT')), form, list); check();
     const paint = async () => {

@@ -46,7 +46,7 @@ async function forget(id) {
     await q('delete from people where id = $1', [id]);
   });
 }
-const publicMe = p => ({ country: p.country, votes: p.votes, tickets: p.tickets, toTicket: cfg.votesPerTicket - p.votes % cfg.votesPerTicket });
+const publicMe = p => ({ country: p.country, votes: p.votes, tickets: p.tickets, toTicket: cfg.votesPerTicket - p.votes % cfg.votesPerTicket, make: !!cfg.maker.key });
 
 // ---------- 결과 세기 ----------
 async function tally(id, q = db.q) {
@@ -223,6 +223,12 @@ async function order(p, { plan: name, cat, countries }, photos) {
     throw fail(502, 'pay');
   }
 }
+// AI로 만드는 추가 횟수를 샀을 때. 받을 사람이 없거나 금액이 다르면 돌려줍니다.
+async function more(q, o, d) {
+  const pack = cfg.maker.pack, net = Number.isInteger(d.net_amount) ? d.net_amount : o.price, wrong = d.product_id !== pack.product || net < o.price;
+  const [who] = wrong ? [] : await q('update people set makes = makes + $2 where id = $1 returning id', [o.person, pack.makes]);
+  await q('update orders set status = $2, polar_order = $3, net = $4, paid_at = now(), note = $5 where id = $1', [o.id, who ? 'delivered' : 'refund_due', d.id, net, wrong ? '상품이나 금액이 다름' : who ? null : '산 사람의 기록이 지워짐']);
+}
 // Polar가 보낸 알림 처리. 같은 알림이 여러 번 와도 한 번만 처리합니다.
 async function paymentEvent(e) {
   await db.tx(async q => {
@@ -231,6 +237,7 @@ async function paymentEvent(e) {
     if (e.type === 'order.paid') {
       const [o] = await q('select * from orders where id = $1 for update', [String((e.data.metadata || {}).order || '')]);
       if (!o || o.status !== 'pending') return;
+      if (o.plan === 'more') return more(q, o, e.data);
       const [x] = await q(`update questions set status = 'review' where id = $1 and status = 'unpaid' returning id`, [o.question_id]);
       const net = Number.isInteger(e.data.net_amount) ? e.data.net_amount : o.price, wrong = e.data.product_id !== cfg.plans[o.plan].product || net < o.price;
       // 질문이 이미 지워졌거나 금액이 다르면 받지 않고 돌려줍니다.
@@ -239,13 +246,15 @@ async function paymentEvent(e) {
       if (x && wrong) await q(`update questions set status = 'rejected' where id = $1`, [o.question_id]);
     } else if (e.type === 'order.refunded') {
       if (Number.isInteger(e.data.net_amount) && e.data.refunded_amount < e.data.net_amount) return; // 일부 환불
-      const [o] = await q(`update orders set status = 'refunded' where polar_order = $1 returning question_id`, [String(e.data.id)]);
+      const [was] = await q('select status from orders where polar_order = $1 for update', [String(e.data.id)]);
+      const [o] = await q(`update orders set status = 'refunded' where polar_order = $1 returning question_id, plan, person`, [String(e.data.id)]);
+      if (o && o.plan === 'more' && was.status === 'delivered') await q('update people set makes = greatest(0, makes - $2) where id = $1', [o.person, cfg.maker.pack.makes]);
       if (o) await q(`update questions set status = 'rejected' where id = $1 and status in ('review','live','hidden')`, [o.question_id]);
     }
   });
 }
 async function receipt(key) {
-  const [o] = await db.q('select o.*, q.cat, q.target, q.countries, q.status as qstatus from orders o left join questions q on q.id = o.question_id where o.key = $1', [String(key)]);
+  const [o] = await db.q('select o.*, q.cat, q.target, q.countries, q.status as qstatus from orders o left join questions q on q.id = o.question_id where o.key = $1 and o.plan <> \'more\'', [String(key)]);
   if (!o) throw fail(404, 'gone');
   const out = { plan: o.plan, status: o.status, question: o.qstatus, cat: o.cat, target: o.target, countries: o.countries, deliverBy: o.deliver_by, result: null, reasons: [], verdict: null, sides: null };
   if (o.question_id && o.status !== 'pending') {
@@ -304,4 +313,4 @@ async function dashboard() {
   return { ...n, cohort: r.n, back: r.back, capacity: await capacity(), queue, orders_: orders };
 }
 
-module.exports = { stale, CATS, REASONS, fail, mac, person, newPerson, setCountry, forget, publicMe, next, byLink, vote, reason, report, ask, mine, remove, close, photo, capacity, plans, order, paymentEvent, receipt, review, sweep, dashboard, tally };
+module.exports = { rid, netOf, stale, CATS, REASONS, fail, mac, person, newPerson, setCountry, forget, publicMe, next, byLink, vote, reason, report, ask, mine, remove, close, photo, capacity, plans, order, paymentEvent, receipt, review, sweep, dashboard, tally };

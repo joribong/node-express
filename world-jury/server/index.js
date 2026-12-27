@@ -5,10 +5,13 @@ const path = require('path');
 const cfg = require('./config');
 const db = require('./db');
 const S = require('./store');
+const M = require('./maker');
 const polar = require('./polar');
 const images = require('./images');
 const { WORDS, pickLang, dirOf } = require('../public/words');
 const { QUESTIONS } = require('../public/series');
+const { MAKE } = require('../public/make-words');
+const { MAKE_PHOTOS } = require('../public/make-photos');
 
 const PUBLIC = path.join(__dirname, '..', 'public');
 const app = express();
@@ -66,8 +69,10 @@ const admin = (req) => {
   return !!cfg.adminKey && crypto.timingSafeEqual(given, want);
 };
 const adminOnly = (req, res, next) => (admin(req) ? next() : next(S.fail(401, 'admin')));
-api.get('/admin', limit('admin', 30), adminOnly, wrap(async (req, res) => res.json({ ...await S.dashboard(), payments: polar.ready(), sandbox: cfg.polar.sandbox, yourIp: ipOf(req), ipOk: !cfg.production || !!(cfg.ipHeader && req.headers[cfg.ipHeader]) })));
+api.get('/admin', limit('admin', 30), adminOnly, wrap(async (req, res) => res.json({ ...await S.dashboard(), maker: await M.dashboard(), payments: polar.ready(), sandbox: cfg.polar.sandbox, yourIp: ipOf(req), ipOk: !cfg.production || !!(cfg.ipHeader && req.headers[cfg.ipHeader]) })));
 api.post('/admin/review', adminOnly, express.json(), wrap(async (req, res) => { await S.review(String(req.body.id), req.body.ok === true); S.sweep().catch(e => console.error(e.message)); res.json({}); }));
+
+api.post('/admin/set', adminOnly, express.json(), wrap(async (req, res) => { await M.review(String(req.body.id), req.body.ok === true); res.json({}); }));
 
 // ---------- 보고서와 가격 (쿠키 없이도 열립니다) ----------
 api.get('/r/:key', wrap(async (req, res) => res.json(await S.receipt(req.params.key))));
@@ -94,6 +99,15 @@ api.delete('/mine/:id', wrap(async (req, res) => { await S.remove(req.person, re
 api.get('/close', wrap(async (req, res) => res.json(await S.close(req.person))));
 api.post('/ask', limit('ask', 6), big, wrap(async (req, res) => { if (!req.person.tickets) throw S.fail(402, 'ticket'); res.json(await S.ask(req.person, req.body.cat, await photosOf(req))); }));
 api.post('/order', limit('order', 6), big, wrap(async (req, res) => res.json(await S.order(req.person, req.body, await photosOf(req)))));
+// AI 질문 만들기
+api.get('/make', wrap(async (req, res) => res.json(await M.home(req.person))));
+api.post('/make', limit('make', 6), small, wrap(async (req, res) => res.json(await M.make(req.person, ipOf(req), req.body))));
+api.post('/make/send', limit('send', 6), big, wrap(async (req, res) => { const own = Array.isArray(req.body.photos) ? req.body.photos.slice(0, 10) : []; res.json(await M.send(req.person, ipOf(req), req.body, await Promise.all(own.map(images.clean)))); }));
+api.post('/make/buy', limit('order', 6), small, wrap(async (req, res) => res.json(await M.buy(req.person))));
+api.get('/set/:id', wrap(async (req, res) => res.json(await M.open(req.params.id, req.person))));
+api.post('/set/:id', small, wrap(async (req, res) => res.json(await M.answer(req.params.id, req.person, req.body.picks))));
+api.post('/set/:id/report', small, wrap(async (req, res) => { await M.report(req.params.id, req.person); res.json({}); }));
+api.delete('/set/:id', wrap(async (req, res) => { await M.remove(req.params.id, req.person); res.json({}); }));
 app.use('/api', api);
 
 // ---------- 그림 ----------
@@ -132,6 +146,31 @@ const home = wrap(async (req, res) => {
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:image" content="${esc(cfg.siteUrl + image)}"><meta property="og:url" content="${esc(cfg.siteUrl + url)}"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">`;
   res.set('Cache-Control', 'no-cache').type('html').send(page('index.html').replace('<!--head-->', () => head).replace('lang="en"', `lang="${l}" dir="${dirOf(l)}"`));
 });
+// AI 질문 만들기(/make)와 친구가 받은 링크(/m/번호). 꺼져 있으면 만들기 화면은 첫 화면으로 보냅니다.
+const stock = k => path.join(__dirname, 'maker', k + '.jpg');
+app.use('/make/p', express.static(path.join(__dirname, 'maker'), { index: false, redirect: false, maxAge: '7d' }));
+app.get('/make/own/:id/:n(\\d).jpg', wrap(async (req, res) => {
+  const p = await M.photo(req.params.id, +req.params.n, { person: cookieOf(req), admin: admin(req) }); if (!p) return res.sendStatus(404);
+  res.set('Cache-Control', p.public ? 'public, max-age=3600' : 'private, no-store').type('jpeg').send(p.jpeg);
+}));
+app.get('/make/og/:id.jpg', limit('og', 60), wrap(async (req, res) => {
+  const s = await M.get(req.params.id); if (!s || s.status !== 'live') return res.sendStatus(404);
+  const k = 'm.' + s.id, first = s.body.find(q => q.a.photo !== q.b.photo) || s.body[0];
+  if (!cards.has(k)) {
+    const pair = await Promise.all([first.a, first.b].map(async x => (Object.hasOwn(MAKE_PHOTOS, x.photo) ? stock(x.photo) : (await M.photo(s.id, +x.photo[3], {})).jpeg)));
+    if (cards.size >= 100) cards.delete(cards.keys().next().value); cards.set(k, await images.pair(...pair));
+  }
+  res.set('Cache-Control', 'public, max-age=3600').type('jpeg').send(cards.get(k));
+}));
+const maker = wrap(async (req, res) => {
+  const id = req.params.id; if (!id && !M.on()) return res.redirect(302, '/');
+  const s = id && await M.get(id), live = s && s.status === 'live', l = live ? s.lang : MAKE[langOf(req)] ? langOf(req) : 'en', w = MAKE[l];
+  const title = live ? s.title : w.name, desc = live ? w.dare : w.about, image = live ? '/make/og/' + s.id + '.jpg' : '/og/paper.jpg';
+  const head = `<title>${esc(title + ' | ' + WORDS[l].name)}</title><meta name="description" content="${esc(desc)}">${id ? '<meta name="robots" content="noindex">' : ''}
+<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:image" content="${esc(cfg.siteUrl + image)}"><meta property="og:url" content="${esc(cfg.siteUrl + (live ? '/m/' + s.id : '/make'))}"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">`;
+  res.status(id && !s ? 404 : 200).set('Cache-Control', 'no-cache').type('html').send(page('make.html').replace('<!--head-->', () => head).replace('lang="en"', `lang="${l}"`));
+});
+app.get('/make', maker); app.get('/m/:id', maker);
 app.get('/', home); app.get('/q/:id', home);
 ['business', 'terms', 'privacy'].forEach(n => app.get('/' + n, (req, res) => res.set('Cache-Control', 'no-cache').type('html').send(page(n + '.html'))));
 // 보고서와 운영 화면은 검색에 나오지 않고, 다른 사이트로 주소가 넘어가지 않게 합니다.
@@ -153,8 +192,8 @@ async function start(port = cfg.port) {
   await db.setup();
   const server = app.listen(port);
   await new Promise((ok, no) => server.once('listening', ok).once('error', no));
-  const timer = setInterval(() => S.sweep().catch(e => console.error(e.message)), 10 * 60_000);
-  S.sweep().catch(e => console.error(e.message));
+  const clean = () => { S.sweep().catch(e => console.error(e.message)); M.tidy().catch(e => console.error(e.message)); }, timer = setInterval(clean, 10 * 60_000);
+  clean();
   server.on('close', () => clearInterval(timer));
   return server;
 }
