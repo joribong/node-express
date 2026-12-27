@@ -204,3 +204,13 @@ test('브라우저 언어에 맞는 화면: 중국어 간체와 번체, 아랍�
   assert.match(await open('ar-EG'), /lang="ar" dir="rtl"/); assert.match(await open('pt-BR'), /Júri Mundial/); assert.match(await open('sw, fr;q=0.8'), /lang="fr"/);
   assert.match(await open('fil-PH'), /lang="en"/); assert.match(await open('ko', '/q/pizza?l=de'), /Ananas auf der Pizza/); assert.match(await open('ko', '/?l=constructor'), /lang="ko"/);
 });
+
+test('때가 지난 기본 질문은 더 나오지 않고, 기본 질문은 모두 데이터베이스에 들어감', async () => {
+  const { QUESTIONS } = require('../public/art'), dated = QUESTIONS.filter(q => q.until);
+  assert.equal(new Set(QUESTIONS.map(q => q.id)).size, QUESTIONS.length, '번호가 겹치지 않음');
+  assert.equal((await db.q(`select 1 from questions where kind = 'seed'`)).length, QUESTIONS.length);
+  assert.ok(dated.length); assert.deepEqual(store.stale(0), []);
+  for (const q of dated) { assert.ok(!store.stale(Date.parse(q.until) - 1).includes(q.id)); assert.ok(store.stale(Date.parse(q.until)).includes(q.id)); }
+  const next = Date.now; Date.now = () => Date.parse('2030-01-01');
+  try { const p = await db.q('insert into people (id, country) values (gen_random_uuid(), $1) returning *', ['KR']), seen = []; for (;;) { const q = await store.next(p[0], seen); if (!q) break; seen.push(q.id); } assert.ok(!seen.some(id => dated.find(q => q.id === id))); assert.ok(seen.includes('pizza')); } finally { Date.now = next; }
+});

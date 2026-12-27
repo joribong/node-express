@@ -4,6 +4,7 @@ const db = require('./db');
 const cfg = require('./config');
 const polar = require('./polar');
 const { verdict } = require('./stats');
+const { QUESTIONS } = require('../public/art');
 
 const CATS = ['look', 'photo', 'food', 'home', 'shop', 'any'];
 const REASONS = ['color', 'shape', 'clean', 'bold', 'trust'];
@@ -56,12 +57,15 @@ async function tally(id, q = db.q) {
 }
 
 // ---------- 질문 보여 주기 ----------
+// 새해처럼 때가 있는 기본 질문은 until 날짜가 지나면 새로 보여 주지 않습니다. 받은 표와 링크는 그대로 남습니다.
+const stale = (now = Date.now()) => QUESTIONS.filter(q => q.until && now >= Date.parse(q.until)).map(q => q.id);
 function show(q, p, source) {
   const flip = crypto.randomInt(2); // 왼쪽/오른쪽을 매번 섞어, 한쪽만 누르는 습관이 결과를 바꾸지 못하게 합니다.
   const sides = flip ? [1, 0] : [0, 1];
   return { id: q.id, cat: q.cat, art: q.art, paid: q.kind === 'paid', sides: q.art ? sides : sides.map(s => '/p/' + q.id + '/' + s + '.jpg'), order: sides, token: seal({ q: q.id, p: p.id, f: flip, s: source, t: Date.now() }) };
 }
 async function next(p, skip = []) {
+  skip = [...skip, ...stale()];
   // 처음 세 번은 기본 질문, 그 뒤로는 유료와 무료 질문을 번갈아 먼저 보여 줍니다.
   const [q] = await db.q(`
     select q.* from questions q
@@ -286,4 +290,4 @@ async function dashboard() {
   return { ...n, cohort: r.n, back: r.back, capacity: await capacity(), queue, orders_: orders };
 }
 
-module.exports = { CATS, REASONS, fail, mac, person, newPerson, setCountry, forget, publicMe, next, byLink, vote, reason, report, ask, mine, remove, close, photo, capacity, plans, order, paymentEvent, receipt, review, sweep, dashboard, tally };
+module.exports = { stale, CATS, REASONS, fail, mac, person, newPerson, setCountry, forget, publicMe, next, byLink, vote, reason, report, ask, mine, remove, close, photo, capacity, plans, order, paymentEvent, receipt, review, sweep, dashboard, tally };

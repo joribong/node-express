@@ -64,4 +64,4 @@ npm test
 - `public/app.js` 투표 화면, `public/business.js` 주문, `public/report-view.js` 보고서, `public/admin.js` 운영
 - `public/style.css` 디자인. A는 주황, B는 파랑, 노랑은 '나'(내 선택, 내 나라, 질문권)와 다음 단추에만 씁니다.
 - `public/map.js` 점으로 된 세계 지도. 지도 모양(`map-data.js`)은 `scripts/make-map.js`로 만들었고, 원본은 퍼블릭 도메인인 Natural Earth입니다.
-- `public/words.js` 13개 언어 문구와 언어 목록, `public/art.js` 기본 질문 12개의 그림과 언어별 제목. 언어를 더할 때는 이 두 파일에 추가합니다.
+- `public/words.js` 13개 언어 문구와 언어 목록, `public/art.js` 기본 질문 32개의 그림과 언어별 제목. `until` 날짜가 있는 질문은 그날부터 새로 나오지 않습니다. 언어를 더할 때는 이 두 파일에 추가합니다.
