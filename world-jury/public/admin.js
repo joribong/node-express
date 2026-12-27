@@ -28,8 +28,8 @@
       ['최근 30일 매출 (수수료 빼기 전)', money(d.money) + ', ' + d.orders + '건'], ['서버가 본 내 접속 주소', d.yourIp]]));
     b.append(el('h2', '', '확인할 사진 ' + d.queue.length + '건'), el('p', 'note', '얼굴이 나온 미성년자, 노출, 폭력, 다른 사람의 상표나 사진을 훔쳐 쓴 것은 거절하세요. 거절하면 사진이 지워지고, 유료 질문은 전액 환불됩니다.'));
     d.queue.forEach(q => {
-      const post = el('article', 'post'), duo = el('div', 'duo'), r = el('div', 'btns');
-      [0, 1].forEach(async s => { const p = el('div', 'pick'), x = el('span', 'art'); p.append(x, el('b', 'tag', 'AB'[s])); duo.append(p); x.append(await image(q.id, s)); });
+      const post = el('article', 'post'), duo = el('div', 'stage flat'), r = el('div', 'btns');
+      [0, 1].forEach(async s => { const p = el('div', 'pick ' + 'ab'[s]), x = el('span', 'art'), k = el('strong', 'score'); k.append(el('b', '', 'AB'[s])); p.append(x, k); duo.append(p); x.append(await image(q.id, s)); });
       const act = ok => async e => { [...r.children].forEach(x => { x.disabled = true; }); try { await api('/admin/review', { headers: headers(), body: { id: q.id, ok } }); load(); } catch (x) { e.target.textContent = WJ.oops(x); } };
       const no = btn('sub', '거절', e => { if (!no.dataset.sure) { no.dataset.sure = 1; no.textContent = q.kind === 'paid' ? '한 번 더 누르면 거절하고 환불' : '한 번 더 누르면 거절'; } else act(false)(e); });
       r.append(btn('go', '승인', act(true)), no); post.append(el('p', 'state', (q.kind === 'paid' ? '유료' : '무료') + ' · ' + words().cats[q.cat] + ' · ' + when(q.created_at) + (q.reports ? ' · 신고 ' + q.reports + '건' : '')), duo, r); b.append(post);

@@ -9,7 +9,7 @@ const WJ = (() => {
   const set = (k, v) => { try { localStorage.setItem('wj.' + k, JSON.stringify(v)); } catch {} };
 
   const ask = new URLSearchParams(location.search).get('l'), nav = navigator.language.slice(0, 2);
-  const state = { lang: [get('lang'), ask, nav, 'en'].find(l => l && Object.hasOwn(W, l)) };
+  const state = { calm: matchMedia('(prefers-reduced-motion: reduce)').matches, lang: [get('lang'), ask, nav, 'en'].find(l => l && Object.hasOwn(W, l)) };
   document.documentElement.lang = state.lang;
   const words = () => W[state.lang];
   const fill = (s, v = {}) => s.replace(/\{(\w+)\}/g, (_, k) => v[k]);
@@ -61,16 +61,27 @@ const WJ = (() => {
     });
   }
 
-  // ---------- 그림 두 장 ----------
-  function duo(q, onPick) {
-    const art = q.art && self.QUESTIONS.find(x => x.id === q.art), box = el('div', 'duo');
+  // ---------- 무대: 그림 두 장과 그 사이의 경계선 ----------
+  // 결과가 나오면 경계선이 실제 비율만큼 밀려납니다. title이 있으면 경계에 질문 띠를 놓습니다.
+  function stage(q, { title, paid, onPick } = {}) {
+    const art = q.art && self.QUESTIONS.find(x => x.id === q.art), box = el('div', 'stage' + (title ? '' : ' flat'));
     box.cards = q.sides.map((s, i) => {
-      const c = onPick ? btn('pick', undefined, () => onPick(i)) : el('div', 'pick'), a = el('span', 'art');
+      const c = onPick ? btn('pick ' + 'ab'[i], undefined, () => onPick(i)) : el('div', 'pick ' + 'ab'[i]), a = el('span', 'art'), score = el('strong', 'score');
       if (art) a.innerHTML = s ? art.b : art.a; else { const im = el('img'); im.src = s; im.alt = ''; a.append(im); }
-      c.append(a, el('b', 'tag', 'AB'[i]), el('strong', 'pc')); if (onPick) c.setAttribute('aria-label', 'AB'[i]);
-      box.append(c); return c;
+      score.append(el('b', '', 'AB'[i]), el('span', 'pc')); c.append(a, score); if (onPick) c.setAttribute('aria-label', 'AB'[i]);
+      return c;
     });
-    box.percent = (x, y) => { const p = share(x, y); box.cards.forEach((c, i) => { c.querySelector('.pc').textContent = p === null ? '' : (i ? 100 - p : p) + '%'; }); };
+    box.append(box.cards[0]);
+    if (title) { const band = el('div', 'band'); band.append(el('h1', '', title)); if (paid) band.append(el('span', 'paid', t('paid'))); box.append(band); }
+    box.append(box.cards[1]);
+    box.score = (x, y, move) => {
+      const p = share(x, y); if (p === null) return;
+      const part = Math.max(27, Math.min(73, p)), show = v => box.cards.forEach((c, i) => { c.querySelector('.pc').textContent = (i ? 100 - v : v) + '%'; });
+      box.classList.add('scored'); box.cards[0].style.flexGrow = part; box.cards[1].style.flexGrow = 100 - part;
+      if (!move || state.calm) return show(p);
+      const began = performance.now(), run = now => { const k = Math.min(1, (now - began) / 800); show(Math.round(50 + (p - 50) * (1 - (1 - k) ** 3))); if (k < 1) requestAnimationFrame(run); }; run(began);
+    };
+    box.mine = i => { box.cards[i].classList.add('mine'); box.cards[i].append(el('em', 'stamp', t('mine'))); };
     return box;
   }
   const share = (x, y) => (x + y ? Math.round(x / (x + y) * 100) : null);
@@ -81,15 +92,15 @@ const WJ = (() => {
     [['a', x], ['b', y]].forEach(([c, n]) => { if (n) { const i = el('i', c); i.style.flexGrow = n; s.append(i); } });
     return s;
   }
-  // 사진 두 장 고르기. draft = {a, b}
-  function slots(draft, changed, warn) {
-    const box = el('div', 'slots');
+  // 사진 두 장 고르기. 투표 화면과 같은 무대에 올립니다. draft = {a, b}
+  function slots(draft, changed, warn, title) {
+    const box = el('div', 'stage slots' + (title ? '' : ' flat'));
     ['a', 'b'].forEach((k, i) => {
-      const s = el('label', 'slot ' + k), input = el('input'), say = el('span', 'add'); input.type = 'file'; input.accept = 'image/*'; input.id = 'photo-' + k;
+      const s = el('label', 'pick slot ' + k), input = el('input'), say = el('span', 'add'); input.type = 'file'; input.accept = 'image/*'; input.id = 'photo-' + k;
       const paint = () => { s.querySelectorAll('img').forEach(x => x.remove()); s.classList.toggle('has', !!draft[k]); if (draft[k]) { const im = el('img'); im.src = draft[k]; im.alt = ''; s.prepend(im); } say.textContent = draft[k] ? t('change') : t('add'); };
-      s.append(el('b', 'tag', 'AB'[i]), say, input);
+      s.append(el('b', 'letter', 'AB'[i]), say, input);
       input.onchange = async () => { const f = input.files[0]; if (!f) return; warn.textContent = ''; try { draft[k] = await shrink(f); } catch { warn.textContent = t('bad'); } input.value = ''; paint(); changed(); };
-      paint(); box.append(s);
+      paint(); if (i && title) { const band = el('div', 'band'); band.append(el('h1', '', title)); box.append(band); } box.append(s);
     });
     return box;
   }
@@ -104,5 +115,5 @@ const WJ = (() => {
   const setLang = l => { state.lang = l; set('lang', l); document.documentElement.lang = l; };
   const label = () => document.querySelectorAll('[data-t]').forEach(n => { n.textContent = t(n.dataset.t); });
 
-  return { $, el, btn, get, set, state, words, t, fill, num, day, money, country, setCountry: c => { known = c; set('country', c); }, land, lands, api, oops, duo, share, split, slots, chips, agree, select, LANGS, setLang, label, calm: matchMedia('(prefers-reduced-motion: reduce)').matches };
+  return { $, el, btn, get, set, state, words, t, fill, num, day, money, country, setCountry: c => { known = c; set('country', c); }, land, lands, api, oops, stage, share, split, slots, chips, agree, select, LANGS, setLang, label, calm: state.calm };
 })();

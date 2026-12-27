@@ -61,4 +61,6 @@ npm test
 - `server/index.js` 주소와 보안 설정, `server/polar.js` 결제, `server/stats.js` 우연인지 판단
 - `server/db.js` 데이터베이스, `server/images.js` 사진 검사와 공유용 그림, `server/config.js` 설정
 - `public/app.js` 투표 화면, `public/business.js` 주문, `public/report-view.js` 보고서, `public/admin.js` 운영
+- `public/style.css` 디자인. A는 주황, B는 파랑, 노랑은 '나'(내 선택, 내 나라, 질문권)와 다음 단추에만 씁니다.
+- `public/map.js` 점으로 된 세계 지도. 지도 모양(`map-data.js`)은 `scripts/make-map.js`로 만들었고, 원본은 퍼블릭 도메인인 Natural Earth입니다.
 - `public/words.js` 네 언어 문구, `public/art.js` 기본 질문 12개의 그림

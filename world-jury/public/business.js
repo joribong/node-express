@@ -11,8 +11,9 @@
 
   function paint() {
     document.title = t('name') + ' | ' + t('biz');
-    const hero = el('section', 'hero'), sheet = el('section', 'sheet'), form = el('section', 'form'), foot = el('footer');
-    hero.append(el('h1', '', t('bizT')), el('p', '', t('bizP')));
+    const top = WJ.stage(demo, { title: t('bizT') }), hero = el('section', 'hero'), sheet = el('section', 'sheet'), form = el('section', 'form'), foot = el('footer'), body = el('div', 'wide two');
+    top.classList.add('poster'); top.append(el('span', 'over sample', t('example'))); setTimeout(() => top.score(demo.result.a, demo.result.b, true), WJ.calm ? 0 : 500);
+    hero.append(el('p', 'lead', t('bizP')));
     if (info.people >= 100) hero.append(el('p', 'note', t('stats', { n: num(info.people) })));
     const orders = WJ.get('orders', []);
     if (orders.length) { const o = el('div'); o.append(el('h2', '', t('orders'))); orders.slice(0, 5).forEach(x => { const a = el('a', '', day(x.at) + ' · ' + t('openR')); a.href = '/r/' + x.key; const p = el('p', 'links'); p.append(a); o.append(p); }); hero.append(o); }
@@ -34,7 +35,7 @@
     form.append(plans, where, WJ.slots(draft, check, warn), WJ.chips(['cat', t('about')], Object.entries(words().cats), draft.cat, k => { draft.cat = k; }), ok, warn, go, el('p', 'note', t('payNote', { n: info.deliverDays })), el('p', 'note', t('payNote2')));
     const links = el('p', 'links'); [['/terms', 'terms'], ['/privacy', 'privacy']].forEach(([h, k]) => { const x = el('a', '', t(k)); x.href = h; links.append(x); });
     foot.append(links); [info.operator, info.business, info.contact].filter(Boolean).forEach(x => foot.append(el('p', 'note', x)));
-    $('main').replaceChildren(hero, sheet, form, foot); check();
+    body.append(hero, sheet, form, foot); $('main').replaceChildren(top, body); check();
 
     async function again() { const y = scrollY; try { await load(); } catch (e) { warn.textContent = oops(e); return; } paint(); scrollTo(0, y); }
     function check() { const p = info.plans.find(x => x.id === draft.plan), full = draft.a && draft.b; go.disabled = !p.open || !full || !ok.ok(); go.textContent = !p.open ? t('shut') : full ? t('pay', { p: money(p.price) }) : t('need'); }

@@ -1,7 +1,7 @@
 /* 투표, 묻기, 나 화면 */
 {
   'use strict';
-  const { $, el, btn, t, words, api, oops, duo, split, share, land, num, state, calm } = WJ;
+  const { $, el, btn, t, words, api, oops, stage, split, share, land, num, state, calm } = WJ;
   let me = { country: WJ.country(), votes: 0, tickets: 0, toTicket: 10 }, timer = 0, turn = 0, linked = (/^\/q\/([\w-]+)$/.exec(location.pathname) || [])[1];
   const skipped = new Set(), draft = { a: '', b: '', cat: 'any' };
   let ready = null; // 결과를 보는 동안 다음 질문을 미리 받아 둡니다.
@@ -9,9 +9,10 @@
   const titleOf = q => (q.art ? self.QUESTIONS.find(x => x.id === q.art).t[state.lang] : words().titles[q.cat]);
 
   function setMe(m) {
-    me = m; const got = m.votes % 10;
-    $('pips').replaceChildren(...Array.from({ length: 10 }, (_, i) => el('i', i < got ? 'on' : '')));
-    $('left').textContent = t('left', { n: m.toTicket }); $('tickets').textContent = t('ticket') + ' ' + m.tickets;
+    const x = $('tickets'), more = m.tickets > me.tickets && me.votes; me = m;
+    // 질문권이 열 칸으로 나뉘어 투표할 때마다 한 칸씩 찹니다.
+    x.style.setProperty('--got', m.votes % 10); x.firstChild.textContent = t('ticket') + ' ' + m.tickets; x.title = t('left', { n: m.toTicket });
+    if (more) { x.classList.remove('pop'); void x.offsetWidth; x.classList.add('pop'); }
   }
   const failed = (v, e, again) => { const b = el('div', 'end'), r = el('div', 'btns'); r.append(btn('go', t('retry'), again)); b.append(el('h1', '', oops(e)), r); v.className = 'view'; v.replaceChildren(b); };
 
@@ -29,23 +30,22 @@
       const e = el('div', 'end'), r = el('div', 'btns'); r.append(btn('go', t('ask'), () => { location.hash = 'ask'; }), btn('sub', t('again'), () => { skipped.clear(); voteView(); }));
       e.append(el('h1', '', t('endT')), el('p', '', t('endP')), r); v.replaceChildren(e); return;
     }
-    const head = el('div', 'head'), warn = el('p', 'warn'), tools = el('div', 'tools'), d = duo(q, q.done ? null : choose);
-    warn.setAttribute('role', 'status'); head.append(el('h1', '', titleOf(q))); if (q.paid) head.append(el('span', 'paid', t('paid')));
-    v.replaceChildren(head, d, warn, tools);
+    const warn = el('p', 'warn over'), tools = el('div', 'over tools'), d = stage(q, { title: titleOf(q), paid: q.paid, onPick: q.done ? null : choose });
+    warn.setAttribute('role', 'status'); d.append(warn, tools); v.replaceChildren(d);
     if (q.done) { v.classList.add('shown'); tools.remove(); return result(q, d, q.mine, { result: q.result }); }
     v.classList.add('open'); v.choose = choose;
     tools.append(btn('link', t('skip'), () => { skipped.add(q.id); leave(); voteView(); })); if (!q.art) tools.append(report(q));
 
     let busy = false;
     async function choose(i) {
-      if (busy) return; busy = true; warn.textContent = ''; d.cards[i].classList.add('mine');
+      if (busy) return; busy = true; warn.textContent = ''; d.cards[i].classList.add('press'); if (navigator.vibrate) navigator.vibrate(12);
       try {
         const r = await api('/vote', { body: { token: q.token, side: i } });
         if (my !== turn) return;
         v.choose = null; setMe(r.me); v.classList.replace('open', 'shown'); tools.remove(); result(q, d, i, r);
       } catch (e) {
         if (my !== turn) return;
-        busy = false; d.cards[i].classList.remove('mine');
+        busy = false; d.cards[i].classList.remove('press');
         if (['again', 'gone', 'old', 'token'].includes(e.code)) { leave(); return voteView(); }
         warn.textContent = oops(e);
       }
@@ -57,24 +57,25 @@
   // pos: 내가 고른 자리(0 왼쪽, 1 오른쪽). 서버의 a, b를 화면에 보이는 순서로 바꿔 그립니다.
   function result(q, d, pos, r) {
     const flip = q.order[0] === 1, at = x => (flip ? [x.b, x.a] : [x.a, x.b]), [x, y] = at(r.result), n = x + y;
-    d.cards.forEach((c, k) => { c.disabled = true; if (k === pos) { c.classList.add('mine'); c.append(el('em', '', t('mine'))); } });
-    d.percent(x, y);
-    const side = el('div', 'panel'), say = el('p', 'say'), next = btn('go', t('next'), () => { leave(); voteView(); scrollTo(0, 0); });
+    d.cards.forEach(c => { c.disabled = true; c.classList.remove('press'); }); if (pos === 0 || pos === 1) d.mine(pos);
+    d.score(x, y, true);
+    const side = el('div', 'panel'), left = el('div', 'left'), right = el('div', 'right'), say = el('p', 'say'), next = btn('go', t('next'), () => { leave(); voteView(); scrollTo(0, 0); });
     say.setAttribute('role', 'status');
     if (r.closed) say.textContent = t('closed'); else if (pos === null || !n) say.textContent = t('votes', { n: num(n) }); else say.textContent = n === 1 ? t('first') : t('same', { n: num(n), p: share(...(pos ? [y, x] : [x, y])) });
-    side.append(say); if (n > 1 && n < 10) side.append(el('p', 'note', t('few_', { n })));
+    left.append(say); if (n > 1 && n < 10) left.append(el('p', 'note', t('few_', { n })));
     const list = r.result.countries, home = list.find(c => c.c === me.country) || { c: me.country, a: 0, b: 0 }, rest = list.filter(c => c !== home && c.c !== me.country);
     if (list.length) {
+      const by = {}; list.forEach(c => { const [a, b] = at(c); by[c.c] = { a, b }; }); left.append(WJ.map({ by, home: me.country, move: true }), el('p', 'note', t('mapNote')));
       const top = rest.slice(0, 7), more = rest.slice(7).reduce((s, c) => ({ c: 'ZZ', a: s.a + c.a, b: s.b + c.b }), { c: 'ZZ', a: 0, b: 0 }), box = el('div', 'rows');
       if (more.a + more.b) top.push(more);
       [home, ...top].forEach((c, i) => { const row = el('div', 'row' + (i ? '' : ' home')); row.append(el('span', 'land', land(c.c)), split(...at(c)), el('span', 'n', t('votes', { n: num(c.a + c.b) }))); box.append(row); });
-      side.append(box);
+      right.append(box);
     }
-    if (r.gained) side.append(el('p', 'gain', t('gain')));
+    if (r.gained) left.prepend(el('p', 'gain', t('gain')));
     if (!q.art && !q.done && !r.closed) {
       const f = el('div', 'why'); f.append(el('p', 'note', t('why')));
       Object.entries(words().reasons).forEach(([k, name]) => f.append(btn('tiny', name, async () => { try { await api('/reason', { body: { id: q.id, why: k } }); f.replaceChildren(el('p', 'note', t('thanks'))); } catch (e) { f.replaceChildren(el('p', 'warn', oops(e))); } })));
-      side.append(f);
+      left.append(f);
     }
     const tools = el('div', 'tools');
     if (!q.paid) tools.append(btn('link', t('share'), async e => {
@@ -82,13 +83,13 @@
       try { if (navigator.share && matchMedia('(pointer: coarse)').matches) await navigator.share({ title: titleOf(q), url }); else { await navigator.clipboard.writeText(url); b.textContent = t('copied'); } } catch (x) { if (x.name !== 'AbortError') prompt(t('share'), url); }
     }));
     if (!q.art) tools.append(report(q));
-    side.append(next, tools); $('vote').append(side); next.focus({ preventScroll: true });
+    right.append(tools); side.append(left, right, next); $('vote').append(side); next.focus({ preventScroll: true });
     ready = load(); ready.catch(() => {});
   }
 
   // ---------- 묻기 ----------
   function askView() {
-    const v = $('ask'), form = el('div', 'form'), warn = el('p', 'warn'), list = el('div', 'posts'); warn.setAttribute('role', 'status');
+    const v = $('ask'), form = el('div', 'form wrap'), warn = el('p', 'warn'), list = el('div', 'posts wrap'); warn.setAttribute('role', 'status');
     const ok = WJ.agree(check), go = btn('go', '', async () => {
       if (!me.tickets) { location.hash = 'vote'; return; }
       go.disabled = true; warn.textContent = '';
@@ -96,13 +97,13 @@
       catch (e) { warn.textContent = oops(e); check(); }
     });
     function check() { const full = draft.a && draft.b; go.disabled = me.tickets > 0 && !(full && ok.ok()); go.textContent = !me.tickets ? t('noTicket', { n: me.toTicket }) : full ? t('go') : t('need'); }
-    form.append(el('h1', '', t('askT')), el('p', '', t('askP', { n: 30 })), WJ.slots(draft, check, warn), WJ.chips(['cat', t('about')], Object.entries(words().cats), draft.cat, k => { draft.cat = k; }), ok, warn, go, el('p', 'note', t('keep')));
-    v.replaceChildren(form, list); check();
+    form.append(el('p', 'lead', t('askP', { n: 30 })), WJ.chips(['cat', t('about')], Object.entries(words().cats), draft.cat, k => { draft.cat = k; }), ok, warn, go, el('p', 'note', t('keep')));
+    v.replaceChildren(WJ.slots(draft, check, warn, t('askT')), form, list); check();
     const paint = async () => {
       let r; try { r = await api('/mine'); } catch { return; }
       setMe(r.me); check(); if (!r.list.length) return list.replaceChildren();
       list.replaceChildren(el('h2', '', t('mineT')), ...r.list.map(p => {
-        const box = el('article', 'post'), d = duo(p), side = el('div', 'panel'), n = p.result.n; d.percent(p.result.a, p.result.b);
+        const box = el('article', 'post'), d = stage(p), side = el('div'), n = p.result.n; d.score(p.result.a, p.result.b);
         side.append(el('p', 'state' + (p.status === 'live' ? ' on' : ''), WJ.fill(words().status[p.status], { n, t: p.target })));
         if (n) { const rows = el('div', 'rows'); p.result.countries.slice(0, 8).forEach(c => { const row = el('div', 'row'); row.append(el('span', 'land', land(c.c)), split(c.a, c.b), el('span', 'n', t('votes', { n: num(c.a + c.b) }))); rows.append(row); }); side.append(rows); }
         const kill = btn('sub small', t('del'), async () => { if (!kill.dataset.sure) { kill.dataset.sure = 1; kill.textContent = t('sure'); return; } try { await api('/mine/' + p.id, { method: 'DELETE' }); paint(); } catch (e) { kill.textContent = oops(e); } });
@@ -115,7 +116,7 @@
 
   // ---------- 나 ----------
   async function meView() {
-    const v = $('me'), a = el('div', 'close'), s = el('div', 'set'); v.replaceChildren(a, s);
+    const v = $('me'), a = el('div', 'close'), s = el('div', 'set wrap'); v.replaceChildren(a, s);
     s.append(el('h2', '', t('set')));
     const field = (label, x) => { const l = el('label', 'field'); l.append(el('span', '', label), x); s.append(l); };
     field(t('country'), WJ.select('country', me.country === 'ZZ' ? [['ZZ', t('others')], ...WJ.lands()] : WJ.lands(), me.country, async c => { try { setMe(await api('/me', { body: { country: c } })); WJ.setCountry(c); } catch (e) { warn.textContent = oops(e); } }));
@@ -125,10 +126,13 @@
     s.append(wipe, warn, links);
     try {
       const r = await api('/close');
-      if (!r.list.length) { a.replaceChildren(el('h1', '', t('meE')), el('p', '', t('meFew', { n: r.votes })), btn('go', t('toVote'), () => { location.hash = 'vote'; })); return; }
+      if (!r.list.length) { const w = el('div', 'wrap'); w.append(el('h1', 'giant', t('meE')), WJ.map({ home: me.country }), el('p', 'lead', t('meFew', { n: r.votes })), btn('go', t('toVote'), () => { location.hash = 'vote'; })); a.replaceChildren(w); return; }
       const bars = el('div', 'bars');
       [...r.list.map((x, i) => [land(x.c), x.percent, i ? '' : 'first']), [t('world'), r.world, 'all']].forEach(([name, p, cls]) => { const row = el('div', 'bar ' + cls), track = el('span', 'track'), f = el('i'); f.style.width = p + '%'; track.append(f); row.append(el('span', '', name), track, el('b', '', p + '%')); bars.append(row); });
-      a.replaceChildren(el('h1', '', t('meT', { c: land(r.list[0].c) })), el('p', '', t('meP')), bars);
+      const best = r.list[0], of = {}, w = el('div', 'wrap two'), one = el('div'); r.list.forEach(x => { of[x.c] = x.percent; });
+      // 가장 통하는 나라는 주황, 비교할 수 있는 다른 나라는 회색 점
+      one.append(el('p', 'lead', t('meT')), el('h1', 'giant', land(best.c)), WJ.map({ home: me.country, move: true, paint: c => (c === best.c ? 'a' : of[c] ? 'soft' : 'line'), tip: c => (of[c] ? land(c) + '  ' + of[c] + '%' : '') }));
+      const two = el('div'); two.append(bars, el('p', 'note', t('meP'))); w.append(one, two); a.replaceChildren(w);
     } catch (e) { a.replaceChildren(el('p', 'warn', oops(e))); }
   }
 
