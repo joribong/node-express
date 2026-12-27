@@ -2,7 +2,7 @@
 WJ.report = d => {
   'use strict';
   const { el, t, words, num, land, split, stage } = WJ;
-  const box = el('div', 'report'), r = d.result, v = d.verdict, pair = stage({ sides: d.sides, art: d.art }); pair.score(r.a, r.b);
+  const box = el('div', 'report'), r = d.result, v = d.verdict, pair = stage({ sides: d.sides, art: d.art }, { letters: true }); pair.score(r.a, r.b);
   const pc = x => Math.round(x * 100), end = el('div'), h = el('h2', 'verdict'), p = el('p'); end.append(h, p);
   if (!r.n) { h.textContent = t('v_wait'); p.remove(); }
   else if (v.sure) { const a = v.low > 0.5; h.textContent = t('v_sure', { x: a ? 'A' : 'B' }); p.textContent = t('v_sureP', { x: a ? 'A' : 'B', l: pc(a ? v.low : 1 - v.high), h: pc(a ? v.high : 1 - v.low) }); }

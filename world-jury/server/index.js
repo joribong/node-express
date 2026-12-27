@@ -152,7 +152,7 @@ app.get('/', home); app.get('/q/:id', home);
 const secret = name => (req, res) => res.set({ 'X-Robots-Tag': 'noindex', 'Referrer-Policy': 'no-referrer', 'Cache-Control': 'no-store' }).type('html').send(page(name + '.html'));
 app.get('/r/:key', secret('report')); app.get('/admin', secret('admin'));
 app.get('/robots.txt', (req, res) => res.type('text').send('User-agent: *\nDisallow: /r/\nDisallow: /admin\nDisallow: /api/\n'));
-['black-han-sans', 'dela-gothic-one', 'lalezar', 'baloo-2'].forEach(f => app.use('/font/' + f, express.static(path.join(__dirname, '..', 'node_modules', '@fontsource', f), { maxAge: '30d', immutable: true })));
+['jua', 'baloo-2', 'm-plus-rounded-1c', 'baloo-bhaijaan-2'].forEach(f => app.use('/font/' + f, express.static(path.join(__dirname, '..', 'node_modules', '@fontsource', f), { maxAge: '30d', immutable: true })));
 app.use(express.static(PUBLIC, { index: false, maxAge: cfg.production ? '10m' : 0 }));
 
 app.use((req, res) => res.status(404).type('text').send('404'));
