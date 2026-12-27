@@ -185,7 +185,15 @@ test('우연인지 판단하는 계산', () => {
   const v = verdict(71, 129); near(v.low, 0.2920); near(v.high, 0.4233); assert.equal(v.sure, true);
   assert.equal(verdict(27, 23).sure, false); assert.ok(verdict(27, 23).more > 500); assert.equal(verdict(25, 25).more, null); assert.equal(verdict(0, 0).sure, false);
 });
-test('네 언어의 문구가 빠짐없이 같음', () => {
-  const { WORDS } = require('../public/words'), flat = (o, p = '') => Object.entries(o).flatMap(([k, v]) => (typeof v === 'object' ? flat(v, p + k + '.') : [p + k + ':' + (v.match(/\{\w+\}/g) || []).sort()]));
+test('모든 언어의 문구가 빠짐없이 같음', () => {
+  const { WORDS, LANGS } = require('../public/words'), { QUESTIONS } = require('../public/art'), flat = (o, p = '') => Object.entries(o).flatMap(([k, v]) => (typeof v === 'object' ? flat(v, p + k + '.') : [p + k + ':' + (v.match(/\{\w+\}/g) || []).sort()]));
   for (const l in WORDS) assert.deepEqual(flat(WORDS[l]), flat(WORDS.ko), l);
+  assert.deepEqual(LANGS.map(x => x[0]).sort(), Object.keys(WORDS).sort());
+  for (const q of QUESTIONS) assert.deepEqual(Object.keys(q.t).sort(), Object.keys(WORDS).sort(), q.id);
+});
+test('브라우저 언어에 맞는 화면: 중국어 간체와 번체, 아랍어 방향, 모르는 언어는 영어', async () => {
+  const open = async (accept, path = '/') => (await new Person().go(path, undefined, undefined, { 'accept-language': accept })).body.toString().slice(0, 900);
+  assert.match(await open('zh-TW,zh;q=0.9'), /lang="zh-Hant" dir="ltr"/); assert.match(await open('zh-CN'), /lang="zh" dir="ltr"/); assert.match(await open('zh-Hans-HK'), /lang="zh" /);
+  assert.match(await open('ar-EG'), /lang="ar" dir="rtl"/); assert.match(await open('pt-BR'), /Júri Mundial/); assert.match(await open('sw, fr;q=0.8'), /lang="fr"/);
+  assert.match(await open('fil-PH'), /lang="en"/); assert.match(await open('ko', '/q/pizza?l=de'), /Ananas auf der Pizza/); assert.match(await open('ko', '/?l=constructor'), /lang="ko"/);
 });
