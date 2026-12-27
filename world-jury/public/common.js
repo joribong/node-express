@@ -8,15 +8,17 @@ const WJ = (() => {
   const get = (k, d) => { try { return JSON.parse(localStorage.getItem('wj.' + k)) ?? d; } catch { return d; } };
   const set = (k, v) => { try { localStorage.setItem('wj.' + k, JSON.stringify(v)); } catch {} };
 
-  const ask = new URLSearchParams(location.search).get('l'), nav = navigator.language.slice(0, 2);
-  const state = { calm: matchMedia('(prefers-reduced-motion: reduce)').matches, lang: [get('lang'), ask, nav, 'en'].find(l => l && Object.hasOwn(W, l)) };
-  document.documentElement.lang = state.lang;
+  const ask = new URLSearchParams(location.search).get('l');
+  const state = { calm: matchMedia('(prefers-reduced-motion: reduce)').matches, lang: self.pickLang([get('lang'), ask, ...navigator.languages]) };
+  const mark = () => { document.documentElement.lang = state.lang; document.documentElement.dir = self.dirOf(state.lang); }; mark();
   const words = () => W[state.lang];
   const fill = (s, v = {}) => s.replace(/\{(\w+)\}/g, (_, k) => v[k]);
   const t = (k, v) => fill(words()[k] ?? W.en[k], v);
-  const num = n => n.toLocaleString(state.lang);
-  const day = d => new Date(d).toLocaleDateString(state.lang, { year: 'numeric', month: 'long', day: 'numeric' });
-  const money = cents => new Intl.NumberFormat(state.lang, { style: 'currency', currency: 'USD', currencyDisplay: 'narrowSymbol', minimumFractionDigits: 0 }).format(cents / 100);
+  // 화면의 %와 점수가 모두 0-9 숫자라서, 아랍어의 숫자와 날짜도 같은 숫자로 맞춥니다.
+  const local = () => state.lang + '-u-nu-latn';
+  const num = n => n.toLocaleString(local());
+  const day = d => new Date(d).toLocaleDateString(local(), { year: 'numeric', month: 'long', day: 'numeric' });
+  const money = cents => new Intl.NumberFormat(local(), { style: 'currency', currency: 'USD', currencyDisplay: 'narrowSymbol', minimumFractionDigits: 0 }).format(cents / 100);
 
   // ---------- 나라 ----------
   const COUNTRIES = 'AD AE AF AG AL AM AO AR AT AU AZ BA BB BD BE BF BG BH BI BJ BN BO BR BS BT BW BY BZ CA CD CF CG CH CI CL CM CN CO CR CU CV CY CZ DE DJ DK DM DO DZ EC EE EG ER ES ET FI FJ FM FR GA GB GD GE GH GM GN GQ GR GT GW GY HK HN HR HT HU ID IE IL IN IQ IR IS IT JM JO JP KE KG KH KI KM KN KP KR KW KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MG MH MK ML MM MN MO MR MT MU MV MW MX MY MZ NA NE NG NI NL NO NP NR NZ OM PA PE PG PH PK PL PR PS PT PW PY QA RO RS RU RW SA SB SC SD SE SG SI SK SL SM SN SO SR SS ST SV SY SZ TD TG TH TJ TL TM TN TO TR TT TV TW TZ UA UG US UY UZ VA VC VE VN VU WS XK YE ZA ZM ZW'.split(' ');
@@ -150,9 +152,8 @@ const WJ = (() => {
   }
   function agree(changed) { const l = el('label', 'agree'), c = el('input'); c.type = 'checkbox'; c.id = 'agree'; c.onchange = changed; l.append(c, el('span', '', t('agree'))); l.ok = () => c.checked; return l; }
   function select(id, options, value, fn) { const x = el('select'); x.id = id; options.forEach(([k, n]) => { const o = el('option', '', n); o.value = k; x.append(o); }); x.value = value; x.onchange = () => fn(x.value); return x; }
-  const LANGS = [['ko', '한국어'], ['en', 'English'], ['es', 'Español'], ['ja', '日本語']];
-  const setLang = l => { state.lang = l; set('lang', l); document.documentElement.lang = l; };
+  const setLang = l => { state.lang = l; set('lang', l); mark(); };
   const label = () => document.querySelectorAll('[data-t]').forEach(n => { n.textContent = t(n.dataset.t); });
 
-  return { $, el, btn, get, set, state, words, t, fill, num, day, money, country, setCountry: c => { known = c; set('country', c); }, land, lands, api, oops, stage, share, split, slots, chips, agree, select, LANGS, setLang, label, calm: state.calm };
+  return { $, el, btn, get, set, state, words, t, fill, num, day, money, country, setCountry: c => { known = c; set('country', c); }, land, lands, api, oops, stage, share, split, slots, chips, agree, select, LANGS: self.LANGS, setLang, label, calm: state.calm };
 })();

@@ -7,7 +7,7 @@ const db = require('./db');
 const S = require('./store');
 const polar = require('./polar');
 const images = require('./images');
-const { WORDS } = require('../public/words');
+const { WORDS, pickLang, dirOf } = require('../public/words');
 const { QUESTIONS } = require('../public/art');
 
 const PUBLIC = path.join(__dirname, '..', 'public');
@@ -117,7 +117,7 @@ app.get('/og/:id.jpg', limit('og', 60), wrap(async (req, res) => {
 // ---------- 화면 ----------
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const page = name => fs.readFileSync(path.join(PUBLIC, name), 'utf8');
-const langOf = req => (Object.hasOwn(WORDS, String(req.query.l)) ? req.query.l : req.acceptsLanguages(...Object.keys(WORDS)) || 'en');
+const langOf = req => pickLang([req.query.l, ...req.acceptsLanguages()]);
 const home = wrap(async (req, res) => {
   const l = langOf(req), w = WORDS[l], id = req.params.id;
   let title = w.name, desc = w.about_, image = '/og/paper.jpg', url = '/';
@@ -127,7 +127,7 @@ const home = wrap(async (req, res) => {
   }
   const head = `<title>${esc(id ? title + ' | ' + w.name : title)}</title><meta name="description" content="${esc(desc)}">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:image" content="${esc(cfg.siteUrl + image)}"><meta property="og:url" content="${esc(cfg.siteUrl + url)}"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">`;
-  res.set('Cache-Control', 'no-cache').type('html').send(page('index.html').replace('<!--head-->', () => head).replace('lang="en"', `lang="${l}"`));
+  res.set('Cache-Control', 'no-cache').type('html').send(page('index.html').replace('<!--head-->', () => head).replace('lang="en"', `lang="${l}" dir="${dirOf(l)}"`));
 });
 app.get('/', home); app.get('/q/:id', home);
 ['business', 'terms', 'privacy'].forEach(n => app.get('/' + n, (req, res) => res.set('Cache-Control', 'no-cache').sendFile(path.join(PUBLIC, n + '.html'))));
@@ -135,7 +135,7 @@ app.get('/', home); app.get('/q/:id', home);
 const secret = name => (req, res) => res.set({ 'X-Robots-Tag': 'noindex', 'Referrer-Policy': 'no-referrer', 'Cache-Control': 'no-store' }).sendFile(path.join(PUBLIC, name + '.html'));
 app.get('/r/:key', secret('report')); app.get('/admin', secret('admin'));
 app.get('/robots.txt', (req, res) => res.type('text').send('User-agent: *\nDisallow: /r/\nDisallow: /admin\nDisallow: /api/\n'));
-['black-han-sans', 'dela-gothic-one'].forEach(f => app.use('/font/' + f, express.static(path.join(__dirname, '..', 'node_modules', '@fontsource', f), { maxAge: '30d', immutable: true })));
+['black-han-sans', 'dela-gothic-one', 'lalezar', 'baloo-2'].forEach(f => app.use('/font/' + f, express.static(path.join(__dirname, '..', 'node_modules', '@fontsource', f), { maxAge: '30d', immutable: true })));
 app.use(express.static(PUBLIC, { index: false, maxAge: cfg.production ? '10m' : 0 }));
 
 app.use((req, res) => res.status(404).type('text').send('404'));
