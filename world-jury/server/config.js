@@ -36,6 +36,18 @@ module.exports = {
     quick: { votes: 50, price: 900, countries: false, product: env.POLAR_PRODUCT_QUICK || '' },
     deep: { votes: 200, price: 2900, countries: true, product: env.POLAR_PRODUCT_DEEP || '' }
   },
+  setsPerDay: num('SETS_PER_DAY', 5),       // 한 사람이 24시간 동안 AI 없이 직접 만들어 올리는 묶음
+  setsWaiting: num('SETS_WAITING', 200),    // 운영자 확인을 기다리는 묶음이 이만큼 쌓이면 새로 받지 않음
+  // AI 질문 만들기. 열쇠가 비어 있으면 기능 전체가 꺼집니다. 글이 아쉬우면 MAKER_MODEL만 바꿉니다(claude-sonnet-5-6, claude-opus-5-6).
+  maker: {
+    key: env.ANTHROPIC_API_KEY || '', model: env.MAKER_MODEL || 'claude-haiku-5-5',
+    free: num('MAKER_FREE_PER_DAY', 5),       // 한 사람이 24시간 동안 무료로 만드는 횟수
+    perNetwork: num('MAKER_PER_NETWORK', 15), // 같은 인터넷 주소에서 24시간 동안 무료로 만드는 횟수
+    perSite: num('MAKER_PER_SITE', 300),      // 사이트 전체에서 24시간 동안 무료로 만드는 횟수
+    budget: num('MAKER_BUDGET_USD', 10),      // 무료로 만드는 데 한 달에 쓸 수 있는 달러. 다 쓰면 다음 달까지 멈춤
+    // 추가 횟수 상품. price는 센트이며 Polar에 만든 상품 가격과 같아야 합니다. 상품을 넣기 전에는 팔지 않습니다.
+    pack: { makes: 30, price: 300, product: env.POLAR_PRODUCT_MORE || '' }
+  },
   polar: {
     sandbox: env.POLAR_ENV === 'sandbox', // 시험 결제: 가짜 카드로 연습합니다. 투표자가 모자라도 주문이 열립니다.
     token: env.POLAR_TOKEN || '', webhookSecret: env.POLAR_WEBHOOK_SECRET || '',

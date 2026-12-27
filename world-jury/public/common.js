@@ -13,7 +13,7 @@ const WJ = (() => {
   const mark = () => { document.documentElement.lang = state.lang; document.documentElement.dir = self.dirOf(state.lang); }; mark();
   const words = () => W[state.lang];
   const fill = (s, v = {}) => s.replace(/\{(\w+)\}/g, (_, k) => v[k]);
-  const t = (k, v) => fill(words()[k] ?? W.en[k], v);
+  const t = (k, v) => fill(k.startsWith('hall.') ? words().hall[k.slice(5)] : words()[k] ?? W.en[k], v);
   // 화면의 %와 점수가 모두 0-9 숫자라서, 아랍어의 숫자와 날짜도 같은 숫자로 맞춥니다.
   const local = () => state.lang + '-u-nu-latn';
   const num = n => n.toLocaleString(local());
@@ -66,7 +66,7 @@ const WJ = (() => {
   // ---------- 사진 카드 두 장 ----------
   // 크게 나눈 두 편 대신, 내가 고른 카드에는 채운 하트(mine), 다른 카드에는 빈 하트(other)를 붙입니다.
   // 내 선택이 없는 화면(내 질문, 보고서)에서는 카드 아래 색 표시가 막대의 색과 짝이 됩니다. letters: 글에서 A와 B로 부르는 보고서에만 씁니다.
-  const HEART = 'M12 21C5 15.500 2 12 2 8a5 5 0 0 1 10-1.500A5 5 0 0 1 22 8c0 4-3 7.500-10 13z';
+  const HEART = 'M12 21C5 15.5 2 12 2 8a5 5 0 0 1 10-1.5A5 5 0 0 1 22 8c0 4-3 7.5-10 13z';
   const heart = cls => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); s.setAttribute('class', cls); p.setAttribute('d', HEART); s.append(p); return s; };
   // 누른 자리에서 하트가 날아오릅니다.
   function burst(card, e) {
@@ -138,7 +138,7 @@ const WJ = (() => {
         say.textContent = draft[k] ? t('change') : t('add');
         if (!draft[k]) say.append(el('small', 'how', t('drop', { k: /Mac/.test(navigator.platform) ? '⌘V' : 'Ctrl+V' })));
       };
-      const plus = heart('put'), cross = document.createElementNS('http://www.w3.org/2000/svg', 'path'); cross.setAttribute('d', 'M12 8v7M8.500 11.500h7'); plus.append(cross); input.setAttribute('aria-label', t(i ? 'right_' : 'left_') + ', ' + t('add')); s.append(plus, say, input); cells[k] = { s, paint };
+      const plus = heart('put'), cross = document.createElementNS('http://www.w3.org/2000/svg', 'path'); cross.setAttribute('d', 'M12 8v7M8.5 11.5h7'); plus.append(cross); input.setAttribute('aria-label', t(i ? 'right_' : 'left_') + ', ' + t('add')); s.append(plus, say, input); cells[k] = { s, paint };
       input.onchange = () => { const f = input.files[0]; if (f) put(k, f); input.value = ''; };
       paint(); pair.append(s);
     });
@@ -179,5 +179,5 @@ const WJ = (() => {
   const setLang = l => { state.lang = l; set('lang', l); mark(); };
   const label = () => document.querySelectorAll('[data-t]').forEach(n => { n.textContent = t(n.dataset.t); });
 
-  return { $, el, btn, get, set, state, words, t, fill, num, day, money, country, setCountry: c => { known = c; set('country', c); }, land, lands, api, oops, stage, heart, burst, glide, share, split, meter, slots, chips, agree, select, LANGS: self.LANGS, setLang, label, calm: state.calm };
+  return { $, el, btn, get, set, state, words, t, fill, num, day, money, country, setCountry: c => { known = c; set('country', c); }, land, lands, api, oops, shrink, stage, heart, burst, glide, share, split, meter, slots, chips, agree, select, LANGS: self.LANGS, setLang, label, calm: state.calm };
 })();

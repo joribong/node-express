@@ -5,8 +5,8 @@
 @import url(/font/jua/400.css); @import url(/font/baloo-2/800.css); @import url(/font/baloo-bhaijaan-2/800.css); @import url(/font/m-plus-rounded-1c/800.css);
 :root { color-scheme: light dark; --bg: light-dark(#ffe1d9, #2b101a); --card: light-dark(#fff, #42202c); --mat: light-dark(#fff, #ffe6ea); --ink: light-dark(#3a1220, #ffeef0); --soft: light-dark(#7a4350, #dcaab4); --line: light-dark(#eab9b0, #69404c); --fill: light-dark(#ffcfc5, #381722); --a: light-dark(#c81e55, #ff7f9f); --b: light-dark(#eba834, #ffd76e); --other: light-dark(#8b5a66, #c79aa5); --me: #ffc94d; --on: #3a1220; --onA: light-dark(#fff, #2b101a);
   --heavy: 800; --display: "Baloo 2", system-ui, sans-serif;
-  --heart: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21C5 15.500 2 12 2 8a5 5 0 0 1 10-1.500A5 5 0 0 1 22 8c0 4-3 7.500-10 13z'/%3E%3C/svg%3E");
-  --hollow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 20C5.500 15 3 11.800 3 8a4.200 4.200 0 0 1 9-1.200A4.200 4.200 0 0 1 21 8c0 3.800-2.500 7-9 12z' fill='none' stroke='%23000' stroke-width='2.200'/%3E%3C/svg%3E"); }
+  --heart: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21C5 15.5 2 12 2 8a5 5 0 0 1 10-1.5A5 5 0 0 1 22 8c0 4-3 7.5-10 13z'/%3E%3C/svg%3E");
+  --hollow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 20C5.5 15 3 11.8 3 8a4.2 4.2 0 0 1 9-1.2A4.2 4.2 0 0 1 21 8c0 3.8-2.5 7-9 12z' fill='none' stroke='%23000' stroke-width='2.2'/%3E%3C/svg%3E"); }
 :root[data-theme=light] { color-scheme: light; } :root[data-theme=dark] { color-scheme: dark; }
 :lang(ko) { --display: "Jua", "Baloo 2", sans-serif; --heavy: 400; }
 :lang(ja) { --display: "M PLUS Rounded 1c", "Baloo 2", sans-serif; }
