@@ -78,6 +78,11 @@ api.get('/plans', wrap(async (req, res) => {
   res.json({ plans: await S.plans(only), people: c.people, votes: c.votes, deliverDays: cfg.deliverDays, operator: cfg.operator, contact: cfg.contact, business: cfg.business });
 }));
 
+// ---------- 성격 재판의 유형별 인원 (쿠키를 만들지도 읽지도 않습니다) ----------
+const homeOf = req => String(req.headers['x-country'] || '');
+api.get('/trial', wrap(async (req, res) => res.json(await S.trials(homeOf(req)))));
+api.post('/trial', limit('trial', 20), express.json({ limit: '1kb' }), wrap(async (req, res) => { await S.countTrial(req.body.type, homeOf(req), ipOf(req)); res.json(await S.trials(homeOf(req))); }));
+
 // ---------- 투표하는 사람 ----------
 api.use(who);
 const small = express.json({ limit: '10kb' }), big = express.json({ limit: '5mb' });

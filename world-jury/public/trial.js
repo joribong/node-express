@@ -1,4 +1,4 @@
-/* 내 성격 재판 화면. 고른 답은 이 화면 안에만 있고, 서버로 보내거나 기기에 저장하지 않습니다. */
+/* 내 성격 재판 화면. 고른 답은 이 화면 안에만 있습니다. 서버에는 유형 이름만 보내 인원을 세고, 기기에는 '이미 셌음' 표시만 남깁니다. */
 {
   'use strict';
   const { el: tag, state, fill } = WJ, T = self.TRIAL, lang = T.WORDS[state.lang] ? state.lang : 'en', w = T.WORDS[lang], ALL = T.SCENES.length;
@@ -48,12 +48,30 @@
   const sender = cls => { const say = el('p', 'say'); say.setAttribute('role', 'status'); return [btn(cls, w.send, () => send(say)), say]; };
   const link = (cls, text, href) => { const a = el('a', cls, text); a.href = href; return a; };
 
+  // 한 기기에서 첫 판결만 셉니다. 항소하거나 다시 봐도 인원이 늘지 않습니다.
+  let counts = null, sent = false;
+  async function count(k) {
+    if (sent || WJ.get('tried')) return WJ.api('/trial');
+    sent = true;
+    try { const r = await WJ.api('/trial', { body: { type: k } }); WJ.set('tried', 1); return r; } catch (e) { sent = false; throw e; }
+  }
+  function world(k, box) {
+    count(k).then(r => {
+      counts = r; const all = T.share(r.world, k), home = T.share(r.home, k), here = WJ.country();
+      box.append(el('h2', '', w.world)); if (all.p === null) return box.append(el('p', '', fill(w.wait, { n: WJ.num(all.n), m: T.ENOUGH })));
+      const list = el('div', 'shares'), top = Math.max(...Object.values(r.world));
+      Object.entries(r.world).sort((a, b) => b[1] - a[1]).forEach(([x, n]) => { const bar = tag('i'); bar.style.width = n / top * 100 + '%'; list.append(el('div', x === k ? 'mine' : '', el('span', '', w.types_[x][0]), el('b', '', T.share(r.world, x).p + '%'), el('span', 'track', bar))); });
+      box.append(el('p', 'big giant', fill(w.worldP, { p: all.p })), list, el('p', 'fine', fill(w.worldN, { n: WJ.num(all.n) }) + (home.p !== null && here !== 'ZZ' ? ' ' + fill(w.homeP, { c: WJ.land(here), p: home.p }) : '')));
+    }).catch(() => box.remove()); // 비율을 못 받아도 판결은 그대로 봅니다.
+  }
+
   function verdict() {
     const k = T.typeOf(mine), ev = el('div', 'ev');
     T.proof(mine).forEach(i => ev.append(el('div', '', img(T.SCENES[i][mine[i]][1]), el('p', '', w.scenes[i][mine[i] + 1][2]))));
     const act = el('section', 'act'); if (pal) act.append(btn('go', w.versus, duo));
     act.append(...sender(pal ? 'sub' : 'go'), btn('sub', w.card, () => card(k)), btn('sub', w.again, () => { mine = []; play(); }), btn('link', w.all, types), link('link', w.vote, '/'));
-    show(el('div', '', ...face(k), el('div', 'body', el('p', '', w.types_[k][2]), el('section', '', el('h2', '', w.proof), ev), el('section', '', el('h2', '', w.count), bars(mine)), pen(k), act, el('p', 'fine', w.fun))));
+    const share = el('section', ''); share.setAttribute('aria-live', 'polite'); world(k, share);
+    show(el('div', '', ...face(k), el('div', 'body', el('p', '', w.types_[k][2]), share, el('section', '', el('h2', '', w.proof), ev), el('section', '', el('h2', '', w.count), bars(mine)), pen(k), act, el('p', 'fine', w.fun))));
   }
 
   function duo() {
@@ -84,6 +102,7 @@
     box(0, 0, W, H, '#fff'); box(0, 0, W, 120, INK); put(w.name, W / 2, 82, fit(w.name, W - 100, 60, big), '#fff');
     const cut = im.naturalHeight * 560 / W; g.drawImage(im, 0, (im.naturalHeight - cut) / 2, im.naturalWidth, cut, 0, 120, W, 560);
     const st = fit(w.guilty, 260, 76, big), sw = g.measureText(w.guilty).width + 60; g.save(); g.translate(W - sw / 2 - 50, 220); g.rotate(0.14); box(-sw / 2 - 8, -62, sw + 16, 124, INK); box(-sw / 2, -54, sw, 108, ME); put(w.guilty, 0, 26, st, INK); g.restore();
+    const all = counts && T.share(counts.world, k); if (all && all.p !== null) { const s = fill(w.worldP, { p: all.p }), f = fit(s, 700, 84, big), sw = g.measureText(s).width + 56; box(0, 556, sw, 124, ME); put(s, 28, 648, f, INK, 'left'); }
     box(0, 680, W, 236, INK); put(name, W / 2, 790, fit(name, W - 100, 96, big), '#fff'); put(line, W / 2, 868, fit(line, W - 100, 46, plain), ME);
     T.votes(mine).forEach((n, i) => { const y = 946 + i * 76, [l, r] = w.axes[i]; put(l + ' ' + n, 56, y + 40, fit(l + ' ' + n, 210, 38, plain), n > 1 ? INK : off, 'left'); put(r + ' ' + (3 - n), W - 56, y + 40, fit(r + ' ' + (3 - n), 210, 38, plain), n > 1 ? off : INK, 'right'); for (let j = 0; j < 3; j++) box(282 + j * 174, y, 168, 52, j < n ? '#ff5a1f' : '#00799a'); });
     box(0, 1184, W, 166, INK); put(w.dare, W / 2, 1256, fit(w.dare, W - 100, 56, big), ME); put(site, W / 2, 1312, fit(site, W - 80, 32, plain), '#fff');

@@ -30,6 +30,9 @@
   // 유형의 글자마다 그쪽을 고른 장면을 하나씩, 겹치지 않게 고릅니다.
   const proof = a => { const used = []; for (const x of typeOf(a)) { const i = a.findIndex((k, i) => !used.includes(i) && SCENES[i][k][0].includes(x)); if (i >= 0) used.push(i); } return used; };
   // 친구 링크: 주소의 # 뒤에 고른 답 다섯 개만 0과 1로 적습니다. # 뒤는 서버로 보내지지 않습니다.
+  // 30명이 모이기 전에는 한두 명에 비율이 크게 흔들려 보여 주지 않습니다. 비율은 언제나 실제로 판결받은 사람 수입니다.
+  const ENOUGH = 30;
+  const share = (by, k) => { const n = Object.values(by).reduce((s, x) => s + x, 0); return { n, p: n < ENOUGH ? null : Math.round(by[k] / n * 100) }; };
   const pack = a => a.join(''), unpack = s => (new RegExp('^#v=[01]{' + SCENES.length + '}$').test(s) ? [...s.slice(3)].map(Number) : null);
 
   // scenes: [질문, [고르는 말, 고른 뒤 한마디, 증거로 읽을 말], [같은 것]]
@@ -38,8 +41,8 @@
   const WORDS = {
     ko: {
       name: '내 성격 재판', lead: '친구와 여행을 갔다. 그리고 내 성격을 다섯 번 들켰다.', called: '친구가 먼저 판결을 받았다. 너도 고르면 둘을 비교해 준다.', about: '사진 다섯 번 고르면 판결이 나옵니다. 가입은 없습니다.',
-      start: '재판 시작', all: '나올 수 있는 여덟 유형 보기', fun: '재미로 보는 테스트이며 심리 검사가 아닙니다. 고른 답은 저장하지 않습니다.', hint: '마음 가는 쪽 사진을 누르세요.', prev: '이전', next: '다음 장면', hear: '판결 듣기',
-      guilty: '유죄', you: '판결. 당신은', crime: '죄목: {x}', proof: '제출된 증거', count: '표결 결과', pen: '벌', versus: '친구와 비교하기', send: '친구도 재판에 세우기', copied: '주소를 복사했습니다', card: '공유 카드 보기', save: '카드 저장', give: '카드 보내기', shut: '닫기', again: '항소하기 (다시 하기)',
+      start: '재판 시작', all: '나올 수 있는 여덟 유형 보기', fun: '재미로 보는 테스트이며 심리 검사가 아닙니다. 고른 답은 저장하지 않고, 유형별 인원만 셉니다.', hint: '마음 가는 쪽 사진을 누르세요.', prev: '이전', next: '다음 장면', hear: '판결 듣기',
+      guilty: '유죄', you: '판결. 당신은', crime: '죄목: {x}', proof: '제출된 증거', count: '표결 결과', world: '세계에서 내 유형은', worldP: '세계 {p}%', worldN: '지금까지 판결받은 {n}명 기준입니다.', homeP: '{c}에서는 {p}%입니다.', wait: '지금까지 {n}명이 판결을 받았습니다. {m}명이 되면 세계 비율이 열립니다.', pen: '벌', versus: '친구와 비교하기', send: '친구도 재판에 세우기', copied: '주소를 복사했습니다', card: '공유 카드 보기', save: '카드 저장', give: '카드 보내기', shut: '닫기', again: '항소하기 (다시 하기)',
       invite: '나는 판결 나왔다. 너는 무슨 죄야?', dare: '너는 무슨 죄야?', short: '재미로 보는 테스트', back: '내 판결 보기', home: '처음으로', types: '여덟 유형', how: '선택 다섯 개를 세 기준으로 셉니다. 기준마다 표가 셋씩 모여 언제나 한쪽으로 정해집니다.', photos: '사진(잘라 씀): ', vote: '세계 배심원에서 투표하기',
       me: '나', pal: '친구', hit: '다섯 장면 중 {n}번 같은 쪽을 골랐습니다.', split: '둘이 갈린 장면', bond: ['두 사람은 서로의 변호사', '두 사람은 환상의 콤비', '두 사람은 단짝', '두 사람은 공범'],
       axes: [['지르기', '살피기'], ['함께', '혼자'], ['낭만', '실속']],
@@ -68,8 +71,8 @@
     },
     en: {
       name: 'Personality on Trial', lead: 'You took a trip with a friend. It gave you away five times.', called: 'Your friend already has a verdict. Pick yours and see the two of you side by side.', about: 'Pick five photos, get your verdict. No sign-up.',
-      start: 'Start the trial', all: 'See all eight types', fun: 'Just for fun, not a psychological test. Your picks are not stored.', hint: 'Tap the photo you lean toward.', prev: 'Back', next: 'Next scene', hear: 'Hear the verdict',
-      guilty: 'Guilty', you: 'The verdict: you are', crime: 'Guilty of {x}', proof: 'The evidence', count: 'How the votes fell', pen: 'Your sentence', versus: 'Compare with your friend', send: 'Put a friend on trial', copied: 'Link copied', card: 'See your card', save: 'Save card', give: 'Send card', shut: 'Close', again: 'Appeal (try again)',
+      start: 'Start the trial', all: 'See all eight types', fun: 'Just for fun, not a psychological test. Your picks are not stored, only how many people got each type.', hint: 'Tap the photo you lean toward.', prev: 'Back', next: 'Next scene', hear: 'Hear the verdict',
+      guilty: 'Guilty', you: 'The verdict: you are', crime: 'Guilty of {x}', proof: 'The evidence', count: 'How the votes fell', world: 'Your type around the world', worldP: '{p}% worldwide', worldN: 'Out of {n} people tried so far.', homeP: 'In {c}: {p}%.', wait: '{n} tried so far. World shares open at {m}.', pen: 'Your sentence', versus: 'Compare with your friend', send: 'Put a friend on trial', copied: 'Link copied', card: 'See your card', save: 'Save card', give: 'Send card', shut: 'Close', again: 'Appeal (try again)',
       invite: 'My verdict is in. What are you guilty of?', dare: 'What are you guilty of?', short: 'Just for fun', back: 'See my verdict', home: 'Start over', types: 'All eight types', how: 'Your five picks count toward three questions about you. Each gets three votes, so there is never a tie.', photos: 'Photos (cropped): ', vote: 'Vote on World Jury',
       me: 'You', pal: 'Your friend', hit: 'You made the same pick in {n} of 5 scenes.', split: 'Where you parted ways', bond: ['You are each other’s lawyer', 'You are an odd but perfect pair', 'You are best friends', 'You are partners in crime'],
       axes: [['Leap', 'Look'], ['Together', 'Solo'], ['Dreamy', 'Handy']],
@@ -97,5 +100,5 @@
       ]
     }
   };
-  root.TRIAL = { AXES, SCENES, TYPES, PHOTOS, WORDS, votes, typeOf, proof, pack, unpack };
+  root.TRIAL = { AXES, SCENES, TYPES, PHOTOS, WORDS, votes, typeOf, proof, share, ENOUGH, pack, unpack };
 })(typeof module === 'object' && module.exports ? module.exports : self);

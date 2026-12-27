@@ -266,3 +266,13 @@ test('이야기 묶음: 순서대로 이어지고, 중간 질문이 먼저 나�
   // 뒤 묶음을 중간까지 한 사람은 앞 묶음보다 하던 이야기를 먼저 이어 갑니다.
   const last = SERIES.filter(s => topicOf(s.ids[0]) !== 'issue').pop(), q = new Person('US'); await q.voteOn(last.ids[0], 0); assert.equal((await q.go('/api/next')).body.question.id, last.ids[1]);
 });
+
+test('성격 재판 비율: 유형과 나라별 인원만 세고, 쿠키를 만들지 않고, 30명 전에는 비율이 없음', async () => {
+  const { TRIAL: T } = require('../public/trial-words'), kr = new Person('KR'), before = (await kr.go('/api/trial')).body.world, sum = x => Object.values(x).reduce((s, n) => s + n, 0);
+  assert.equal(sum(before), 0); assert.equal(kr.cookie, '');
+  for (let i = 0; i < 7; i++) await kr.go('/api/trial', { type: 'GTH' }); // 같은 주소에서는 다섯 번까지만
+  assert.equal(kr.cookie, ''); assert.equal((await new Person().go('/api/trial', { type: 'XXX' })).status, 400); assert.equal((await new Person().go('/api/trial', {})).status, 400);
+  const r = (await new Person('US').go('/api/trial', { type: 'PSR' })).body; assert.equal(r.world.GTH, 5); assert.equal(r.world.PSR, 1); assert.equal(r.home.GTH, 0); assert.equal(r.home.PSR, 1); assert.equal(sum(r.world), 6);
+  assert.deepEqual(Object.keys((await db.q('select * from trials limit 1'))[0]).sort(), ['country', 'n', 'type']);
+  assert.deepEqual(T.share(r.world, 'GTH'), { n: 6, p: null }); assert.deepEqual(T.share({ GTH: 10, PSR: 20 }, 'GTH'), { n: 30, p: 33 });
+});
