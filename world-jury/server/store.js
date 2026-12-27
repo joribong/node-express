@@ -290,6 +290,23 @@ async function tidy() {
   await db.q(`update votes set net = null where net is not null and created_at < now() - interval '2 days'`);
   await db.q(`delete from webhook_events where at < now() - interval '30 days'`);
 }
+// ---------- 성격 재판 ----------
+// 유형과 나라별 인원만 셉니다. 누가 어떤 유형인지, 무엇을 골랐는지는 남기지 않습니다.
+const TRIAL_TYPES = Object.keys(require('../public/trial-words').TRIAL.TYPES);
+let trialNets = new Map(), trialDay = '';
+async function countTrial(type, country, ip) {
+  if (!TRIAL_TYPES.includes(type)) throw fail(400, 'type');
+  // 같은 인터넷 주소에서 하루에 몇 번까지만 셉니다. 이 표시는 서버 메모리에만 있고 하루가 지나면 버립니다.
+  const day = new Date().toISOString().slice(0, 10), net = netOf(ip); if (day !== trialDay) { trialDay = day; trialNets = new Map(); }
+  const n = (trialNets.get(net) || 0) + 1; if (n > cfg.perNetwork) return; trialNets.set(net, n);
+  await db.q('insert into trials (type, country, n) values ($1, $2, 1) on conflict (type, country) do update set n = trials.n + 1', [type, COUNTRY.test(country) ? country : 'ZZ']);
+}
+async function trials(country) {
+  const rows = await db.q('select type, sum(n)::int as n, coalesce(sum(n) filter (where country = $1), 0)::int as home from trials group by type', [COUNTRY.test(country) ? country : '']);
+  const of = k => Object.fromEntries(TRIAL_TYPES.map(x => [x, (rows.find(r => r.type === x) || { [k]: 0 })[k]]));
+  return { world: of('n'), home: of('home') };
+}
+
 async function dashboard() {
   const [n] = await db.q(`select
     (select count(*)::int from votes where created_at > now() - interval '1 day') as votes_day, (select count(*)::int from votes where created_at > now() - interval '7 days') as votes_week,
@@ -305,4 +322,4 @@ async function dashboard() {
   return { ...n, cohort: r.n, back: r.back, capacity: await capacity(), queue, orders_: orders };
 }
 
-module.exports = { stale, CATS, REASONS, fail, mac, person, newPerson, setCountry, forget, publicMe, next, byLink, vote, reason, report, ask, mine, remove, close, photo, capacity, plans, order, paymentEvent, receipt, review, sweep, dashboard, tally };
+module.exports = { stale, CATS, REASONS, fail, mac, person, newPerson, setCountry, forget, publicMe, next, byLink, vote, reason, report, ask, mine, remove, close, photo, capacity, plans, order, paymentEvent, receipt, review, sweep, dashboard, countTrial, trials, tally };

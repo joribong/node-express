@@ -86,6 +86,9 @@
     }
     const tools = el('div', 'tools');
     if (!q.art) tools.append(report(q));
+    // 이야기 한 묶음을 마치면 성격 재판으로 가는 길을 단추로 크게, 그 밖에는 작은 링크로 보여 줍니다.
+    const trial = self.TRIAL.WORDS[state.lang], story = q.art && self.seriesOf(q.art), done = story && story.ids.indexOf(q.art) === story.ids.length - 1;
+    if (trial) { const x = el('a', done ? 'sub trial' : 'link', trial.name); x.href = '/trial'; if (done) say.after(x); else tools.append(x); }
     const by = q.art && self.PHOTOS[q.art];
     if (by) { const c = el('p', 'note'); c.dir = 'ltr'; c.append('Photos (cropped): '); by.filter((x, i) => !i || x[1] !== by[0][1]).forEach(([name, page, license], i) => { if (i) c.append(', '); [[name, page], [license.includes('unsplash') ? 'Unsplash' : 'CC BY 2.0', license]].forEach(([text, href], k) => { const l = el('a', '', text); l.href = href; l.target = '_blank'; l.rel = 'noopener'; if (k) c.append(' / '); c.append(l); }); }); left.append(c); }
     right.append(tools); side.append(left, right, next); $('vote').append(side); next.focus({ preventScroll: true });
