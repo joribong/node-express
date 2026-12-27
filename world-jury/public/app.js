@@ -5,7 +5,9 @@
   let me = { country: WJ.country(), votes: 0, tickets: 0, toTicket: 10 }, timer = 0, turn = 0, linked = (/^\/q\/([\w-]+)$/.exec(location.pathname) || [])[1];
   const skipped = new Set(), draft = { a: '', b: '', cat: 'any' };
   let ready = null; // 결과를 보는 동안 다음 질문을 미리 받아 둡니다.
-  const load = async () => { const r = await api('/next?skip=' + [...skipped].join(',')); setMe(r.me); return r.question; };
+  const load = async () => { const r = await api('/next?skip=' + [...skipped].join(',') + '&topic=' + topic()); setMe(r.me); return r.question; };
+  const topic = () => { const x = WJ.get('topic'); return self.TOPICS.includes(x) ? x : ''; };
+  const topics = () => { const x = WJ.select('topic', [['', t('topic') + ': ' + words().topics.all], ...self.TOPICS.map(k => [k, words().topics[k]])], topic(), k => { WJ.set('topic', k); ready = null; leave(); voteView(); }); x.setAttribute('aria-label', t('topic')); x.className = 'link'; return x; };
   const titleOf = q => (q.art ? self.QUESTIONS.find(x => x.id === q.art).t[state.lang] : words().titles[q.cat]);
 
   function setMe(m) {
@@ -27,14 +29,14 @@
     if (my !== turn) return;
     v.className = 'view';
     if (!q) {
-      const e = el('div', 'end'), r = el('div', 'btns'); r.append(btn('go', t('ask'), () => { location.hash = 'ask'; }), btn('sub', t('again'), () => { skipped.clear(); voteView(); }));
+      const e = el('div', 'end'), r = el('div', 'btns'); r.append(btn('go', t('ask'), () => { location.hash = 'ask'; }), btn('sub', t('again'), () => { skipped.clear(); voteView(); })); if (topic()) r.append(topics());
       e.append(el('h1', '', t('endT')), el('p', '', t('endP')), r); v.replaceChildren(e); return;
     }
-    const warn = el('p', 'warn over'), tools = el('div', 'over tools'), d = stage(q, { title: titleOf(q), paid: q.paid, onPick: q.done ? null : choose });
-    warn.setAttribute('role', 'status'); d.append(warn, tools); v.replaceChildren(d);
+    const story = q.art && self.seriesOf(q.art), warn = el('p', 'warn over'), tools = el('div', 'over tools'), d = stage(q, { title: titleOf(q), paid: q.paid, onPick: q.done ? null : choose });
+    warn.setAttribute('role', 'status'); d.append(warn, tools); if (story) d.append(el('p', 'over story', story.t[state.lang] + ' ' + (story.ids.indexOf(q.art) + 1) + '/' + story.ids.length)); v.replaceChildren(d);
     if (q.done) { v.classList.add('shown'); tools.remove(); return result(q, d, q.mine, { result: q.result }); }
     v.classList.add('open'); v.choose = choose;
-    tools.append(btn('link', t('skip'), () => { skipped.add(q.id); leave(); voteView(); })); if (!q.art) tools.append(report(q));
+    tools.append(topics()); tools.append(btn('link', t('skip'), () => { skipped.add(q.id); leave(); voteView(); })); if (!q.art) tools.append(report(q));
 
     let busy = false;
     async function choose(i) {
@@ -83,9 +85,16 @@
       try { if (navigator.share && matchMedia('(pointer: coarse)').matches) await navigator.share({ title: titleOf(q), url }); else { await navigator.clipboard.writeText(url); b.textContent = t('copied'); } } catch (x) { if (x.name !== 'AbortError') prompt(t('share'), url); }
     }));
     if (!q.art) tools.append(report(q));
-    const trial = self.TRIAL.WORDS[state.lang]; if (trial) { const x = el('a', 'link', trial.name); x.href = '/trial'; tools.append(x); }
+    // 이야기 한 묶음을 마치면 성격 재판으로 가는 길을 단추로 크게, 그 밖에는 작은 링크로 보여 줍니다.
+    const trial = self.TRIAL.WORDS[state.lang], story = q.art && self.seriesOf(q.art), done = story && story.ids.indexOf(q.art) === story.ids.length - 1;
+    if (trial) { const x = el('a', done ? 'sub trial' : 'link', trial.name); x.href = '/trial'; if (done) say.after(x); else tools.append(x); }
+    const by = q.art && self.PHOTOS[q.art];
+    if (by) { const c = el('p', 'note'); c.dir = 'ltr'; c.append('Photos (cropped): '); by.filter((x, i) => !i || x[1] !== by[0][1]).forEach(([name, page, license], i) => { if (i) c.append(', '); [[name, page], [license.includes('unsplash') ? 'Unsplash' : 'CC BY 2.0', license]].forEach(([text, href], k) => { const l = el('a', '', text); l.href = href; l.target = '_blank'; l.rel = 'noopener'; if (k) c.append(' / '); c.append(l); }); }); left.append(c); }
     right.append(tools); side.append(left, right, next); $('vote').append(side); next.focus({ preventScroll: true });
-    ready = load(); ready.catch(() => {});
+    const mine = ready = load(); mine.then(n => {
+      // 같은 이야기가 이어지면 단추에 다음 질문의 첫 문장을 보여 줍니다.
+      if (mine === ready && n && n.art && q.art && self.seriesOf(q.art) && self.seriesOf(q.art) === self.seriesOf(n.art)) next.replaceChildren(el('small', '', t('next')), titleOf(n).split(/(?<=[.!?।。！？؟]["”」』»]?)\s*(?=\S)/)[0]);
+    }).catch(() => {});
   }
 
   // ---------- 묻기 ----------

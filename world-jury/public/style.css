@@ -54,6 +54,8 @@ nav a[aria-current] { color: var(--ink); }
 @keyframes stamp { from { opacity: 0; scale: 2.4; rotate: 8deg; } }
 .over { position: absolute; z-index: 2; } .over.tools { right: 10px; top: 10px; display: flex; gap: 8px; }
 .over .link { min-height: 44px; padding: 0 14px; border: 0; background: #111314bf; color: #fff; font-size: 14px; font-weight: 700; }
+.over.tools { flex-wrap: nowrap; width: max-content; } .over.tools .link { flex: none; white-space: nowrap; } .over select.link { width: 150px; border-radius: 0; text-overflow: ellipsis; } .over select.link option { background: #fff; color: #111314; }
+.shown .over.story { display: none; } .over.story { left: 0; bottom: 0; margin: 0; padding: 6px 12px; background: #111314d9; color: #fff; font-size: 14px; font-weight: 700; } .go small { display: block; font: 700 13px/1.4 system-ui, sans-serif; }
 .warn.over { left: 50%; bottom: 14px; translate: -50% 0; width: max-content; max-width: calc(100% - 32px); padding: 10px 16px; background: var(--me); color: var(--on); }
 .open .stage { height: calc(100dvh - var(--top) - var(--nav)); min-height: 400px; }
 .stage { transition: height .7s cubic-bezier(.3, 1, .4, 1); }
@@ -168,3 +170,6 @@ select, .text { min-height: 50px; width: 100%; padding: 0 12px; border: 2px soli
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
 @media print { :root { color-scheme: light; } header, .noprint { display: none !important; } * { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
+/* 긴 질문은 좁은 화면에서 글자를 줄여 사진을 가리지 않게 합니다. */
+@media (max-width: 480px) { .stage:not(.poster) .band h1.long:not(:lang(ko)) { font-size: 17px; } }
+.trial { display: grid; place-items: center; margin-top: 16px; color: inherit; text-decoration: none; }
