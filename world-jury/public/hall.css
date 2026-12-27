@@ -1,0 +1,21 @@
+/* 사람들이 만든 질문. 색과 글꼴은 style.css의 것을 그대로 씁니다. */
+.hall { max-width: 760px; display: grid; gap: 18px; padding-bottom: 40px; }
+.make_ { display: grid; place-items: center; text-align: center; text-decoration: none; }
+.hallbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; } .hallbar legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .hallbar select { width: auto; min-height: 46px; }
+.hits { display: grid; }
+.hit { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none; } .hit:has(.rank) { grid-template-columns: 1.6em auto 1fr; }
+.hit:hover b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.rank { font: 400 26px/1 var(--display); text-align: center; font-variant-numeric: tabular-nums; } .best .rank { display: grid; place-items: center; min-height: 44px; background: var(--me); color: var(--on); }
+.duo { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; width: 116px; height: 64px; direction: ltr; } .duo img { width: 100%; height: 100%; object-fit: cover; display: block; background: var(--fill); }
+.hit_ { display: grid; gap: 4px; } .hit_ b { font-size: 17px; line-height: 1.35; text-wrap: pretty; }
+.meta { display: flex; flex-wrap: wrap; gap: 2px 12px; color: var(--soft); font-size: 14px; } .did { font-weight: 700; color: var(--ink); }
+.heart { display: inline-flex; align-items: center; gap: 5px; color: var(--ink); font-weight: 700; } .heart svg { width: 16px; height: 16px; fill: light-dark(#d3202f, #ff6b75); }
+.more_ { margin-top: 34px; }
+nav.four { grid-template-columns: repeat(4, 1fr); } nav.four a { font-size: 12px; }
+@media (min-width: 760px) { .duo { width: 176px; height: 96px; } .hit_ b { font-size: 20px; } .best .rank { min-height: 60px; font-size: 32px; } nav.four a { font-size: 16px; } .make_ { justify-self: start; } }
+/* 다 풀고 난 화면의 좋아요 */
+.likebox { display: grid; gap: 8px; } .like { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; min-height: 64px; padding: 8px 20px; border: 2px solid var(--ink); background: none; font: 400 22px/1.2 var(--display); } .like:not(:lang(ko)) { font-size: 17px; }
+.like svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2.500; } .like[aria-pressed=true] { background: light-dark(#d3202f, #c01c2a); border-color: transparent; color: #fff; } .like[aria-pressed=true] svg { fill: #fff; stroke: #fff; animation: pop .5s cubic-bezier(.3, 1.6, .5, 1); }
+.open_ { display: grid; gap: 10px; padding: 16px; background: var(--fill); } .open_ h2 { margin: 0; }
+.pair input::placeholder { color: #fff; opacity: .85; }
+.first form p:not(.warn) { margin: 0; }

@@ -86,6 +86,7 @@
     }
     const tools = el('div', 'tools');
     if (!q.art) tools.append(report(q));
+    if (me.make && self.MAKE[state.lang]) { const x = el('a', 'link', self.MAKE[state.lang].name); x.href = '/make'; tools.append(x); }
     // 이야기 한 묶음을 마치면 성격 재판으로 가는 길을 단추로 크게, 그 밖에는 작은 링크로 보여 줍니다.
     const story = q.art && self.seriesOf(q.art), done = story && story.ids.indexOf(q.art) === story.ids.length - 1;
     const trial = el('a', done ? 'sub trial' : 'link', t('trial')); trial.href = '/trial'; if (done) say.after(trial); else tools.append(trial);
@@ -108,6 +109,7 @@
       catch (e) { warn.textContent = oops(e); check(); }
     });
     function check() { const full = draft.a && draft.b; go.disabled = me.tickets > 0 && !(full && ok.ok()); go.textContent = !me.tickets ? t('noTicket', { n: me.toTicket }) : full ? t('go') : t('need'); }
+    if (me.make && self.MAKE[state.lang]) { const x = el('a', 'link', self.MAKE[state.lang].enter); x.href = '/make'; form.append(x); }
     form.append(el('p', 'lead', t('askP', { n: 30 })), WJ.chips(['cat', t('about')], Object.entries(words().cats), draft.cat, k => { draft.cat = k; }), ok, warn, go, el('p', 'note', t('keep')));
     v.replaceChildren(WJ.slots(draft, check, warn, t('askT')), form, list); check();
     const paint = async () => {
@@ -148,7 +150,7 @@
   }
 
   // ---------- 틀 ----------
-  const VIEWS = { vote: voteView, ask: askView, me: meView };
+  const VIEWS = { vote: voteView, hall: WJ.hallView, ask: askView, me: meView };
   function route() {
     const name = VIEWS[location.hash.slice(1)] ? location.hash.slice(1) : 'vote'; clearInterval(timer); turn++; document.body.dataset.view = name;
     Object.keys(VIEWS).forEach(k => { $(k).hidden = k !== name; });

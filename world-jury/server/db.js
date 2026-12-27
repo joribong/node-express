@@ -32,6 +32,30 @@ create table if not exists orders (
   created_at timestamptz not null default now(), paid_at timestamptz, deliver_by timestamptz);
 create table if not exists trials (type text not null, country text not null, n int not null default 0, primary key (type, country));
 create table if not exists webhook_events (id text primary key, at timestamptz not null default now());
+alter table people add column if not exists makes int not null default 0;
+alter table orders add column if not exists person uuid references people(id) on delete set null;
+create table if not exists ai_calls (
+  id text primary key, person uuid references people(id) on delete set null, net text, kind text not null check (kind in ('make','check')),
+  paid boolean not null, state text not null check (state in ('wait','ok','no')), cost bigint not null, parent text, at timestamptz not null default now());
+create index if not exists ai_calls_at on ai_calls (at);
+create table if not exists sets (
+  id text primary key, owner uuid references people(id) on delete cascade, lang text not null, title text not null, body jsonb not null, picks int[] not null,
+  status text not null check (status in ('review','live','hidden','rejected')), created_at timestamptz not null default now());
+create index if not exists sets_owner on sets (owner);
+create table if not exists set_photos (set_id text not null references sets(id) on delete cascade, n int not null, jpeg bytea not null, primary key (set_id, n));
+create table if not exists set_answers (
+  set_id text not null references sets(id) on delete cascade, person_id uuid references people(id) on delete set null, picks int[] not null,
+  created_at timestamptz not null default now(), unique (set_id, person_id));
+create table if not exists set_reports (set_id text not null references sets(id) on delete cascade, person_id uuid not null references people(id) on delete cascade, primary key (set_id, person_id));
+alter table sets add column if not exists share text not null default 'no' check (share in ('no','ask','yes','never'));
+alter table sets add column if not exists shared_at timestamptz;
+alter table sets add column if not exists hand boolean not null default false;
+create index if not exists sets_share on sets (share, status);
+alter table set_answers add column if not exists liked_at timestamptz;
+alter table set_answers add column if not exists counted boolean not null default true;
+alter table set_answers add column if not exists net text;
+alter table set_reports add column if not exists net text;
+alter table set_reports add column if not exists created_at timestamptz not null default now();
 `;
 
 let q, tx, close, exec;

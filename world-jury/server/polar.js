@@ -2,7 +2,8 @@
 const crypto = require('crypto');
 const { polar, siteUrl, plans } = require('./config');
 
-const ready = () => !!(polar.token && polar.webhookSecret && Object.values(plans).some(p => p.product));
+const live = () => !!(polar.token && polar.webhookSecret);
+const ready = () => !!(live() && Object.values(plans).some(p => p.product));
 
 async function call(path, body) {
   const res = await fetch(polar.api + path, {
@@ -14,9 +15,9 @@ async function call(path, body) {
   return res.json();
 }
 
-const checkout = order => call('/v1/checkouts/', {
-  products: [plans[order.plan].product], metadata: { order: order.id }, allow_discount_codes: false,
-  success_url: siteUrl + '/r/' + order.key, return_url: siteUrl + '/business'
+const checkout = (order, { product, success, back } = { product: plans[order.plan].product, success: '/r/' + order.key, back: '/business' }) => call('/v1/checkouts/', {
+  products: [product], metadata: { order: order.id }, allow_discount_codes: false,
+  success_url: siteUrl + success, return_url: siteUrl + back
 });
 // amount는 세금을 뺀 금액입니다. 세금은 Polar가 함께 돌려줍니다.
 const refund = (polarOrder, amount, comment) => call('/v1/refunds/', { order_id: polarOrder, amount, reason: 'service_disruption', comment });
@@ -36,4 +37,4 @@ function verify(raw, headers, now = Date.now()) {
   if (!good) return null;
   try { return { id, ...JSON.parse(raw.toString('utf8')) }; } catch { return null; }
 }
-module.exports = { ready, checkout, refund, verify };
+module.exports = { live, ready, checkout, refund, verify };
