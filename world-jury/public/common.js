@@ -100,11 +100,13 @@ const WJ = (() => {
   function slots(draft, changed, warn, title) {
     const box = el('div', 'stage slots' + (title ? '' : ' flat')), cells = {}, turn = { a: 0, b: 0 }, busy = { a: false, b: false };
     let last = 'a';
+    // 안내 글은 사진 칸 아래에 있어, 화면 밖이면 보이게 내립니다.
+    const sorry = () => { warn.textContent = t('bad'); warn.scrollIntoView({ block: 'nearest' }); };
     const put = async (k, file) => {
       const my = ++turn[k]; last = k; busy[k] = true; warn.textContent = '';
       let url; try { url = await shrink(file); } catch {}
       if (my !== turn[k]) return; // 그사이 같은 칸에 다른 사진을 넣었습니다.
-      busy[k] = false; if (url) draft[k] = url; else warn.textContent = t('bad');
+      busy[k] = false; if (url) draft[k] = url; else sorry();
       cells[k].paint(); changed();
     };
     ['a', 'b'].forEach((k, i) => {
@@ -128,7 +130,7 @@ const WJ = (() => {
       spot: k => k || ['a', 'b'].find(free) || ['a', 'b'].find(x => cells[x].s.matches(':hover, :focus-within')) || last,
       take(files, k) {
         const pics = files.filter(f => f.type.startsWith('image/')).slice(0, 2);
-        if (!pics.length) { warn.textContent = t('bad'); return; }
+        if (!pics.length) return sorry();
         const to = pics.length > 1 ? k || 'a' : board.spot(k);
         pics.forEach((f, i) => put(i ? other(to) : to, f));
       }

@@ -191,6 +191,13 @@ test('모든 언어의 문구가 빠짐없이 같음', () => {
   assert.deepEqual(LANGS.map(x => x[0]).sort(), Object.keys(WORDS).sort());
   for (const q of QUESTIONS) assert.deepEqual(Object.keys(q.t).sort(), Object.keys(WORDS).sort(), q.id);
 });
+test('화면 파일 주소에 버전이 붙어 새로 배포하면 옛 파일을 쓰지 않음', async () => {
+  for (const path of ['/', '/business', '/terms', '/privacy', '/admin', '/r/x']) {
+    const r = await new Person().go(path), html = r.body.toString(), own = [...html.matchAll(/(?:src|href)="(\/[\w-]+\.(?:js|css)[^"]*)"/g)].map(m => m[1]);
+    assert.ok(own.length, path); assert.match(r.headers.get('content-type'), /text\/html/); own.forEach(u => assert.match(u, /\?v=[0-9a-f]{10}$/));
+    assert.equal((await new Person().go(own[0])).status, 200);
+  }
+});
 test('브라우저 언어에 맞는 화면: 중국어 간체와 번체, 아랍어 방향, 모르는 언어는 영어', async () => {
   const open = async (accept, path = '/') => (await new Person().go(path, undefined, undefined, { 'accept-language': accept })).body.toString().slice(0, 900);
   assert.match(await open('zh-TW,zh;q=0.9'), /lang="zh-Hant" dir="ltr"/); assert.match(await open('zh-CN'), /lang="zh" dir="ltr"/); assert.match(await open('zh-Hans-HK'), /lang="zh" /);
