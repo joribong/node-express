@@ -50,10 +50,10 @@ test.before(async () => {
 test.beforeEach(() => { reply = null; asked = []; slow = 0; set.budget = 10; set.free = 5; set.perSite = 300; });
 test.after(async () => { server.closeAllConnections(); server.close(); fake.close(); await db.close(); });
 
-test('열쇠가 없으면 화면에 나오지 않고 AI를 부르지 않음', async () => {
+test('열쇠가 없으면 AI 만들기는 나오지 않고 부르지도 않으며, 직접 만들기 화면만 열림', async () => {
   const p = new Person(), key = set.key; set.key = '';
   try {
-    assert.equal((await p.go('/api/me')).body.make, false); assert.equal((await p.go('/make')).headers.get('location'), '/');
+    assert.equal((await p.go('/api/me')).body.make, false); const page = await p.go('/make'), html = page.body.toString(); assert.equal(page.status, 200); assert.match(html, /<title>Make five questions/); assert.doesNotMatch(html, /AI question maker/); assert.equal((await p.go('/api/make')).body.on, false);
     assert.equal((await p.make()).body.error, 'off'); assert.equal((await p.go('/api/make/buy', {})).body.error, 'shut'); assert.equal(asked.length, 0);
   } finally { set.key = key; }
   assert.equal((await p.go('/api/me')).body.make, true); assert.match((await p.go('/make')).body.toString(), /make\.js\?v=/);
