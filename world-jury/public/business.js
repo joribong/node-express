@@ -11,7 +11,7 @@
 
   function paint() {
     document.title = t('name') + ' | ' + t('biz');
-    const top = WJ.stage(demo, { title: t('bizT') }), hero = el('section', 'hero'), sheet = el('section', 'sheet'), form = el('section', 'form'), foot = el('footer'), body = el('div', 'wide two');
+    const top = WJ.stage(demo, { title: t('bizT'), letters: true }), hero = el('section', 'hero'), sheet = el('section', 'sheet'), form = el('section', 'form'), foot = el('footer'), body = el('div', 'wide two');
     top.classList.add('poster'); top.append(el('span', 'sample', t('example'))); setTimeout(() => top.score(demo.result.a, demo.result.b, true), WJ.calm ? 0 : 500);
     hero.append(el('p', 'lead', t('bizP')));
     if (info.people >= 100) hero.append(el('p', 'note', t('stats', { n: num(info.people) })));
