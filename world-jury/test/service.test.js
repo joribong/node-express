@@ -229,7 +229,7 @@ test('진짜 사진: 찍은 사람과 이용 조건이 모두 적혀 있고 파�
   const { PHOTOS, artUrl } = require('../public/photos'), { QUESTIONS } = require('../public/more');
   for (const [id, pair] of Object.entries(PHOTOS)) {
     const q = QUESTIONS.find(x => x.id === id); assert.ok(q, id); assert.equal(pair.length, 2);
-    pair.forEach(([by, page, license]) => { assert.ok(by, id); assert.match(page, /^https:/); assert.match(license, /^https:\/\/creativecommons\.org\/licenses\/by\/2\.0/); });
+    pair.forEach(([by, page, license]) => { assert.ok(by, id); assert.match(page, /^https:/); assert.match(license, /^https:\/\/(creativecommons\.org\/licenses\/by\/2\.0\/|unsplash\.com\/license)$/); });
     for (const s of [0, 1]) { const m = await sharp(require('../server/images').photo(id, s)).metadata(); assert.deepEqual([m.format, m.width, m.height], ['jpeg', 900, 900]); assert.equal(artUrl(q, s), `/art/${id}/${s}.jpg`); }
   }
   const [id] = Object.keys(PHOTOS), r = await new Person().go(`/art/${id}/0.jpg`); assert.equal(r.status, 200); assert.match(r.headers.get('content-type'), /jpeg/);
