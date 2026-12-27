@@ -1,6 +1,10 @@
 extends layout
 
 block content
-  h1= message
-  h2= error.status
-  pre #{error.stack}
+  section.band
+    .in.narrow
+      h1= title
+      p= status === 404 ? '주소가 바뀌었거나 잘못 입력되었습니다.' : '잠시 뒤에 다시 시도해 주세요.'
+      a.btn.primary(href='/') 첫 화면으로
+      if detail
+        pre= detail

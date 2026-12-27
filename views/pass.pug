@@ -1,0 +1,17 @@
+extends layout
+
+block content
+  section.band.study
+    .in.narrow
+      h1 합격패스를 준비하고 있습니다
+      p 지금 있는 기능은 계속 무료입니다. 합격패스에는 아래 기능을 넣을 계획이고, 아직 결제는 받지 않습니다.
+      ul.plain
+        li 실제 시험과 같은 60문항 모의고사
+        li 약한 단원만 골라 주는 시험일까지의 계획
+        li 기기를 바꿔도 이어지는 기록
+        li 광고 없는 화면
+      h2 시험 때까지 쓰는 이용권이라면 얼마가 적당할까요?
+      div.price(data-view='price')
+        each p in [['price_4900', '4,900원'], ['price_9900', '9,900원'], ['price_19900', '19,900원'], ['price_free', '무료만 쓸래요']]
+          button.btn(type='button' data-event=p[0])= p[1]
+        p(role='status')

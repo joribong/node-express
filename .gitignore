@@ -34,3 +34,6 @@ jspm_packages
 buildpath.js
 .test/
 lib/
+
+# 체험판 빌드 결과
+dist/

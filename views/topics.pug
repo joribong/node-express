@@ -1,0 +1,11 @@
+//- 과목별 단원 목록
+.subjects
+  each s in subjects
+    section
+      h2= s.name
+      ul.topics
+        each t in s.topics
+          li
+            a(href='/practice/' + t.id)
+              strong= t.name
+              span= t.formula

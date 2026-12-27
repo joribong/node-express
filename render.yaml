@@ -1,0 +1,14 @@
+# Render(https://render.com) 배포 설정입니다.
+# Render에서 New > Blueprint 를 누르고 이 저장소를 고르면 이 파일을 읽어 서버를 만듭니다.
+services:
+  - type: web
+    name: hapgyeok-circuit
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_ENV
+        value: production

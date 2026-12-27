@@ -1,7 +1,60 @@
+mixin nav(cls)
+  nav(class=cls aria-label='주요 메뉴')
+    each item in [['/today', '오늘의 5문제', '오늘'], ['/practice', '단원별 연습', '연습'], ['/simulator', '회로 시뮬레이터', '회로'], ['/exam', '모의고사', '모의고사'], ['/wrong', '오답노트', '오답']]
+      a(href=item[0] aria-current=(path && path.indexOf(item[0]) === 0 ? 'page' : false))
+        span.long= item[1]
+        span.short= item[2]
+
 doctype html
-html
+html(lang='ko')
   head
-    title= title
-    link(rel='stylesheet', href='/stylesheets/style.css')
+    meta(charset='utf-8')
+    meta(name='viewport' content='width=device-width, initial-scale=1')
+    title= title + ' | 합격회로'
+    if description
+      meta(name='description' content=description)
+      meta(property='og:title' content=title + ' | 합격회로')
+      meta(property='og:description' content=description)
+      meta(property='og:type' content='website')
+      meta(property='og:locale' content='ko_KR')
+    if canonical
+      link(rel='canonical' href=canonical)
+      meta(property='og:url' content=canonical)
+    if noindex || status
+      meta(name='robots' content='noindex')
+    meta(name='theme-color' content='#0b57d0')
+    link(rel='icon' href='/icon.svg' type='image/svg+xml')
+    link(rel='manifest' href='/manifest.webmanifest')
+    link(rel='preconnect' href='https://fonts.googleapis.com')
+    link(rel='preconnect' href='https://fonts.gstatic.com' crossorigin)
+    link(rel='stylesheet' href='https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap')
+    link(rel='stylesheet' href='/stylesheets/style.css')
+    if adsense
+      script(async src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + adsense crossorigin='anonymous')
   body
-    block content
+    header.site
+      a.logo(href='/')
+        img(src='/icon.svg' alt='' width='28' height='28')
+        | 합격회로
+      +nav('top')
+    main
+      block content
+    footer.site
+      .wires(aria-hidden='true')
+        i
+        i
+        i
+        i
+        i
+      .foot
+        p 합격회로는 직접 만든 연습문제로 공부하는 개인 서비스입니다. 한국산업인력공단이나 큐넷과 관련이 없으며, 실제 기출문제가 아닙니다.
+        p 규정은 바뀔 수 있습니다. 시험 전에는 큐넷과 한국전기설비규정(KEC)의 최신 내용을 확인하세요.
+        p
+          a(href='/privacy') 개인정보 안내
+          |
+          |
+          a(href='/pass') 합격패스 의견 남기기
+    +nav('bottom')
+    block scripts
+      script(src='/js/question-bank.js')
+      script(src='/js/app.js')
