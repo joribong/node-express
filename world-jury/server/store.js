@@ -279,6 +279,7 @@ async function tidy() {
 async function dashboard() {
   const [n] = await db.q(`select
     (select count(*)::int from votes where created_at > now() - interval '1 day') as votes_day, (select count(*)::int from votes where created_at > now() - interval '7 days') as votes_week,
+    (select count(*)::int from votes where source = 'link' and created_at > now() - interval '7 days') as links_week,
     (select count(*)::int from people where created_at > now() - interval '7 days' and votes > 0) as people_week,
     (select coalesce(sum(net),0)::int from orders where status in ('paid','delivered') and paid_at > now() - interval '30 days') as money,
     (select count(*)::int from orders where status in ('paid','delivered') and paid_at > now() - interval '30 days') as orders`);

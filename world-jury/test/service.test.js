@@ -214,3 +214,19 @@ test('때가 지난 기본 질문은 더 나오지 않고, 기본 질문은 모�
   const next = Date.now; Date.now = () => Date.parse('2030-01-01');
   try { const p = await db.q('insert into people (id, country) values (gen_random_uuid(), $1) returning *', ['KR']), seen = []; for (;;) { const q = await store.next(p[0], seen); if (!q) break; seen.push(q.id); } assert.ok(!seen.some(id => dated.find(q => q.id === id))); assert.ok(seen.includes('pizza')); } finally { Date.now = next; }
 });
+
+test('결과 카드: 표가 적으면 숫자나 나라 비교를 보여 주지 않음', () => {
+  const { compare } = require('../public/card'), kr = { c: 'KR', a: 8, b: 2 }, us = { c: 'US', a: 3, b: 7 };
+  assert.equal(compare([], 'KR').show, 'none'); assert.equal(compare([{ c: 'KR', a: 5, b: 4 }], 'KR').show, 'none');
+  assert.equal(compare([kr], 'KR').show, 'all'); assert.equal(compare([kr, { c: 'US', a: 9, b: 0 }], 'KR').show, 'all'); assert.equal(compare([kr, us], 'JP').show, 'all');
+  assert.equal(compare([{ ...kr, c: 'ZZ' }, us], 'ZZ').show, 'all', '나라를 모르면 비교하지 않음');
+  const both = compare([kr, us], 'KR'); assert.equal(both.show, 'both'); assert.equal(both.same, false); assert.deepEqual([both.mine, both.rest], [{ a: 8, b: 2 }, { a: 3, b: 7 }], '우리나라 표는 다른 나라에 섞이지 않음');
+  assert.equal(compare([kr, { ...us, a: 7, b: 3 }], 'KR').same, true); assert.equal(compare([kr, { c: 'US', a: 48, b: 52 }], 'KR').same, null, '48 대 52'); assert.equal(compare([kr, { ...us, a: 5, b: 5 }], 'KR').same, null, '팽팽하면 어느 쪽이라고 말하지 않음');
+});
+
+test('공유 링크: 친구는 투표하기 전에는 결과를 받지 않고, 투표하면 링크로 온 표로 셈', async () => {
+  const friend = new Person('JP'), before = (await friend.go('/api/q/toast')).body.question;
+  assert.ok(before.token); assert.ok(!before.result && !before.done);
+  const old = (await admin('/api/admin')).body.links_week, r = await friend.go('/api/vote', { token: before.token, side: 0 });
+  assert.equal(r.status, 200); assert.ok(r.body.result.n > 0); assert.equal((await admin('/api/admin')).body.links_week, old + 1);
+});
