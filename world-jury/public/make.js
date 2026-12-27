@@ -19,7 +19,7 @@
   function half(q, i, fn) { const h = fn ? btn('half ' + 'ab'[i], undefined, fn) : el('div', 'half ' + 'ab'[i]); h.append(pic(sideOf(q, i).photo)); if (isYes(q)) h.append(yes(i)); return h; }
   const credits = keys => {
     const d = el('details'), p = el('p', 'note'); d.append(el('summary', '', t('credit')), p); p.dir = 'ltr';
-    [...new Set(keys)].filter(k => PH[k]).forEach((k, i) => { const [, , name, page, lic, url] = PH[k], a = (x, h) => { const l = el('a', '', x); l.href = h; l.target = '_blank'; l.rel = 'noopener'; return l; }; if (i) p.append(', '); p.append(a(name, page), ' / ', lic ? a(lic, url) : 'Unsplash'); });
+    [...new Set(keys)].filter(k => PH[k]).forEach((k, i) => { const [, , name, page, lic] = PH[k], a = (x, h) => { const l = el('a', '', x); l.href = h; l.target = '_blank'; l.rel = 'noopener'; return l; }; if (i) p.append(', '); p.append(a(name, page), ' / ', lic ? a('CC BY 2.0', lic) : 'Unsplash'); });
     return d;
   };
   const used = () => S.q.flatMap(q => [q.a.photo, q.b.photo]);

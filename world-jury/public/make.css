@@ -1,7 +1,7 @@
 /* AI 질문 만들기 화면. 색과 글꼴은 style.css의 것을 그대로 씁니다. */
 .mk { --nav: 0px; }
 .mk main { padding: 0; }
-.mk img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.mk :is(main, dialog) img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .mk .go { display: block; width: 100%; } .mk .go:not(:disabled) small { font: 600 14px/1.4 system-ui, sans-serif; }
 .mk .wrap { max-width: 680px; padding: 22px 16px 48px; display: grid; gap: 18px; } .mk .wrap h1 { font-size: 28px; } .mk .wrap h2 { font-size: 21px; } .mk .note { margin: 0; }
 /* 무대: 사진 두 장과 검은 띠 */
@@ -10,7 +10,7 @@
 .tag { position: absolute; left: 0; bottom: 0; max-width: 88%; padding: 7px 15px 5px; background: var(--a); color: #fff; font: 400 23px/1.2 var(--display); } .half.b .tag { background: var(--b); bottom: auto; top: 0; } .tag:not(:lang(ko)) { font-size: 17px; }
 .talk { padding: 15px 16px; color: #fff; text-align: center; font: 400 24px/1.25 var(--display); text-wrap: balance; } h1.talk { font-size: 24px; } h1.talk:not(:lang(ko)) { font-size: 18px; }
 .yes { position: absolute; right: 16px; top: 50%; translate: 0 -50%; width: 76px; height: 76px; border-radius: 50%; background: #fff; border: 7px solid #111314; display: grid; place-items: center; } .yes svg { width: 42px; fill: none; stroke: #111314; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
-.duel .stamp { right: 14px; font-size: 19px; }
+.duel .stamp { left: auto; right: 14px; top: 50%; translate: 0 -50%; font-size: 19px; }
 .done_ .half:not(.my) img { filter: grayscale(1) brightness(.45); } .done_ .half { cursor: default; }
 .first .talk { padding: 20px 16px 18px; text-align: start; } .first form { display: grid; gap: 12px; max-width: 640px; margin: auto; }
 .first h1 { font-size: clamp(28px, 7.6vw, 42px); } .first h1:not(:lang(ko)) { font-size: clamp(21px, 5.6vw, 34px); }
