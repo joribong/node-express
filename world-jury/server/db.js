@@ -62,7 +62,7 @@ if (databaseUrl) {
 
 async function setup() {
   await exec(SCHEMA);
-  for (const s of require('../public/art').QUESTIONS) {
+  for (const s of require('../public/more').QUESTIONS) {
     await q(`insert into questions (id, kind, cat, art, status, live_at) values ($1, 'seed', 'any', $1, 'live', now()) on conflict (id) do nothing`, [s.id]);
   }
 }

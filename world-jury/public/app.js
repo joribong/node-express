@@ -5,7 +5,9 @@
   let me = { country: WJ.country(), votes: 0, tickets: 0, toTicket: 10 }, timer = 0, turn = 0, linked = (/^\/q\/([\w-]+)$/.exec(location.pathname) || [])[1];
   const skipped = new Set(), draft = { a: '', b: '', cat: 'any' };
   let ready = null; // 결과를 보는 동안 다음 질문을 미리 받아 둡니다.
-  const load = async () => { const r = await api('/next?skip=' + [...skipped].join(',')); setMe(r.me); return r.question; };
+  const load = async () => { const r = await api('/next?skip=' + [...skipped].join(',') + '&topic=' + topic()); setMe(r.me); return r.question; };
+  const topic = () => { const x = WJ.get('topic'); return self.TOPICS.includes(x) ? x : ''; };
+  const topics = () => { const x = WJ.select('topic', [['', t('topic') + ': ' + words().topics.all], ...self.TOPICS.map(k => [k, words().topics[k]])], topic(), k => { WJ.set('topic', k); ready = null; leave(); voteView(); }); x.setAttribute('aria-label', t('topic')); x.className = 'link'; return x; };
   const titleOf = q => (q.art ? self.QUESTIONS.find(x => x.id === q.art).t[state.lang] : words().titles[q.cat]);
 
   function setMe(m) {
@@ -27,14 +29,14 @@
     if (my !== turn) return;
     v.className = 'view';
     if (!q) {
-      const e = el('div', 'end'), r = el('div', 'btns'); r.append(btn('go', t('ask'), () => { location.hash = 'ask'; }), btn('sub', t('again'), () => { skipped.clear(); voteView(); }));
+      const e = el('div', 'end'), r = el('div', 'btns'); r.append(btn('go', t('ask'), () => { location.hash = 'ask'; }), btn('sub', t('again'), () => { skipped.clear(); voteView(); })); if (topic()) r.append(topics());
       e.append(el('h1', '', t('endT')), el('p', '', t('endP')), r); v.replaceChildren(e); return;
     }
     const warn = el('p', 'warn over'), tools = el('div', 'over tools'), d = stage(q, { title: titleOf(q), paid: q.paid, onPick: q.done ? null : choose });
     warn.setAttribute('role', 'status'); d.append(warn, tools); v.replaceChildren(d);
     if (q.done) { v.classList.add('shown'); tools.remove(); return result(q, d, q.mine, { result: q.result }); }
     v.classList.add('open'); v.choose = choose;
-    tools.append(btn('link', t('skip'), () => { skipped.add(q.id); leave(); voteView(); })); if (!q.art) tools.append(report(q));
+    tools.append(topics()); tools.append(btn('link', t('skip'), () => { skipped.add(q.id); leave(); voteView(); })); if (!q.art) tools.append(report(q));
 
     let busy = false;
     async function choose(i) {

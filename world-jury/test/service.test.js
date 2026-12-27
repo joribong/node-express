@@ -21,9 +21,9 @@ class Person {
     const type = res.headers.get('content-type') || '';
     return { status: res.status, headers: res.headers, body: type.includes('json') ? await res.json() : Buffer.from(await res.arrayBuffer()) };
   }
-  // 질문 id가 나올 때까지 건너뛰고 그 질문에 투표합니다. pick은 원래의 A(0) 또는 B(1)
+  // 다른 질문을 건너뛰고 그 질문에 투표합니다. pick은 원래의 A(0) 또는 B(1)
   async voteOn(id, pick) {
-    const skip = [];
+    const skip = require('../public/more').QUESTIONS.map(q => q.id).filter(x => x !== id);
     for (let i = 0; i < 40; i++) {
       const { body } = await this.go('/api/next?skip=' + skip.join(','));
       if (!body.question) return null;
@@ -186,7 +186,7 @@ test('우연인지 판단하는 계산', () => {
   assert.equal(verdict(27, 23).sure, false); assert.ok(verdict(27, 23).more > 500); assert.equal(verdict(25, 25).more, null); assert.equal(verdict(0, 0).sure, false);
 });
 test('모든 언어의 문구가 빠짐없이 같음', () => {
-  const { WORDS, LANGS } = require('../public/words'), { QUESTIONS } = require('../public/art'), flat = (o, p = '') => Object.entries(o).flatMap(([k, v]) => (typeof v === 'object' ? flat(v, p + k + '.') : [p + k + ':' + (v.match(/\{\w+\}/g) || []).sort()]));
+  const { WORDS, LANGS } = require('../public/words'), { QUESTIONS } = require('../public/more'), flat = (o, p = '') => Object.entries(o).flatMap(([k, v]) => (typeof v === 'object' ? flat(v, p + k + '.') : [p + k + ':' + (v.match(/\{\w+\}/g) || []).sort()]));
   for (const l in WORDS) assert.deepEqual(flat(WORDS[l]), flat(WORDS.ko), l);
   assert.deepEqual(LANGS.map(x => x[0]).sort(), Object.keys(WORDS).sort());
   for (const q of QUESTIONS) assert.deepEqual(Object.keys(q.t).sort(), Object.keys(WORDS).sort(), q.id);
@@ -206,11 +206,21 @@ test('브라우저 언어에 맞는 화면: 중국어 간체와 번체, 아랍�
 });
 
 test('때가 지난 기본 질문은 더 나오지 않고, 기본 질문은 모두 데이터베이스에 들어감', async () => {
-  const { QUESTIONS } = require('../public/art'), dated = QUESTIONS.filter(q => q.until);
+  const { QUESTIONS } = require('../public/more'), dated = QUESTIONS.filter(q => q.until);
   assert.equal(new Set(QUESTIONS.map(q => q.id)).size, QUESTIONS.length, '번호가 겹치지 않음');
   assert.equal((await db.q(`select 1 from questions where kind = 'seed'`)).length, QUESTIONS.length);
   assert.ok(dated.length); assert.deepEqual(store.stale(0), []);
   for (const q of dated) { assert.ok(!store.stale(Date.parse(q.until) - 1).includes(q.id)); assert.ok(store.stale(Date.parse(q.until)).includes(q.id)); }
   const next = Date.now; Date.now = () => Date.parse('2030-01-01');
   try { const p = await db.q('insert into people (id, country) values (gen_random_uuid(), $1) returning *', ['KR']), seen = []; for (;;) { const q = await store.next(p[0], seen); if (!q) break; seen.push(q.id); } assert.ok(!seen.some(id => dated.find(q => q.id === id))); assert.ok(seen.includes('pizza')); } finally { Date.now = next; }
+});
+
+test('주제: 고른 주제만 나오고, 사회와 정책은 직접 고를 때만 나오며, 그림이 모두 있음', async () => {
+  const { QUESTIONS, TOPICS } = require('../public/more'), { pic } = require('../server/pics'), topicOf = id => QUESTIONS.find(q => q.id === id).topic;
+  for (const q of QUESTIONS) { assert.ok(TOPICS.includes(q.topic), q.id); if (q.pics) for (const s of [0, 1]) { const x = pic(q.id, s); assert.ok(x && !/undefined|NaN/.test(x), q.id); } else assert.ok(q.a && q.b, q.id); }
+  const p = new Person('KR'), all = async topic => { const seen = []; for (;;) { const { question: q } = (await p.go('/api/next?topic=' + topic + '&skip=' + seen.join(','))).body; if (!q) return seen; seen.push(q.id); } };
+  const issue = await all('issue'); assert.deepEqual(issue.map(topicOf).filter(x => x !== 'issue'), []); assert.equal(issue.length, QUESTIONS.filter(q => q.topic === 'issue').length);
+  const mix = await all(''); assert.ok(mix.length > 100); assert.ok(!mix.some(id => (QUESTIONS.find(q => q.id === id) || {}).topic === 'issue'));
+  const r = await p.go('/art/robot/0.svg'), ok = await p.go('/art/aihomework/0.svg'), og = await p.go('/og/aihomework.jpg');
+  assert.equal(r.status, 404); assert.equal(ok.status, 200); assert.match(ok.headers.get('content-type'), /svg/); assert.equal(og.status, 200);
 });

@@ -4,7 +4,7 @@ const db = require('./db');
 const cfg = require('./config');
 const polar = require('./polar');
 const { verdict } = require('./stats');
-const { QUESTIONS } = require('../public/art');
+const { QUESTIONS, TOPICS } = require('../public/more');
 
 const CATS = ['look', 'photo', 'food', 'home', 'shop', 'any'];
 const REASONS = ['color', 'shape', 'clean', 'bold', 'trust'];
@@ -64,18 +64,24 @@ function show(q, p, source) {
   const sides = flip ? [1, 0] : [0, 1];
   return { id: q.id, cat: q.cat, art: q.art, paid: q.kind === 'paid', sides: q.art ? sides : sides.map(s => '/p/' + q.id + '/' + s + '.jpg'), order: sides, token: seal({ q: q.id, p: p.id, f: flip, s: source, t: Date.now() }) };
 }
-async function next(p, skip = []) {
-  skip = [...skip, ...stale()];
+// 방문자가 적을 때 표가 여러 질문에 흩어지지 않도록, 누구에게나 이 질문들을 먼저 보여 줍니다.
+const LEAD = ['pizza', 'paper', 'newyear', 'shoes', 'ketchup', 'cereal', 'button', 'pet', 'mint', 'shower', 'chicken', 'power', 'time', 'hotdog', 'tomato', 'lion', 'water', 'seat', 'reborn', 'dinner'];
+const idsOf = topic => QUESTIONS.filter(q => q.topic === topic).map(q => q.id);
+// topic을 고르면 그 주제의 기본 질문만, 고르지 않으면 사회와 정책(issue)을 뺀 모든 질문을 보여 줍니다.
+async function next(p, skip = [], topic = '') {
+  const only = TOPICS.includes(topic) ? idsOf(topic) : null;
+  skip = [...skip, ...stale(), ...(only ? [] : idsOf('issue'))];
   // 처음 세 번은 기본 질문, 그 뒤로는 유료와 무료 질문을 번갈아 먼저 보여 줍니다.
   const [q] = await db.q(`
     select q.* from questions q
     where q.status = 'live' and q.owner is distinct from $1 and (q.countries is null or $2 = any(q.countries))
       and not exists (select 1 from votes v where v.question_id = q.id and v.person_id = $1)
       and not exists (select 1 from reports r where r.question_id = q.id and r.person_id = $1) and q.id <> all($5::text[])
+      and ($6::text[] is null or q.id = any($6))
     order by case when $3 then (case q.kind when 'seed' then 0 else 1 end)
                   else (case q.kind when 'paid' then $4::int when 'free' then 1 else 3 end) end,
-             case when q.kind = 'seed' then null else q.live_at end nulls last, random()
-    limit 1`, [p.id, p.country, p.votes < 3, p.votes % 2 ? 0 : 2, skip]);
+             case when q.kind = 'seed' then null else q.live_at end nulls last, case when q.id = any($7::text[]) then 0 else 1 end, random()
+    limit 1`, [p.id, p.country, p.votes < 3, p.votes % 2 ? 0 : 2, skip, only, LEAD]);
   return q ? show(q, p, 'feed') : null;
 }
 async function byLink(id, p) {

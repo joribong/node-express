@@ -54,6 +54,7 @@ nav a[aria-current] { color: var(--ink); }
 @keyframes stamp { from { opacity: 0; scale: 2.4; rotate: 8deg; } }
 .over { position: absolute; z-index: 2; } .over.tools { right: 10px; top: 10px; display: flex; gap: 8px; }
 .over .link { min-height: 44px; padding: 0 14px; border: 0; background: #111314bf; color: #fff; font-size: 14px; font-weight: 700; }
+.over.tools { flex-wrap: nowrap; max-width: calc(100% - 20px); } .over.tools .link { flex: none; white-space: nowrap; } .over select.link { max-width: 46vw; border-radius: 0; text-overflow: ellipsis; } .over select.link option { background: #fff; color: #111314; }
 .warn.over { left: 50%; bottom: 14px; translate: -50% 0; width: max-content; max-width: calc(100% - 32px); padding: 10px 16px; background: var(--me); color: var(--on); }
 .open .stage { height: calc(100dvh - var(--top) - var(--nav)); min-height: 400px; }
 .stage { transition: height .7s cubic-bezier(.3, 1, .4, 1); }
