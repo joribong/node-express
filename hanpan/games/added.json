@@ -523,5 +523,39 @@
    "funny",
    "two"
   ]
+ },
+ {
+  "id": "bridge",
+  "title": {
+   "ko": "다리 그려 건너기",
+   "en": "One-Line Bridge"
+  },
+  "how": {
+   "ko": "선을 그어 다리를 놓으면 자동차가 건너가요. 잉크를 아낄수록 점수가 커져요.",
+   "en": "Draw a line, make a bridge, and send the car across. Less ink, more points."
+  },
+  "thumb": true,
+  "made": "chatgpt",
+  "kinds": [
+   "brain",
+   "quick"
+  ]
+ },
+ {
+  "id": "mosquito",
+  "title": {
+   "ko": "한밤의 모기 사냥",
+   "en": "Mosquito in the Dark"
+  },
+  "how": {
+   "ko": "손전등으로 모기를 찾아 찰싹! 얼굴에 앉으면 얼굴을 때려야 해요.",
+   "en": "Find them with a flashlight and slap. If one lands on the sleeper's face, slap the face."
+  },
+  "thumb": true,
+  "made": "gemini",
+  "kinds": [
+   "quick",
+   "funny"
+  ]
  }
 ]

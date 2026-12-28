@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>한밤의 모기 사냥</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: #07090f;
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    touch-action: none;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  #game-wrap {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    max-width: 520px;
+    background: #141926;
+    overflow: hidden;
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.9);
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  #hud {
+    position: absolute;
+    top: 14px;
+    left: 16px;
+    right: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    pointer-events: none;
+    z-index: 5;
+  }
+  .hud-box {
+    background: rgba(10, 14, 24, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(4px);
+    padding: 8px 14px;
+    border-radius: 14px;
+    color: #f8fafc;
+    font-weight: 800;
+    font-size: 17px;
+    letter-spacing: -0.3px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .hud-box span.val {
+    color: #fde047;
+    font-variant-numeric: tabular-nums;
+    font-size: 20px;
+  }
+  .hud-box.danger span.val {
+    color: #fb7185;
+  }
+  .overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(7, 10, 18, 0.86);
+    backdrop-filter: blur(6px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 28px 24px;
+    text-align: center;
+    color: #f8fafc;
+    z-index: 10;
+  }
+  .hidden {
+    display: none !important;
+  }
+  .badge {
+    background: rgba(250, 204, 21, 0.16);
+    color: #fde047;
+    border: 1px solid rgba(250, 204, 21, 0.4);
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  h1 {
+    font-size: 32px;
+    font-weight: 900;
+    letter-spacing: -1px;
+    margin-bottom: 10px;
+    color: #ffffff;
+  }
+  .desc {
+    font-size: 15px;
+    line-height: 1.55;
+    color: #cbd5e1;
+    margin-bottom: 22px;
+    max-width: 320px;
+  }
+  .rules {
+    width: 100%;
+    max-width: 320px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    padding: 14px 16px;
+    margin-bottom: 26px;
+    text-align: left;
+    font-size: 14px;
+    color: #e2e8f0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .rule-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    line-height: 1.35;
+  }
+  .rule-icon {
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .btn {
+    width: 100%;
+    max-width: 260px;
+    padding: 16px 24px;
+    font-size: 19px;
+    font-weight: 800;
+    color: #0f172a;
+    background: linear-gradient(135deg, #fde047, #facc15);
+    border: none;
+    border-radius: 16px;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(250, 204, 21, 0.35);
+    transition: transform 0.1s ease;
+  }
+  .btn:active {
+    transform: scale(0.96);
+  }
+  .result-score {
+    font-size: 54px;
+    font-weight: 900;
+    color: #fde047;
+    line-height: 1.1;
+    margin: 8px 0 6px;
+    font-variant-numeric: tabular-nums;
+  }
+  .result-sub {
+    font-size: 15px;
+    color: #94a3b8;
+    margin-bottom: 24px;
+  }
+  .stats-grid {
+    display: flex;
+    gap: 12px;
+    width: 100%;
+    max-width: 310px;
+    margin-bottom: 28px;
+  }
+  .stat-card {
+    flex: 1;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 14px;
+    padding: 12px 8px;
+  }
+  .stat-card .num {
+    font-size: 22px;
+    font-weight: 800;
+    color: #f8fafc;
+  }
+  .stat-card .lbl {
+    font-size: 12px;
+    color: #94a3b8;
+    margin-top: 4px;
+  }
+</style>
+</head>
+<body>
+<div id="game-wrap">
+  <canvas id="canvas"></canvas>
+
+  <div id="hud">
+    <div class="hud-box" id="time-box">⏱ <span class="val" id="time-val">45.0</span></div>
+    <div class="hud-box">🦟 <span class="val" id="score-val">0</span></div>
+  </div>
+
+  <div id="start-screen" class="overlay">
+    <div class="badge">45초 타임어택</div>
+    <h1>한밤의 모기 사냥</h1>
+    <p class="desc">불 꺼진 방 안, 손전등으로 모기를 찾아<br>피를 빨리기 전에 짝! 잡아내세요.</p>
+    <div class="rules">
+      <div class="rule-item">
+        <span class="rule-icon">🔦</span>
+        <span><b>손가락 드래그 / 마우스·방향키</b>로 손전등 이동</span>
+      </div>
+      <div class="rule-item">
+        <span class="rule-icon">✋</span>
+        <span>모기 위를 <b>톡 터치(클릭 / 스페이스)</b>해서 잡기</span>
+      </div>
+      <div class="rule-item">
+        <span class="rule-icon">😴</span>
+        <span>자는 사람 얼굴에 모기가 앉으면 <b>얼굴을 때려야</b> 잡힘!</span>
+      </div>
+    </div>
+    <button class="btn" id="start-btn">불 끄고 시작하기</button>
+  </div>
+
+  <div id="end-screen" class="overlay hidden">
+    <div class="badge">사냥 종료!</div>
+    <h1 id="rank-title">모기 헌터</h1>
+    <div class="result-score"><span id="final-score">0</span>점</div>
+    <div class="result-sub" id="rank-desc">방 안의 평화를 지켰습니다.</div>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="num" id="stat-caught">0마리</div>
+        <div class="lbl">잡은 모기</div>
+      </div>
+      <div class="stat-card">
+        <div class="num" id="stat-slaps">0대</div>
+        <div class="lbl">얼굴 풀스윙</div>
+      </div>
+    </div>
+    <button class="btn" id="restart-btn">다시 하기</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const KO = /^ko/i.test(navigator.language || 'ko');
+  if (!KO) {
+    document.documentElement.lang = 'en';
+    const put = (q, list) => document.querySelectorAll(q).forEach((e, i) => { e.innerHTML = list[i]; });
+    put('.badge', ['45 second hunt', 'Hunt over!']);
+    put('#start-screen h1', ['Mosquito in the Dark']);
+    put('.desc', ['The lights are off. Find them with your flashlight<br>and slap them before they bite.']);
+    put('.rule-item span:last-child', ['<b>Drag, mouse or arrow keys</b> move the light', '<b>Tap (click or space)</b> on a mosquito to catch it', 'If one lands on the sleeper, <b>slap the face!</b>']);
+    put('#start-btn', ['Lights off, start']);
+    put('.result-score', ['<span id="final-score">0</span> pts']);
+    put('.lbl', ['Caught', 'Face slaps']);
+    put('#restart-btn', ['Play again']);
+  }
+  const wrap = document.getElementById('game-wrap');
+  const canvas = document.getElementById('canvas');
+  const ctx = canvas.getContext('2d');
+
+  const timeBox = document.getElementById('time-box');
+  const timeVal = document.getElementById('time-val');
+  const scoreVal = document.getElementById('score-val');
+
+  const startScreen = document.getElementById('start-screen');
+  const endScreen = document.getElementById('end-screen');
+  const startBtn = document.getElementById('start-btn');
+  const restartBtn = document.getElementById('restart-btn');
+
+  const finalScoreEl = document.getElementById('final-score');
+  const rankTitleEl = document.getElementById('rank-title');
+  const rankDescEl = document.getElementById('rank-desc');
+  const statCaughtEl = document.getElementById('stat-caught');
+  const statSlapsEl = document.getElementById('stat-slaps');
+
+  const GAME_DURATION = 45;
+  let width = 360;
+  let height = 640;
+  let dpr = 1;
+
+  // Web Audio API (효과음 합성 - 외부 파일 없음)
+  let audioCtx = null;
+  function initAudio() {
+    if (!audioCtx) {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (AudioContext) audioCtx = new AudioContext();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+  }
+
+  function playSound(type) {
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+    if (type === 'slap' || type === 'faceSlap') {
+      // 짝! 소리 (화이트 노이즈 + 타격음)
+      const bufferSize = audioCtx.sampleRate * (type === 'faceSlap' ? 0.16 : 0.09);
+      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.25));
+      }
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = buffer;
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value = type === 'faceSlap' ? 650 : 1100;
+
+      const gain = audioCtx.createGain();
+      gain.gain.setValueAtTime(type === 'faceSlap' ? 0.9 : 0.5, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + (type === 'faceSlap' ? 0.16 : 0.09));
+
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+      noise.start(now);
+
+      if (type === 'faceSlap') {
+        // 낮은 퍽! 톤 추가
+        const osc = audioCtx.createOscillator();
+        const oGain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(160, now);
+        osc.frequency.exponentialRampToValueAtTime(45, now + 0.15);
+        oGain.gain.setValueAtTime(0.6, now);
+        oGain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+        osc.connect(oGain);
+        oGain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.15);
+      }
+    } else if (type === 'catch') {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(520, now);
+      osc.frequency.exponentialRampToValueAtTime(980, now + 0.08);
+      gain.gain.setValueAtTime(0.25, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.09);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.09);
+    } else if (type === 'bite') {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(220, now);
+      osc.frequency.linearRampToValueAtTime(120, now + 0.25);
+      gain.gain.setValueAtTime(0.2, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.26);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.26);
+    }
+  }
+
+  // 게임 상태
+  let state = 'start'; // start | playing | ended
+  let scoreReported = false;
+  let timeLeft = GAME_DURATION;
+  let score = 0;
+  let caughtCount = 0;
+  let faceSlapCount = 0;
+  let lastTimestamp = 0;
+  let spawnTimer = 0;
+  let shakeTimer = 0;
+  let shakeIntensity = 0;
+
+  // 손전등 위치 & 입력
+  const light = { x: 180, y: 320, radius: 92 };
+  const keys = { ArrowUp: false, ArrowDown: false, ArrowLeft: false, ArrowRight: false, w: false, a: false, s: false, d: false };
+  let activePointerId = null;
+  let pointerStart = { x: 0, y: 0, time: 0 };
+
+  // 자는 사람 상태
+  const sleeper = {
+    x: 0,
+    y: 0,
+    headR: 54,
+    expression: 'sleep', // sleep | slapped | bitten | annoyed
+    exprTimer: 0,
+    handMarks: [], // {dx, dy, angle, alpha}
+    zzzPhase: 0
+  };
+
+  let mosquitoes = [];
+  let effects = []; // 손바닥, 팝업 텍스트, 핏방울/별
+
+  function resize() {
+    const rect = wrap.getBoundingClientRect();
+    width = rect.width;
+    height = rect.height;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    sleeper.x = width * 0.5;
+    sleeper.y = height * 0.77;
+    sleeper.headR = Math.min(width * 0.155, 62);
+    light.radius = Math.max(82, Math.min(width * 0.24, 108));
+
+    if (state === 'start') {
+      light.x = width * 0.5;
+      light.y = height * 0.45;
+    }
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  function spawnMosquito(forceNearFace = false) {
+    const side = Math.floor(Math.random() * 4);
+    let x, y;
+    if (side === 0) { x = Math.random() * width; y = -20; }
+    else if (side === 1) { x = width + 20; y = Math.random() * height * 0.7; }
+    else if (side === 2) { x = Math.random() * width; y = height * 0.5; }
+    else { x = -20; y = Math.random() * height * 0.7; }
+
+    const wantsFace = forceNearFace || Math.random() < 0.42;
+    const angle = Math.random() * Math.PI * 2;
+    const speed = 115 + Math.random() * 75;
+
+    mosquitoes.push({
+      x,
+      y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      wingPhase: Math.random() * Math.PI * 2,
+      state: 'flying', // flying | seeking | landed
+      targetX: 0,
+      targetY: 0,
+      landTimer: 0,
+      maxLandTime: 2.3,
+      wanderTimer: 0.3 + Math.random() * 0.6,
+      wantsFace,
+      revealed: 0
+    });
+  }
+
+  function startGame() {
+    initAudio();
+    state = 'playing';
+    scoreReported = false;
+    timeLeft = GAME_DURATION;
+    score = 0;
+    caughtCount = 0;
+    faceSlapCount = 0;
+    spawnTimer = 0.2;
+    shakeTimer = 0;
+
+    sleeper.expression = 'sleep';
+    sleeper.exprTimer = 0;
+    sleeper.handMarks = [];
+
+    mosquitoes = [];
+    effects = [];
+
+    light.x = width * 0.5;
+    light.y = height * 0.42;
+
+    for (let i = 0; i < 4; i++) {
+      spawnMosquito(i === 0);
+    }
+
+    updateHUD();
+    startScreen.classList.add('hidden');
+    endScreen.classList.add('hidden');
+  }
+
+  function endGame() {
+    if (state === 'ended') return;
+    state = 'ended';
+    timeLeft = 0;
+    updateHUD();
+
+    const finalScore = Math.max(0, Math.round(score));
+    finalScoreEl.textContent = finalScore;
+    statCaughtEl.textContent = KO ? `${caughtCount}마리` : `${caughtCount}`;
+    statSlapsEl.textContent = KO ? `${faceSlapCount}대` : `${faceSlapCount}`;
+
+    if (finalScore >= 2800) {
+      rankTitleEl.textContent = (KO ? '전설의 모기 학살자' : 'Mosquito legend');
+      rankDescEl.textContent = (KO ? '모기들이 이 방을 영원히 기피합니다!' : 'No mosquito will ever come back.');
+    } else if (finalScore >= 1800) {
+      rankTitleEl.textContent = (KO ? '인간 전기모기채' : 'Human bug zapper');
+      rankDescEl.textContent = (KO ? '어둠 속에서도 백발백중의 손놀림!' : 'You never miss, even in the dark.');
+    } else if (finalScore >= 900) {
+      rankTitleEl.textContent = (KO ? '잠자리 수호자' : 'Guardian of sleep');
+      rankDescEl.textContent = (KO ? '꽤 많은 모기를 잡았지만 뺨도 좀 맞았네요.' : 'Plenty caught, a few slaps to the face.');
+    } else {
+      rankTitleEl.textContent = (KO ? '모기 뷔페 VIP' : 'Mosquito buffet VIP');
+      rankDescEl.textContent = (KO ? '손전등으로 모기를 먼저 비추고 톡 눌러보세요!' : 'Find one with the light, then tap it.');
+    }
+
+    endScreen.classList.remove('hidden');
+
+    // 한 판 종료 시 정확히 한 번 호출
+    if (!scoreReported) {
+      scoreReported = true;
+      try {
+        window.HANPAN?.score(finalScore);
+      } catch (e) {
+        // 무시
+      }
+    }
+  }
+
+  function updateHUD() {
+    timeVal.textContent = Math.max(0, timeLeft).toFixed(1);
+    scoreVal.textContent = Math.max(0, Math.round(score));
+    if (timeLeft <= 10) {
+      timeBox.classList.add('danger');
+    } else {
+      timeBox.classList.remove('danger');
+    }
+  }
+
+  function addFloatingText(x, y, text, color) {
+    effects.push({
+      type: 'text',
+      x,
+      y,
+      text,
+      color,
+      life: 0.85,
+      maxLife: 0.85
+    });
+  }
+
+  function addSlapEffect(x, y, isFace) {
+    effects.push({
+      type: 'slap',
+      x,
+      y,
+      isFace,
+      angle: (Math.random() - 0.5) * 0.5,
+      life: 0.35,
+      maxLife: 0.35
+    });
+  }
+
+  function triggerShake(duration, intensity) {
+    shakeTimer = duration;
+    shakeIntensity = intensity;
+  }
+
+  // 타격 판정 (손전등 위치 또는 터치/클릭 위치)
+  function performSlap(tapX, tapY) {
+    if (state !== 'playing') return;
+
+    // 손전등을 타격 위치로 즉시 이동
+    light.x = Math.max(20, Math.min(width - 20, tapX));
+    light.y = Math.max(20, Math.min(height - 20, tapY));
+
+    const distToFace = Math.hypot(tapX - sleeper.x, tapY - sleeper.y);
+    const hitFace = distToFace <= sleeper.headR * 1.18;
+
+    let caughtAny = false;
+    let caughtOnFace = false;
+
+    for (let i = mosquitoes.length - 1; i >= 0; i--) {
+      const m = mosquitoes[i];
+      const dTap = Math.hypot(m.x - tapX, m.y - tapY);
+      const dLight = Math.hypot(m.x - light.x, m.y - light.y);
+
+      // 손전등 범위 안에 있거나 손가락에 직접 닿았을 때 잡힘
+      const hitRadius = m.state === 'landed' ? 52 : 46;
+      if (dTap <= hitRadius && dLight <= light.radius * 1.15) {
+        caughtAny = true;
+        caughtCount++;
+        if (m.state === 'landed') {
+          caughtOnFace = true;
+          score += 200;
+          addFloatingText(m.x, m.y - 24, (KO ? '짝!! +200' : 'SLAP! +200'), '#fde047');
+        } else {
+          score += 100;
+          addFloatingText(m.x, m.y - 20, (KO ? '잡았다! +100' : 'Got it! +100'), '#4ade80');
+        }
+
+        // 잡힌 모기 파티클
+        for (let p = 0; p < 7; p++) {
+          const a = (Math.PI * 2 * p) / 7;
+          effects.push({
+            type: 'spark',
+            x: m.x,
+            y: m.y,
+            vx: Math.cos(a) * (60 + Math.random() * 60),
+            vy: Math.sin(a) * (60 + Math.random() * 60),
+            color: m.state === 'landed' ? '#fb7185' : '#fde047',
+            life: 0.35,
+            maxLife: 0.35
+          });
+        }
+
+        mosquitoes.splice(i, 1);
+      }
+    }
+
+    if (hitFace) {
+      faceSlapCount++;
+      playSound('faceSlap');
+      addSlapEffect(tapX, tapY, true);
+      triggerShake(0.22, 9);
+
+      // 얼굴에 빨간 손자국 남기기
+      const dx = Math.max(-sleeper.headR * 0.65, Math.min(sleeper.headR * 0.65, tapX - sleeper.x));
+      const dy = Math.max(-sleeper.headR * 0.65, Math.min(sleeper.headR * 0.65, tapY - sleeper.y));
+      sleeper.handMarks.push({
+        dx,
+        dy,
+        angle: (Math.random() - 0.5) * 0.7,
+        alpha: 0.85
+      });
+      if (sleeper.handMarks.length > 5) sleeper.handMarks.shift();
+
+      if (caughtOnFace) {
+        sleeper.expression = 'slapped';
+        sleeper.exprTimer = 1.1;
+        playSound('catch');
+      } else {
+        // 모기 없는데 괜히 얼굴 때림
+        sleeper.expression = 'annoyed';
+        sleeper.exprTimer = 0.9;
+        score = Math.max(0, score - 30);
+        addFloatingText(sleeper.x, sleeper.y - sleeper.headR - 14, (KO ? '아야! 헛스윙 -30' : 'Ouch! Nothing there -30'), '#fb7185');
+      }
+    } else {
+      playSound('slap');
+      addSlapEffect(tapX, tapY, false);
+      if (!caughtAny) {
+        score = Math.max(0, score - 30);
+        addFloatingText(tapX, tapY - 20, KO ? '빗나감 -30' : 'Missed -30', '#94a3b8');
+      }
+      if (caughtAny) {
+        playSound('catch');
+        triggerShake(0.08, 3);
+      }
+    }
+
+    updateHUD();
+  }
+
+  // 입력 이벤트 (포인터 + 키보드)
+  function getLocalPos(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: clientX - rect.left,
+      y: clientY - rect.top
+    };
+  }
+
+  canvas.addEventListener('pointerdown', (e) => {
+    if (state !== 'playing') return;
+    e.preventDefault();
+    activePointerId = e.pointerId;
+    const pos = getLocalPos(e.clientX, e.clientY);
+    pointerStart = { x: pos.x, y: pos.y, time: performance.now() };
+    light.x = pos.x;
+    light.y = pos.y;
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    if (state !== 'playing') return;
+    if (e.pointerType === 'mouse' || e.pointerId === activePointerId) {
+      const pos = getLocalPos(e.clientX, e.clientY);
+      light.x = Math.max(10, Math.min(width - 10, pos.x));
+      light.y = Math.max(10, Math.min(height - 10, pos.y));
+    }
+  });
+
+  canvas.addEventListener('pointerup', (e) => {
+    if (state !== 'playing') return;
+    if (e.pointerId === activePointerId || e.pointerType === 'mouse') {
+      const pos = getLocalPos(e.clientX, e.clientY);
+      const dist = Math.hypot(pos.x - pointerStart.x, pos.y - pointerStart.y);
+      // 짧게 터치하거나 드래그 후 뗄 때 타격! (모바일 조작 편의성)
+      if (dist < 28 || e.pointerType === 'touch') {
+        performSlap(pos.x, pos.y);
+      }
+      activePointerId = null;
+    }
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key in keys) {
+      keys[e.key] = true;
+      e.preventDefault();
+    }
+    if ((e.code === 'Space' || e.key === 'Enter') && state === 'playing') {
+      e.preventDefault();
+      performSlap(light.x, light.y);
+    }
+  });
+
+  window.addEventListener('keyup', (e) => {
+    if (e.key in keys) {
+      keys[e.key] = false;
+    }
+  });
+
+  startBtn.addEventListener('click', startGame);
+  restartBtn.addEventListener('click', startGame);
+
+  // 업데이트 루프
+  function update(dt) {
+    sleeper.zzzPhase += dt * 2.2;
+
+    if (shakeTimer > 0) {
+      shakeTimer = Math.max(0, shakeTimer - dt);
+    }
+
+    if (sleeper.exprTimer > 0) {
+      sleeper.exprTimer -= dt;
+      if (sleeper.exprTimer <= 0) {
+        sleeper.expression = 'sleep';
+      }
+    }
+
+    for (let i = sleeper.handMarks.length - 1; i >= 0; i--) {
+      sleeper.handMarks[i].alpha -= dt * 0.14;
+      if (sleeper.handMarks[i].alpha <= 0) {
+        sleeper.handMarks.splice(i, 1);
+      }
+    }
+
+    if (state !== 'playing') return;
+
+    timeLeft -= dt;
+    if (timeLeft <= 0) {
+      endGame();
+      return;
+    }
+
+    // 키보드 손전등 이동
+    const moveSpeed = 380;
+    let kx = 0, ky = 0;
+    if (keys.ArrowLeft || keys.a) kx -= 1;
+    if (keys.ArrowRight || keys.d) kx += 1;
+    if (keys.ArrowUp || keys.w) ky -= 1;
+    if (keys.ArrowDown || keys.s) ky += 1;
+    if (kx !== 0 || ky !== 0) {
+      const len = Math.hypot(kx, ky);
+      light.x = Math.max(15, Math.min(width - 15, light.x + (kx / len) * moveSpeed * dt));
+      light.y = Math.max(15, Math.min(height - 15, light.y + (ky / len) * moveSpeed * dt));
+    }
+
+    // 모기 스폰 관리 (시간이 지날수록 조금 더 자주 등장)
+    spawnTimer -= dt;
+    const maxMosquitoes = timeLeft < 20 ? 7 : 5;
+    if (spawnTimer <= 0 && mosquitoes.length < maxMosquitoes) {
+      spawnMosquito();
+      spawnTimer = timeLeft < 20 ? 0.85 : 1.15;
+    }
+
+    // 모기 AI 업데이트
+    for (let i = mosquitoes.length - 1; i >= 0; i--) {
+      const m = mosquitoes[i];
+      m.wingPhase += dt * 58;
+
+      const distToLight = Math.hypot(m.x - light.x, m.y - light.y);
+      const inLight = distToLight < light.radius * 0.95;
+      m.revealed = inLight ? Math.min(1, m.revealed + dt * 8) : Math.max(0, m.revealed - dt * 5);
+
+      if (m.state === 'flying') {
+        m.wanderTimer -= dt;
+
+        // 불빛에 비춰지면 놀라서 요리조리 회피 기동
+        if (inLight) {
+          const awayAngle = Math.atan2(m.y - light.y, m.x - light.x) + (Math.random() - 0.5) * 1.4;
+          const fleeSpeed = 230;
+          m.vx += (Math.cos(awayAngle) * fleeSpeed - m.vx) * dt * 6;
+          m.vy += (Math.sin(awayAngle) * fleeSpeed - m.vy) * dt * 6;
+        } else if (m.wanderTimer <= 0) {
+          m.wanderTimer = 0.35 + Math.random() * 0.5;
+          // 얼굴로 돌진할지 결정
+          const alreadyLanded = mosquitoes.filter(o => o.state === 'landed' || o.state === 'seeking').length;
+          if (m.wantsFace && alreadyLanded < 2 && Math.random() < 0.45) {
+            m.state = 'seeking';
+            const rAngle = Math.random() * Math.PI * 2;
+            const rDist = Math.random() * sleeper.headR * 0.65;
+            m.targetX = sleeper.x + Math.cos(rAngle) * rDist;
+            m.targetY = sleeper.y + Math.sin(rAngle) * rDist;
+          } else {
+            const ang = Math.random() * Math.PI * 2;
+            const spd = 120 + Math.random() * 85;
+            m.vx = Math.cos(ang) * spd;
+            m.vy = Math.sin(ang) * spd;
+          }
+        }
+
+        m.x += m.vx * dt;
+        m.y += m.vy * dt;
+
+        // 화면 경계 반사
+        const margin = 24;
+        if (m.x < margin) { m.x = margin; m.vx = Math.abs(m.vx); }
+        if (m.x > width - margin) { m.x = width - margin; m.vx = -Math.abs(m.vx); }
+        if (m.y < 60) { m.y = 60; m.vy = Math.abs(m.vy); }
+        if (m.y > height - margin) { m.y = height - margin; m.vy = -Math.abs(m.vy); }
+
+      } else if (m.state === 'seeking') {
+        const dx = m.targetX - m.x;
+        const dy = m.targetY - m.y;
+        const d = Math.hypot(dx, dy);
+
+        // 다가가는 도중 불빛에 너무 오래 노출되면 도망
+        if (inLight && Math.random() < dt * 2.2) {
+          m.state = 'flying';
+          m.wanderTimer = 0.5;
+        } else if (d < 8) {
+          m.x = m.targetX;
+          m.y = m.targetY;
+          m.state = 'landed';
+          m.landTimer = 0;
+        } else {
+          const seekSpeed = 165;
+          m.vx = (dx / d) * seekSpeed;
+          m.vy = (dy / d) * seekSpeed;
+          m.x += m.vx * dt;
+          m.y += m.vy * dt;
+        }
+
+      } else if (m.state === 'landed') {
+        m.landTimer += dt;
+        // 피 빨기 완료!
+        if (m.landTimer >= m.maxLandTime) {
+          playSound('bite');
+          score = Math.max(0, score - 50);
+          sleeper.expression = 'bitten';
+          sleeper.exprTimer = 1.0;
+          triggerShake(0.15, 5);
+          addFloatingText(m.x, m.y - 24, (KO ? '물렸다! -50' : 'Bitten! -50'), '#fb7185');
+          m.state = 'flying';
+          m.wantsFace = false;
+          m.vy = -190;
+          m.vx = (Math.random() - 0.5) * 180;
+        }
+      }
+    }
+
+    // 이펙트 업데이트
+    for (let i = effects.length - 1; i >= 0; i--) {
+      const ef = effects[i];
+      ef.life -= dt;
+      if (ef.type === 'text') {
+        ef.y -= 36 * dt;
+      } else if (ef.type === 'spark') {
+        ef.x += ef.vx * dt;
+        ef.y += ef.vy * dt;
+      }
+      if (ef.life <= 0) {
+        effects.splice(i, 1);
+      }
+    }
+
+    updateHUD();
+  }
+
+  // 렌더링 함수들
+  function drawRoom() {
+    // 방 벽지 (불 꺼진 상태의 기본 색감)
+    const wallGrad = ctx.createLinearGradient(0, 0, 0, height);
+    wallGrad.addColorStop(0, '#1e293b');
+    wallGrad.addColorStop(0.62, '#283548');
+    wallGrad.addColorStop(1, '#1e2436');
+    ctx.fillStyle = wallGrad;
+    ctx.fillRect(0, 0, width, height);
+
+    // 은은한 벽지 세로 줄무늬
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.03)';
+    for (let x = 0; x < width; x += 36) {
+      ctx.fillRect(x, 0, 14, height * 0.65);
+    }
+
+    // 창문 (달빛 은은하게)
+    const winW = width * 0.34;
+    const winH = height * 0.19;
+    const winX = width * 0.1;
+    const winY = height * 0.14;
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(winX - 4, winY - 4, winW + 8, winH + 8);
+    ctx.fillStyle = '#1e3a5f';
+    ctx.fillRect(winX, winY, winW, winH);
+    // 초승달
+    ctx.fillStyle = '#fef08a';
+    ctx.beginPath();
+    ctx.arc(winX + winW * 0.72, winY + winH * 0.35, 13, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#1e3a5f';
+    ctx.beginPath();
+    ctx.arc(winX + winW * 0.78, winY + winH * 0.31, 11, 0, Math.PI * 2);
+    ctx.fill();
+    // 창틀 십자
+    ctx.fillStyle = '#334155';
+    ctx.fillRect(winX + winW / 2 - 2, winY, 4, winH);
+    ctx.fillRect(winX, winY + winH / 2 - 2, winW, 4);
+
+    // 벽시계
+    const clockX = width * 0.8;
+    const clockY = height * 0.18;
+    ctx.fillStyle = '#e2e8f0';
+    ctx.beginPath();
+    ctx.arc(clockX, clockY, 22, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#475569';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(clockX, clockY);
+    ctx.lineTo(clockX + 8, clockY - 8);
+    ctx.moveTo(clockX, clockY);
+    ctx.lineTo(clockX, clockY - 14);
+    ctx.stroke();
+
+    // 침대 프레임 & 베개 & 이불
+    const bedTop = height * 0.63;
+    ctx.fillStyle = '#3f2e21';
+    ctx.beginPath();
+    ctx.roundRect(width * 0.06, bedTop, width * 0.88, height - bedTop + 20, 18);
+    ctx.fill();
+
+    // 베개
+    const pillowW = sleeper.headR * 3.1;
+    const pillowH = sleeper.headR * 1.65;
+    ctx.fillStyle = '#e2e8f0';
+    ctx.beginPath();
+    ctx.roundRect(sleeper.x - pillowW / 2, sleeper.y - pillowH * 0.52, pillowW, pillowH, 22);
+    ctx.fill();
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // 이불 (아래쪽)
+    const blanketY = sleeper.y + sleeper.headR * 0.82;
+    const blanketGrad = ctx.createLinearGradient(0, blanketY, 0, height);
+    blanketGrad.addColorStop(0, '#3b82f6');
+    blanketGrad.addColorStop(1, '#1d4ed8');
+    ctx.fillStyle = blanketGrad;
+    ctx.beginPath();
+    ctx.roundRect(width * 0.08, blanketY, width * 0.84, height - blanketY + 20, 24);
+    ctx.fill();
+
+    // 이불 접힌 단
+    ctx.fillStyle = '#93c5fd';
+    ctx.beginPath();
+    ctx.roundRect(width * 0.08, blanketY, width * 0.84, 22, [20, 20, 4, 4]);
+    ctx.fill();
+  }
+
+  function drawSleeper() {
+    const { x, y, headR, expression } = sleeper;
+
+    ctx.save();
+    ctx.translate(x, y);
+
+    // 귀
+    ctx.fillStyle = '#f1b993';
+    ctx.beginPath();
+    ctx.arc(-headR * 0.96, 4, headR * 0.22, 0, Math.PI * 2);
+    ctx.arc(headR * 0.96, 4, headR * 0.22, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 얼굴 윤곽
+    ctx.fillStyle = '#fdcba8';
+    ctx.beginPath();
+    ctx.arc(0, 0, headR, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 머리카락
+    ctx.fillStyle = '#1e293b';
+    ctx.beginPath();
+    ctx.arc(0, -headR * 0.14, headR * 1.02, Math.PI * 1.05, Math.PI * 1.95);
+    ctx.quadraticCurveTo(headR * 0.5, -headR * 0.45, 0, -headR * 0.58);
+    ctx.quadraticCurveTo(-headR * 0.5, -headR * 0.45, -headR * 0.98, -headR * 0.14);
+    ctx.fill();
+
+    // 빨간 손바닥 자국 (얼굴 맞았을 때)
+    for (const mark of sleeper.handMarks) {
+      ctx.save();
+      ctx.translate(mark.dx, mark.dy);
+      ctx.rotate(mark.angle);
+      ctx.fillStyle = `rgba(239, 68, 68, ${mark.alpha * 0.55})`;
+      ctx.beginPath();
+      ctx.ellipse(0, 2, 11, 13, 0, 0, Math.PI * 2);
+      ctx.fill();
+      for (let f = -2; f <= 2; f++) {
+        ctx.beginPath();
+        ctx.ellipse(f * 4.5, -12, 2, 7, f * 0.08, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // 표정 그리기
+    ctx.strokeStyle = '#334155';
+    ctx.fillStyle = '#334155';
+    ctx.lineWidth = 3;
+    ctx.lineCap = 'round';
+
+    const eyeX = headR * 0.36;
+    const eyeY = -headR * 0.08;
+
+    if (expression === 'sleep') {
+      // 평화롭게 감은 눈
+      ctx.beginPath();
+      ctx.arc(-eyeX, eyeY, 8, 0.15 * Math.PI, 0.85 * Math.PI);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(eyeX, eyeY, 8, 0.15 * Math.PI, 0.85 * Math.PI);
+      ctx.stroke();
+
+      // 살짝 벌린 입
+      ctx.fillStyle = '#e11d48';
+      ctx.beginPath();
+      ctx.ellipse(0, headR * 0.36, 7, 9, 0, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (expression === 'slapped' || expression === 'annoyed') {
+      // >< 꽉 감은 눈
+      ctx.beginPath();
+      ctx.moveTo(-eyeX - 8, eyeY - 6);
+      ctx.lineTo(-eyeX + 4, eyeY);
+      ctx.lineTo(-eyeX - 8, eyeY + 6);
+      ctx.moveTo(eyeX + 8, eyeY - 6);
+      ctx.lineTo(eyeX - 4, eyeY);
+      ctx.lineTo(eyeX + 8, eyeY + 6);
+      ctx.stroke();
+
+      // 삐뚤어진 아픈 입
+      ctx.beginPath();
+      ctx.moveTo(-12, headR * 0.38);
+      ctx.quadraticCurveTo(0, headR * 0.25, 12, headR * 0.42);
+      ctx.stroke();
+    } else if (expression === 'bitten') {
+      // 물려서 부은 볼 + 찡그린 표정
+      ctx.fillStyle = 'rgba(244, 63, 94, 0.5)';
+      ctx.beginPath();
+      ctx.arc(eyeX * 1.1, headR * 0.22, 12, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(-eyeX - 7, eyeY - 5);
+      ctx.lineTo(-eyeX + 7, eyeY + 4);
+      ctx.moveTo(-eyeX + 7, eyeY - 5);
+      ctx.lineTo(-eyeX - 7, eyeY + 4);
+
+      ctx.moveTo(eyeX - 7, eyeY - 5);
+      ctx.lineTo(eyeX + 7, eyeY + 4);
+      ctx.moveTo(eyeX + 7, eyeY - 5);
+      ctx.lineTo(eyeX - 7, eyeY + 4);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(0, headR * 0.44, 10, Math.PI * 1.1, Math.PI * 1.9);
+      ctx.stroke();
+    }
+
+    ctx.restore();
+  }
+
+  function drawMosquito(m) {
+    ctx.save();
+    ctx.translate(m.x, m.y);
+
+    // 얼굴에 앉았을 때 흡혈 게이지 링 표시
+    if (m.state === 'landed') {
+      const progress = Math.min(1, m.landTimer / m.maxLandTime);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(0, 0, 22, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = progress > 0.65 ? '#ef4444' : '#facc15';
+      ctx.beginPath();
+      ctx.arc(0, 0, 22, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * progress);
+      ctx.stroke();
+    }
+
+    const angle = m.state === 'landed' ? -0.4 : Math.atan2(m.vy, m.vx) + Math.PI / 2;
+    ctx.rotate(angle);
+
+    // 날개 파닥임
+    const wingSpread = m.state === 'landed' ? 0.25 : 0.45 + Math.sin(m.wingPhase) * 0.35;
+    ctx.fillStyle = 'rgba(226, 232, 240, 0.78)';
+    ctx.beginPath();
+    ctx.ellipse(-9, 0, 10, 4, -wingSpread, 0, Math.PI * 2);
+    ctx.ellipse(9, 0, 10, 4, wingSpread, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 다리
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(-3, -2); ctx.lineTo(-11, -8); ctx.lineTo(-14, -3);
+    ctx.moveTo(3, -2); ctx.lineTo(11, -8); ctx.lineTo(14, -3);
+    ctx.moveTo(-3, 2); ctx.lineTo(-12, 8); ctx.lineTo(-14, 14);
+    ctx.moveTo(3, 2); ctx.lineTo(12, 8); ctx.lineTo(14, 14);
+    ctx.stroke();
+
+    // 몸통 (배가 피로 차오르면 빨갛게 변함)
+    const bellyColor = m.state === 'landed'
+      ? `rgb(${Math.round(60 + (m.landTimer / m.maxLandTime) * 195)}, 30, 45)`
+      : '#1e293b';
+    ctx.fillStyle = bellyColor;
+    ctx.beginPath();
+    ctx.ellipse(0, 4, 4, 8, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 줄무늬
+    ctx.fillStyle = '#cbd5e1';
+    ctx.fillRect(-3.2, 2, 6.4, 1.5);
+    ctx.fillRect(-2.8, 6, 5.6, 1.5);
+
+    // 머리 & 침
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath();
+    ctx.arc(0, -5, 3.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = '#f43f5e';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(0, -8);
+    ctx.lineTo(0, -15);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function drawDarknessAndLight() {
+    // 어둠 레이어 (손전등 위치만 투명하게 뚫림)
+    const grad = ctx.createRadialGradient(
+      light.x, light.y, light.radius * 0.25,
+      light.x, light.y, light.radius
+    );
+    grad.addColorStop(0, 'rgba(3, 6, 14, 0)');
+    grad.addColorStop(0.75, 'rgba(3, 6, 14, 0.35)');
+    grad.addColorStop(1, 'rgba(3, 6, 14, 0.965)');
+
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, width, height);
+
+    // 손전등 테두리 은은한 빛 번짐
+    ctx.strokeStyle = 'rgba(254, 240, 138, 0.28)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(light.x, light.y, light.radius * 0.96, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // 어둠 속에서 자는 사람 코골이 Zzz & 얼굴에 앉은 모기 경고 느낌표
+    if (state === 'playing') {
+      const zOff = Math.sin(sleeper.zzzPhase) * 5;
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.35)';
+      ctx.font = 'bold 16px sans-serif';
+      ctx.fillText('z', sleeper.x + sleeper.headR * 0.9, sleeper.y - sleeper.headR * 0.7 + zOff);
+      ctx.font = 'bold 21px sans-serif';
+      ctx.fillText('Z', sleeper.x + sleeper.headR * 1.15, sleeper.y - sleeper.headR * 1.05 - zOff);
+
+      // 모기가 얼굴에 앉아있으면 어둠 속에서도 긴급 경고 표시!
+      const landedCount = mosquitoes.filter(m => m.state === 'landed').length;
+      if (landedCount > 0) {
+        const pulse = 0.65 + Math.sin(performance.now() * 0.015) * 0.35;
+        ctx.fillStyle = `rgba(251, 113, 133, ${pulse})`;
+        ctx.font = '900 16px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText((KO ? '⚠️ 얼굴에 앉았다! 때려!' : '⚠️ On the face! Slap it!'), sleeper.x, sleeper.y - sleeper.headR - 22);
+        ctx.textAlign = 'left';
+      }
+    }
+  }
+
+  function drawEffects() {
+    for (const ef of effects) {
+      const alpha = Math.max(0, ef.life / ef.maxLife);
+      if (ef.type === 'slap') {
+        ctx.save();
+        ctx.translate(ef.x, ef.y);
+        ctx.rotate(ef.angle);
+        const scale = 1 + (1 - alpha) * 0.25;
+        ctx.scale(scale, scale);
+
+        // 손바닥 짝! 이펙트
+        ctx.fillStyle = ef.isFace
+          ? `rgba(251, 113, 133, ${alpha * 0.75})`
+          : `rgba(253, 224, 71, ${alpha * 0.65})`;
+        ctx.beginPath();
+        ctx.ellipse(0, 6, 18, 20, 0, 0, Math.PI * 2);
+        ctx.fill();
+        for (let f = -2; f <= 2; f++) {
+          ctx.beginPath();
+          ctx.ellipse(f * 7.5, -18, 3.5, 12, f * 0.08, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      } else if (ef.type === 'spark') {
+        ctx.fillStyle = ef.color;
+        ctx.globalAlpha = alpha;
+        ctx.beginPath();
+        ctx.arc(ef.x, ef.y, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      } else if (ef.type === 'text') {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.font = '900 18px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.strokeStyle = 'rgba(0,0,0,0.85)';
+        ctx.lineWidth = 4;
+        ctx.strokeText(ef.text, ef.x, ef.y);
+        ctx.fillStyle = ef.color;
+        ctx.fillText(ef.text, ef.x, ef.y);
+        ctx.restore();
+      }
+    }
+  }
+
+  function render() {
+    ctx.save();
+    if (shakeTimer > 0) {
+      const dx = (Math.random() - 0.5) * 2 * shakeIntensity;
+      const dy = (Math.random() - 0.5) * 2 * shakeIntensity;
+      ctx.translate(dx, dy);
+    }
+
+    drawRoom();
+    drawSleeper();
+
+    for (const m of mosquitoes) {
+      drawMosquito(m);
+    }
+
+    drawDarknessAndLight();
+    drawEffects();
+
+    ctx.restore();
+  }
+
+  function loop(timestamp) {
+    if (!lastTimestamp) lastTimestamp = timestamp;
+    const dt = Math.min(0.05, (timestamp - lastTimestamp) / 1000);
+    lastTimestamp = timestamp;
+
+    update(dt);
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
