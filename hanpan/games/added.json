@@ -2128,5 +2128,55 @@
    "quick",
    "funny"
   ]
+ },
+ {
+  "id": "petleague",
+  "title": {
+   "ko": "동물 친구 리그",
+   "en": "Animal Friends League"
+  },
+  "how": {
+   "ko": "동물을 모아 나만의 팀을 꾸리면 알아서 싸워요. 같은 동물을 합치고 재주를 엮어 10승에 도전하세요!",
+   "en": "Build a team of animals and watch them battle. Merge doubles, combine their tricks and go for ten wins!"
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "funny"
+  ]
+ },
+ {
+  "id": "spelltower",
+  "title": {
+   "ko": "꼬마 마법사의 카드 탑",
+   "en": "Little Wizard’s Card Tower"
+  },
+  "how": {
+   "ko": "이길 때마다 새 마법 카드를 골라 나만의 카드 묶음을 만들어요. 아홉 층을 올라 용을 만나세요!",
+   "en": "Win a fight, pick a new spell, build your own deck. Climb nine floors and face the dragon!"
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "quick"
+  ]
+ },
+ {
+  "id": "fossil",
+  "title": {
+   "ko": "두근두근 화석 발굴단",
+   "en": "Fossil Fever!"
+  },
+  "how": {
+   "ko": "흙을 살살 문질러 공룡 뼈를 찾고, 박물관에서 맞추면 공룡이 살아나 춤춰요.",
+   "en": "Brush away the soil, find six dinosaur bones and rebuild a skeleton that comes alive and dances."
+  },
+  "thumb": true,
+  "made": "chatgpt",
+  "kinds": [
+   "brain",
+   "calm",
+   "funny"
+  ]
  }
 ]
