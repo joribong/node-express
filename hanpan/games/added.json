@@ -2878,5 +2878,107 @@
    "calm",
    "funny"
   ]
+ },
+ {
+  "id": "archery3d",
+  "title": {
+   "ko": "토끼 궁수의 활쏘기 3D",
+   "en": "Rabbit Archer 3D"
+  },
+  "how": {
+   "ko": "바람을 읽고 활을 당겨 슝! 과녁, 풍선, 수박, 곰 머리 위의 사과까지 맞혀 보세요.",
+   "en": "Read the wind, pull the bow and let go! Hit targets, balloons, melons, even the apple on a bear's head."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "calm"
+  ]
+ },
+ {
+  "id": "kitchen",
+  "title": {
+   "ko": "우당탕 동물 주방 3D",
+   "en": "Crazy Animal Kitchen 3D"
+  },
+  "how": {
+   "ko": "썰고 굽고 끓여서 주문대로 내보내요! 혼자서도, 폰 하나로 둘이서 힘을 합쳐도 좋아요.",
+   "en": "Chop, fry, boil and serve the orders in time! Cook alone, or team up with a friend on one phone."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny",
+   "two"
+  ]
+ },
+ {
+  "id": "tinystar",
+  "title": {
+   "ko": "꼬마 별 지킴이 3D",
+   "en": "Tiny Star Keeper 3D"
+  },
+  "how": {
+   "ko": "작은 별 위를 빙글빙글 걸어 다니며 꽃에 물을 주고, 떨어지는 별똥별을 치워 별을 지키세요!",
+   "en": "Walk around and around a tiny planet, water its flowers and clear the falling meteors to keep it alive!"
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "calm",
+   "funny"
+  ]
+ },
+ {
+  "id": "sneakcat",
+  "title": {
+   "ko": "살금살금 고양이 도둑 3D",
+   "en": "Sneaky Cat 3D"
+  },
+  "how": {
+   "ko": "밤의 저택에서 생선을 몰래 훔쳐요! 개의 눈빛을 피해 살금살금, 급하면 상자를 뒤집어쓰세요.",
+   "en": "Steal the fish from a dark mansion! Tiptoe past the guard dogs, and hide under a box when you must."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "ants",
+  "title": {
+   "ko": "개미 소풍 가는 길",
+   "en": "Ant Picnic Trail"
+  },
+  "how": {
+   "ko": "손가락으로 나뭇잎 다리를 그어 개미들을 수박과 케이크가 있는 곳까지 데려가요.",
+   "en": "Draw leaf bridges and lead the ants to the watermelon and cake."
+  },
+  "thumb": true,
+  "made": "gemini",
+  "kinds": [
+   "brain",
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "pottery",
+  "title": {
+   "ko": "너구리 도자기 공방",
+   "en": "Raccoon Pottery Workshop"
+  },
+  "how": {
+   "ko": "빙글빙글 도는 점토를 손가락으로 밀고 당겨 손님이 원하는 모양으로 빚어요.",
+   "en": "Push and pull the spinning clay into the shape each guest wants."
+  },
+  "thumb": true,
+  "made": "gemini",
+  "kinds": [
+   "calm",
+   "funny"
+  ]
  }
 ]

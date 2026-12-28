@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Ant Picnic Trail · 개미 소풍가는 길</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: #16a34a;
+    overflow: hidden;
+    font-family: system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    touch-action: none;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  #wrap {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    max-width: 560px;
+    background: #bae6fd;
+    overflow: hidden;
+    box-shadow: 0 0 40px rgba(15, 23, 42, 0.42);
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  #hud {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 5px;
+    z-index: 6;
+    pointer-events: none;
+  }
+  .pill {
+    background: #fffbeb;
+    border: 3px solid #0f172a;
+    border-radius: 15px;
+    padding: 5px 9px;
+    font-weight: 900;
+    font-size: 12.5px;
+    color: #0f172a;
+    box-shadow: 0 3px 0 #0f172a;
+    font-variant-numeric: tabular-nums;
+  }
+  .pill .v { color: #16a34a; font-size: 14.5px; }
+  .pill.lives .v { color: #e11d48; }
+  .pill.ink .v { color: #0d9488; }
+  .pill.score .v { color: #ea580c; }
+  #toast {
+    position: absolute;
+    top: 58px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #fffbeb;
+    border: 3px solid #0f172a;
+    border-radius: 999px;
+    padding: 5px 14px;
+    font-size: 12.5px;
+    font-weight: 900;
+    color: #0f172a;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 9;
+    box-shadow: 0 3px 0 #0f172a;
+    transition: opacity 0.14s ease;
+  }
+  #toast.show { opacity: 1; }
+  #toast.good { background: #bbf7d0; }
+  #toast.bad { background: #fecdd3; }
+  .overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(21, 128, 61, 0.85);
+    backdrop-filter: blur(5px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 22px;
+    text-align: center;
+    z-index: 20;
+  }
+  .hidden { display: none !important; }
+  .card {
+    width: 100%;
+    max-width: 365px;
+    background: #fffbeb;
+    border: 3px solid #0f172a;
+    border-radius: 24px;
+    padding: 24px 20px;
+    box-shadow: 0 8px 0 #0f172a;
+  }
+  .badge {
+    display: inline-block;
+    background: #fde047;
+    border: 2.5px solid #0f172a;
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 12px;
+    font-weight: 900;
+    margin-bottom: 10px;
+  }
+  h1 { font-size: 27px; font-weight: 900; margin-bottom: 8px; }
+  .desc { font-size: 13.5px; font-weight: 700; color: #334155; line-height: 1.5; margin-bottom: 14px; }
+  .rules {
+    background: #fef3c7;
+    border: 2.5px solid #0f172a;
+    border-radius: 16px;
+    padding: 12px 14px;
+    text-align: left;
+    font-size: 12.5px;
+    font-weight: 800;
+    line-height: 1.5;
+    margin-bottom: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .btn {
+    width: 100%;
+    padding: 15px;
+    border: 3px solid #0f172a;
+    border-radius: 16px;
+    background: #4ade80;
+    font-size: 18px;
+    font-weight: 900;
+    color: #0f172a;
+    cursor: pointer;
+    box-shadow: 0 5px 0 #0f172a;
+  }
+  .btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #0f172a; }
+  .final-score { font-size: 52px; font-weight: 900; color: #16a34a; margin: 6px 0 14px; font-variant-numeric: tabular-nums; }
+  .stats { display: flex; gap: 10px; margin-bottom: 18px; }
+  .stat { flex: 1; background: #fef3c7; border: 2.5px solid #0f172a; border-radius: 14px; padding: 10px 6px; }
+  .stat .n { font-size: 20px; font-weight: 900; }
+  .stat .l { font-size: 11px; color: #475569; font-weight: 800; }
+#hud{gap:4px}#hud>*{white-space:nowrap;padding-left:7px;padding-right:7px;font-size:13px}</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="hud">
+    <div class="pill">🌿 <span class="v" id="stage-v">1/7</span></div>
+    <div class="pill lives">❤️ <span class="v" id="lives-v">3</span></div>
+    <div class="pill">🐜 <span class="v" id="saved-v">0/12</span></div>
+    <div class="pill ink">🍃 <span class="v" id="ink-v">100</span></div>
+    <div class="pill score">🧺 <span class="v" id="score-v">0</span></div>
+  </div>
+  <div id="toast"></div>
+  <canvas id="canvas"></canvas>
+
+  <div id="start-screen" class="overlay">
+    <div class="card">
+      <div class="badge" id="s-badge"></div>
+      <h1 id="s-title"></h1>
+      <p class="desc" id="s-desc"></p>
+      <div class="rules" id="s-rules"></div>
+      <button class="btn" id="start-btn"></button>
+    </div>
+  </div>
+
+  <div id="end-screen" class="overlay hidden">
+    <div class="card">
+      <div class="badge" id="e-badge"></div>
+      <h1 id="e-title"></h1>
+      <div class="final-score" id="final-score">0</div>
+      <div class="stats">
+        <div class="stat">
+          <div class="n" id="stat-stages">0/7</div>
+          <div class="l" id="stat-stages-l"></div>
+        </div>
+        <div class="stat">
+          <div class="n" id="stat-ants">0</div>
+          <div class="l" id="stat-ants-l"></div>
+        </div>
+      </div>
+      <button class="btn" id="restart-btn"></button>
+    </div>
+  </div>
+</div>
+
+<script>
+// 원을 이어 그릴 때 원 사이에 선이 그어지지 않게 합니다.
+{
+  const P = CanvasRenderingContext2D.prototype, arcOf = P.arc, ellipseOf = P.ellipse, full = Math.PI * 2 - 0.001;
+  P.arc = function (x, y, r, a, b, c) { if (Math.abs(b - a) >= full) this.moveTo(x + r * Math.cos(a), y + r * Math.sin(a)); return arcOf.call(this, x, y, r, a, b, c); };
+  P.ellipse = function (x, y, rx, ry, t, a, b, c) { if (Math.abs(b - a) >= full) { const u = rx * Math.cos(a), v = ry * Math.sin(a); this.moveTo(x + u * Math.cos(t) - v * Math.sin(t), y + u * Math.sin(t) + v * Math.cos(t)); } return ellipseOf.call(this, x, y, rx, ry, t, a, b, c); };
+}
+
+(() => {
+  const isKo = (navigator.language || '').toLowerCase().startsWith('ko');
+  document.documentElement.lang = isKo ? 'ko' : 'en';
+
+  const T = isKo ? {
+    title: '개미 소풍가는 길',
+    badge: 'ANT PICNIC · 7단계 옆뷰',
+    desc: '잎사귀 다리를 이어 12마리 중 6마리 이상을 소풍 돗자리로 보내세요!',
+    rules: [
+      '• 드래그로 잎사귀 다리 생성 (8초 후 시들며 잉크 반환)',
+      '• 45° 넘는 급경사는 뒤돎 · 물에 빠지면 탈락',
+      '• 개구리는 눌러서 2초 기절 · 빗방울은 톡 터뜨리기',
+      '• 단계 실패 시 재도전 · 목숨 3개'
+    ],
+    startBtn: '소풍 출발',
+    endBadge: '소풍 마감',
+    endTitle: '최종 점수',
+    restartBtn: '다시 하기',
+    stagesLbl: '통과 단계',
+    antsLbl: '구한 개미',
+    stageClear: (s, n, pts) => `🧺 단계 ${s} 통과! ${n}/12 (+${pts})`,
+    retryStage: (s, n) => `💧 단계 ${s} 재도전 (${n}/12) · -1❤️`,
+    frogStun: '💫 개구리 기절! (2초)',
+    rainPop: '💦 빗방울 톡!'
+  } : {
+    title: 'Ant Picnic Trail',
+    badge: 'ANT PICNIC · 7 Side-View Stages',
+    desc: 'Draw leaf bridges to guide at least 6 of 12 ants to the picnic blanket!',
+    rules: [
+      '• Drag leaf bridges (wilts in 8s, refunds ink)',
+      '• Slopes >45° turn ants back; water sinks them',
+      '• Tap frogs to stun 2s; tap raindrops to pop',
+      '• Retry failed stage once · 3 lives total'
+    ],
+    startBtn: 'Start Picnic',
+    endBadge: 'Picnic Over',
+    endTitle: 'Final Score',
+    restartBtn: 'Play Again',
+    stagesLbl: 'Stages Done',
+    antsLbl: 'Ants Saved',
+    stageClear: (s, n, pts) => `🧺 Stage ${s} clear! ${n}/12 (+${pts})`,
+    retryStage: (s, n) => `💧 Retry Stage ${s} (${n}/12) · -1❤️`,
+    frogStun: '💫 Frog stunned! (2s)',
+    rainPop: '💦 Pop!'
+  };
+
+  const wrap = document.getElementById('wrap');
+  const canvas = document.getElementById('canvas');
+  const ctx = canvas.getContext('2d');
+  const stageV = document.getElementById('stage-v');
+  const livesV = document.getElementById('lives-v');
+  const savedV = document.getElementById('saved-v');
+  const inkV = document.getElementById('ink-v');
+  const scoreV = document.getElementById('score-v');
+  const toastEl = document.getElementById('toast');
+
+  const startScreen = document.getElementById('start-screen');
+  const endScreen = document.getElementById('end-screen');
+  const startBtn = document.getElementById('start-btn');
+  const restartBtn = document.getElementById('restart-btn');
+
+  document.title = T.title;
+  document.getElementById('s-badge').textContent = T.badge;
+  document.getElementById('s-title').textContent = T.title;
+  document.getElementById('s-desc').textContent = T.desc;
+  document.getElementById('s-rules').innerHTML = T.rules.map(r => `<div>${r}</div>`).join('');
+  startBtn.textContent = T.startBtn;
+  document.getElementById('e-badge').textContent = T.endBadge;
+  document.getElementById('e-title').textContent = T.endTitle;
+  document.getElementById('stat-stages-l').textContent = T.stagesLbl;
+  document.getElementById('stat-ants-l').textContent = T.antsLbl;
+  restartBtn.textContent = T.restartBtn;
+
+  let audioCtx = null;
+  function sfx(type) {
+    try {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (!audioCtx) return;
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      if (type === 'save') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(640, now);
+        osc.frequency.exponentialRampToValueAtTime(1120, now + 0.11);
+        g.gain.setValueAtTime(0.18, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.14);
+      } else {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(360, now);
+        osc.frequency.exponentialRampToValueAtTime(170, now + 0.08);
+        g.gain.setValueAtTime(0.15, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.1);
+      }
+    } catch (_) {}
+  }
+
+  let width = 360, height = 640, dpr = 1;
+  function resize() {
+    const r = wrap.getBoundingClientRect();
+    width = r.width; height = r.height;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  // Hand-designed 7 stages (normalized x/y, side-view soil ledges with grass)
+  const STAGE_DEFS = [
+    // 1: Single gap
+    {
+      hill: [0.0, 0.56, 0.34, 0.56, 0.66, 0.56, 1.0, 0.56],
+      nest: [0.11, 0.56],
+      mat:  [0.88, 0.56],
+      plats: [
+        [0.02, 0.56, 0.33, 0.44, false],
+        [0.65, 0.56, 0.33, 0.44, false]
+      ],
+      frogs: [], rainRate: 0
+    },
+    // 2: Uphill bridge
+    {
+      hill: [0.0, 0.68, 0.32, 0.68, 0.68, 0.42, 1.0, 0.42],
+      nest: [0.10, 0.68],
+      mat:  [0.88, 0.42],
+      plats: [
+        [0.02, 0.68, 0.28, 0.32, false],
+        [0.36, 0.62, 0.18, 0.38, false],
+        [0.70, 0.42, 0.28, 0.58, false]
+      ],
+      frogs: [], rainRate: 0
+    },
+    // 3: Downward zigzag
+    {
+      hill: [0.0, 0.36, 0.45, 0.58, 0.85, 0.76, 1.0, 0.76],
+      nest: [0.10, 0.36],
+      mat:  [0.89, 0.76],
+      plats: [
+        [0.02, 0.36, 0.24, 0.64, false],
+        [0.38, 0.56, 0.24, 0.44, false],
+        [0.72, 0.76, 0.26, 0.24, false]
+      ],
+      frogs: [], rainRate: 0
+    },
+    // 4: Frog (licks 1 ant every 3s; tap to stun 2s)
+    {
+      hill: [0.0, 0.58, 0.5, 0.58, 1.0, 0.58],
+      nest: [0.10, 0.58],
+      mat:  [0.90, 0.58],
+      plats: [
+        [0.02, 0.58, 0.30, 0.42, false],
+        [0.36, 0.54, 0.28, 0.46, false],
+        [0.70, 0.58, 0.28, 0.42, false]
+      ],
+      frogs: [{ x: 0.50, y: 0.54 }],
+      rainRate: 0
+    },
+    // 5: Moving soil platforms
+    {
+      hill: [0.0, 0.55, 0.5, 0.50, 1.0, 0.55],
+      nest: [0.10, 0.55],
+      mat:  [0.90, 0.55],
+      plats: [
+        [0.02, 0.55, 0.24, 0.45, false],
+        [0.36, 0.50, 0.20, 0.50, true],
+        [0.72, 0.55, 0.26, 0.45, false]
+      ],
+      frogs: [], rainRate: 0
+    },
+    // 6: Raindrops
+    {
+      hill: [0.0, 0.58, 0.5, 0.52, 1.0, 0.58],
+      nest: [0.10, 0.58],
+      mat:  [0.90, 0.58],
+      plats: [
+        [0.02, 0.58, 0.26, 0.42, false],
+        [0.34, 0.52, 0.32, 0.48, false],
+        [0.72, 0.58, 0.26, 0.42, false]
+      ],
+      frogs: [], rainRate: 0.95
+    },
+    // 7: Mixed everything
+    {
+      hill: [0.0, 0.66, 0.35, 0.46, 0.72, 0.62, 1.0, 0.48],
+      nest: [0.10, 0.66],
+      mat:  [0.90, 0.48],
+      plats: [
+        [0.02, 0.66, 0.22, 0.34, false],
+        [0.30, 0.46, 0.20, 0.54, true],
+        [0.56, 0.62, 0.18, 0.38, false],
+        [0.78, 0.48, 0.20, 0.52, false]
+      ],
+      frogs: [{ x: 0.56, y: 0.62 }],
+      rainRate: 0.85
+    }
+  ];
+
+  const TOTAL_STAGES = STAGE_DEFS.length;
+  const ANTS_PER_STAGE = 12;
+  const FOODS = ['watermelon', 'cake', 'sandwich'];
+
+  let state = 'start';
+  let stageIdx = 0;
+  let retriesUsedOnStage = 0;
+  let lives = 3;
+  let stagesCleared = 0;
+  let totalAntsSaved = 0;
+  let score = 0;
+  let scoreReported = false;
+
+  let ink = 100;
+  let bridges = []; // { pts, life, cost }
+  let currentBridge = null;
+
+  let plats = [];
+  let frogs = [];
+  let drops = [];
+  let ants = [];
+  let nest = { x: 40, y: 340 };
+  let mat = { x: 320, y: 340 };
+  let rainRate = 0;
+
+  let savedCount = 0;
+  let processedCount = 0;
+  let stageTimer = 0;
+  let toastTimer = 0;
+  let elapsed = 0;
+  let lastTs = 0;
+
+  function showToast(msg, kind) {
+    toastEl.textContent = msg;
+    toastEl.className = `show ${kind}`;
+    toastTimer = 1.45;
+  }
+
+  // 다리 기울기가 45도를 넘지 않게 높낮이 차이를 줄여 놓습니다.
+  const lv = v => (0.56 + (v - 0.56) * 0.42) * height;
+
+  function loadStage(idx) {
+    stageIdx = idx;
+    const def = STAGE_DEFS[idx];
+    ink = 100;
+    bridges = [];
+    currentBridge = null;
+    drops = [];
+    savedCount = 0;
+    processedCount = 0;
+    stageTimer = 0;
+    rainRate = def.rainRate;
+
+    nest = { x: def.nest[0] * width, y: lv(def.nest[1]) };
+    mat  = { x: def.mat[0] * width,  y: lv(def.mat[1]) };
+
+    plats = def.plats.map(p => ({
+      x: p[0] * width,
+      baseX: p[0] * width,
+      y: lv(p[1]),
+      w: p[2] * width,
+      h: height,
+      moving: p[4],
+      dir: 1
+    }));
+
+    frogs = def.frogs.map(f => ({
+      x: f.x * width,
+      y: lv(f.y),
+      cd: 3.0,
+      stun: 0,
+      tongueT: 0
+    }));
+
+    ants = Array.from({ length: ANTS_PER_STAGE }, (_, i) => ({
+      x: nest.x + 12,
+      y: nest.y - 11,
+      vx: 54,
+      vy: 0,
+      dir: 1,
+      state: 'walk', // walk | dance | gone
+      food: FOODS[i % FOODS.length],
+      danceT: 0,
+      walkPhase: i * 0.7,
+      spawnDelay: i * 1.1
+    }));
+
+    updateHUD();
+  }
+
+  function updateHUD() {
+    stageV.textContent = `${stageIdx + 1}/${TOTAL_STAGES}`;
+    livesV.textContent = lives;
+    savedV.textContent = `${savedCount}/${ANTS_PER_STAGE}`;
+    inkV.textContent = Math.round(ink);
+    scoreV.textContent = score;
+  }
+
+  function startGame() {
+    resize();
+    state = 'playing';
+    lives = 3;
+    retriesUsedOnStage = 0;
+    stagesCleared = 0;
+    totalAntsSaved = 0;
+    score = 0;
+    scoreReported = false;
+    loadStage(0);
+    startScreen.classList.add('hidden');
+    endScreen.classList.add('hidden');
+  }
+
+  function endGame() {
+    if (state === 'ended') return;
+    state = 'ended';
+    document.getElementById('final-score').textContent = score;
+    document.getElementById('stat-stages').textContent = `${stagesCleared}/${TOTAL_STAGES}`;
+    document.getElementById('stat-ants').textContent = totalAntsSaved;
+    endScreen.classList.remove('hidden');
+    if (!scoreReported) {
+      scoreReported = true;
+      try { window.HANPAN?.score(score); } catch (_) {}
+    }
+  }
+
+  startBtn.addEventListener('click', startGame);
+  restartBtn.addEventListener('click', startGame);
+
+  canvas.addEventListener('pointerdown', (e) => {
+    if (state !== 'playing') return;
+    const rect = canvas.getBoundingClientRect();
+    const px = e.clientX - rect.left;
+    const py = e.clientY - rect.top;
+
+    // Pop raindrops
+    for (let i = drops.length - 1; i >= 0; i--) {
+      if (Math.hypot(drops[i].x - px, drops[i].y - py) < 26) {
+        drops.splice(i, 1);
+        sfx('pop');
+        showToast(T.rainPop, 'good');
+        return;
+      }
+    }
+
+    // Stun frog for 2s
+    for (const f of frogs) {
+      if (Math.hypot(f.x - px, f.y - py) < 34) {
+        f.stun = 2.0;
+        f.tongueT = 0;
+        sfx('pop');
+        showToast(T.frogStun, 'good');
+        return;
+      }
+    }
+
+    if (ink > 3) {
+      currentBridge = { pts: [{ x: px, y: py }], life: 8.0, cost: 0 };
+      bridges.push(currentBridge);
+    }
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    if (!currentBridge || state !== 'playing' || ink <= 0) return;
+    const rect = canvas.getBoundingClientRect();
+    const px = e.clientX - rect.left;
+    const py = e.clientY - rect.top;
+    const prev = currentBridge.pts[currentBridge.pts.length - 1];
+    const d = Math.hypot(px - prev.x, py - prev.y);
+    if (d > 8) {
+      const spend = Math.min(ink, d * 0.24);
+      // 너무 가파른 다리는 개미가 못 걷습니다: 45도 안으로 눕혀 줍니다.
+      ink -= spend;
+      currentBridge.cost += spend;
+      currentBridge.pts.push({ x: px, y: py });
+      updateHUD();
+    }
+  });
+
+  const stopBridge = () => { currentBridge = null; };
+  canvas.addEventListener('pointerup', stopBridge);
+  canvas.addEventListener('pointercancel', stopBridge);
+
+  function drawHillsAndSky() {
+    const sky = ctx.createLinearGradient(0, 0, 0, height);
+    sky.addColorStop(0, '#7dd3fc');
+    sky.addColorStop(0.65, '#e0f2fe');
+    sky.addColorStop(1, '#bbf7d0');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, width, height);
+
+    // Clouds
+    ctx.fillStyle = '#ffffff';
+    for (const [cx, cy, r] of [[75, 84, 24], [210, 68, 28], [390, 96, 22]]) {
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(cx + r * 0.8, cy + 4, r * 0.75, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Distant hills
+    ctx.fillStyle = '#86efac';
+    ctx.beginPath();
+    ctx.moveTo(0, height);
+    ctx.quadraticCurveTo(width * 0.25, height * 0.44, width * 0.55, height * 0.62);
+    ctx.quadraticCurveTo(width * 0.82, height * 0.48, width, height * 0.64);
+    ctx.lineTo(width, height);
+    ctx.closePath();
+    ctx.fill();
+
+    // 가까운 언덕과 해
+    ctx.fillStyle = '#4ade80'; ctx.beginPath(); ctx.moveTo(0, height); ctx.lineTo(0, height * 0.7);
+    ctx.quadraticCurveTo(width * 0.2, height * 0.6, width * 0.5, height * 0.72); ctx.quadraticCurveTo(width * 0.8, height * 0.8, width, height * 0.66); ctx.lineTo(width, height); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(253,224,71,.4)'; ctx.beginPath(); ctx.arc(width * 0.84, height * 0.2, 40, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(width * 0.84, height * 0.2, 26, 0, Math.PI * 2); ctx.fill();
+    // 바람에 흔들리는 꽃
+    for (let i = 0; i < 9; i++) {
+      const x = (i + 0.5) / 9 * width, y = height * (0.74 + (i % 3) * 0.03), sw = Math.sin(elapsed * 1.6 + i) * 4;
+      ctx.strokeStyle = '#15803d'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x, y + 26); ctx.quadraticCurveTo(x, y + 10, x + sw, y); ctx.stroke();
+      ctx.fillStyle = ['#fff', '#f9a8d4', '#c4b5fd'][i % 3]; for (let k = 0; k < 5; k++) { ctx.beginPath(); ctx.arc(x + sw + Math.cos(k * 1.257) * 5, y + Math.sin(k * 1.257) * 5, 4, 0, Math.PI * 2); ctx.fill(); }
+      ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(x + sw, y, 3.5, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Rippling water in gaps
+    const waterY = height * 0.82;
+    ctx.fillStyle = 'rgba(2, 132, 199, 0.72)';
+    ctx.beginPath();
+    ctx.moveTo(0, height);
+    for (let x = 0; x <= width + 24; x += 24) {
+      const wy = waterY + Math.sin(elapsed * 3.8 + x * 0.04) * 7;
+      ctx.lineTo(x, wy);
+    }
+    ctx.lineTo(width, height);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function drawPlatformsAndProps() {
+    // Soil ledges with grass cap
+    for (const p of plats) {
+      ctx.fillStyle = '#92400e';
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(p.x, p.y, p.w, p.h + 40, 8);
+      ctx.fill(); ctx.stroke();
+
+      ctx.fillStyle = '#22c55e';
+      ctx.beginPath();
+      ctx.roundRect(p.x - 2, p.y - 4, p.w + 4, 14, 6);
+      ctx.fill(); ctx.stroke();
+      ctx.save(); ctx.beginPath(); ctx.rect(p.x + 2, p.y + 11, p.w - 4, p.h + 30); ctx.clip();
+      for (let k = 0; k < 14; k++) { ctx.fillStyle = k % 3 ? '#78350f' : '#d6d3d1'; ctx.beginPath(); ctx.ellipse(p.x + (k * 47 % Math.max(20, p.w - 12)) + 6, p.y + 28 + k * 19, 7 - k % 3, 5, 0, 0, Math.PI * 2); ctx.fill(); }
+      ctx.restore();
+      ctx.fillStyle = '#16a34a'; for (let x = p.x + 8; x < p.x + p.w - 4; x += 15) { ctx.beginPath(); ctx.moveTo(x - 4, p.y + 8); ctx.lineTo(x, p.y + 17); ctx.lineTo(x + 4, p.y + 8); ctx.closePath(); ctx.fill(); }
+      if (p.moving) { ctx.fillStyle = '#fff'; ctx.font = '900 18px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('↔', p.x + p.w / 2, p.y + 40); }
+    }
+
+    // Anthill
+    ctx.fillStyle = '#78350f';
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(nest.x - 32, nest.y); ctx.quadraticCurveTo(nest.x - 14, nest.y - 48, nest.x, nest.y - 46); ctx.quadraticCurveTo(nest.x + 16, nest.y - 46, nest.x + 32, nest.y);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#1c1917'; ctx.beginPath(); ctx.arc(nest.x + 5, nest.y - 1, 11, Math.PI, 0); ctx.closePath(); ctx.fill();
+
+    // Picnic mat
+    ctx.fillStyle = '#fef2f2';
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(mat.x - 38, mat.y - 12, 76, 18, 6);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#ef4444';
+    for (let k = 0; k < 6; k++) { ctx.beginPath(); ctx.rect(mat.x - 34 + k * 12, mat.y - (k % 2 ? 9 : 4), 11, 5); ctx.fill(); }
+    ctx.font = '26px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🍉', mat.x - 20, mat.y - 14); ctx.fillText('🍰', mat.x + 6, mat.y - 14); ctx.fillText('🥪', mat.x + 28, mat.y - 14);
+
+    // Leaf bridges (connected vein leaves)
+    for (const b of bridges) {
+      if (b.pts.length < 2) continue;
+      const alpha = Math.max(0.25, b.life / 8.0);
+      for (let i = 0; i < b.pts.length - 1; i++) {
+        const p1 = b.pts[i], p2 = b.pts[i + 1];
+        const mx = (p1.x + p2.x) * 0.5, my = (p1.y + p2.y) * 0.5;
+        const ang = Math.atan2(p2.y - p1.y, p2.x - p1.x);
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(mx, my);
+        ctx.rotate(ang);
+        ctx.fillStyle = Math.abs(p2.y - p1.y) > Math.abs(p2.x - p1.x) * 1.05 ? '#f87171' : '#4ade80'; // 빨간 잎은 너무 가팔라 못 걷습니다
+        ctx.strokeStyle = '#14532d';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-13, 0); ctx.quadraticCurveTo(0, -11 , 14, 0); ctx.quadraticCurveTo(0, 9, -13, 0);
+        ctx.fill(); ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(-10, 0); ctx.lineTo(10, 0);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    // Frogs
+    for (const f of frogs) {
+      ctx.fillStyle = f.stun > 0 ? '#94a3b8' : '#22c55e';
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      for (const d of [-1, 1]) { ctx.beginPath(); ctx.ellipse(f.x + d * 17, f.y - 6, 9, 7, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+      ctx.beginPath(); ctx.ellipse(f.x, f.y - 14, 21, 15, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#d9f99d'; ctx.beginPath(); ctx.ellipse(f.x, f.y - 8, 13, 8, 0, 0, Math.PI * 2); ctx.fill();
+      for (const d of [-1, 1]) {
+        ctx.fillStyle = f.stun > 0 ? '#94a3b8' : '#22c55e'; ctx.beginPath(); ctx.arc(f.x + d * 10, f.y - 28, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#0f172a'; ctx.beginPath(); if (f.stun > 0) { ctx.moveTo(f.x + d * 10 - 4, f.y - 28); ctx.lineTo(f.x + d * 10 + 4, f.y - 28); ctx.stroke(); } else { ctx.arc(f.x + d * 10, f.y - 28, 3.5, 0, Math.PI * 2); ctx.fill(); }
+      }
+      ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(f.x, f.y - 19, 8, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+      if (f.stun > 0) { ctx.font = '16px system-ui'; ctx.textAlign = 'center'; ctx.fillText('💫', f.x, f.y - 42); }
+      else if (f.cd < 0.8) { ctx.fillStyle = '#ef4444'; ctx.font = '900 20px system-ui'; ctx.textAlign = 'center'; ctx.fillText('!', f.x, f.y - 42); }
+      if (f.tongueT > 0) {
+        ctx.strokeStyle = '#fb7185';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(f.x, f.y - 12);
+        ctx.lineTo(f.x - 36, f.y - 26);
+        ctx.stroke();
+      }
+    }
+
+    // Raindrops
+    for (const d of drops) {
+      ctx.fillStyle = '#38bdf8';
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(d.x, d.y - 20); ctx.quadraticCurveTo(d.x + 15, d.y + 2, d.x, d.y + 11); ctx.quadraticCurveTo(d.x - 15, d.y + 2, d.x, d.y - 20); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(d.x - 3, d.y + 1, 2.5, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Ants (~22px tall with eyes, antennae, 6 animated legs)
+    for (const a of ants) {
+      if (a.state === 'gone' || a.spawnDelay > 0) continue;
+      const hop = a.state === 'dance' ? Math.abs(Math.sin(elapsed * 16 + a.walkPhase)) * 7 : 0;
+      ctx.save();
+      ctx.translate(a.x, a.y - hop);
+      ctx.scale(a.dir, 1);
+
+      // 6 legs
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2;
+      for (const lx of [-7, 0, 6]) {
+        const sw = Math.sin(elapsed * 14 + lx + a.walkPhase) * 3.5;
+        ctx.beginPath();
+        ctx.moveTo(lx, -4);
+        ctx.lineTo(lx + sw, 5);
+        ctx.stroke();
+      }
+
+      // Abdomen + thorax + head
+      ctx.fillStyle = '#7f1d1d'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.5; ctx.scale(1.2, 1.2);
+      ctx.beginPath(); ctx.ellipse(-7, -7, 7, 5, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(1, -8, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(9, -11, 5.5, 0, Math.PI * 2); ctx.fill();
+
+      // Eye + antennae
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(11, -12, 2.6, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(11.6, -12, 1.3, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#0f172a';
+      ctx.beginPath(); ctx.moveTo(12, -15); ctx.lineTo(18, -22); ctx.stroke();
+
+      // Food on head when dancing
+      if (a.state === 'dance') {
+        ctx.font = '13px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText(a.food === 'watermelon' ? '🍉' : a.food === 'cake' ? '🍰' : '🥪', 6, -20);
+      }
+      ctx.restore();
+    }
+  }
+
+  function render() {
+    drawHillsAndSky();
+    drawPlatformsAndProps();
+  }
+
+  function findSupportY(x, curY) {
+    let bestY = null;
+    for (const p of plats) {
+      if (x >= p.x && x <= p.x + p.w && curY <= p.y + 16 && curY >= p.y - 36) {
+        if (bestY === null || p.y < bestY) bestY = p.y;
+      }
+    }
+    for (const b of bridges) {
+      for (let i = 0; i < b.pts.length - 1; i++) {
+        const p1 = b.pts[i], p2 = b.pts[i + 1];
+        const minX = Math.min(p1.x, p2.x) - 10, maxX = Math.max(p1.x, p2.x) + 10;
+        if (x >= minX && x <= maxX) {
+          const dx = p2.x - p1.x || 1;
+          const t = Math.max(0, Math.min(1, (x - p1.x) / dx));
+          const by = p1.y + (p2.y - p1.y) * t;
+          const slope = Math.abs((p2.y - p1.y) / dx);
+          if (slope > 1.05) continue; // > ~45 deg turns ants back
+          if (Math.abs(curY - by) < 22 && (bestY === null || by < bestY)) bestY = by;
+        }
+      }
+    }
+    return bestY;
+  }
+
+  function loop(ts) {
+    if (!lastTs) lastTs = ts;
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+    elapsed += dt;
+
+    if (toastTimer > 0) {
+      toastTimer -= dt;
+      if (toastTimer <= 0) toastEl.className = '';
+    }
+
+    if (state === 'playing') {
+      stageTimer += dt;
+
+      // Moving platforms
+      for (const p of plats) {
+        if (!p.moving) continue;
+        p.x += p.dir * 38 * dt;
+        if (p.x < p.baseX - 36 || p.x > p.baseX + 36) p.dir *= -1;
+      }
+
+      // Bridge 8s wilt & ink refund
+      for (let i = bridges.length - 1; i >= 0; i--) {
+        const b = bridges[i];
+        b.life -= dt;
+        if (b.life <= 0) {
+          ink = Math.min(100, ink + b.cost);
+          bridges.splice(i, 1);
+          updateHUD();
+        }
+      }
+
+      // Raindrops
+      if (rainRate > 0 && Math.random() < dt * rainRate) {
+        drops.push({ x: 40 + Math.random() * (width - 80), y: 24, vy: 115 });
+      }
+      for (let i = drops.length - 1; i >= 0; i--) {
+        const d = drops[i];
+        d.y += d.vy * dt;
+        for (const a of ants) {
+          if (a.state === 'walk' && a.spawnDelay <= 0 && Math.hypot(a.x - d.x, a.y - 10 - d.y) < 18) {
+            a.state = 'gone';
+            processedCount++;
+            d.y = height + 99;
+            updateHUD();
+            break;
+          }
+        }
+        if (d && d.y > height) drops.splice(i, 1);
+      }
+
+      // Frogs
+      for (const f of frogs) {
+        if (f.stun > 0) { f.stun = Math.max(0, f.stun - dt); continue; }
+        if (f.tongueT > 0) f.tongueT = Math.max(0, f.tongueT - dt);
+        f.cd -= dt;
+        if (f.cd <= 0) {
+          f.cd = 3.0;
+          f.tongueT = 0.35;
+          for (const a of ants) {
+            if (a.state === 'walk' && a.spawnDelay <= 0 && Math.abs(a.x - f.x) < 58 && Math.abs(a.y - f.y) < 42) {
+              a.state = 'gone';
+              processedCount++;
+              sfx('pop');
+              updateHUD();
+              break;
+            }
+          }
+        }
+      }
+
+      // Ants
+      for (const a of ants) {
+        if (a.state === 'gone') continue;
+        if (a.spawnDelay > 0) { a.spawnDelay -= dt; continue; }
+        if (a.state === 'dance') {
+          a.danceT -= dt;
+          if (a.danceT <= 0) a.state = 'gone';
+          continue;
+        }
+
+        const nextX = a.x + a.dir * 52 * dt;
+        const supY = findSupportY(nextX, a.y);
+        if (supY !== null) {
+          a.x = nextX;
+          a.y = supY;
+          a.vy = 0;
+        } else {
+          // Check steep bridge turn-around
+          let steep = false;
+          for (const b of bridges) {
+            for (let i = 0; i < b.pts.length - 1; i++) {
+              const p1 = b.pts[i], p2 = b.pts[i + 1];
+              const dx = Math.abs(p2.x - p1.x) || 1;
+              if (Math.abs(nextX - (p1.x + p2.x) * 0.5) < 16 && Math.abs(p2.y - p1.y) / dx > 1.05) {
+                steep = true;
+              }
+            }
+          }
+          if (steep) a.dir *= -1;
+          a.x += a.dir * 18 * dt;
+          a.vy = Math.min(240, a.vy + 340 * dt);
+          a.y += a.vy * dt;
+        }
+
+        if (a.x < 18) { a.x = 18; a.dir = 1; }
+        if (a.x > width - 18) { a.x = width - 18; a.dir = -1; }
+
+        if (Math.hypot(a.x - mat.x, a.y - mat.y) < 42) {
+          a.state = 'dance';
+          a.danceT = 1.8;
+          savedCount++;
+          processedCount++;
+          score += 100;
+          sfx('save');
+          updateHUD();
+          continue;
+        }
+
+        if (a.y > height * 0.86) {
+          a.state = 'gone';
+          processedCount++;
+          updateHUD();
+        }
+      }
+
+      if ((processedCount >= ANTS_PER_STAGE && !ants.some(a => a.state === 'dance')) || stageTimer > 40) {
+        if (savedCount >= 6) {
+          const pts = savedCount * 50 + Math.round(ink * 2);
+          score += pts;
+          stagesCleared++;
+          totalAntsSaved += savedCount;
+          showToast(T.stageClear(stageIdx + 1, savedCount, pts), 'good');
+          updateHUD();
+          if (stageIdx + 1 >= TOTAL_STAGES) endGame();
+          else { retriesUsedOnStage = 0; loadStage(stageIdx + 1); }
+        } else {
+          lives--;
+          showToast(T.retryStage(stageIdx + 1, savedCount), 'bad');
+          updateHUD();
+          if (lives <= 0) endGame();
+          else { retriesUsedOnStage++; loadStage(stageIdx); }
+        }
+      }
+    }
+
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
