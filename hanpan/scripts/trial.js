@@ -6,7 +6,7 @@ const js = f => `<script>\n${read(f).replace(/<\/script/gi, '<\\/script')}</scri
 const note = `<p id="note"></p><script>document.getElementById('note').textContent=/^ko/i.test(navigator.language)?'체험판이에요. 올린 게임과 점수는 이 브라우저에만 남아요.':'This is a trial. Games and scores stay in this browser only.'</script>`;
 fs.mkdirSync(at('dist'), { recursive: true });
 fs.writeFileSync(at('dist/trial.html'), `<!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>한판 체험판</title>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>딱지파크 체험판</title>
 <meta name="claude:search" content="Trial of a game sharing site in Korean and English. Play a set of one-minute touch games, get a score, see the challenge a friend would receive, or paste the HTML of a game made with an AI and test it. Red, yellow and folded-paper tiles, like a small arcade or itch.io for phones. Data stays in the browser.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700&display=swap">
 <style>${read('public/style.css')}#note{margin:0;padding:8px 16px;text-align:center;background:#1c1a2b;color:#fff;font-size:14px}</style></head>

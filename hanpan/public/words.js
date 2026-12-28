@@ -1,12 +1,12 @@
-// 화면에 나오는 모든 글. 언어를 늘리려면 여기에 묶음 하나만 더하면 됩니다. '한판'은 임시 이름입니다.
+// 화면에 나오는 모든 글. 언어를 늘리려면 여기에 묶음 하나만 더하면 됩니다. '딱지파크'는 임시 이름입니다.
 (function (root) {
   const num = l => v => Number(v).toLocaleString(l, { maximumFractionDigits: 2 });
   const WORDS = {
     ko: {
-      num: num('ko'), name: '한판', slogan: '누구나 올리고 바로 한 판', about: 'AI로 만든 작은 게임을 올리고, 설치 없이 바로 하고, 친구에게 점수로 도전하세요.',
+      num: num('ko'), name: '딱지파크', slogan: '누구나 올리고 바로 한 판', about: 'AI로 만든 작은 게임을 올리고, 설치 없이 바로 하고, 친구에게 점수로 도전하세요.',
       make: '게임 올리기', any: '아무거나 한 판', back: '뒤로', home: '처음으로', rules: '이용 규칙', load: '여는 중…', close: '닫기', cancel: '취소',
       dailyT: '오늘의 한 판', dailyS: '전 세계가 오늘 하루 같은 게임으로 겨뤄요', go: '지금 하기',
-      freshT: '첫 손님을 기다려요', freshS: n => `새 게임은 ${n}명이 해 볼 때까지 '다음 게임'에 먼저 나와요`, allT: '모든 게임', mineT: '내가 올린 게임', ours: '한판 제작', by: n => n + ' 만듦', noName: '이름 없는 제작자',
+      freshT: '첫 손님을 기다려요', freshS: n => `새 게임은 ${n}명이 해 볼 때까지 '다음 게임'에 먼저 나와요`, allT: '모든 게임', mineT: '내가 올린 게임', ours: '딱지파크 제작', by: n => n + ' 만듦', noName: '이름 없는 제작자',
       players: n => (n ? n + '명이 했어요' : '첫 손님이 되어 보세요'), likes: n => '좋아요 ' + n,
       waiting: '확인 중', live: '공개됨', hidden: '내려감', del: '지우기', delSure: '정말 지울까요?',
       yourBest: '내 최고', rank: (r, t) => `${t}명 중 ${r}등`, todayRank: (r, t) => `오늘 ${t}명 중 ${r}등`, newBest: '내 최고 기록!', again: '한 판 더', next: '다음 게임', like: '좋아요', liked: '좋아했어요',
@@ -25,10 +25,10 @@
       rulesB: [['올릴 수 있는 게임', '직접 만들었거나 AI로 만든 게임, 또는 올릴 권리가 있는 게임이면 됩니다.'], ['올릴 수 없는 게임', '남의 게임이나 캐릭터를 베낀 것, 선정적이거나 지나치게 잔인한 것, 혐오나 괴롭힘, 도박, 비밀번호나 돈을 요구하는 것은 내립니다.'], ['확인과 신고', '새 게임은 운영자가 확인한 뒤 목록에 나옵니다. 신고가 쌓이면 확인할 때까지 자동으로 숨깁니다.'], ['격리', '올라온 게임은 갇힌 상자 안에서 돌아갑니다. 다른 서버로 정보를 보내거나 사이트의 기록을 읽을 수 없습니다. 그래도 게임 안에 개인정보를 적지 마세요.'], ['기록', '가입이 없습니다. 이 브라우저를 알아보는 쿠키 하나로 점수와 올린 게임을 기억합니다. 쿠키를 지우면 내 게임을 고칠 수 없습니다.'], ['점수', '점수는 재미를 위한 것입니다. 상금이나 보상은 없습니다.']], contact: '문의와 저작권 신고: '
     },
     en: {
-      num: num('en'), name: 'Hanpan', slogan: 'Post a game, play a round', about: 'Post small games made with AI, play them instantly, and challenge friends to beat your score.',
+      num: num('en'), name: 'Ddakji Park', slogan: 'Post a game, play a round', about: 'Post small games made with AI, play them instantly, and challenge friends to beat your score.',
       make: 'Post a game', any: 'Surprise me', back: 'Back', home: 'Home', rules: 'Rules', load: 'Loading…', close: 'Close', cancel: 'Cancel',
       dailyT: 'Today’s round', dailyS: 'The whole world plays the same game today', go: 'Play now',
-      freshT: 'Waiting for first players', freshS: n => `New games come up first in “Next game” until ${n} people have played`, allT: 'All games', mineT: 'My games', ours: 'made by Hanpan', by: n => 'by ' + n, noName: 'unnamed maker',
+      freshT: 'Waiting for first players', freshS: n => `New games come up first in “Next game” until ${n} people have played`, allT: 'All games', mineT: 'My games', ours: 'made by Ddakji Park', by: n => 'by ' + n, noName: 'unnamed maker',
       players: n => (n ? n + (n === 1 ? ' player' : ' players') : 'Be the first to play'), likes: n => n + (n === 1 ? ' like' : ' likes'),
       waiting: 'In review', live: 'Public', hidden: 'Taken down', del: 'Delete', delSure: 'Really delete?',
       yourBest: 'My best', rank: (r, t) => `#${r} of ${t}`, todayRank: (r, t) => `#${r} of ${t} today`, newBest: 'New personal best!', again: 'Play again', next: 'Next game', like: 'Like', liked: 'Liked',

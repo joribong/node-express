@@ -1,9 +1,9 @@
-# Render(https://render.com) 배포 설정: 한판 (AI 게임 플랫폼)
+# Render(https://render.com) 배포 설정: 딱지파크 (AI 게임 플랫폼)
 # New > Blueprint 에서 이 저장소와 브랜치를 고르면 이 파일을 읽어 서버를 만듭니다.
 # DATABASE_URL은 Render가 화면에서 물어봅니다. 비밀 값을 이 파일에 적지 마세요.
 services:
   - type: web
-    name: hanpan
+    name: ddakji-park
     runtime: node
     rootDir: hanpan
     plan: free

@@ -46,5 +46,53 @@
    "en": "Your finger is the sheepdog. Herd as many sheep as you can into the pen in 45 seconds. Black sheep count triple."
   },
   "thumb": true
+ },
+ {
+  "id": "elevator",
+  "title": {
+   "ko": "엘리베이터 대란",
+   "en": "Elevator Rush"
+  },
+  "how": {
+   "ko": "층을 눌러 승객을 원하는 층에 내려 주세요. 기다리다 화나면 계단으로 가버려요.",
+   "en": "Tap a floor to send the elevator. Drop everyone where they want to go before they lose patience."
+  },
+  "thumb": true
+ },
+ {
+  "id": "pour",
+  "title": {
+   "ko": "마지막 한 방울",
+   "en": "The Last Drop"
+  },
+  "how": {
+   "ko": "누르는 동안 음료가 쏟아져요. 선에 딱 맞춰 멈추세요. 넘치면 끝!",
+   "en": "Hold to pour and stop exactly on the line. Spill it and the party is over."
+  },
+  "thumb": true
+ },
+ {
+  "id": "shadow",
+  "title": {
+   "ko": "그림자 탐정",
+   "en": "Shadow Detective"
+  },
+  "how": {
+   "ko": "블록을 이리저리 돌려 벽의 그림자와 똑같이 만드세요. 공간 감각 테스트!",
+   "en": "Spin the 3D blocks until their shadow matches the one on the wall. A quick test of spatial sense."
+  },
+  "thumb": true
+ },
+ {
+  "id": "sumten",
+  "title": {
+   "ko": "열 받네! 10 만들기",
+   "en": "Make It Ten"
+  },
+  "how": {
+   "ko": "이웃한 숫자를 이어 합이 10이 되면 펑! 길게 이을수록 크게 터져요.",
+   "en": "Trace neighbouring numbers that add up to exactly 10. Longer chains pay much more."
+  },
+  "thumb": true
  }
 ]

@@ -116,5 +116,5 @@ async function start(port = cfg.port) {
   await db.setup();
   return new Promise(r => { const s = app.listen(port, () => r(s)); });
 }
-if (require.main === module) start().then(() => console.log('한판: ' + cfg.siteUrl));
+if (require.main === module) start().then(() => console.log('딱지파크: ' + cfg.siteUrl));
 module.exports = { start };
