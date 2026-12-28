@@ -1683,5 +1683,104 @@
    "quick",
    "funny"
   ]
+ },
+ {
+  "id": "digmole",
+  "title": {
+   "ko": "두더지 광부",
+   "en": "Mole Miner"
+  },
+  "how": {
+   "ko": "땅속 깊이깊이! 공기가 떨어지기 전에 보석을 캐고 떨어지는 바위를 피하세요.",
+   "en": "Dig deep, grab gems and dodge falling boulders before your air runs out."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "giraffe",
+  "title": {
+   "ko": "농구하는 기린",
+   "en": "Giraffe Hoops"
+  },
+  "how": {
+   "ko": "당겼다 놓으면 슛! 움직이는 골대, 바람, 불타는 공까지. 60초 동안 몇 골을 넣을까요?",
+   "en": "Pull back and let it fly! Moving hoops, wind and a ball on fire. How many can you sink in 60 seconds?"
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "calm",
+   "funny"
+  ]
+ },
+ {
+  "id": "octobub",
+  "title": {
+   "ko": "문어의 방울 쏘기",
+   "en": "Octo Bubble Pop"
+  },
+  "how": {
+   "ko": "같은 색 방울 세 개를 붙이면 퐁! 매달린 방울을 떨어뜨려 갇힌 아기 물고기를 구해 주세요.",
+   "en": "Match three bubbles to pop them. Drop whole clusters and free the baby fish trapped inside."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "calm"
+  ]
+ },
+ {
+  "id": "wordtrain",
+  "title": {
+   "ko": "끝말잇기 기차",
+   "en": "Word Train"
+  },
+  "how": {
+   "ko": "끝 글자로 시작하는 낱말을 골라 칸을 이어요. 기차가 어디까지 길어질까요?",
+   "en": "Pick the word that starts with the last letter and hook on another carriage. How long can your train get?"
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "quick",
+   "calm"
+  ]
+ },
+ {
+  "id": "worm",
+  "title": {
+   "ko": "젤리 먹는 지렁이",
+   "en": "Jelly Worm Arena"
+  },
+  "how": {
+   "ko": "젤리를 먹고 길어져라! 다른 지렁이의 머리를 몸으로 막으면 와르르 젤리가 쏟아져요.",
+   "en": "Eat jelly, grow long and cut off the other worms. Trap one and it bursts into a pile of snacks."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "cloud",
+  "title": {
+   "ko": "구름 위 그네 원숭이",
+   "en": "Cloud Swing Monkey"
+  },
+  "how": {
+   "ko": "꾹 누르면 꼬리로 고리를 잡고, 떼면 휙! 아침 하늘에서 우주까지 날아가요.",
+   "en": "Hold to hook a ring with your tail, let go to fly. Swing from the morning sky all the way to space."
+  },
+  "thumb": true,
+  "made": "chatgpt",
+  "kinds": [
+   "quick",
+   "funny"
+  ]
  }
 ]
