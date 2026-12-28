@@ -3326,5 +3326,20 @@
    "quick",
    "calm"
   ]
+ },
+ {
+  "id": "beatrider",
+  "title": {
+   "ko": "둠칫 냥이 비트 라이더 3D",
+   "en": "Beat Rider Kitty 3D"
+  },
+  "how": {
+   "ko": "보드를 탄 고양이가 노래 위를 달려요! 손가락을 밀어 음표를 먹으면 내가 멜로디를 연주해요.",
+   "en": "A kitty rides a hoverboard along the song! Slide to catch the notes and you play the melody yourself."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick"
+  ]
  }
 ]
