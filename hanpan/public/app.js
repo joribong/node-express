@@ -17,7 +17,9 @@
   let kind = '', token = 0, leave = () => {}, made = { idea: '', code: '', title: '', how: '', made: '' };
 
   // 처음 온 사람에게 먼저 보여 줄 게임. 직접 해 보고 고른 것이고, 인기 순위가 아닙니다.
-  const PICKS = ['kart3d', 'octo', 'pigball', 'blockisle', 'skyflight', 'bunnydash', 'cheesemaze', 'bathblast', 'fossil','dj','spelltower','boo','petleague','island','puprun','hexvillage','metro','hedgehog','catking','detective','snow','cloud','claw','cart','attic', 'photo', 'park', 'bowling', 'pinball', 'fishing', 'chicken', 'croc', 'frog', 'ghosts', 'sketch', 'snatch'];
+  const PICKS = ['octo', 'fossil','dj','spelltower','boo','petleague','island','puprun','hexvillage','metro','hedgehog','catking','detective','snow','cloud','claw','cart','attic', 'photo', 'park', 'bowling', 'pinball', 'fishing', 'chicken', 'croc', 'frog', 'ghosts', 'sketch', 'snatch'];
+  // 입체로 움직이는 게임. 따로 한 줄로 보여 줍니다.
+  const SOLID = ['kart3d', 'taxi3d', 'beetle', 'pigball', 'blockisle', 'skyflight', 'bunnydash', 'cheesemaze', 'bathblast', 'forklift', 'jellytower', 'cube3d'];
   const cover = g => (g.thumb ? h('span', { class: 'art pic' }, h('img', { src: A.thumb(g.id), alt: '', loading: 'lazy', width: 400, height: 400 })) : h('span', { class: 'art', html: ddakji(g.id, t(g.title)) }));
   const maker = g => (g.kind === 'user' ? w.by(g.by || w.noName) : g.made ? w.withAi(w.made[g.made]) : w.ours);
   // ---------- 처음 화면 ----------
@@ -25,7 +27,7 @@
   async function home(mine) {
     const d = await A.call('GET', '/home'); if (mine !== token) return;
     const day = d.games.find(g => g.id === d.daily), fresh = d.games.filter(g => g.kind === 'user' && g.players < d.firstPlayers);
-    const picks = PICKS.map(id => d.games.find(g => g.id === id)).filter(Boolean);
+    const row = ids => ids.map(id => d.games.find(g => g.id === id)).filter(Boolean), picks = row(PICKS), solid = row(SOLID);
     const any = async () => { try { A.go('/g/' + (await A.call('GET', '/next?not=')).id); } catch (e) { wrong(e); } };
     const grid = h('div', { class: 'grid', id: 'all' }), chips = Object.entries(w.kinds).filter(([k]) => !k || d.games.some(g => g.kinds?.includes(k))).map(([k, v]) => btn(v, () => { kind = k; shown = 24; fill(); }, 'chip', { 'data-k': k }));
     let shown = 24, word = '';
@@ -42,6 +44,7 @@
         btn(w.del, async e => { const b = e.currentTarget; if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = w.delSure; return; } try { await A.call('DELETE', '/game/' + g.id); route(); } catch (x) { wrong(x); } }, 'text'))))] : null,
       fresh.length ? [h('h2', {}, w.freshT), h('p', { class: 'lead' }, w.freshS(d.firstPlayers)), h('div', { class: 'grid' }, fresh.map(card))] : null,
       picks.length > 3 ? [h('h2', {}, w.pickT), h('div', { class: 'row-scroll', id: 'picks' }, picks.map(card))] : null,
+      solid.length > 3 ? [h('h2', {}, w.solidT), h('div', { class: 'row-scroll', id: 'solid' }, solid.map(card))] : null,
       h('h2', {}, w.allT), find, h('div', { class: 'chips' }, chips), grid, more,
       link('/new', { class: 'invite' }, h('b', {}, w.mk1), h('span', {}, w.mk1s))),
       h('footer', {}, link('/rules', {}, w.rules)));

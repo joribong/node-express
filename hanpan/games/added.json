@@ -2795,5 +2795,88 @@
    "quick",
    "funny"
   ]
+ },
+ {
+  "id": "beetle",
+  "title": {
+   "ko": "욕심쟁이 쇠똥구리 3D",
+   "en": "Greedy Beetle 3D"
+  },
+  "how": {
+   "ko": "공을 굴리면 뭐든 다 붙어요! 사탕에서 시작해 의자, 자동차, 집까지 붙여 세상에서 제일 큰 공을 만드세요.",
+   "en": "Roll the ball and everything sticks! Start with sweets, then chairs, cars and houses, until your ball is gigantic."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "forklift",
+  "title": {
+   "ko": "꼬마 지게차 3D",
+   "en": "Little Forklift 3D"
+  },
+  "how": {
+   "ko": "지게차를 몰고 높은 선반의 상자를 살살 내려 트럭에 실어요! 길을 막는 병아리에게는 빵빵!",
+   "en": "Drive a forklift, lift crates down from tall shelves and load the trucks. Honk at the chicks in your way!"
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "calm"
+  ]
+ },
+ {
+  "id": "taxi3d",
+  "title": {
+   "ko": "동물 마을 택시 3D",
+   "en": "Animal Town Taxi 3D"
+  },
+  "how": {
+   "ko": "택시를 몰고 동물 마을을 누벼요! 손님을 태우고 빵집, 병원, 바다까지 시간 안에 데려다주세요.",
+   "en": "Race around an animal town in your taxi! Pick up passengers and get them to the bakery, the hospital or the zoo in time."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "carsoccer",
+  "title": {
+   "ko": "동물 자동차 축구 3D",
+   "en": "Animal Car Soccer 3D"
+  },
+  "how": {
+   "ko": "자동차로 커다란 공을 뻥! 혼자서 다섯 팀을 이기거나, 폰 하나로 둘이서 붙어 보세요.",
+   "en": "Ram a giant ball into the goal with your car! Beat five teams on your own, or play a friend on one phone."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny",
+   "two"
+  ]
+ },
+ {
+  "id": "taxi",
+  "title": {
+   "ko": "우주 택시 기사 강아지",
+   "en": "Space Taxi Puppy"
+  },
+  "how": {
+   "ko": "두 분사 단추로 살짝 내려앉아 외계인 손님을 정거장까지 태워 줘요.",
+   "en": "Balance two thrusters, land softly and take alien riders to their stations."
+  },
+  "thumb": true,
+  "made": "gemini",
+  "kinds": [
+   "quick",
+   "calm",
+   "funny"
+  ]
  }
 ]
