@@ -1964,5 +1964,52 @@
    "quick",
    "funny"
   ]
+ },
+ {
+  "id": "bubbletea",
+  "title": {
+   "ko": "버블티 펄 다 먹기",
+   "en": "Every Last Pearl"
+  },
+  "how": {
+   "ko": "차가 먼저 없어지면 끝! 빨대를 펄 가까이에 대고 쪽쪽 빨아들이세요. 다 마시기 전에 펄을 다 먹을 수 있을까요?",
+   "en": "Chase the pearls with your straw and sip them up before the tea runs out."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "origami",
+  "title": {
+   "ko": "종이접기 따라 하기",
+   "en": "Fold It Like This"
+  },
+  "how": {
+   "ko": "종이의 모서리를 끌어 접어서 위의 모양과 똑같이 만드세요. 앞뒤 색깔까지 맞아야 해요!",
+   "en": "Drag the corners to fold the paper until it matches the shape above, colours and all."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "calm"
+  ]
+ },
+ {
+  "id": "timeline",
+  "title": {
+   "ko": "뭐가 먼저였지?",
+   "en": "Which Came First?"
+  },
+  "how": {
+   "ko": "새 카드를 역사 줄의 알맞은 자리에 끼워 넣으세요. 라면과 달 착륙, 뭐가 먼저였을까요?",
+   "en": "Slide each new card into the right gap in history. Which came first, instant noodles or the Moon landing?"
+  },
+  "thumb": true,
+  "kinds": [
+   "brain"
+  ]
  }
 ]

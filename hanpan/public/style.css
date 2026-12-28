@@ -54,3 +54,4 @@ form .btn{margin-top:14px}dialog form .btn{width:100%}.quote{font-size:18px;marg
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}.chip{border:0;background:var(--mist);min-height:44px;padding:6px 15px;border-radius:6px;font-weight:700}.chip[aria-pressed=true]{background:var(--ink);color:#fff}
 
 .more{display:block;margin:28px auto 0}.more[hidden]{display:none}
+.find{display:block;width:100%;max-width:420px;min-height:48px;margin:0 0 12px;padding:8px 14px;border:2px solid var(--ink);border-radius:6px;font:inherit;background:#fff;color:var(--ink)}#none{grid-column:1/-1}
