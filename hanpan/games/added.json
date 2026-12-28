@@ -3210,5 +3210,55 @@
    "brain",
    "funny"
   ]
+ },
+ {
+  "id": "moonmine",
+  "title": {
+   "ko": "달토끼 별 광산",
+   "en": "Moon Bunny Star Mine"
+  },
+  "how": {
+   "ko": "토끼들이 별을 캐고 나르는 광산을 키워요. 깊이 팔수록 음악도 풍성해져요. 달의 심장까지 도전!",
+   "en": "Grow a mine where bunnies dig and haul stars. The deeper you go, the richer the music. Reach the heart of the moon!"
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "calm",
+   "funny"
+  ]
+ },
+ {
+  "id": "rhythmland",
+  "title": {
+   "ko": "톡톡 리듬 극장",
+   "en": "Tap Tap Rhythm Theatre"
+  },
+  "how": {
+   "ko": "당근 뽑기, 공 튕기기, 개구리 합창까지! 귀로 듣고 한 손가락으로 톡톡, 여섯 가지 음악 무대.",
+   "en": "Pull carrots, bounce balls, sing with frogs! Six musical stages you play by ear with one finger."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "groomer",
+  "title": {
+   "ko": "복슬복슬 털 미용실",
+   "en": "Fluffy Fur Salon"
+  },
+  "how": {
+   "ko": "산더미 같은 털을 바리캉으로 밀어 하트, 별, 토끼 모양으로 다듬고 염색까지 해 줘요.",
+   "en": "Clip mountains of fluff into hearts, stars and bunny ears, then add dye and a bow."
+  },
+  "thumb": true,
+  "made": "chatgpt",
+  "kinds": [
+   "calm",
+   "funny"
+  ]
  }
 ]
