@@ -366,8 +366,8 @@
    "en": "Planet Pop"
   },
   "how": {
-   "ko": "같은 행성끼리 부딪치면 한 단계 큰 행성이 돼요. 상자가 넘치기 전에 태양을 만들어 보세요!",
-   "en": "Two of a kind merge into the next planet up. Can you make a Sun before the box overflows?"
+   "ko": "같은 행성끼리 부딪치면 한 단계 큰 행성이 돼요. 가끔 오는 무지개 혜성은 무엇과도 합쳐져요.",
+   "en": "Two of a kind merge into the next planet up. A rainbow comet merges with anything it touches. Can you make a Sun?"
   },
   "thumb": true,
   "kinds": [
@@ -1485,6 +1485,56 @@
   "kinds": [
    "calm",
    "funny"
+  ]
+ },
+ {
+  "id": "half",
+  "title": {
+   "ko": "딱 반으로 자르기",
+   "en": "Exactly in Half"
+  },
+  "how": {
+   "ko": "피자도, 고래도, 감자도 한 번에 쓱! 무게가 딱 반반이 되게 자르세요. 싸우지 않게 나눠 주기 도전.",
+   "en": "Pizza, whale or lumpy potato: slice it once into two perfectly fair halves, or the twins will fight."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "calm",
+   "funny"
+  ]
+ },
+ {
+  "id": "seesaw",
+  "title": {
+   "ko": "동물 시소 맞추기",
+   "en": "Balance the Seesaw"
+  },
+  "how": {
+   "ko": "무거운 친구는 안쪽, 가벼운 친구는 바깥쪽! 동물을 앉혀 시소를 딱 수평으로 만드세요.",
+   "en": "Heavy friends near the middle, light ones far out. Seat the animals so the seesaw sits perfectly level."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "funny"
+  ]
+ },
+ {
+  "id": "trains",
+  "title": {
+   "ko": "꼬마 기관사 선로 바꾸기",
+   "en": "Little Signal Master"
+  },
+  "how": {
+   "ko": "색색 기차가 줄줄이 와요! 갈림길을 톡톡 바꿔 같은 색 역으로 보내 주세요.",
+   "en": "Coloured trains keep coming. Tap the junctions to send every one to the station of its own colour."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "quick",
+   "calm"
   ]
  }
 ]
