@@ -9,7 +9,11 @@
    "ko": "빛줄기를 돌려 안개 속 배를 항구까지 안내하세요. 빛이 없으면 배는 길을 잃어요.",
    "en": "Swing the beam to guide boats through the dark. Boats that lose the light drift onto the rocks."
   },
-  "thumb": true
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "calm"
+  ]
  },
  {
   "id": "orbit",
@@ -21,7 +25,11 @@
    "ko": "편지를 던져 행성의 중력으로 휘게 만드세요. 한 번에 도착할수록 점수가 커요.",
    "en": "Fling letters and let gravity bend their path to the mailbox. Fewer throws, more points."
   },
-  "thumb": true
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "calm"
+  ]
  },
  {
   "id": "overtime",
@@ -33,7 +41,11 @@
    "ko": "상사가 돌아보면 얼음! 화면을 눌러 살금살금 문까지 가세요.",
    "en": "Tiptoe to the door while the boss is not looking. Freeze the moment they turn around."
   },
-  "thumb": true
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny"
+  ]
  },
  {
   "id": "sheep",
@@ -45,7 +57,11 @@
    "ko": "손가락이 곧 양치기 개! 45초 동안 양을 우리로 몰아넣으세요. 검은 양은 3배예요.",
    "en": "Your finger is the sheepdog. Herd as many sheep as you can into the pen in 45 seconds. Black sheep count triple."
   },
-  "thumb": true
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny"
+  ]
  },
  {
   "id": "elevator",
@@ -57,7 +73,11 @@
    "ko": "층을 눌러 승객을 원하는 층에 내려 주세요. 기다리다 화나면 계단으로 가버려요.",
    "en": "Tap a floor to send the elevator. Drop everyone where they want to go before they lose patience."
   },
-  "thumb": true
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "quick"
+  ]
  },
  {
   "id": "pour",
@@ -69,7 +89,11 @@
    "ko": "누르는 동안 음료가 쏟아져요. 선에 딱 맞춰 멈추세요. 넘치면 끝!",
    "en": "Hold to pour and stop exactly on the line. Spill it and the party is over."
   },
-  "thumb": true
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "calm"
+  ]
  },
  {
   "id": "shadow",
@@ -81,7 +105,10 @@
    "ko": "블록을 이리저리 돌려 벽의 그림자와 똑같이 만드세요. 공간 감각 테스트!",
    "en": "Spin the 3D blocks until their shadow matches the one on the wall. A quick test of spatial sense."
   },
-  "thumb": true
+  "thumb": true,
+  "kinds": [
+   "brain"
+  ]
  },
  {
   "id": "sumten",
@@ -93,7 +120,10 @@
    "ko": "이웃한 숫자를 이어 합이 10이 되면 펑! 길게 이을수록 크게 터져요.",
    "en": "Trace neighbouring numbers that add up to exactly 10. Longer chains pay much more."
   },
-  "thumb": true
+  "thumb": true,
+  "kinds": [
+   "brain"
+  ]
  },
  {
   "id": "burger",
@@ -105,7 +135,11 @@
    "ko": "주문서를 잠깐 보고 외운 대로 버거를 쌓으세요. 손님이 올수록 버거가 높아져요!",
    "en": "Glance at the order, then stack the burger from memory. Every customer wants a taller one."
   },
-  "thumb": true
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "funny"
+  ]
  },
  {
   "id": "drone",
@@ -117,7 +151,10 @@
    "ko": "왼쪽, 오른쪽 프로펠러만으로 아슬아슬하게! 옥상에 택배를 살살 내려놓으세요.",
    "en": "Two propellers, one parcel. Tap left and right to land gently on each rooftop."
   },
-  "thumb": true
+  "thumb": true,
+  "kinds": [
+   "quick"
+  ]
  },
  {
   "id": "wires",
@@ -129,6 +166,132 @@
    "ko": "설명서를 읽고 알맞은 전선을 자르세요. 시간은 줄고 설명서는 헷갈려져요.",
    "en": "Read the manual, cut the right wire. The clock gets shorter and the manual gets trickier."
   },
-  "thumb": true
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "funny"
+  ]
+ },
+ {
+  "id": "chain",
+  "title": {
+   "ko": "엉뚱한 연쇄 기계",
+   "en": "Chain Contraption"
+  },
+  "how": {
+   "ko": "나무판, 트램펄린, 컨베이어, 선풍기로 공을 아래층 기계로 넘기세요. 몇 층까지 이어질까요?",
+   "en": "Place planks, a trampoline, a belt and a fan to send the ball down to the next machine. How many floors can you link?"
+  },
+  "thumb": true,
+  "kinds": [
+   "brain"
+  ]
+ },
+ {
+  "id": "climbcat",
+  "title": {
+   "ko": "벽 타는 고양이",
+   "en": "Alley Cat Climb"
+  },
+  "how": {
+   "ko": "톡! 벽에서 벽으로 뛰어오르세요. 물이 차오르기 전에 달까지 갈 수 있을까요?",
+   "en": "Tap to leap from wall to wall. How high can you climb before the flood catches your tail?"
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "flags",
+  "title": {
+   "ko": "국기 색칠 시험",
+   "en": "Paint the Flag"
+  },
+  "how": {
+   "ko": "나라 이름만 보고 국기를 기억대로 칠해 보세요. 의외로 자꾸 헷갈려요!",
+   "en": "You get a country name and a blank flag. Paint it from memory. Harder than it sounds!"
+  },
+  "thumb": true,
+  "kinds": [
+   "brain"
+  ]
+ },
+ {
+  "id": "paint",
+  "title": {
+   "ko": "물감 실험실",
+   "en": "Paint Lab"
+  },
+  "how": {
+   "ko": "물감을 한 방울씩 섞어 카멜레온을 숨겨 주세요. 배경과 색이 같아지면 성공!",
+   "en": "Mix paint drop by drop until the chameleon vanishes into its background."
+  },
+  "thumb": true,
+  "kinds": [
+   "calm"
+  ]
+ },
+ {
+  "id": "penguin",
+  "title": {
+   "ko": "빙하 펭귄",
+   "en": "Iceberg Penguin"
+  },
+  "how": {
+   "ko": "꾹 눌러 힘을 모으고 떼면 점프! 다음 얼음 한가운데에 착지하면 보너스가 쌓여요.",
+   "en": "Hold to charge, release to jump. Land dead centre on the next floe to build a streak."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "pingpong",
+  "title": {
+   "ko": "둘이서 핑퐁",
+   "en": "Ping Pong for Two"
+  },
+  "how": {
+   "ko": "휴대폰 하나로 마주 앉아 해요. 싸우지 말고 협동! 둘이서 몇 번이나 주고받을까요?",
+   "en": "Two people, one phone, one team. Keep the ball alive together. Solo works too, with both thumbs."
+  },
+  "thumb": true,
+  "kinds": [
+   "two"
+  ]
+ },
+ {
+  "id": "ricecake",
+  "title": {
+   "ko": "쿵덕 떡메치기",
+   "en": "Rice Cake Rhythm"
+  },
+  "how": {
+   "ko": "쿵! 하고 치고 휙! 하고 뒤집어요. 박자가 점점 빨라지는 두 손 리듬 게임.",
+   "en": "Pound, flip, pound! A two-thumb rhythm game that keeps speeding up."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick"
+  ]
+ },
+ {
+  "id": "subway",
+  "title": {
+   "ko": "만원 지하철",
+   "en": "Packed Subway"
+  },
+  "how": {
+   "ko": "승객을 태울수록 열차가 길어져요. 꼬리에 부딪히기 전에 역에 내려 주세요. 많이 태울수록 대박!",
+   "en": "Every passenger makes your train longer. Drop them at a station before you hit your own tail. Fuller trains pay far more."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain"
+  ]
  }
 ]

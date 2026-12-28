@@ -25,6 +25,7 @@ create table if not exists reports (
   game text not null references games(id) on delete cascade, person uuid not null references people(id) on delete cascade,
   net text not null, why text not null, created_at timestamptz not null default now(), primary key (game, person));
 alter table games add column if not exists thumb boolean not null default false;
+alter table games add column if not exists kinds jsonb not null default '[]';
 create table if not exists daily (day date primary key, game text not null references games(id) on delete cascade);
 `;
 
@@ -59,8 +60,8 @@ async function setup() {
   await exec(SCHEMA);
   for (const g of require('../games/list')) {
     const code = fs.readFileSync(path.join(__dirname, '..', 'games', g.id + '.html'), 'utf8');
-    await q(`insert into games (id, kind, title, how, code, hash, status, checked, thumb) values ($1,'ours',$2,$3,$4,$1,'live',true,$5)
-      on conflict (id) do update set title = excluded.title, how = excluded.how, code = excluded.code, thumb = excluded.thumb`, [g.id, JSON.stringify(g.title), JSON.stringify(g.how), code, !!g.thumb]);
+    await q(`insert into games (id, kind, title, how, code, hash, status, checked, thumb, kinds) values ($1,'ours',$2,$3,$4,$1,'live',true,$5,$6)
+      on conflict (id) do update set title = excluded.title, how = excluded.how, code = excluded.code, thumb = excluded.thumb, kinds = excluded.kinds`, [g.id, JSON.stringify(g.title), JSON.stringify(g.how), code, !!g.thumb, JSON.stringify(g.kinds)]);
   }
 }
 module.exports = { q, close, setup };

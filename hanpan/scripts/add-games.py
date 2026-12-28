@@ -3,6 +3,14 @@
 import json, pathlib, re, sys
 from PIL import Image
 
+# 게임에 적힌 표시(tags)를 처음 화면의 갈래로 바꿉니다.
+KINDS = {
+    'brain': {'puzzle', 'quiz', 'memory', 'logic', 'numbers', 'strategy', '3d'},
+    'quick': {'action', 'reaction', 'one-tap', 'skill', 'rhythm'},
+    'calm': {'calm', 'colour', 'precision', 'space'},
+    'funny': {'funny', 'animals', 'food'},
+    'two': {'2 players', 'co-op'},
+}
 root = pathlib.Path(__file__).resolve().parent.parent
 book = root / 'games' / 'added.json'
 games = {g['id']: g for g in json.loads(book.read_text())} if book.exists() else {}
@@ -21,5 +29,6 @@ for d in sorted(pathlib.Path(sys.argv[1]).iterdir()):
     im.crop((l, t, l + s, t + s)).resize((400, 400), Image.LANCZOS).save(root / 'public' / 'thumb' / f'{slug}.jpg', quality=86)
     (root / 'games' / f'{slug}.html').write_text(code)
     print('바뀜' if slug in games else '새 게임', slug, meta['title']['ko'])
-    games[slug] = {'id': slug, 'title': meta['title'], 'how': meta['description'], 'thumb': True}
+    games[slug] = {'id': slug, 'title': meta['title'], 'how': meta['description'], 'thumb': True,
+                   'kinds': [k for k, v in KINDS.items() if v & set(meta.get('tags', []))]}
 book.write_text(json.dumps(list(games.values()), ensure_ascii=False, indent=1) + '\n')

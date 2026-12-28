@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>둘이서 핑퐁</title></head><body>
+<script>
+/* Shared frame for every small game: 360x600 stage, start and end screens, two languages, sound, score. */
+const KIT=(()=>{
+const ko=(navigator.language||'').startsWith('ko');let lang=ko?'ko':'en';
+const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+const T=o=>o==null?'':typeof o==='object'?o[lang]:String(o);
+const UI={start:{ko:'시작',en:'Play'},again:{ko:'한 판 더',en:'Play again'},best:{ko:'최고 ',en:'Best '},score:{ko:'점',en:' pts'},copy:{ko:'점수 자랑하기',en:'Copy my score'},copied:{ko:'복사했어요',en:'Copied'},nocopy:{ko:'복사가 막혔어요',en:'Copy is blocked'},newbest:{ko:'새 기록!',en:'New best!'},on:{ko:'소리 켬',en:'Sound on'},off:{ko:'소리 끔',en:'Sound off'}};
+let ac,snd=true;
+const tone=(f,d=.12,type='sine',v=.12,to)=>{if(!snd||!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)};
+const S={good:()=>{tone(660,.1);setTimeout(()=>tone(990,.14),70)},bad:()=>tone(200,.3,'sawtooth',.07,80),tick:()=>tone(520,.04,'square',.04),pop:()=>tone(420,.09,'triangle',.14,760),win:()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.18),i*90))};
+const W=360,H=600;
+function run(D){
+ document.title=T(D.title);document.documentElement.lang=lang;
+ document.head.insertAdjacentHTML('beforeend',`<style>*{box-sizing:border-box}html,body{height:100%;margin:0}body{background:${D.bg};color:${D.ink||'#1b1b2b'};font:16px/1.45 system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow:hidden;word-break:keep-all;user-select:none;-webkit-user-select:none}
+ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}#hud{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;gap:12px;padding:10px 14px;font-weight:800;font-size:20px;pointer-events:none}
+ #ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:12px;padding:20px 22px max(28px,6vh);text-align:center;background:linear-gradient(transparent 20%,${D.bg} 62%)}#ov[hidden]{display:none}
+ h1{font-size:34px;line-height:1.1;margin:0;font-weight:900}#ov p{margin:0;max-width:22em;font-size:17px}#big{font-size:52px;font-weight:900;line-height:1}
+ button{font-family:inherit;font-weight:800;font-size:20px;line-height:1.2;min-height:50px;border:0;border-radius:14px;padding:10px 26px;background:${D.ink||'#1b1b2b'};color:${D.bg};cursor:pointer}button.s{background:transparent;color:inherit;font-size:16px;min-height:44px;padding:6px 14px;text-decoration:underline;text-underline-offset:4px}button:focus-visible{outline:3px solid currentColor;outline-offset:3px}.r{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}</style>`);
+ document.body.innerHTML='<canvas></canvas><div id="hud"><span id="h1"></span><span id="h2"></span></div><div id="ov"></div>';
+ const c=document.querySelector('canvas'),x=c.getContext('2d'),$=i=>document.getElementById(i),ov=$('ov');
+ const g={W,H,state:'title',score:0,time:0,T,S,tone,lang:()=>lang,rnd:(a,b)=>a+Math.random()*(b-a),pick:a=>a[Math.random()*a.length|0],
+  over(msg){if(g.state!=='play')return;g.state='over';g.score=Math.round(g.score);const old=+store.get('best-'+D.slug)||0,nb=g.score>old;if(nb)store.set('best-'+D.slug,g.score);nb?S.win():S.bad();try{self.HANPAN?.score(g.score)}catch{}
+   setTimeout(()=>screen(msg,nb),650)},fx:[],burst(X,Y,col,n=10){for(let i=0;i<n;i++){const a=Math.random()*6.3,s=g.rnd(40,170);g.fx.push({x:X,y:Y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:.6,col})}},say(t,X,Y,col){g.fx.push({x:X,y:Y,vx:0,vy:-45,t:.9,text:T(t),col})},
+  text(t,X,Y,size=20,col=D.ink||'#1b1b2b',al='center'){x.font=`800 ${size}px system-ui,"Apple SD Gothic Neo","Noto Sans KR",sans-serif`;x.textAlign=al;x.textBaseline='middle';x.fillStyle=col;x.fillText(T(t),X,Y)},
+  rr(X,Y,w,h,r,f,s,lw=3){x.beginPath();x.roundRect(X,Y,w,h,r);if(f){x.fillStyle=f;x.fill()}if(s){x.strokeStyle=s;x.lineWidth=lw;x.stroke()}},circ(X,Y,r,f,s,lw=3){x.beginPath();x.arc(X,Y,Math.max(0,r),0,7);if(f){x.fillStyle=f;x.fill()}if(s){x.strokeStyle=s;x.lineWidth=lw;x.stroke()}}};
+ let k=1,ox=0,oy=0,dpr=1;const size=()=>{const w=innerWidth,h=innerHeight;dpr=Math.min(3,devicePixelRatio||1);c.width=w*dpr;c.height=h*dpr;k=Math.min(w/W,h/H);ox=(w-W*k)/2;oy=(h-H*k)/2;g.view={l:-ox/k,t:-oy/k,r:W+ox/k,b:H+oy/k}};size();addEventListener('resize',size);
+ function start(){try{ac??=new(self.AudioContext||self.webkitAudioContext)}catch{}ac?.resume();g.score=0;g.time=0;g.fx=[];ov.hidden=true;D.init(g);g.state='play'}
+ function screen(msg,nb){ov.textContent='';ov.hidden=false;const el=(t,s,p={})=>{const e=document.createElement(t);e.textContent=s;Object.assign(e,p);return e},over=g.state==='over',best=store.get('best-'+D.slug);
+  if(over){ov.append(el('div',g.score+T(UI.score),{id:'big'}));if(nb)ov.append(el('p',T(UI.newbest)));ov.append(el('p',T(msg)))}else ov.append(el('h1',T(D.title)),el('p',T(D.how)));
+  if(best&&!nb)ov.append(el('p',T(UI.best)+best+T(UI.score)));ov.append(el('button',T(over?UI.again:UI.start),{id:'play',onclick:start}));
+  const r=el('div','',{className:'r'});if(over)r.append(el('button',T(UI.copy),{className:'s',onclick:e=>{const b=e.target;Promise.resolve().then(()=>navigator.clipboard.writeText(T(D.title)+' '+g.score+T(UI.score))).then(()=>b.textContent=T(UI.copied),()=>b.textContent=T(UI.nocopy))}}));
+  r.append(el('button',T(snd?UI.on:UI.off),{className:'s',onclick:e=>{snd=!snd;e.target.textContent=T(snd?UI.on:UI.off)}}));if(!over)r.append(el('button',lang==='ko'?'English':'한국어',{className:'s',onclick:()=>{lang=lang==='ko'?'en':'ko';document.title=T(D.title);document.documentElement.lang=lang;screen()}}));ov.append(r)}
+ const P=e=>({x:(e.clientX-ox)/k,y:(e.clientY-oy)/k,id:e.pointerId});
+ c.addEventListener('pointerdown',e=>{try{c.setPointerCapture(e.pointerId)}catch{}g.held=P(e);if(g.state==='play')D.down?.(g,g.held)});
+ c.addEventListener('pointermove',e=>{const p=P(e);if(g.held)g.held=p;if(g.state==='play')D.move?.(g,p)});
+ for(const n of['pointerup','pointercancel'])c.addEventListener(n,e=>{g.held=null;if(g.state==='play')D.up?.(g,P(e))});
+ addEventListener('keydown',e=>{if(e.repeat)return;if((e.key===' '||e.key==='Enter')&&!ov.hidden&&document.activeElement?.tagName!=='BUTTON'){e.preventDefault();$('play')?.click();return}if(g.state==='play'){D.key?.(g,e.key,true);if(/^Arrow| /.test(e.key))e.preventDefault()}});
+ addEventListener('keyup',e=>{if(g.state==='play')D.key?.(g,e.key,false)});
+ D.init(g);let last=0;
+ g.step=dt=>{if(g.state==='play'){g.time+=dt;D.tick(g,dt)}else D.idle?.(g,dt);g.fx=g.fx.filter(f=>(f.t-=dt)>0);for(const f of g.fx){f.x+=f.vx*dt;f.y+=f.vy*dt;if(!f.text)f.vy+=300*dt}};
+ g.paint=()=>{x.setTransform(dpr,0,0,dpr,0,0);x.fillStyle=D.bg;x.fillRect(0,0,innerWidth,innerHeight);x.translate(ox,oy);x.scale(k,k);x.lineCap=x.lineJoin='round';D.draw(g,x);for(const f of g.fx){x.globalAlpha=Math.min(1,f.t*2);f.text?g.text(f.text,f.x,f.y,20,f.col):g.circ(f.x,f.y,4,f.col)}x.globalAlpha=1;const h=g.state==='title'?['','']:D.hud(g);$('h1').textContent=T(typeof h[0]==='number'?Math.floor(h[0]):h[0]);$('h2').textContent=T(h[1])};
+ const loop=n=>{requestAnimationFrame(loop);const dt=Math.min(.05,(n-last)/1000||0);last=n;if(!g.manual){g.step(dt);g.paint()}};screen();requestAnimationFrame(loop);self.GAME=g;g.start=start;g.D=D;return g}
+return{run}})();
+
+const META={"slug": "pingpong", "title": {"ko": "둘이서 핑퐁", "en": "Ping Pong for Two"}};
+/*META {"title":{"ko":"둘이서 핑퐁","en":"Ping Pong for Two"},"description":{"ko":"휴대폰 하나로 마주 앉아 해요. 싸우지 말고 협동! 둘이서 몇 번이나 주고받을까요?","en":"Two people, one phone, one team. Keep the ball alive together. Solo works too, with both thumbs."},"tags":["2 players","co-op"]} */
+{const K='#1b2a49';KIT.run({...META,bg:'#ff9f8a',ink:'#1b2a49',thumb:[40,160,280],
+how:{ko:'한 명은 위, 한 명은 아래 막대를 움직여요. 별을 맞히면 보너스, 10번마다 공이 빨라져요. 혼자라면 두 손으로!',en:'One player takes the top paddle, the other the bottom. Hit stars for a bonus. Alone? Use both hands!'},
+init(g){g.cov=0;g.p=[180,180];g.v=[0,0];g.who={};g.life=3;g.r=0;g.star=null;g.sq=[0,0];g.b=[this.ball(g,1)];g.w=92},
+ball(g,d){return{x:180,y:300,vx:g.rnd(-70,70),vy:235*d,s:1,wait:.9,tr:[]}},
+down(g,p){g.who[p.id]=p.y<300?0:1;this.move(g,p)},move(g,p){const w=g.who[p.id];if(w==null)return;g.p[w]=Math.max(20,Math.min(340,p.x))},up(g,p){delete g.who[p.id]},
+key(g,k,on){const m={a:[0,-1],d:[0,1],ArrowLeft:[1,-1],ArrowRight:[1,1]}[k];if(m)g.v[m[0]]=on?m[1]:0},
+hud:g=>[g.score,'♥'.repeat(Math.max(0,g.life))],
+tick(g,dt){for(const i of[0,1]){g.p[i]=Math.max(20,Math.min(340,g.p[i]+g.v[i]*380*dt));g.sq[i]=Math.max(0,g.sq[i]-dt*5)}const w=Math.max(56,92-g.r*.5);g.w=w;if(!g.star&&Math.random()<dt*.35)g.star={x:g.rnd(50,310),y:g.rnd(210,390)};
+ for(const b of g.b){if(b.wait>0){b.wait-=dt;continue}b.x+=b.vx*dt;b.y+=b.vy*dt;b.tr.push([b.x,b.y]);if(b.tr.length>12)b.tr.shift();if(b.x<12||b.x>348){b.x=b.x<12?12:348;b.vx*=-1;g.S.tick()}
+  for(const i of[0,1]){const y=i?530:70,d=i?1:-1;if(Math.sign(b.vy)===d&&Math.abs(b.y-y)<15&&Math.abs(b.x-g.p[i])<w/2+11){const q=(b.x-g.p[i])/(w/2),s=Math.min(560,235+g.r*5.2);b.y=y-d*15;b.vx=b.vx*.35+q*190;b.vy=-d*s;g.r++;g.score+=1+(g.r/10|0);g.sq[i]=1;g.tone(i?392:523,.09,'triangle',.16);g.burst(b.x,b.y,i?'#4a7de0':'#ffd23f',5);if(g.r%10===0){g.say({ko:g.r+'번! 빨라져요',en:g.r+' hits! Faster'},180,300,K);g.S.good()}if(g.r%25===0&&g.b.length<2)g.add=1}}
+  if(g.star&&Math.hypot(b.x-g.star.x,b.y-g.star.y)<28){g.score+=5;g.say('+5',g.star.x,g.star.y,K);g.burst(g.star.x,g.star.y,'#ffd23f',12);g.star=null;g.S.pop()}
+  if(b.y<20||b.y>580)b.out=1}
+ if(g.add){g.add=0;g.b.push(this.ball(g,Math.random()<.5?1:-1));g.say({ko:'공 두 개!',en:'Two balls!'},180,260,K)}const o=g.b.filter(b=>b.out);if(o.length){g.b=g.b.filter(b=>!b.out);g.S.bad();if(!g.b.length){g.life--;if(g.life<=0)return g.over({ko:'둘이서 '+g.r+'번 주고받았어요. 옆 사람과 다시 도전!',en:g.r+' hits together. Grab your partner and try again!'});g.b=[this.ball(g,o[0].y<300?1:-1)]}}},
+draw(g,x){const v=g.view;x.fillStyle='#8fb7ff';x.fillRect(v.l,300,v.r-v.l,v.b-300);g.rr(4,34,352,532,18,null,'#ffffff90',4);x.strokeStyle='#fff';x.lineWidth=4;x.setLineDash([14,12]);x.beginPath();x.moveTo(6,300);x.lineTo(354,300);x.stroke();x.setLineDash([]);g.circ(180,300,46,null,'#ffffff90',4);if(g.r)g.text(String(g.r),180,302,40,'#ffffff');
+ if(g.star){x.save();x.translate(g.star.x,g.star.y);x.rotate(g.time*1.5);x.beginPath();for(let i=0;i<10;i++){const r=i%2?8:18,a=i*.6283;x.lineTo(r*Math.sin(a),-r*Math.cos(a))}x.closePath();x.fillStyle='#ffd23f';x.fill();x.strokeStyle=K;x.lineWidth=3;x.stroke();x.restore()}
+ for(const i of[0,1]){const y=g.cov?(i?400:200):i?530:70,d=i?1:-1,s=g.sq[i]*6,X=g.p[i],w=g.w||92,near=g.b[0]||{x:180,y:300};x.save();x.translate(X,y+d*s);g.rr(-w/2,-11,w,22,11,i?'#2f6ae0':'#e5434f',K,3.5);x.scale(1,d);g.circ(0,22,21,i?'#2f6ae0':'#e5434f',K,3.5);const lx=Math.max(-3,Math.min(3,(near.x-X)*.05));for(const a of[-8,8]){g.circ(a,18,6.5,'#fff',K,2);g.circ(a+lx,16,2.8,K)}x.lineWidth=2.5;x.beginPath();x.arc(0,28,5,.2,2.9);x.strokeStyle=K;x.stroke();x.restore()}
+ for(const b of g.b){b.tr.forEach(([X,Y],i)=>{x.globalAlpha=i/26;g.circ(X,Y,11*i/12,'#fff')});x.globalAlpha=1;g.circ(b.x,b.y,11+(b.wait>0?Math.sin(b.wait*18)*2:0),'#fff',K,3.5)}},
+pose(g){g.cov=1;g.p=[225,135];g.r=0;g.w=110;const b=this.ball(g,1);b.x=145;b.y=366;b.wait=0;for(let i=0;i<12;i++)b.tr.push([212-i*6,225+i*12]);g.b=[b];g.star={x:250,y:322};g.life=3},
+bot(g,dt){for(const i of[0,1]){const b=g.b.filter(b=>Math.sign(b.vy)===(i?1:-1)).sort((a,b)=>i?b.y-a.y:a.y-b.y)[0];if(b)g.p[i]+=Math.max(-300*dt,Math.min(300*dt,b.x+(b.e??=0)+Math.sin(g.r*3.7+i)*36-g.p[i]))}}})}
+
+</script></body></html>

@@ -14,7 +14,7 @@
   const toast = s => { const e = document.getElementById('toast'); e.textContent = s; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2600); };
   const wrong = e => { toast(w.e[e.code] || w.fail); if (!e.code) console.error(e); };
   const copy = (s, ok) => navigator.clipboard.writeText(s).then(() => toast(ok), () => toast(w.fail));
-  let token = 0, leave = () => {}, made = { idea: '', code: '', title: '', how: '', made: '' };
+  let kind = '', token = 0, leave = () => {}, made = { idea: '', code: '', title: '', how: '', made: '' };
 
   const cover = g => (g.thumb ? h('span', { class: 'art pic' }, h('img', { src: A.thumb(g.id), alt: '', loading: 'lazy', width: 400, height: 400 })) : h('span', { class: 'art', html: ddakji(g.id, t(g.title)) }));
   const maker = g => (g.kind === 'user' ? w.by(g.by || w.noName) : w.ours);
@@ -24,13 +24,16 @@
     const d = await A.call('GET', '/home'); if (mine !== token) return;
     const day = d.games.find(g => g.id === d.daily), fresh = d.games.filter(g => g.kind === 'user' && g.players < d.firstPlayers);
     const any = async () => { try { A.go('/g/' + (await A.call('GET', '/next?not=')).id); } catch (e) { wrong(e); } };
+    const grid = h('div', { class: 'grid', id: 'all' }), chips = Object.entries(w.kinds).filter(([k]) => !k || d.games.some(g => g.kinds?.includes(k))).map(([k, v]) => btn(v, () => { kind = k; fill(); }, 'chip', { 'data-k': k }));
+    const fill = () => { chips.forEach(c => c.setAttribute('aria-pressed', c.dataset.k === kind)); grid.replaceChildren(...d.games.filter(g => !kind || g.kinds?.includes(kind)).map(card)); };
+    if (!chips.some(c => c.dataset.k === kind)) kind = ''; fill();
     put(h('header', { class: 'top' }, link('/', { class: 'logo' }, w.name), link('/new', { class: 'btn dark' }, w.make)),
       h('section', { class: 'today' }, day && link('/g/' + day.id, { class: 'big', tabindex: -1, 'aria-hidden': 'true' }, cover(day)),
         h('div', {}, h('p', {}, w.dailyT), h('h1', {}, t(day.title)), h('p', { class: 'sub' }, w.dailyS), h('div', { class: 'row' }, link('/g/' + day.id, { class: 'btn yellow', id: 'daily' }, w.go), btn(w.any, any, 'btn line', { id: 'any' })))),
       h('main', {}, d.mine.length ? [h('h2', {}, w.mineT), h('ul', { class: 'mine' }, d.mine.map(g => h('li', {}, link('/g/' + g.id, {}, t(g.title)), h('span', { class: 'tag ' + g.status }, w[g.status]), h('small', {}, w.players(g.players)),
         btn(w.del, async e => { const b = e.currentTarget; if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = w.delSure; return; } try { await A.call('DELETE', '/game/' + g.id); route(); } catch (x) { wrong(x); } }, 'text'))))] : null,
       fresh.length ? [h('h2', {}, w.freshT), h('p', { class: 'lead' }, w.freshS(d.firstPlayers)), h('div', { class: 'grid' }, fresh.map(card))] : null,
-      h('h2', {}, w.allT), h('div', { class: 'grid' }, d.games.map(card)),
+      h('h2', {}, w.allT), h('div', { class: 'chips' }, chips), grid,
       link('/new', { class: 'invite' }, h('b', {}, w.mk1), h('span', {}, w.mk1s))),
       h('footer', {}, link('/rules', {}, w.rules)));
   }
