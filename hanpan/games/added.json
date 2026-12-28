@@ -3437,6 +3437,25 @@
   },
   "thumb": true,
   "made": "chatgpt",
-  "kinds": []
+  "kinds": [
+   "funny"
+  ]
+ },
+ {
+  "id": "planetgrow",
+  "title": {
+   "ko": "나만의 작은 별 키우기 3D",
+   "en": "Grow My Little Planet 3D"
+  },
+  "how": {
+   "ko": "돌덩이 별을 돌려 가며 숲과 바다를 만들어요. 자리를 잘 꾸미면 동물 친구가 이사 오고 노래도 풍성해져요.",
+   "en": "Spin a bare little rock and plant seas and forests. Arrange them well and animals move in, each adding to the song."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "calm",
+   "funny"
+  ]
  }
 ]
