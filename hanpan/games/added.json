@@ -3475,5 +3475,21 @@
    "quick",
    "calm"
   ]
+ },
+ {
+  "id": "flipdisc",
+  "title": {
+   "ko": "촤르륵 뒤집기 한 판 3D",
+   "en": "Flip Flip Reversi 3D"
+  },
+  "how": {
+   "ko": "사이에 끼우면 촤르륵 뒤집혀요! 끝까지 모르는 클래식 뒤집기를 혼자서도, 둘이서도.",
+   "en": "Trap a row and watch it flip! The classic turn-the-tables board game, alone or with a friend."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "two"
+  ]
  }
 ]
