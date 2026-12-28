@@ -707,5 +707,39 @@
    "quick",
    "funny"
   ]
+ },
+ {
+  "id": "hamster",
+  "title": {
+   "ko": "햄스터 볼주머니",
+   "en": "Hamster Cheeks"
+  },
+  "how": {
+   "ko": "꾹 누르면 씨앗을 볼에 욱여넣고, 떼면 저장해요. 욕심내면 푸흡!",
+   "en": "Hold to stuff the cheeks, let go to bank the seeds. Too greedy? Pffft!"
+  },
+  "thumb": true,
+  "made": "gemini",
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "tiptoe",
+  "title": {
+   "ko": "아기 재우고 살금살금",
+   "en": "Tip-Toe Escape"
+  },
+  "how": {
+   "ko": "꾹 누르면 걷고, 떼면 멈춰요. 아기가 눈을 뜰 때 움직이면 끝!",
+   "en": "Hold to walk, let go to freeze. Do not move when the baby opens its eyes."
+  },
+  "thumb": true,
+  "made": "gemini",
+  "kinds": [
+   "quick",
+   "funny"
+  ]
  }
 ]

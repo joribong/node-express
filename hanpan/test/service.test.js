@@ -79,5 +79,6 @@ test('잘못된 코드와 똑같은 게임은 받지 않습니다', async () => 
 test('붙여 넣은 채팅에서 코드만 골라냅니다', () => {
   assert.equal(W.clean('여기요!\n```html\n<!DOCTYPE html><script>1</script>\n```\n즐기세요'), '<!DOCTYPE html><script>1</script>');
   assert.equal(W.clean(' <script>const a="```"</script> '), '<script>const a="```"</script>');
+  assert.equal(W.clean('여기요\n<!DOCTYPE html><html><script>1</script></html>\n<El x/>'), '<!DOCTYPE html><html><script>1</script></html>');
   assert.match(W.wrap('<!doctype html><html><header>'), /^<!doctype html><script>/); assert.match(W.wrap('<html><head lang="x"><title>'), /^<html><head lang="x"><script>/);
 });

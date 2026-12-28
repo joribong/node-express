@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Tip-Toe Escape</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: #0d101b;
+    overflow: hidden;
+    font-family: system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    touch-action: none;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  #wrap {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    max-width: 520px;
+    background: #1a2035;
+    overflow: hidden;
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.85);
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  #hud {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    pointer-events: none;
+    z-index: 5;
+  }
+  .pill {
+    background: rgba(11, 15, 28, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 14px;
+    padding: 7px 11px;
+    color: #f8fafc;
+    font-weight: 800;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-variant-numeric: tabular-nums;
+  }
+  .pill .v {
+    color: #fde047;
+    font-size: 16px;
+  }
+  .pill.danger .v {
+    color: #fb7185;
+  }
+  #banner {
+    position: absolute;
+    top: 58px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 900;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 6;
+    transition: opacity 0.14s ease;
+    background: rgba(15, 23, 42, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #fef08a;
+  }
+  #banner.show { opacity: 1; }
+  #banner.warn {
+    background: rgba(190, 24, 93, 0.92);
+    border-color: #fda4af;
+    color: #fff1f2;
+  }
+  .overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(11, 15, 28, 0.92);
+    backdrop-filter: blur(6px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 26px 22px;
+    text-align: center;
+    color: #f8fafc;
+    z-index: 12;
+  }
+  .hidden { display: none !important; }
+  .badge {
+    background: rgba(129, 140, 248, 0.2);
+    color: #c7d2fe;
+    border: 1px solid rgba(129, 140, 248, 0.45);
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    margin-bottom: 12px;
+  }
+  h1 {
+    font-size: 30px;
+    font-weight: 900;
+    margin-bottom: 10px;
+  }
+  .desc {
+    font-size: 14px;
+    line-height: 1.55;
+    color: #cbd5e1;
+    max-width: 330px;
+    margin-bottom: 18px;
+  }
+  .rules {
+    width: 100%;
+    max-width: 340px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 16px;
+    padding: 14px;
+    margin-bottom: 22px;
+    text-align: left;
+    font-size: 13px;
+    line-height: 1.45;
+    color: #e2e8f0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .btn {
+    width: 100%;
+    max-width: 260px;
+    padding: 15px 22px;
+    border: none;
+    border-radius: 16px;
+    font-size: 18px;
+    font-weight: 900;
+    color: #0f172a;
+    background: linear-gradient(135deg, #fde047, #f59e0b);
+    cursor: pointer;
+    box-shadow: 0 8px 22px rgba(245, 158, 11, 0.35);
+  }
+  .btn:active { transform: scale(0.96); }
+  .final-score {
+    font-size: 52px;
+    font-weight: 900;
+    color: #fde047;
+    margin: 6px 0 8px;
+    font-variant-numeric: tabular-nums;
+  }
+  .reason {
+    font-size: 14px;
+    color: #fda4af;
+    margin-bottom: 18px;
+    min-height: 20px;
+    font-weight: 700;
+  }
+  .stats {
+    display: flex;
+    gap: 10px;
+    width: 100%;
+    max-width: 310px;
+    margin-bottom: 24px;
+  }
+  .stat {
+    flex: 1;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 14px;
+    padding: 11px 6px;
+  }
+  .stat .n { font-size: 20px; font-weight: 900; }
+  .stat .l { font-size: 11px; color: #94a3b8; margin-top: 3px; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="canvas"></canvas>
+
+  <div id="hud">
+    <div class="pill" id="time-pill">⏱ <span class="v" id="time-v">60.0</span></div>
+    <div class="pill">⭐ <span class="v" id="score-v">0</span></div>
+    <div class="pill">🚪 <span class="v" id="room-v">1</span></div>
+  </div>
+  <div id="banner"></div>
+
+  <div id="start-screen" class="overlay">
+    <div class="badge" id="s-badge"></div>
+    <h1 id="s-title"></h1>
+    <p class="desc" id="s-desc"></p>
+    <div class="rules" id="s-rules"></div>
+    <button class="btn" id="start-btn"></button>
+  </div>
+
+  <div id="end-screen" class="overlay hidden">
+    <div class="badge" id="e-badge"></div>
+    <h1 id="e-title"></h1>
+    <div class="final-score" id="final-score">0</div>
+    <div class="reason" id="end-reason"></div>
+    <div class="stats">
+      <div class="stat">
+        <div class="n" id="stat-rooms">0</div>
+        <div class="l" id="stat-rooms-l"></div>
+      </div>
+      <div class="stat">
+        <div class="n" id="stat-bonus">0</div>
+        <div class="l" id="stat-bonus-l"></div>
+      </div>
+    </div>
+    <button class="btn" id="restart-btn"></button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const isKo = (navigator.language || '').toLowerCase().startsWith('ko');
+  document.documentElement.lang = isKo ? 'ko' : 'en';
+
+  const T = isKo ? {
+    title: '아기 재우고 살금살금',
+    badge: '60초 잠입 미션',
+    desc: '잠든 아기를 깨우지 말고 문까지 살금살금 빠져나가세요!',
+    rules: [
+      '• 누르고 있는 동안만 전진, 손을 떼면 정지',
+      '• 좌우 드래그(또는 ←/→)로 장난감·블록 피하기',
+      '• 이불 들썩·코 훌쩍 예고 뒤 눈 뜨면 STOP!',
+      '• 방 1개 100점 + 빠른 탈출 보너스'
+    ],
+    startBtn: '살금살금 시작',
+    endBadge: '미션 종료',
+    endTitle: '최종 점수',
+    restartBtn: '다시 하기',
+    roomsLbl: '탈출한 방',
+    bonusLbl: '스피드 보너스',
+    cueSniff: '🤧 코 훌쩍! 곧 눈을 떠요!',
+    cueWiggle: '🛏️ 이불 들썩! 멈추세요!',
+    roomClear: (r, b) => `방 ${r} 탈출! +100 (보너스 +${b})`,
+    failCry: '아기가 눈을 떴을 때 움직여서 울음이 터졌어요!',
+    failToy: '삑삑이 장난감을 밟아 아기가 깨버렸어요!',
+    failTime: '시간이 다 되어 아기가 칭얼거렸어요!'
+  } : {
+    title: 'Tip-Toe Escape',
+    badge: '60s Stealth Run',
+    desc: 'Sneak to the door without waking the baby!',
+    rules: [
+      '• Hold to walk; release to freeze',
+      '• Drag left/right (or ←/→) to dodge toys & blocks',
+      '• Freeze when the blanket wiggles or baby sniffs',
+      '• 100 pts per room + speed bonus'
+    ],
+    startBtn: 'Start Sneaking',
+    endBadge: 'Mission Over',
+    endTitle: 'Final Score',
+    restartBtn: 'Play Again',
+    roomsLbl: 'Rooms Cleared',
+    bonusLbl: 'Speed Bonus',
+    cueSniff: '🤧 Sniffle! Eyes opening soon!',
+    cueWiggle: '🛏️ Blanket wiggle! Freeze!',
+    roomClear: (r, b) => `Room ${r} clear! +100 (+${b} bonus)`,
+    failCry: 'You moved while the baby opened their eyes!',
+    failToy: 'You stepped on a squeaky toy and woke the baby!',
+    failTime: 'Time ran out and the baby woke up!'
+  };
+
+  const wrap = document.getElementById('wrap');
+  const canvas = document.getElementById('canvas');
+  const ctx = canvas.getContext('2d');
+  const timePill = document.getElementById('time-pill');
+  const timeV = document.getElementById('time-v');
+  const scoreV = document.getElementById('score-v');
+  const roomV = document.getElementById('room-v');
+  const bannerEl = document.getElementById('banner');
+
+  const startScreen = document.getElementById('start-screen');
+  const endScreen = document.getElementById('end-screen');
+  const startBtn = document.getElementById('start-btn');
+  const restartBtn = document.getElementById('restart-btn');
+
+  document.title = T.title;
+  document.getElementById('s-badge').textContent = T.badge;
+  document.getElementById('s-title').textContent = T.title;
+  document.getElementById('s-desc').textContent = T.desc;
+  document.getElementById('s-rules').innerHTML = T.rules.map(r => `<div>${r}</div>`).join('');
+  startBtn.textContent = T.startBtn;
+  document.getElementById('e-badge').textContent = T.endBadge;
+  document.getElementById('e-title').textContent = T.endTitle;
+  document.getElementById('stat-rooms-l').textContent = T.roomsLbl;
+  document.getElementById('stat-bonus-l').textContent = T.bonusLbl;
+  restartBtn.textContent = T.restartBtn;
+
+  let audioCtx = null;
+  function playSfx(type) {
+    try {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (!audioCtx) return;
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      if (type === 'squeak') {
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(980, now);
+        osc.frequency.exponentialRampToValueAtTime(1520, now + 0.14);
+        g.gain.setValueAtTime(0.18, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.19);
+      } else if (type === 'cry') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.linearRampToValueAtTime(760, now + 0.15);
+        osc.frequency.linearRampToValueAtTime(430, now + 0.35);
+        g.gain.setValueAtTime(0.24, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.4);
+      } else if (type === 'clear') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(523, now);
+        osc.frequency.setValueAtTime(784, now + 0.1);
+        g.gain.setValueAtTime(0.22, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.26);
+      }
+    } catch (_) {}
+  }
+
+  let width = 360, height = 640, dpr = 1;
+  function resize() {
+    const r = wrap.getBoundingClientRect();
+    width = r.width; height = r.height;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  const TOTAL_TIME = 60;
+  let state = 'start'; // start | playing | ended
+  let timeLeft = TOTAL_TIME;
+  let score = 0;
+  let bonusTotal = 0;
+  let roomsCleared = 0;
+  let roomNum = 1;
+  let roomElapsed = 0;
+  let scoreReported = false;
+  let endReason = '';
+
+  // Baby state: sleep | cue | awake | crying
+  let babyPhase = 'sleep';
+  let babyTimer = 2.4;
+  let cueType = 'sniff'; // sniff | wiggle
+  let cueFlash = 0;
+
+  // Dad state
+  const dad = {
+    x: 180,
+    y: 520,
+    vx: 0,
+    stride: 0,
+    moving: false,
+    expr: 'sneak' // sneak | freeze | panic
+  };
+
+  let toys = []; // { x, y, r, kind }
+  let bannerTimer = 0;
+  let lastTs = 0;
+
+  function showBanner(msg, warn = false) {
+    bannerEl.textContent = msg;
+    bannerEl.className = warn ? 'show warn' : 'show';
+    bannerTimer = 1.2;
+  }
+
+  function setupRoom() {
+    roomElapsed = 0;
+    dad.x = width * 0.5;
+    dad.y = height * 0.87;
+    dad.vx = 0;
+    dad.moving = false;
+    dad.expr = 'sneak';
+    babyPhase = 'sleep';
+    babyTimer = Math.max(1.2, 2.7 - roomNum * 0.14);
+
+    const count = Math.min(9, 3 + roomNum);
+    toys = [];
+    const topBound = height * 0.34;
+    const botBound = height * 0.76;
+    for (let i = 0; i < count; i++) {
+      const y = topBound + ((i + 0.5) / count) * (botBound - topBound);
+      const x = width * (0.18 + Math.random() * 0.64);
+      toys.push({
+        x,
+        y,
+        r: 22,
+        kind: i % 2 === 0 ? 'squeak' : 'block'
+      });
+    }
+  }
+
+  function updateHUD() {
+    timeV.textContent = Math.max(0, timeLeft).toFixed(1);
+    scoreV.textContent = score;
+    roomV.textContent = roomNum;
+    timePill.classList.toggle('danger', timeLeft <= 10);
+  }
+
+  function startGame() {
+    state = 'playing';
+    timeLeft = TOTAL_TIME;
+    score = 0;
+    bonusTotal = 0;
+    roomsCleared = 0;
+    roomNum = 1;
+    scoreReported = false;
+    endReason = '';
+    bannerEl.className = '';
+    setupRoom();
+    updateHUD();
+    startScreen.classList.add('hidden');
+    endScreen.classList.add('hidden');
+  }
+
+  function endGame(reason) {
+    if (state === 'ended') return;
+    state = 'ended';
+    endReason = reason;
+    // 나가던 방에서도 간 만큼 점수를 줍니다.
+    score += Math.max(0, Math.round(90 * (height * 0.87 - dad.y) / (height * 0.87 - 118)));
+    updateHUD();
+    babyPhase = 'crying';
+    dad.expr = 'panic';
+    document.getElementById('final-score').textContent = score;
+    document.getElementById('end-reason').textContent = reason;
+    document.getElementById('stat-rooms').textContent = roomsCleared;
+    document.getElementById('stat-bonus').textContent = bonusTotal;
+    endScreen.classList.remove('hidden');
+
+    if (!scoreReported) {
+      scoreReported = true;
+      try { window.HANPAN?.score(score); } catch (_) {}
+    }
+  }
+
+  startBtn.addEventListener('click', startGame);
+  restartBtn.addEventListener('click', startGame);
+
+  // Controls: hold to walk forward, drag horizontally to dodge
+  let holding = false;
+  let dragStartX = null;
+  let dadStartX = 0;
+  const keys = { ArrowLeft: false, ArrowRight: false, ArrowUp: false, w: false, a: false, d: false, Space: false };
+
+  canvas.addEventListener('pointerdown', (e) => {
+    if (state !== 'playing') return;
+    holding = true;
+    dragStartX = e.clientX;
+    dadStartX = dad.x;
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (state !== 'playing' || !holding || dragStartX === null) return;
+    const dx = e.clientX - dragStartX;
+    dad.x = Math.max(36, Math.min(width - 36, dadStartX + dx));
+  });
+  function releasePointer() {
+    holding = false;
+    dragStartX = null;
+  }
+  canvas.addEventListener('pointerup', releasePointer);
+  canvas.addEventListener('pointercancel', releasePointer);
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key in keys) { keys[e.key] = true; e.preventDefault(); }
+    if (e.code === 'Space') { keys.Space = true; e.preventDefault(); }
+  });
+  window.addEventListener('keyup', (e) => {
+    if (e.key in keys) keys[e.key] = false;
+    if (e.code === 'Space') keys.Space = false;
+  });
+
+  function drawBaby(cx, cy) {
+    ctx.save();
+    const wiggle = babyPhase === 'cue' && cueType === 'wiggle'
+      ? Math.sin(performance.now() * 0.05) * 6 : 0;
+    ctx.translate(cx + wiggle, cy);
+
+    // Crib / blanket
+    ctx.fillStyle = '#fde68a';
+    ctx.beginPath();
+    ctx.roundRect(-84, -34, 168, 72, 22);
+    ctx.fill();
+
+    // Head
+    ctx.fillStyle = '#fed7aa';
+    ctx.beginPath();
+    ctx.arc(0, -4, 38, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Hair tuft
+    ctx.fillStyle = '#4338ca';
+    ctx.beginPath();
+    ctx.arc(0, -42, 9, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Eyes
+    ctx.strokeStyle = '#1e293b';
+    ctx.fillStyle = '#1e293b';
+    ctx.lineWidth = 3.2;
+    if (babyPhase === 'awake' || babyPhase === 'crying') {
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(-14, -8, 10, 0, Math.PI * 2);
+      ctx.arc(14, -8, 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(-14, -8, 4.5, 0, Math.PI * 2);
+      ctx.arc(14, -8, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      ctx.beginPath();
+      ctx.arc(-14, -7, 7, 0.15 * Math.PI, 0.85 * Math.PI);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(14, -7, 7, 0.15 * Math.PI, 0.85 * Math.PI);
+      ctx.stroke();
+    }
+
+    // Mouth
+    if (babyPhase === 'crying') {
+      ctx.fillStyle = '#e11d48';
+      ctx.beginPath();
+      ctx.ellipse(0, 14, 13, 15, 0, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (babyPhase === 'awake') {
+      ctx.fillStyle = '#fb7185';
+      ctx.beginPath();
+      ctx.arc(0, 12, 8, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      ctx.beginPath();
+      ctx.arc(0, 10, 5, 0.1 * Math.PI, 0.9 * Math.PI);
+      ctx.stroke();
+    }
+
+    // Blanket cover
+    ctx.fillStyle = '#60a5fa';
+    ctx.beginPath();
+    ctx.roundRect(-78, 16, 156, 30, 14);
+    ctx.fill();
+
+    // Status aura
+    if (babyPhase === 'cue') {
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(0, -4, 48, 0, Math.PI * 2);
+      ctx.stroke();
+    } else if (babyPhase === 'awake' || babyPhase === 'crying') {
+      ctx.strokeStyle = '#fb7185';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.arc(0, -4, 52, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    ctx.restore();
+  }
+
+  function drawDad() {
+    ctx.save();
+    const bob = dad.moving ? Math.sin(dad.stride) * 5 : 0;
+    ctx.translate(dad.x, dad.y + bob);
+
+    // Body
+    ctx.fillStyle = '#38bdf8';
+    ctx.beginPath();
+    ctx.roundRect(-24, -10, 48, 42, 14);
+    ctx.fill();
+
+    // Head
+    ctx.fillStyle = '#fdcba8';
+    ctx.beginPath();
+    ctx.arc(0, -24, 28, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Hair
+    ctx.fillStyle = '#334155';
+    ctx.beginPath();
+    ctx.arc(0, -34, 27, Math.PI, Math.PI * 2);
+    ctx.fill();
+
+    // Funny expression
+    ctx.strokeStyle = '#0f172a';
+    ctx.fillStyle = '#0f172a';
+    ctx.lineWidth = 2.8;
+    if (dad.expr === 'panic') {
+      ctx.fillStyle = '#fff';
+      ctx.beginPath();
+      ctx.arc(-10, -26, 8, 0, Math.PI * 2);
+      ctx.arc(10, -26, 8, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(-10, -26, 3, 0, Math.PI * 2);
+      ctx.arc(10, -26, 3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(0, -10, 10, 12, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    } else if (dad.expr === 'freeze') {
+      ctx.beginPath();
+      ctx.arc(-10, -26, 4.5, 0, Math.PI * 2);
+      ctx.arc(10, -26, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(-8, -11); ctx.lineTo(8, -11);
+      ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.arc(-10, -26, 3.5, 0, Math.PI * 2);
+      ctx.arc(10, -26, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(0, -13, 6, 0.1 * Math.PI, 0.9 * Math.PI);
+      ctx.stroke();
+    }
+
+    ctx.restore();
+  }
+
+  function render() {
+    ctx.fillStyle = '#5b6fb5';
+    ctx.fillRect(0, 0, width, height);
+
+    // Door at top
+    const doorW = 104, doorH = 44;
+    const doorX = (width - doorW) * 0.5;
+    ctx.fillStyle = '#78350f';
+    ctx.beginPath();
+    ctx.roundRect(doorX, 66, doorW, doorH, [12, 12, 2, 2]);
+    ctx.fill();
+    ctx.fillStyle = '#fde047';
+    ctx.font = '900 13px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('EXIT', width * 0.5, 93);
+
+    // Floor rug path
+    ctx.fillStyle = 'rgba(255,236,200,0.35)';
+    ctx.fillRect(width * 0.12, 114, width * 0.76, height - 120);
+
+    // Baby crib near top-left/center zone
+    drawBaby(width * 0.5, 168);
+
+    // Toys on floor
+    for (const t of toys) {
+      ctx.save();
+      ctx.translate(t.x, t.y);
+      if (t.kind === 'squeak') {
+        ctx.fillStyle = '#f43f5e';
+        ctx.beginPath();
+        ctx.arc(0, 0, t.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffe4e6';
+        ctx.beginPath();
+        ctx.arc(-6, -6, 6, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillStyle = '#10b981';
+        ctx.beginPath();
+        ctx.roundRect(-t.r, -t.r, t.r * 2, t.r * 2, 6);
+        ctx.fill();
+        ctx.fillStyle = '#d1fae5';
+        ctx.font = '900 14px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('A', 0, 5);
+      }
+      ctx.restore();
+    }
+
+    drawDad();
+  }
+
+  function loop(ts) {
+    if (!lastTs) lastTs = ts;
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+
+    if (bannerTimer > 0) {
+      bannerTimer -= dt;
+      if (bannerTimer <= 0) bannerEl.className = '';
+    }
+
+    if (state === 'playing') {
+      timeLeft -= dt;
+      roomElapsed += dt;
+      if (timeLeft <= 0) {
+        updateHUD();
+        endGame(T.failTime);
+      } else {
+        updateHUD();
+      }
+
+      // Baby cycle
+      babyTimer -= dt;
+      if (babyTimer <= 0) {
+        if (babyPhase === 'sleep') {
+          babyPhase = 'cue';
+          cueType = Math.random() < 0.5 ? 'sniff' : 'wiggle';
+          babyTimer = Math.max(0.55, 1.05 - roomNum * 0.04);
+          showBanner(cueType === 'sniff' ? T.cueSniff : T.cueWiggle, true);
+        } else if (babyPhase === 'cue') {
+          babyPhase = 'awake';
+          babyTimer = Math.max(0.85, 1.55 - roomNum * 0.05);
+        } else {
+          babyPhase = 'sleep';
+          babyTimer = Math.max(1.2, 2.7 - roomNum * 0.14);
+        }
+      }
+
+      // Dad movement
+      const keyLeft = keys.ArrowLeft || keys.a;
+      const keyRight = keys.ArrowRight || keys.d;
+      const keyWalk = keys.ArrowUp || keys.w || keys.Space;
+      if (keyLeft) dad.x = Math.max(36, dad.x - 240 * dt);
+      if (keyRight) dad.x = Math.min(width - 36, dad.x + 240 * dt);
+
+      const wantsWalk = holding || keyWalk;
+      if (wantsWalk) {
+        dad.moving = true;
+        dad.stride += dt * 16;
+        dad.y -= (92 + roomNum * 6) * dt;
+      } else {
+        dad.moving = false;
+      }
+
+      dad.expr = babyPhase === 'awake' ? 'freeze' : 'sneak';
+
+      // Caught moving while baby eyes are open
+      if (babyPhase === 'awake' && dad.moving && babyTimer < Math.max(0.85, 1.55 - roomNum * 0.05) - 0.22) {
+        playSfx('cry');
+        endGame(T.failCry);
+      }
+
+      // Toy collision
+      for (const t of toys) {
+        if (Math.hypot(dad.x - t.x, dad.y - 22 - t.y) < t.r + 18) {
+          playSfx('squeak');
+          playSfx('cry');
+          endGame(T.failToy);
+          break;
+        }
+      }
+
+      // Reached exit door
+      if (state === 'playing' && dad.y <= 118) {
+        const bonus = Math.max(10, Math.round(120 - roomElapsed * 8));
+        score += 100 + bonus;
+        bonusTotal += bonus;
+        roomsCleared++;
+        roomNum++;
+        playSfx('clear');
+        showBanner(T.roomClear(roomsCleared, bonus), false);
+        updateHUD();
+        setupRoom();
+      }
+    }
+
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

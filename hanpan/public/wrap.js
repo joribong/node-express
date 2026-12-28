@@ -14,7 +14,9 @@
   const tag = '<script>(' + helper + ')()</' + 'script>';
   const api = {
     // 채팅에서 복사할 때 딸려 오는 ```html 표시를 떼어 냅니다.
-    clean(code) { const s = String(code).trim(), m = /```(?:html)?[ \t]*\r?\n([\s\S]*?)```/i.exec(s); return (m && /<(!doctype|html|script|body|canvas)/i.test(m[1]) ? m[1] : s).trim(); },
+    clean(code) { const s = String(code).trim(), m = /```(?:html)?[ \t]*\r?\n([\s\S]*?)```/i.exec(s); const body = m && /<(!doctype|html|script|body|canvas)/i.test(m[1]) ? m[1] : s;
+      const from = body.search(/<!doctype html|<html[\s>]/i), to = body.toLowerCase().lastIndexOf('</html>'); // 앞뒤에 붙은 AI의 말을 떼어 냅니다.
+      return (from >= 0 && to > from ? body.slice(from, to + 7) : body).trim(); },
     looksLikeGame: code => /<script[\s>]/i.test(code) && /<\/script/i.test(code),
     wrap(code) {
       const head = /<head(\s[^>]*)?>/i.exec(code), doc = /<!doctype[^>]*>/i.exec(code), at = head || doc;
