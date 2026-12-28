@@ -68,7 +68,7 @@ who(g,x,p,X,Y,s){x.save();x.translate(X,Y);x.scale(s,s);x.lineWidth=2.5;x.stroke
 draw(g,x){const v=g.view;x.fillStyle='#aedbb9';for(let j=0;j<14;j++)for(let i=-4;i<12;i++)if((i+j)%2)x.fillRect(i*46,150+j*46,46,46);
  for(const p of [...g.p].sort((a,b)=>a.y-b.y)){if(g.wait>0&&!p.ok)x.globalAlpha=.25;if(p.no)x.globalAlpha=.4;this.who(g,x,p,p.x,p.y,g.sc);x.globalAlpha=1;if(p.ok&&(g.wait>0||p.sh)){g.circ(p.x,p.y,40*g.sc+Math.sin(g.time*12)*2,null,'#e5394f',5)}}
  x.fillStyle='#8fcfa0';x.fillRect(v.l,v.t,v.r-v.l,152-v.t);x.fillStyle=K;x.fillRect(v.l,150,v.r-v.l,4);x.save();x.translate(180,92);x.rotate(-.03);g.rr(-62,-54,124,112,6,'#fff6d8',K,4);g.rr(-50,-32,100,80,4,'#ffe3a0');this.who(g,x,g.t,0,12,1.12);g.text({ko:'찾습니다',en:'WANTED'},0,-42,17,'#c4213c');x.restore();g.circ(182,31,5,'#e5394f',K,2.5)},
-pose(g){g.n=6;g.t={s:0,h:0,st:0,ht:1,gl:1,b:1,t:1};g.sc=1.05;g.mv=0;g.wait=.5;g.p=[];for(let i=0;i<20;i++){const q=this.mk(g);g.p.push({...q,x:40+(i%5)*70+((i/5|0)%2?12:-12),y:215+(i/5|0)*78})}g.p.forEach(p=>p.ok=0);g.wait=0;Object.assign(g.p[7],g.t,{sh:1})},
+pose(g){g.n=6;g.t={s:0,h:0,st:0,ht:1,gl:1,b:1,t:1};g.sc=1.05;g.mv=0;g.wait=.5;g.p=[];for(let i=0;i<20;i++){const q=this.mk(g);g.p.push({...q,x:40+(i%5)*70+((i/5|0)%2?12:-12),y:215+(i/5|0)*78})}g.p.forEach(p=>p.ok=0);g.wait=0;Object.assign(g.p[7],g.t,{sh:1,ok:1})},
 bot(g,dt){if(g.wait)return;g.bt=(g.bt||0)+dt;if(g.bt>1+g.p.length*.09){g.bt=0;this.win(g,g.p.find(p=>p.ok))}}})}
 
 </script></body></html>

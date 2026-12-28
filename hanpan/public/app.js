@@ -16,6 +16,8 @@
   const copy = (s, ok) => navigator.clipboard.writeText(s).then(() => toast(ok), () => toast(w.fail));
   let kind = '', token = 0, leave = () => {}, made = { idea: '', code: '', title: '', how: '', made: '' };
 
+  // 처음 온 사람에게 먼저 보여 줄 게임. 직접 해 보고 고른 것이고, 인기 순위가 아닙니다.
+  const PICKS = ['claw', 'bowling', 'pinball', 'fishing', 'chicken', 'croc', 'frog', 'ghosts', 'sketch', 'snatch'];
   const cover = g => (g.thumb ? h('span', { class: 'art pic' }, h('img', { src: A.thumb(g.id), alt: '', loading: 'lazy', width: 400, height: 400 })) : h('span', { class: 'art', html: ddakji(g.id, t(g.title)) }));
   const maker = g => (g.kind === 'user' ? w.by(g.by || w.noName) : g.made ? w.withAi(w.made[g.made]) : w.ours);
   // ---------- 처음 화면 ----------
@@ -23,6 +25,7 @@
   async function home(mine) {
     const d = await A.call('GET', '/home'); if (mine !== token) return;
     const day = d.games.find(g => g.id === d.daily), fresh = d.games.filter(g => g.kind === 'user' && g.players < d.firstPlayers);
+    const picks = PICKS.map(id => d.games.find(g => g.id === id)).filter(Boolean);
     const any = async () => { try { A.go('/g/' + (await A.call('GET', '/next?not=')).id); } catch (e) { wrong(e); } };
     const grid = h('div', { class: 'grid', id: 'all' }), chips = Object.entries(w.kinds).filter(([k]) => !k || d.games.some(g => g.kinds?.includes(k))).map(([k, v]) => btn(v, () => { kind = k; fill(); }, 'chip', { 'data-k': k }));
     const fill = () => { chips.forEach(c => c.setAttribute('aria-pressed', c.dataset.k === kind)); grid.replaceChildren(...d.games.filter(g => !kind || g.kinds?.includes(kind)).map(card)); };
@@ -33,6 +36,7 @@
       h('main', {}, d.mine.length ? [h('h2', {}, w.mineT), h('ul', { class: 'mine' }, d.mine.map(g => h('li', {}, link('/g/' + g.id, {}, t(g.title)), h('span', { class: 'tag ' + g.status }, w[g.status]), h('small', {}, w.players(g.players)),
         btn(w.del, async e => { const b = e.currentTarget; if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = w.delSure; return; } try { await A.call('DELETE', '/game/' + g.id); route(); } catch (x) { wrong(x); } }, 'text'))))] : null,
       fresh.length ? [h('h2', {}, w.freshT), h('p', { class: 'lead' }, w.freshS(d.firstPlayers)), h('div', { class: 'grid' }, fresh.map(card))] : null,
+      picks.length > 3 ? [h('h2', {}, w.pickT), h('div', { class: 'row-scroll', id: 'picks' }, picks.map(card))] : null,
       h('h2', {}, w.allT), h('div', { class: 'chips' }, chips), grid,
       link('/new', { class: 'invite' }, h('b', {}, w.mk1), h('span', {}, w.mk1s))),
       h('footer', {}, link('/rules', {}, w.rules)));

@@ -1038,5 +1038,38 @@
   "kinds": [
    "brain"
   ]
+ },
+ {
+  "id": "defend",
+  "title": {
+   "ko": "떡 지키는 고양이",
+   "en": "Rice Cake Defenders"
+  },
+  "how": {
+   "ko": "쥐들이 떡을 훔치러 줄지어 와요! 길목마다 고양이를 세워 떡 접시를 지키세요.",
+   "en": "Mice are marching for the rice cakes. Post cats along the path and hold the plate."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "slidepup",
+  "title": {
+   "ko": "미끌미끌 강아지",
+   "en": "Slippery Puppy"
+  },
+  "how": {
+   "ko": "얼음 위 강아지는 벽에 부딪힐 때까지 멈추지 못해요. 몇 번 만에 개집에 들어갈까요?",
+   "en": "On ice, this puppy only stops when it hits something. Reach the kennel in as few slides as you can."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "funny"
+  ]
  }
 ]
