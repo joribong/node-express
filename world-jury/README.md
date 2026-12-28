@@ -40,6 +40,9 @@ npm test
 ### 방문자가 어디에서 오는지 보기
 글을 올릴 때 주소 끝에 온 곳을 적습니다. 예: `주소/trial?l=en&from=reddit`. 쓸 수 있는 이름은 `server/store.js`의 `SOURCES`에 있습니다. `/admin`의 **어디에서 왔나** 표에 들어온 횟수, 투표한 사람, 5표 이상, 다른 날 또 투표한 사람이 나뉘어 나옵니다. 방문 수는 날짜별 숫자만 남기고 쿠키를 쓰지 않습니다.
 
+### 오늘의 질문
+`server/daily.js`의 `LIST` 순서대로 날마다 하나씩, 전 세계에 같은 질문이 먼저 나옵니다. 날짜는 UTC라 한국에서는 아침 9시에 바뀝니다. 목록은 30개라서 30일이 지나면 처음부터 다시 돕니다. 매일 온 사람은 이미 답한 질문이므로, 그 전에 새 질문을 넣어야 합니다. 특별한 날은 `SPECIAL`에 적습니다.
+
 ### 검색에 등록하기
 `주소/sitemap.xml`에 모든 언어의 주소가 있습니다. [Google Search Console](https://search.google.com/search-console)과 네이버 서치어드바이저가 주는 확인용 글자(content 값)를 Render의 `GOOGLE_VERIFY`, `NAVER_VERIFY`에 넣으면 내 사이트로 확인되고, 그다음 사이트맵 주소를 등록합니다.
 

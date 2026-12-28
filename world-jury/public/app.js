@@ -32,7 +32,7 @@
       const e = el('div', 'end'), r = el('div', 'btns'); r.append(btn('go', t('ask'), () => { location.hash = 'ask'; }), btn('sub', t('again'), () => { skipped.clear(); voteView(); })); if (topic()) r.append(topics());
       e.append(el('h1', '', t('endT')), el('p', '', t('endP')), r); v.replaceChildren(e); return;
     }
-    const story = q.art && self.seriesOf(q.art), warn = el('p', 'warn'), foot = el('div', 'foot'), tools = el('div', 'tools'), d = stage(q, { title: titleOf(q), paid: q.paid, onPick: q.done ? null : choose, story: story && { name: story.t[state.lang], at: story.ids.indexOf(q.art), of: story.ids.length } });
+    const story = q.art && self.seriesOf(q.art), warn = el('p', 'warn'), foot = el('div', 'foot'), tools = el('div', 'tools'), d = stage(q, { title: titleOf(q), paid: q.paid, today: q.today, onPick: q.done ? null : choose, story: story && { name: story.t[state.lang], at: story.ids.indexOf(q.art), of: story.ids.length } });
     warn.setAttribute('role', 'status'); foot.append(el('p', 'hint', t('hint')), warn, tools); d.append(foot); v.replaceChildren(d);
     if (q.done) { v.classList.add('shown'); foot.remove(); return result(q, d, q.mine, { result: q.result }); }
     v.classList.add('open'); v.choose = choose;
@@ -55,6 +55,20 @@
   }
   const leave = () => { if (linked) { linked = ''; history.replaceState(null, '', '/#vote'); } };
   const report = q => btn('link', t('report'), async e => { e.target.disabled = true; try { await api('/report', { body: { id: q.id } }); skipped.add(q.id); e.target.textContent = t('reported'); } catch (x) { e.target.disabled = false; e.target.textContent = oops(x); } });
+
+  // 내가 고른 사진 한 장
+  function shot(x) { const q = self.QUESTIONS.find(k => k.id === x.id), a = el('span', 'shot'), src = self.artUrl(q, x.pick); if (src) { const im = el('img'); im.src = src; im.alt = ''; a.append(im); } else a.innerHTML = x.pick ? q.b : q.a; return a; }
+  // 이야기 한 묶음을 마치면 내가 고른 사진을 차례로 모아 보여 줍니다. 표가 모인 질문만 세계와 비교합니다.
+  function tale(list) {
+    const box = el('div', 'tale'), strip = el('div', 'strip'), known = list.filter(x => x.most !== null), series = self.seriesOf(list[0].id), say = el('p', 'note'); say.setAttribute('role', 'status');
+    list.forEach(x => { const a = shot(x); a.title = titleOf({ art: x.id }); strip.append(a); });
+    box.append(el('h2', '', t('day_yours')), el('p', 'note', series.t[state.lang]), strip); if (known.length > 2) box.append(el('p', '', t('day_crowd', { n: known.length, k: known.filter(x => x.most).length })));
+    box.append(btn('sub', t('day_story'), async () => {
+      WJ.note('share'); const url = location.origin + '/q/' + series.ids[0] + '?l=' + state.lang + '&from=friend';
+      if (matchMedia('(pointer: coarse)').matches && navigator.share) { try { await navigator.share({ title: series.t[state.lang], url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+      try { await navigator.clipboard.writeText(url); say.textContent = t('copied'); } catch { prompt(t('share'), url); }
+    }), say); return box;
+  }
 
   // pos: 내가 고른 자리(0 왼쪽, 1 오른쪽). 서버의 a, b를 화면에 보이는 순서로 바꿔 그립니다.
   function result(q, d, pos, r) {
@@ -89,6 +103,13 @@
       Object.entries(words().reasons).forEach(([k, name]) => f.append(btn('tiny', name, async () => { try { await api('/reason', { body: { id: q.id, why: k } }); f.replaceChildren(el('p', 'note', t('thanks'))); } catch (e) { f.replaceChildren(el('p', 'warn', oops(e))); } })));
       left.append(f);
     }
+    if (r.daily) {
+      const { streak, left: h, before: y } = r.daily, box = el('div', 'daily');
+      if (streak > 1) box.append(el('b', '', t('day_streak', { n: num(streak) }))); box.append(el('span', '', t('day_nextIn', { h: num(h) })));
+      if (y) { const past = el('div', 'past'), words_ = el('div'); words_.append(el('small', '', t('day_before')), el('strong', '', titleOf({ art: y.id })), el('span', '', y.n > 1 ? t('same', { n: num(y.n), p: y.same }) : t('votes', { n: num(y.n) }))); past.append(shot(y), words_); box.append(past); }
+      next.after(box);
+    }
+    if (r.story) next.after(tale(r.story));
     const tools = el('div', 'tools');
     if (!q.art) tools.append(report(q));
     if (me.make && self.MAKE[state.lang]) { const x = el('a', 'link', self.MAKE[state.lang].name); x.href = '/make'; tools.append(x); }

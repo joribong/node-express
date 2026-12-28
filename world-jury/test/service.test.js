@@ -186,7 +186,7 @@ test('우연인지 판단하는 계산', () => {
   assert.equal(verdict(27, 23).sure, false); assert.ok(verdict(27, 23).more > 500); assert.equal(verdict(25, 25).more, null); assert.equal(verdict(0, 0).sure, false);
 });
 test('모든 언어의 문구가 빠짐없이 같음', () => {
-  const { WORDS, LANGS } = require('../public/hall-words'), { QUESTIONS } = require('../public/series'), flat = (o, p = '') => Object.entries(o).flatMap(([k, v]) => (typeof v === 'object' ? flat(v, p + k + '.') : [p + k + ':' + (v.match(/\{\w+\}/g) || []).sort()]));
+  const { WORDS, LANGS } = require('../public/daily-words'), { QUESTIONS } = require('../public/series'), flat = (o, p = '') => Object.entries(o).flatMap(([k, v]) => (typeof v === 'object' ? flat(v, p + k + '.') : [p + k + ':' + (v.match(/\{\w+\}/g) || []).sort()]));
   for (const l in WORDS) assert.deepEqual(flat(WORDS[l]), flat(WORDS.ko), l);
   assert.deepEqual(LANGS.map(x => x[0]).sort(), Object.keys(WORDS).sort());
   for (const q of QUESTIONS) assert.deepEqual(Object.keys(q.t).sort(), Object.keys(WORDS).sort(), q.id);
@@ -275,13 +275,13 @@ test('진짜 사진: 찍은 사람과 이용 조건이 모두 적혀 있고 파�
 test('이야기 묶음: 순서대로 이어지고, 중간 질문이 먼저 나오지 않고, 건너뛰어도 다음으로 감', async () => {
   const { SERIES, QUESTIONS } = require('../public/series'), { LANGS } = require('../public/words'), topicOf = id => QUESTIONS.find(q => q.id === id).topic;
   for (const s of SERIES) { assert.equal(s.ids.length, 5, s.id); assert.deepEqual(Object.keys(s.t).sort(), LANGS.map(x => x[0]).sort(), s.id); }
-  const [one, two] = SERIES, p = new Person('KR'), ask = async (skip = '') => (await p.go('/api/next?skip=' + skip)).body.question.id;
+  const [one, two] = SERIES, p = new Person('KR'), today = require('../server/daily').daily(require('../server/daily').dayOf()), ask = async (skip = '') => (await p.go('/api/next?skip=' + today + ',' + skip)).body.question.id;
   assert.equal(await ask(), one.ids[0]); assert.equal(await ask(one.ids[0]), one.ids[1]);
   await p.voteOn(one.ids[0], 0); assert.equal(await ask(), one.ids[1]); assert.equal(await ask(one.ids[1]), one.ids[2]);
   for (const id of one.ids.slice(1)) await p.voteOn(id, 1);
   assert.equal(await ask(), two.ids[0]);
   // 뒤 묶음을 중간까지 한 사람은 앞 묶음보다 하던 이야기를 먼저 이어 갑니다.
-  const last = SERIES.filter(s => topicOf(s.ids[0]) !== 'issue').pop(), q = new Person('US'); await q.voteOn(last.ids[0], 0); assert.equal((await q.go('/api/next')).body.question.id, last.ids[1]);
+  const last = SERIES.filter(s => topicOf(s.ids[0]) !== 'issue').pop(), q = new Person('US'); await q.voteOn(last.ids[0], 0); assert.equal((await q.go('/api/next?skip=' + today)).body.question.id, last.ids[1]);
 });
 
 test('검색과 미리보기: 언어마다 주소가 따로 있고, 공유한 언어가 유지되며, 사이트맵에 모든 기본 질문이 있음', async () => {
@@ -311,6 +311,26 @@ test('방문 세기: 온 곳은 정해 둔 이름으로만, 쿠키 없이 숫자
   assert.deepEqual(await get(), { source: 'reddit', in: 1, one: 1, five: 1, again: 0 });
   await db.q(`update votes set created_at = created_at - interval '1 day' where question_id = (select v.question_id from votes v join people p on p.id = v.person_id where p.source = 'reddit' limit 1) and person_id = (select id from people where source = 'reddit')`);
   assert.equal((await get()).again, 1); assert.equal((await new Person().go('/api/admin')).status, 401);
+});
+
+test('오늘의 질문: 모두에게 같은 질문이 먼저, 앞으로 나올 것은 뒤로, 날마다 이어지면 날수가 늘고, 투표한 어제 질문만 결과를 줌', async () => {
+  const D = require('../server/daily'), { QUESTIONS, SERIES } = require('../public/series'), now = D.dayOf(), today = D.daily(now);
+  for (const id of [...D.LIST, ...Object.values(D.SPECIAL)]) { const q = QUESTIONS.find(x => x.id === id); assert.ok(q && q.topic !== 'issue', id); } assert.equal(new Set(D.LIST).size, D.LIST.length);
+  const at = s => D.dayOf(Date.parse(s)); assert.equal(D.daily(at('2026-12-31T23:59:59Z')), 'newyear'); assert.equal(D.daily(at('2027-01-01T00:00:00Z')), 'goal'); assert.equal(D.daily(-1), null);
+  assert.equal(D.streak(new Map([[D.daily(5), 5], [D.daily(6), 6]]), 7), 2, '오늘 아직 안 했어도 어제까지는 이어짐'); assert.equal(D.streak(new Map([[D.daily(5), 5], [D.daily(7), 7]]), 7), 1); assert.equal(D.streak(new Map([[D.daily(6), 7]]), 7), 0, '지난 질문에 나중에 답한 것은 세지 않음');
+  const a = new Person('KR'), b = new Person('US'), qa = (await a.go('/api/next')).body.question; assert.equal(qa.id, today); assert.equal(qa.today, true); assert.equal((await b.go('/api/next')).body.question.id, today);
+  assert.notEqual((await b.go('/api/next?topic=place')).body.question.today, true);
+  let r = await a.go('/api/vote', { token: qa.token, side: 0 }); assert.equal(r.status, 200); assert.equal(r.body.daily.streak, 1); assert.equal(r.body.daily.before, null); assert.ok(r.body.daily.left >= 1 && r.body.daily.left <= 24);
+  const second = (await a.go('/api/next')).body.question; assert.equal(second.today, false); assert.ok(!D.later(now).includes(second.id));
+  // 이틀째: 시계를 하루 뒤로
+  const real = Date.now; Date.now = () => real() + 864e5;
+  try {
+    const q = (await a.go('/api/next')).body.question; assert.equal(q.id, D.daily(now + 1)); r = await a.go('/api/vote', { token: q.token, side: 0 });
+    assert.equal(r.body.daily.before.id, today); assert.equal(r.body.daily.before.pick, qa.order[0]);
+  } finally { Date.now = real; }
+  // 이야기를 마치면 내가 고른 것이 순서대로
+  const c = new Person('FR'), s = SERIES[1]; let x; for (const [i, id] of s.ids.entries()) { x = await c.voteOn(id, i % 2); if (i < 4) assert.equal(x.body.story, undefined); }
+  assert.deepEqual(x.body.story.map(k => [k.id, k.pick]), s.ids.map((id, i) => [id, i % 2])); assert.ok(x.body.story.every(k => k.n >= 10 || k.most === null));
 });
 
 // ---------- 방문자가 만든 묶음과 인기 순위 ----------
