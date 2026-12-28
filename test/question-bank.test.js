@@ -3,6 +3,7 @@
 var test = require('node:test');
 var assert = require('node:assert');
 var B = require('../public/js/question-bank');
+var CONCEPTS = require('../public/js/concepts').CONCEPTS;
 
 var ROUNDS = 1500;
 
@@ -104,11 +105,14 @@ test('같은 seed는 같은 문제, 다른 날짜는 다른 문제', () => {
   assert.notDeepStrictEqual(B.daily('2026-12-27').map(q => q.q), B.daily('2026-12-28').map(q => q.q));
 });
 
-test('오늘의 문제 5개, 모의고사 20개이며 한 세트 안에 겹치지 않음', () => {
+test('오늘의 문제 5개, 모의고사는 정해진 문항 수이며 한 세트 안에 겹치지 않음', () => {
   for (var s = 0; s < 500; s++) {
-    var e = B.exam(s), d = B.daily('d' + s);
-    assert.strictEqual(e.length, 20);
-    assert.strictEqual(new Set(e.map(q => q.id)).size, 20);
+    Object.keys(B.EXAMS).forEach(kind => {
+      var e = B.exam(s, kind);
+      assert.strictEqual(e.length, B.EXAMS[kind].count);
+      assert.strictEqual(new Set(e.map(q => q.id)).size, e.length);
+    });
+    var d = B.daily('d' + s);
     assert.strictEqual(d.length, 5);
     assert.strictEqual(new Set(d.map(q => q.id)).size, 5);
   }
@@ -116,13 +120,34 @@ test('오늘의 문제 5개, 모의고사 20개이며 한 세트 안에 겹치�
 
 test('정답 번호가 한쪽으로 심하게 몰리지 않음', () => {
   var count = [0, 0, 0, 0], total = 0;
-  for (var s = 0; s < 500; s++) B.exam(s).forEach(q => { count[q.answer]++; total++; });
+  for (var s = 0; s < 500; s++) B.exam(s, 'full').forEach(q => { count[q.answer]++; total++; });
   count.forEach((c, i) => assert.ok(c / total > 0.15 && c / total < 0.4, (i + 1) + '번 비율 ' + (c / total).toFixed(2)));
 });
 
 test('한국 날짜는 UTC 15시에 바뀜', () => {
   assert.strictEqual(B.kstDate(Date.UTC(2026, 11, 27, 14, 59)), '2026-12-27');
   assert.strictEqual(B.kstDate(Date.UTC(2026, 11, 27, 15, 0)), '2026-12-28');
+});
+
+test('60문항 모의고사는 과목마다 20문항이고 출제기준 20개 항목을 모두 다룸', () => {
+  for (var s = 0; s < 500; s++) {
+    var e = B.exam(s, 'full'), by = {};
+    e.forEach(q => { by[q.subject] = (by[q.subject] || 0) + 1; });
+    assert.deepStrictEqual(by, { theory: 20, machine: 20, facility: 20 });
+    assert.strictEqual(new Set(e.filter(q => q.std).map(q => q.std)).size, B.STANDARDS.length);
+  }
+});
+
+test('개념문제는 200개 이상이고, 형식이 맞고, 출제기준 항목마다 5개 이상 있음', () => {
+  assert.ok(CONCEPTS.length >= 200);
+  assert.strictEqual(new Set(CONCEPTS.map(c => c[0])).size, CONCEPTS.length, 'id가 겹칩니다');
+  assert.strictEqual(new Set(CONCEPTS.map(c => c[3])).size, CONCEPTS.length, '같은 문제가 있습니다');
+  CONCEPTS.forEach(c => {
+    assert.ok(B.TOPICS.some(t => t.id === c[1]), c[0] + ' 단원이 없습니다');
+    assert.ok(c[5].length > 5, c[0] + ' 해설이 없습니다');
+    if (c[3].includes('KEC')) assert.ok(c[6], c[0] + ' 근거 조항이 없습니다');
+  });
+  B.STANDARDS.forEach((name, i) => assert.ok(CONCEPTS.filter(c => c[2] === i + 1).length >= 5, name));
 });
 
 test('모든 단원에 문제가 있음', () => {
