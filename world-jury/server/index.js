@@ -1,5 +1,6 @@
 const express = require('express');
 const crypto = require('crypto');
+const QR = require('qrcode');
 const fs = require('fs');
 const path = require('path');
 const cfg = require('./config');
@@ -7,6 +8,7 @@ const db = require('./db');
 const S = require('./store');
 const M = require('./maker');
 const H = require('./hall');
+const R = require('./room');
 const polar = require('./polar');
 const images = require('./images');
 const { WORDS, pickLang, dirOf } = require('../public/hall-words');
@@ -14,6 +16,7 @@ const { QUESTIONS } = require('../public/series');
 const { MAKE } = require('../public/make-words');
 const { MAKE_PHOTOS } = require('../public/make-photos');
 const { TRIAL } = require('../public/trial-more');
+const { ROOM } = require('../public/room-words');
 
 const PUBLIC = path.join(__dirname, '..', 'public');
 const app = express();
@@ -35,7 +38,7 @@ app.post('/webhooks/polar', express.raw({ type: () => true, limit: '1mb' }), wra
   used = true;
   const event = polar.verify(req.body, req.headers);
   if (!event) return res.sendStatus(403);
-  await S.paymentEvent(event);
+  const room = await S.paymentEvent(event); if (room) R.poke(room);
   res.sendStatus(202);
 }));
 
@@ -63,9 +66,31 @@ const who = wrap(async (req, res, next) => {
   next();
 });
 
-const api = express.Router();
 // 요청이 있었는지 기억해 두었다가, 아무도 없을 때는 데이터베이스를 깨우지 않습니다.
 let used = true;
+
+// ---------- 모임용 실시간 방 ----------
+// 한 회사나 교실의 사람들은 인터넷 주소가 모두 같아서, 여기서는 주소마다 막는 횟수를 넉넉하게 둡니다. 대신 없는 방 번호를 자꾸 넣어 보는 것은 따로 막습니다.
+const room = express.Router(), tiny = express.json({ limit: '2kb' });
+const guess = (req, res, next) => { const k = 'guess' + ipOf(req); if ((hits.get(k) || 0) >= 40) return next(S.fail(429, 'busy')); req.missed = () => hits.set(k, (hits.get(k) || 0) + 1); next(); };
+const inRoom = fn => wrap(async (req, res) => { try { await fn(req, res); } catch (e) { if (e.code === 'gone') req.missed(); throw e; } });
+room.use((req, res, next) => { used = true; next(); }, limit('room', 6000), sameSite, (req, res, next) => { res.set('Cache-Control', 'no-store'); next(); }, who);
+room.get('/', wrap(async (req, res) => res.json(await R.home(req.person))));
+room.post('/', limit('newroom', 30), tiny, wrap(async (req, res) => res.json(await R.create(req.person, req.body.deck))));
+room.use('/:code', guess);
+room.get('/:code', inRoom(async (req, res) => res.json(await R.state(req.params.code, req.person))));
+room.get('/:code/live', inRoom((req, res) => R.live(req.params.code, req.person, res)));
+const act = fn => [tiny, inRoom(async (req, res) => { await fn(req.params.code, req.person, req.body); res.json(await R.state(req.params.code, req.person)); })];
+room.post('/:code/join', act((c, p, b) => R.join(c, p, b.name)));
+room.post('/:code/host', act((c, p, b) => R.takeKey(c, p, b.key)));
+room.post('/:code/go', act((c, p, b) => R.go(c, p, b)));
+room.post('/:code/deck', act((c, p, b) => R.deal(c, p, b.deck)));
+room.post('/:code/kick', act((c, p, b) => R.kick(c, p, b.no)));
+room.post('/:code/pick', tiny, inRoom(async (req, res) => { await R.pick(req.params.code, req.person, req.body); res.json({}); }));
+room.post('/:code/buy', limit('order', 6), inRoom(async (req, res) => res.json(await R.buy(req.params.code, req.person))));
+app.use('/api/room', room);
+
+const api = express.Router();
 api.use((req, res, next) => { used = true; next(); });
 api.use(limit('api', 240), sameSite, (req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
 
@@ -75,7 +100,7 @@ const admin = (req) => {
   return !!cfg.adminKey && crypto.timingSafeEqual(given, want);
 };
 const adminOnly = (req, res, next) => (admin(req) ? next() : next(S.fail(401, 'admin')));
-api.get('/admin', limit('admin', 30), adminOnly, wrap(async (req, res) => res.json({ ...await S.dashboard(), maker: await M.dashboard(), payments: polar.ready(), sandbox: cfg.polar.sandbox, yourIp: ipOf(req), ipOk: !cfg.production || !!(cfg.ipHeader && req.headers[cfg.ipHeader]) })));
+api.get('/admin', limit('admin', 30), adminOnly, wrap(async (req, res) => res.json({ ...await S.dashboard(), maker: await M.dashboard(), room: await R.dashboard(), payments: polar.ready(), sandbox: cfg.polar.sandbox, yourIp: ipOf(req), ipOk: !cfg.production || !!(cfg.ipHeader && req.headers[cfg.ipHeader]) })));
 api.post('/admin/review', adminOnly, express.json(), wrap(async (req, res) => { await S.review(String(req.body.id), req.body.ok === true); S.sweep().catch(e => console.error(e.message)); res.json({}); }));
 
 api.post('/admin/set', adminOnly, express.json(), wrap(async (req, res) => { await M.review(String(req.body.id), req.body.ok === true, req.body.linkOnly === true); res.json({}); }));
@@ -203,6 +228,15 @@ const maker = wrap(async (req, res) => {
   html(res.status(id && !s ? 404 : 200), 'make.html', top, l);
 });
 app.get('/make', maker); app.get('/m/:id', maker);
+// 모임용 실시간 방. 방 번호가 든 주소는 검색에 나오지 않습니다.
+app.get('/room/:code/qr.svg', limit('qr', 120), wrap(async (req, res) => {
+  if (!R.CODE.test(req.params.code)) return res.sendStatus(404);
+  res.set('Cache-Control', 'public, max-age=86400').type('svg').send(await QR.toString(cfg.siteUrl + '/room/' + req.params.code, { type: 'svg', margin: 2, errorCorrectionLevel: 'M' }));
+}));
+app.get(['/room', '/room/:code'], (req, res) => {
+  const l = langOf(req), w = ROOM.guest[l], code = req.params.code, langs = Object.keys(ROOM.guest);
+  html(res, 'room.html', head({ title: w.title + ' | ' + WORDS[l].name, card: w.title, desc: w.about, image: '/og/pizza.jpg', path: '/room', lang: code ? '' : asked(req, langs), langs: code ? [] : langs, hide: !!code }), l);
+});
 // 성격 재판. 친구가 고른 답은 주소의 # 뒤에 있어 서버는 받지 않습니다.
 app.get('/trial', (req, res) => {
   const l = langOf(req), t = TRIAL.WORDS[l] ? l : 'en', w = TRIAL.WORDS[t], langs = Object.keys(TRIAL.WORDS);
@@ -236,7 +270,7 @@ async function start(port = cfg.port) {
   await db.setup();
   const server = app.listen(port);
   await new Promise((ok, no) => server.once('listening', ok).once('error', no));
-  const clean = () => { S.sweep().catch(e => console.error(e.message)); M.tidy().catch(e => console.error(e.message)); };
+  const clean = () => { S.sweep().catch(e => console.error(e.message)); M.tidy().catch(e => console.error(e.message)); R.tidy().catch(e => console.error(e.message)); };
   // 10분마다 정리하되, 그사이 아무도 쓰지 않았으면 한 시간에 한 번만 합니다. 무료 Neon은 한 달에 켜 둘 수 있는 시간이 정해져 있어, 빈 정리로 깨우면 다 써 버립니다.
   let last = Date.now(); const timer = setInterval(() => { if (!used && Date.now() - last < 3600_000) return; used = false; last = Date.now(); clean(); }, 10 * 60_000);
   clean();
@@ -247,7 +281,7 @@ module.exports = { app, start };
 if (require.main === module) {
   start().then(s => {
     console.log('세계 배심원 ' + cfg.siteUrl + (cfg.production ? '' : '   운영 화면 /admin 열쇠: ' + cfg.adminKey) + (polar.ready() ? '' : '   (결제 꺼짐)'));
-    const stop = () => s.close(() => db.close().finally(() => process.exit(0)));
+    const stop = () => { R.hangUp(); s.close(() => db.close().finally(() => process.exit(0))); };
     process.on('SIGTERM', stop); process.on('SIGINT', stop);
   }, e => { console.error(e); process.exit(1); });
 }

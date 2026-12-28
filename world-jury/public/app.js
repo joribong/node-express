@@ -136,6 +136,7 @@
     });
     function check() { const full = draft.a && draft.b; go.disabled = me.tickets > 0 && !(full && ok.ok()); go.textContent = !me.tickets ? t('noTicket', { n: me.toTicket }) : full ? t('go') : t('need'); }
     if (me.make && self.MAKE[state.lang]) { const x = el('a', 'link', self.MAKE[state.lang].enter); x.href = '/make'; form.append(x); }
+    const room = el('a', 'link', self.ROOM.guest[state.lang].title); room.href = '/room'; form.append(room);
     form.append(el('p', 'lead', t('askP', { n: 30 })), WJ.chips(['cat', t('about')], Object.entries(words().cats), draft.cat, k => { draft.cat = k; }), ok, warn, go, el('p', 'note', t('keep')));
     v.replaceChildren(WJ.slots(draft, check, warn, t('askT')), form, list); check();
     const paint = async () => {
@@ -162,6 +163,7 @@
     field(t('lang'), WJ.select('lang', WJ.LANGS, state.lang, l => { WJ.setLang(l); WJ.label(); setMe(me); meView(); $('lang').focus(); }));
     const warn = el('p', 'warn'), wipe = btn('sub small', t('wipe'), async () => { if (!wipe.dataset.sure) { wipe.dataset.sure = 1; wipe.textContent = t('wiped'); return; } try { await api('/me', { method: 'DELETE' }); draft.a = draft.b = ''; ready = null; setMe(await api('/me')); meView(); scrollTo(0, 0); } catch (e) { warn.textContent = oops(e); } });
     const links = el('p', 'links'); [['/business', 'biz'], ['/terms', 'terms'], ['/privacy', 'privacy']].forEach(([h, k]) => { const x = el('a', '', t(k)); x.href = h; links.append(x); });
+    const room = el('a', '', self.ROOM.guest[state.lang].title); room.href = '/room'; links.prepend(room);
     s.append(wipe, warn, links);
     try {
       const r = await api('/close');
