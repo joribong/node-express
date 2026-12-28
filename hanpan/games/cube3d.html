@@ -88,4 +88,5 @@ cover(g,x){x.save();const r=x.createRadialGradient(180,290,30,180,300,330);r.add
 pose(g){},
 bot(g,dt){if(g.pickm){g.pickm=0;g.free=0;this.level(g);return}if(g.ph!=='play'||g.an||g.go>0)return;g.bt=(g.bt||0)+dt;if(g.bt<.35)return;g.bt=0;const m=g.hs.at(-1);if(m)this.do(g,{...m,s:-m.s})}})}
 
+
 </script></body></html>

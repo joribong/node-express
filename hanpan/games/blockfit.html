@@ -77,4 +77,5 @@ pose(g){},
 ai(g){let B=null;g.p.forEach((q,i)=>{if(!q)return;for(const[r,c]of this.spots(g.b,q.m)){const z=this.put(g.b,q.m,r,c,1);let s=z.n*30;const b=z.b;for(let k=0;k<N*N;k++)if(!b[k]){const a=k%N,e=k/N|0;let w=0;if(!a||b[k-1])w++;if(a===N-1||b[k+1])w++;if(!e||b[k-N])w++;if(e===N-1||b[k+N])w++;s-=w===4?14:w===3?5:w===2?.6:0;s+=.8}s+=this.spots(b,SH[9]).length?6:0;if(!B||s>B[0])B=[s,i,r,c]}});return B},
 bot(g,dt){if(g.w>0)return;g.bt=(g.bt||0)-dt;if(g.bt>0)return;g.bt=1.1;const B=this.ai(g);if(B)this.place(g,B[1],B[2],B[3])}})}
 
+
 </script></body></html>

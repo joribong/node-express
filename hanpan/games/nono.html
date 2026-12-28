@@ -76,4 +76,5 @@ draw(g,x){const v=g.view,c=g.c,done=g.wait&&g.life>0;x.strokeStyle='#d6e1f5';x.l
 pose(g){g.p=PIC[5];g.m=g.p.m;g.w=g.h=7;g.R=g.m.map(run);g.C=g.m[0].map((_,c)=>run(g.m.map(r=>r[c])));g.c=30;g.ox=95;g.oy=185;g.lx=48;g.ly=50;g.s=g.m.map(r=>r.map(b=>b?1:2));g.wait=2.6;g.err=null;g.life=3},
 bot(g,dt){if(g.wait)return;g.bt=(g.bt||0)+dt;if(g.bt<.4)return;g.bt=0;g.br='f';for(let r=0;r<g.h;r++)for(let c=0;c<g.w;c++)if(!g.s[r][c]&&(g.m[r][c]||Math.random()<.004))return this.act(g,[r,c])}});self.PICS=PIC}
 
+
 </script></body></html>

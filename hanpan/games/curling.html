@@ -77,4 +77,5 @@ draw(g,x){const v=g.view;x.fillStyle='#b9dcef';x.fillRect(v.l-2,v.t-2,v.r-v.l+4,
 pose(g){g.big=2.1;g.ph='run';g.sw=.9;g.cur={o:0,x:166,y:166,vx:0,vy:-1};g.s=[{o:1,x:236,y:104},{o:1,x:104,y:92}];g.tr=[[130,128],[196,124],[150,116]].map(a=>({x:a[0],y:a[1],t:.5}));g.time=.3},
 bot(g){g.big=1;if(g.ph==='aim'&&!g.o&&g.t<=0){const L=SY-HY;this.go(g,Math.sqrt(2*F*L)*.93+g.rnd(-6,6),g.rnd(-.05,.05))}if(g.ph==='run'&&g.cur&&!g.cur.o){const c=g.cur,v=Math.hypot(c.vx,c.vy);if(c.y-v*v/(2*F)>HY+6)g.sw=Math.min(1,g.sw+.06)}}})}
 
+
 </script></body></html>

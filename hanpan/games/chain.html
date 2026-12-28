@@ -96,4 +96,5 @@ cover(g,x){x.save();x.translate(0,120);x.fillStyle='#2b8a6c';x.fillRect(-40,-120
 pose(g){g.f=1;g.slide=0;g.r=RM[1];g.ps=RM[1].sol;g.sel=-1;this.go(g);for(let i=0;i<520&&g.b;i++)step(g.b,g.r,g.sg,g.ps);g.hit=g.b.hit;g.tr=[]},
 bot(g){if(g.b||g.slide)return;g.ps=Math.random()<.8?g.r.sol.map(p=>({...p})):[];this.go(g)}})}
 
+
 </script></body></html>

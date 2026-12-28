@@ -69,4 +69,5 @@ draw(g,x){const v=g.view,s=g.s,P=([a,b])=>[g.x0+(a+.5)*s,g.y0+(b+.5)*s];x.fillSt
 pose(g){g.end='';g.state='title';g.n=4;g.s=68;g.x0=44;g.y0=138;g.sol=[[0,0],[1,0],[2,0],[3,0],[3,1],[2,1],[1,1],[1,2],[2,2],[3,2],[3,3],[2,3]];g.set=new Set(g.sol.map(q=>q.join()));g.path=g.sol.slice(0,7).map(q=>q)},
 bot(g,dt){if(g.done)return;g.bt=(g.bt||0)-dt;if(g.bt>0)return;g.bt=.2;this.go(g,g.sol[g.path.length])}})}
 
+
 </script></body></html>

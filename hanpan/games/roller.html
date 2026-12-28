@@ -68,4 +68,5 @@ draw(g,x){const v=g.view;g.rr(-4,Y0-4,368,M*S+8,6,'#fffaf0',K,4);for(let y=0;y<M
 pose(g){g.state='title';g.cov=1;g.star=null;for(let y=0;y<M;y++)for(let X=0;X<N;X++)g.m[y*N+X]=X-y+Math.round(Math.sin(X*1.3)*1.2)>-3?1:2;g.r=[{x:140,y:246,d:1,big:0,sq:1.5},{x:216,y:356,d:3,big:0,sq:1.5}];for(const r of g.r)r.sq=5;g.spl=[]},
 bot(g,dt){g.cov=0;if(g.cd>0||g.end)return;g.bt=(g.bt||0)-dt;if(g.bt>0)return;g.bt=.16;const o=g.r[1],see=d=>{let s=0;for(let k=1;k<=7;k++){const X=Math.floor(o.x/S+DR[d][0]*k),Y=Math.floor((o.y-Y0)/S+DR[d][1]*k);if(X<0||Y<0||X>=N||Y>=M)break;const c=g.m[Y*N+X];s+=c===2?0:c===1?1.6:1}return s};if(see((o.d+1)%4)>see(o.d)+1.2)this.turn(g,1)}})}
 
+
 </script></body></html>

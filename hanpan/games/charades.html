@@ -83,4 +83,5 @@ cover(g,x){x.save();x.translate(0,120);x.fillStyle='#ffcf4d';x.fillRect(-60,-200
 pose(g){},
 bot(g,dt){g.bt=(g.bt||0)-dt;if(g.bt>0)return;g.bt=g.ph==='go'?1.4+Math.random()*3:.7;if(g.ph==='cat')this.down(g,{x:60+168*(Math.random()*2|0),y:150+106*(Math.random()*4|0)});else if(g.ph==='ready')this.down(g,{x:180,y:520});else if(g.ph==='go')this.down(g,{x:180,y:Math.random()<.8?200:500});else if(g.ph==='sum')this.down(g,{x:180,y:520})}})}
 
+
 </script></body></html>

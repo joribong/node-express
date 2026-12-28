@@ -21,7 +21,7 @@
   // 입체로 움직이는 게임. 따로 한 줄로 보여 줍니다.
   const SOLID = ['obby3d', 'kart3d', 'coaster3d', 'heli3d', 'icebump', 'sheepmow', 'mushking', 'chess3d', 'taxi3d', 'beetle', 'pigball', 'blockisle', 'skyflight', 'bunnydash', 'cheesemaze', 'bathblast', 'kitchen', 'tinystar', 'sneakcat', 'carsoccer', 'archery3d', 'forklift', 'jellytower', 'cube3d'];
   // 소리와 박자로 노는 게임, 조금씩 키워 나가는 게임. 가장 반응이 좋았던 두 종류라 앞에 둡니다.
-  const MUSIC = ['rhythmland', 'pianotiles', 'dj', 'sushi', 'catchoir', 'ricecake', 'ropejump'];
+  const MUSIC = ['rhythmland', 'starwalk', 'pianotiles', 'dj', 'sushi', 'catchoir', 'ricecake', 'ropejump'];
   const GROW = ['honeybees', 'moonmine', 'hexvillage', 'metro', 'island', 'garden', 'petleague', 'chicken', 'merchant', 'factory', 'mergeshop', 'mushking'];
   const cover = g => (g.thumb ? h('span', { class: 'art pic' }, h('img', { src: A.thumb(g.id), alt: '', loading: 'lazy', width: 400, height: 400 })) : h('span', { class: 'art', html: ddakji(g.id, t(g.title)) }));
   const maker = g => (g.kind === 'user' ? w.by(g.by || w.noName) : g.made ? w.withAi(w.made[g.made]) : w.ours);

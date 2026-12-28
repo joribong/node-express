@@ -78,4 +78,5 @@ cover(g,x){x.save();x.translate(0,120);x.fillStyle='#ffd0ea';x.fillRect(-60,-200
 pose(g){},
 bot(g,dt){if(g.ph!=='idle')return;g.bt=(g.bt||0)-dt;if(g.bt>0)return;g.bt=.6;let B=null;for(let i=0;i<W*H;i++)for(const j of[i%W<W-1?i+1:-1,i+W<W*H?i+W:-1]){if(j<0)continue;if(g.b[i].c===9||g.b[j].c===9){B=[99,i,j];continue}this.sw(g,i,j);let s=0;for(const r of this.runs(g))s+=r.i.length+(g.od.some(o=>o.n>0&&o.c===g.b[r.i[0]].c)?5:0)+(r.i.length>3?3:0);this.sw(g,i,j);if(s&&(!B||s>B[0]))B=[s,i,j]}if(B)this.try(g,B[1],B[2])}})}
 
+
 </script></body></html>

@@ -77,4 +77,5 @@ draw(g,x){const v=g.view;x.fillStyle='#bcd8c4';for(let i=-4;i<12;i+=2)x.fillRect
 pose(g){g.b.fill(0);[[4,3,1],[5,4,1],[6,5,1],[7,6,1],[5,3,2],[6,4,2],[4,5,2],[7,4,2],[5,6,2]].forEach(([a,b,c])=>g.b[a+b*N]=c);g.last=-1;g.state='title';g.win=null},
 bot(g,dt){if(g.end||g.turn!==1)return;g.bt=(g.bt||0)+dt;if(g.bt<.3)return;g.bt=0;this.put(g,this.think(g,1,2))}})}
 
+
 </script></body></html>

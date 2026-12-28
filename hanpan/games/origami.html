@@ -84,4 +84,5 @@ cover(g,x){x.save();x.translate(0,120);x.fillStyle='#ffd9a8';x.fillRect(-60,-200
 pose(g){},
 bot(g,dt){if(g.w>0)return;g.bt=(g.bt||0)-dt;if(g.bt>0)return;g.bt=1.6;if(g.H.length>=g.k){this.reset(g);return}const s=g.sol[g.H.length],N=fold(g.L,...s);if(N)this.do(g,N);else this.reset(g)}})}
 
+
 </script></body></html>

@@ -72,4 +72,5 @@ draw(g,x){const v=g.view;for(const[a,b,s]of[[60,130,1],[290,100,.8],[200,170,.6]
 pose(g){g.m=1;g.th=.06;g.w=0;g.hs=0;g.a=[{w:6,s:-2,fx:1},{w:1,s:3,fx:1},{w:2,s:4,fx:1}];for(const a of g.a)[a.x,a.y]=this.seat(g,a.s)},
 bot(g,dt){if(g.w)return;g.bt=(g.bt||0)+dt;if(g.bt<1)return;g.bt=0;const a=g.a.find(a=>!a.s);if(a)a.s=a.sol}})}
 
+
 </script></body></html>

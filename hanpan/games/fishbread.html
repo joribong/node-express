@@ -68,4 +68,5 @@ draw(g,x){const v=g.view,a=this.ck(g),b=a+this.win(g);x.fillStyle='#ffe6b8';x.fi
 pose(g){g.state='title';g.time=0;g.m=[{s:2,t:2.2},{s:1,t:1},{s:0,t:0},{s:1,t:2.3},{s:2,t:2.4},{s:0,t:0}];g.st=6;g.c=[null,null,null]},
 bot(g,dt){g.bt=(g.bt||0)-dt;if(g.bt>0)return;g.bt=.42;const a=this.ck(g);let i=g.c.map((c,i)=>[c,i]).filter(([c])=>c&&!c.ok&&c.x<8&&g.st>=c.n).sort((p,q)=>p[0].p-q[0].p)[0];if(i)return this.serve(g,i[1]);i=g.m.findIndex(m=>m.s&&m.t>=a&&(g.st<12||m.s===1));if(i<0&&g.st<10)i=g.m.findIndex(m=>!m.s);if(i>=0)this.mold(g,i)}})}
 
+
 </script></body></html>

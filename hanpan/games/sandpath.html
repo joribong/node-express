@@ -76,4 +76,5 @@ cover(g,x){x.save();x.translate(0,120);const k='#3a2a1c';x.fillStyle='#ffeccc';x
 pose(g){g.n=5;g.k=2;g.g.fill(0);g.w.fill(0);g.ob=[];g.e=[{x:36,c:0},{x:92,c:1}];g.j=[{x:52,c:0,n:110,need:150,w:12},{x:88,c:1,n:150,need:150,w:12}];this.line(g,[24,60],[46,86]);this.line(g,[106,70],[88,100]);this.line(g,[62,112],[52,128]);g.wait=0;for(let i=0;i<260;i++){for(const j of g.j)j.n=Math.min(j.n,j.need-20);this.sim(g)}g.j[0].n=60;g.j[1].n=120},
 bot(g,dt){if(g.wait)return;if(g.did===g.n){return}g.did=g.n;for(const e of g.e){if(Math.random()<.12)continue;const j=g.j.find(j=>j.c===e.c),s=Math.sign(j.x-e.x)||1;for(let y=14;y<150;y++)for(let q=-9;q<10;q++){const X=Math.round(e.x+(j.x-e.x)*Math.min(1,(y-14)/110)+q);if(X>=0&&X<GW&&g.w[y*GW+X]===2)g.w[y*GW+X]=0}this.line(g,[e.x-s*7,12],[j.x-s*7,140]);this.line(g,[e.x+s*9,12],[j.x+s*9,140])}}})}
 
+
 </script></body></html>

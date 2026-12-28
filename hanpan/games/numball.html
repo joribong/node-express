@@ -72,4 +72,5 @@ draw(g,x){const v=g.view;x.fillStyle='#a5d5c4';for(let i=0;i<8;i++)for(let j=0;j
 pose(g){g.cov=1;g.op=0;g.h=[1]},
 bot(g,dt){g.cov=0;if(g.w)return;g.bt=(g.bt||0)-dt;if(g.bt>0)return;g.bt=1.5;let c=ALL(g.L).filter(a=>g.h.every(h=>{const r=cmp(h[0],a);return r[0]===h[1]&&r[1]===h[2]}));g.c=[...g.pick(c)];this.go(g)}})}
 
+
 </script></body></html>

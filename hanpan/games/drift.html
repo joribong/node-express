@@ -68,4 +68,5 @@ draw(g,x){const v=g.view;if(!g.P)return;x.save();x.translate(180,430);x.scale(.9
 pose(g){g.state='title';g.P=[];for(let i=0;i<60;i++)g.P.push([Math.sin((i-20)*.16)*95-60,-(i-20)*20]);g.i=20;g.x=-20;g.y=-30;g.a=.95;g.va=.4;g.cam=0;g.nf=90;g.spin=0;g.sk=[];for(let i=0;i<14;i++)for(const o of[-9,9])g.sk.push([-60+i*2.6+o,60-i*6,0]);g.it=[{k:'w',i:30,x:54,y:-128,f:-1},{k:'c',i:25,x:22,y:-70},{k:'t',i:20,x:-122,y:-120,s:1}]},
 bot(g){if(!g.P)return;const t=g.P[Math.min(g.P.length-1,g.i+7)];let d=Math.atan2(t[0]-g.x,g.y-t[1])-g.a;const w=g.it.find(o=>o.k==='w'&&o.i>g.i&&o.i<g.i+11);if(w){const s=(w.x-g.x)*Math.cos(g.a)+(w.y-g.y)*Math.sin(g.a);if(Math.abs(s)<46)d+=s>0?-.35:.35}g.kd=Math.abs(d)<.07?0:Math.sign(d)}})}
 
+
 </script></body></html>

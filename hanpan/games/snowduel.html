@@ -84,4 +84,5 @@ draw(g,x){const v=g.view;x.fillStyle='#c9e7f7';for(let i=0;i<16;i++){x.beginPath
 pose(g){g.wait=0;g.p[1]={x:185,tx:185,hp:4,ch:.55,on:1,hit:0,froz:0};g.p[0].x=120;g.b=[{x:120,y:372,vx:0,vy:200,r:14,o:0,c:.5}];g.w[1]=[{x:290,hp:3},{x:70,hp:2},{x:180,hp:0}];g.t=9},
 bot(g,dt){const q=g.p[1];if(g.wait||g.end)return;g.bt=(g.bt||0)-dt;const d=g.b.find(b=>b.o===0&&b.y>330&&Math.abs(b.x-q.x)<b.r+24);if(d)q.tx=q.x+(d.x>q.x?-80:80);else q.tx=g.p[0].x+Math.sin(g.time*2)*30;if(!q.on){q.on=1;g.bt=g.rnd(.4,1)}else if(g.bt<=0){q.on=0;this.toss(g,1)}}})}
 
+
 </script></body></html>

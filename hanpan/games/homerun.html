@@ -81,4 +81,5 @@ draw(g,x){const v=g.view,cm=g.cam;x.save();x.translate(0,cm*120);
 pose(g){g.cam=0;g.mode='pitch';g.p=PT[5];g.dur=1;g.t=.9;g.sw=.62;g.fl=null;g.show=0},
 bot(g){if(g.mode!=='pitch'||g.did||g.t<0)return;g.be??=0;if(g.bn!==g.n){g.bn=g.n;g.be=g.rnd(-.075,.075)}if((this.pr(g)-1)*g.dur>=g.be-.008)this.down(g)}})}
 
+
 </script></body></html>

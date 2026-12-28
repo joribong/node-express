@@ -85,4 +85,5 @@ cover(g,x){x.save();x.translate(0,0);g.lap=0;this.sky(g,x);g.circ(280,196,62,'#f
 pose(g){},
 bot(g,dt){if(g.pickm){this.song(g,0);return}if(g.dead)return;const t=g.tl.find(t=>!t.hit);if(t&&(g.wait||t.y+t.h*.5>430)){if(!g.wait&&Math.random()<.003)this.tap(g,(t.l+1)%4,450);else this.tap(g,t.l,Math.min(560,t.y+t.h*.5))}}})}
 
+
 </script></body></html>

@@ -74,4 +74,5 @@ bot(g,dt){const c=g.c;if(g.boost>0)return;g.bt=(g.bt||0)-dt;if(!c.on){if(g.tn&&(
  const hit=tn=>{let x=c.x,y=c.y,vx=-c.s*430,vy=370,t=0,tw=tn>0;for(;t<1.4;t+=.02){if(tw&&t>=tn){tw=0;vx*=-1;vy=Math.max(vy,250)}vy-=11.2;x+=vx*.02;y+=vy*.02;const air=x>L&&x<R;x=Math.max(L,Math.min(R,x));if(g.o.some(o=>o.k==='c'?Math.abs(o.x-x)<36&&Math.abs(o.y-y)<30:o.k==='b'&&Math.hypot(o.x+o.v*t-x,o.y-y-4)<36))return 1;if(!air&&t>.06){for(let k=0;k<12;k++){y-=3;if(g.o.some(o=>o.k==='c'&&Math.abs(o.x-x)<36&&Math.abs(o.y-y)<28))return 1}return 0}}return 0};
  for(const tn of[0,.2,.3,.12])if(!hit(tn)){this.down(g);g.tn=tn;g.bt=.12;return}}})}
 
+
 </script></body></html>

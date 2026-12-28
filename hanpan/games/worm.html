@@ -76,4 +76,5 @@ draw(g,x){const v=g.view,m=g.me,z=g.z||1;x.save();x.translate(CX,CY);x.scale(z,z
 pose(g){g.time=0;g.z=1;g.f=[];for(let i=0;i<26;i++)this.food(g,g.rnd(-130,130),g.rnd(-130,130),1+i%2);const P=(c,n,f)=>{const s=[];for(let i=0;i<n;i++)s.push(f(i));return{x:s[0][0],y:s[0][1],a:Math.atan2(s[0][1]-s[2][1],s[0][0]-s[2][0]),ta:0,c,nm:c,n:190,s}};g.me=P(0,62,i=>[26-i*3.2+(i>30?(i-30)*4:0),-4+Math.sin(i*.13)*62]);g.me.x=g.me.s[0][0];const o=P(3,40,i=>[96-i*1.2,-96+i*5.8+Math.sin(i*.2)*12].map((q,j)=>j?-q+40:q));g.w=[g.me,o];const m=g.me;m.s=m.s.map(s=>s);g.f=g.f.map(f=>({...f,x:f.x+m.x,y:f.y+m.y}))},
 bot(g,dt){const w=g.me;w.bt=(w.bt||0)-dt;if(w.bt>0||w.dead)return;w.bt=.1;w.t=0;const b=w.b;this.ai(g,w,0);w.b=b;g.kb=0}})}
 
+
 </script></body></html>

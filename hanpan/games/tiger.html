@@ -75,4 +75,5 @@ draw(g,x){const v=g.view;x.fillStyle='#7cc398';x.fillRect(v.l,212,v.r-v.l,v.b);x
 pose(g){g.state='title';g.ph='look';g.t=0;g.y=0},
 bot(g){g.held=g.ph==='sing'&&g.t<Math.min(g.len-.12,g.len*(g.safe??=g.rnd(.8,1.02)));if(g.ph!=='sing')g.safe=g.rnd(.75,1.05)}})}
 
+
 </script></body></html>

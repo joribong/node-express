@@ -79,4 +79,5 @@ cover(g,x){x.save();x.translate(0,120);x.fillStyle='#bfe3f5';x.fillRect(-60,-200
 pose(g){},
 bot(g,dt){if(g.ph==='run'||g.ph==='win'||g.bk>0)return;g.bt=(g.bt||0)-dt;if(g.bt>0)return;g.bt=.35;const s=g.L.s;for(const r of[1,0])if(g.P[r]!==s[r]){const k=g.P[r].length;if(k>s[r].length||g.P[r]!==s[r].slice(0,k)){g.P[r]='';return}g.cu=r;g.P[r]+=s[r][k];return}this.go(g)}})}
 
+
 </script></body></html>

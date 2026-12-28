@@ -104,4 +104,5 @@ draw(g,x){const v=g.view,l=g.lang()==='ko'?0:1;x.fillStyle='#ffe6b3';for(let i=0
 pose(g){g.state='title';g.cov=1;g.c=D.find(d=>d[0]==='w');g.in=0;g.dx=0},
 bot(g,dt){g.cov=0;if(g.fl||g.in)return;g.bt=(g.bt||0)-dt;if(g.bt>0)return;g.bt=.5;const f=s=>Math.max(...g.v.map((v,i)=>Math.abs(v+this.eff(g,s)[i]-50)));this.go(g,f(-1)<f(1)?-1:1)}})}
 
+
 </script></body></html>

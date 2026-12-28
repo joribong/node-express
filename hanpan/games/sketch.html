@@ -79,4 +79,5 @@ draw(g,x){const v=g.view;if(g.cov||g.ph==='look'){x.fillStyle='#e9eefc';x.fillRe
 pose(g){g.state='title';g.cov=1;g.a=[4,2,1,2,1];g.sk=SK[0]},
 bot(g,dt){g.cov=0;if(g.ph!=='draw')return;g.bt=(g.bt||0)-dt;if(g.bt>0)return;g.bt=.25;const i=g.m.findIndex((v,i)=>v!==g.a[i]);if(i<0||Math.random()<.06)this.done(g);else this.chg(g,i,1)}})}
 
+
 </script></body></html>

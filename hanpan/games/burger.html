@@ -72,4 +72,5 @@ draw(g,x){const v=g.view;x.fillStyle='#ff9270';for(let i=-3;i<9;i+=2)x.fillRect(
 pose(g){g.show=0;g.wait=1;g.face=1;g.sk=1;g.s=[0,1,2,3,5].map(k=>({k,y:0}));g.o=g.s},
 bot(g,dt){if(g.show>0||g.wait)return;g.bt=(g.bt||0)-dt;if(g.bt>0)return;g.bt=.45;this.put(g,Math.random()<.985?g.o[g.s.length]:0)}})}
 
+
 </script></body></html>

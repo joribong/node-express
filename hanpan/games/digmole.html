@@ -78,4 +78,5 @@ draw(g,x){const v=g.view,Y0=this.sy(g,0)-S/2;if(Y0>v.t){for(const[a,b]of[[70,-15
 pose(g){g.time=0;g.cam=8;g.c=3;g.r=9;g.px=3;g.py=8.9;g.big=1.75;g.f=1;g.dir=2;g.dg=.6;g.fb=[];const M=['11151311','13101121','12000114','11100131','15111311','11131121'];for(let r=6;r<14;r++)g.m[r]=[...(M[r-7]||'11111111')].map(k=>({k:+k,h:+k===2?3:1,v:r%5}))},
 bot(g){g.big=1;if(g.dead)return;let best=-1e9,a=null;const over=(c,r)=>{for(let i=1;i<3;i++){const q=this.at(g,c,r-i);if(q.k===5)return 1;if(q.k!==0)return 0}return 0};for(const[dx,dy]of[[0,1],[-1,0],[1,0]]){const c=g.c+dx,r=g.r+dy,q=this.at(g,c,r);if(q.k===9||q.k===5)continue;if(r<0&&dy===0)continue;let s=dy?3:-1.5;s+=q.k===3?14:q.k===4?40:q.k===2?-3:0;for(let i=0;i<4;i++)for(let j=-4;j<5;j++){const e=this.at(g,c+j,r+i),D=i+Math.abs(j)+1;if(e.k===3)s+=7/D;if(e.k===4)s+=(g.air<65?50:18)/D}if(over(c,r))s-=dx?20:3;if(over(g.c,g.r)&&dx)s+=6;s-=(g.vis?.[c+','+r]||0)*5;s+=Math.random();if(s>best){best=s;a=[dx,dy]}}g.kd=a?[a[0]*60,a[1]*60]:null;g.vis??={};const k=g.c+','+g.r;if(k!==g.vk){g.vk=k;g.vis[k]=(g.vis[k]||0)+1}}})}
 
+
 </script></body></html>

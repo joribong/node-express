@@ -74,4 +74,5 @@ thumb:[0,120,360],cover(g,x){const k='#2d2150';x.save();x.translate(0,120);x.fil
 pose(g){g.fx=[];g.c=[[-1,-1,0],[-1,0,0],[0,0,0],[1,0,0],[1,0,1],[0,-1,0]].map(q=>q);g.Z=44;g.m=mul(RX(.6),RY(.65));g.goal=g.m;g.c=g.c.map(q=>q.map((v,i)=>v-[-.17,-.33,.17][i]-.5))},
 bot(g){if(g.ok)return;let b=g.s,m=g.m;for(let i=0;i<4;i++){const s=g.rnd(.03,b<.6?1.2:.25),t=mul(mul(RX(g.rnd(-s,s)),RY(g.rnd(-s,s))),g.m),v=this.sim(g.gm,this.mask(g.c,t));if(v>b){b=v;m=t}}g.m=m}})}
 
+
 </script></body></html>

@@ -65,4 +65,5 @@ draw(g,x){const v=g.view;x.fillStyle='#7fcf8a';x.fillRect(172,v.t,16,v.b-v.t);x.
 pose(g){g.kid=[0,0];g.lost=[];g.hx=[[],[]];g.state='title';g.time=0;g.x=[90,222];g.l=[0,0];LX;g.inv=[0,0];g.o=[{i:0,l:1,y:380,k:'b',r:.2},{i:1,l:0,y:386,k:'r',r:0}]},
 bot(g){for(const i of[0,1]){const o=g.o.filter(o=>o.i===i&&!o.d&&o.y<DY+34).sort((a,b)=>b.y-a.y)[0];if(o&&o.y>DY-150&&!o.s){o.s=1;const want=o.k==='b'?o.l:1-o.l;if(g.l[i]!==want&&Math.random()<.96)this.sw(g,i)}}}})}
 
+
 </script></body></html>

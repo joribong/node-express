@@ -70,4 +70,5 @@ draw(g,x){const v=g.view;x.fillStyle='#8fcba3';x.fillRect(v.l,430,v.r-v.l,v.b);c
 pose(g){g.fv=0;g.ham=.5;g.flip=0;g.sq=.6;g.lab=0;g.bt=2},
 bot(g){for(const n of g.notes)if(!n.d&&g.bt>=n.b+(n.e??=g.rnd(-.12,.12)+(Math.random()<.03?.6:0))){this.hit(g,n.k);break}}})}
 
+
 </script></body></html>

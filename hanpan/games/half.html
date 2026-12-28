@@ -87,4 +87,5 @@ draw(g,x){const v=g.view;x.fillStyle='#ffcfc0';for(let i=0;i<10;i++)for(let j=0;
 pose(g){g.cov=1;g.s=SH[0];g.P0=SH[0].p();g.o=[0,0];g.r=.2;g.k=1.1;g.rot=0;g.P=g.P0.map(([x,y])=>{const c=Math.cos(.2),s=Math.sin(.2);return[(x*c-y*s)*1.1+180,(x*s+y*c)*1.1+300]});g.A=Math.abs(area(g.P));g.w=0;g.dr=null;g.cut=null;const a=[120,420],b=[240,180],A=side(g.P,a,b),B=side(g.P,b,a),l=Math.hypot(120,240);g.cut={A,B,nx:240/l,ny:120/l,ca:cen(A),cb:cen(B),p:50,q:50,e:0};g.w=1.88},
 bot(g,dt){g.cov=0;if(g.w)return;g.bt=(g.bt||0)+dt;if(g.bt<1)return;g.bt=0;const P=this.cur(g),t=g.rnd(0,3.14),n=[Math.cos(t),Math.sin(t)];let lo=-150,hi=150;for(let i=0;i<20;i++){const m=(lo+hi)/2,c=[180-n[1]*m,300+n[0]*m],a=[c[0]-n[0]*200,c[1]-n[1]*200],b=[c[0]+n[0]*200,c[1]+n[1]*200],r=Math.abs(area(side(P,a,b)))/g.A;if(r>.5)lo=m;else hi=m}const m=lo+g.rnd(-6,6),c=[180-n[1]*m,300+n[0]*m];this.slice(g,[c[0]-n[0]*160,c[1]-n[1]*160],[c[0]+n[0]*160,c[1]+n[1]*160])}})}
 
+
 </script></body></html>

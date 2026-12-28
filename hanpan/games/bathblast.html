@@ -104,4 +104,5 @@ cover(g,x){x.save();x.translate(0,120);const q=x.createLinearGradient(0,-40,0,20
 pose(g){},
 bot(g,dt){if(g.ph==='pick'){if(g.zt<=0)this.down(g,{x:180,y:230+96*(Math.random()*3|0),id:-3});return}const A=g.en.filter(e=>!e.c).sort((a,b)=>Math.hypot(a.x-g.x,a.y-g.y)-Math.hypot(b.x-g.x,b.y-g.y));const e=A.find(e=>this.los(g,g.x,g.y,e.x,e.y))||A[0];if(!e){g.L=null;return}const see=this.los(g,g.x,g.y,e.x,e.y),d=Math.hypot(e.x-g.x,e.y-g.y);let tx=e.x,ty=e.y;if(!see){const N=g.N,D=this.bfs(g,(e.y|0)*N+(e.x|0)),i=(g.y|0)*N+(g.x|0);let b=i;for(const k of[1,-1,N,-N])if(!g.m[i+k]&&D[i+k]>=0&&D[i+k]<D[b])b=i+k;tx=b%N+.5;ty=(b/N|0)+.5}let q=Math.atan2(ty-g.y,tx-g.x)-g.a;q=Math.atan2(Math.sin(q),Math.cos(q));g.a+=Math.max(-2.8*dt,Math.min(2.8*dt,q));g.L={id:-1,x:76,y:456,dx:see?Math.sin(g.time*.9)*.6:0,dy:Math.abs(q)<.6?(see?(d<2.6?1:d>5?-1:0):-1):0};if(g.bm&&A.filter(e=>Math.hypot(e.x-g.x,e.y-g.y)<2.2).length>2)this.bomb(g)}})}
 
+
 </script></body></html>

@@ -97,4 +97,5 @@ draw(g,x){const v=g.view,c=g.cam;x.fillStyle='#fff';for(let i=0;i<9;i++){const X
 pose(g){g.cam=0;g.state='title';const L=[[3,180,472,0],[0,172,430,0],[5,205,372,.12],[2,150,376,-.05],[6,182,318,.06]];g.b=L.map(q=>body(...q));g.mode='x'},
 bot(g,dt){if(g.mode!=='aim')return;g.bt=(g.bt||0)+dt;if(g.bt<.4)return;g.bt=0;let best=-1e9,bx=180,ba=0;for(const a of[0,2,4,6])for(const x of[165,180,195]){const q={b:g.b.map(b=>({...b}))};q.b.push(body(g.k,x,this.dy(g),a*Math.PI/4));for(let i=0;i<150;i++)this.step(q,1/75);const s=q.b.some(b=>b.y>540)?-1e6:Math.min(...q.b.map(b=>b.y))-q.b.reduce((t,b)=>t+Math.abs(b.x-180)*.3+Math.hypot(b.vx,b.vy)*3,0)+Math.random()*3;if(s>best){best=s;bx=x;ba=a}}g.x=bx;g.a=g.sa=ba*Math.PI/4;this.drop(g)}})}
 
+
 </script></body></html>

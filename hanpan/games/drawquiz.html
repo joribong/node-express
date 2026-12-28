@@ -76,4 +76,5 @@ cover(g,x){x.fillStyle='#ffd43d';x.fillRect(-60,-60,500,800);x.save();x.translat
 pose(g){},
 bot(g,dt){if(g.lk>0)return;g.bw=(g.bw||0)+dt;if(g.bw<(g.ph==='draw'?5:.5))return;g.bw=0;if(g.ph==='menu')this.down(g,{id:1,x:180,y:250});else if(g.ph==='ready')this.down(g,{id:1,x:180,y:440});else if(g.ph==='word')this.down(g,{id:1,x:180,y:460});else if(g.ph==='draw'){g.sk.push({c:1,w:6,p:[[100,200,g.time],[240,300,g.time]]});this.done(g,Math.random()<.7)}else this.down(g,{id:1,x:180,y:540})}})}
 
+
 </script></body></html>

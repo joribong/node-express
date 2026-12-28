@@ -83,4 +83,5 @@ draw(g,x){const v=g.view,I=K;x.fillStyle='#ffc35a';for(let i=0;i<14;i++){const a
 pose(g){g.c=[0,1,2].map(i=>({s:i,x:72+i*108,y:0,up:i===1?1:0,z:0}));g.a=[1];g.gold=0;g.mode='end';g.face=0;g.sw=null},
 bot(g){if(g.mode==='pick'&&g.lim<5.5){const l=g.a.filter(i=>!g.pk.includes(i));this.pick(g,Math.random()<1.02-g.n*.012?l[0]:(l[0]+1)%g.c.length)}}})}
 
+
 </script></body></html>

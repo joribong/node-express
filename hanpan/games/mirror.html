@@ -72,4 +72,5 @@ draw(g,x){const v=g.view;for(let i=0;i<34;i++)g.circ((i*89)%380-10,(i*137)%640-1
 pose(g){const m=Array(W*H).fill(0);const P=(c,r,k)=>m[r*W+c]=k;P(2,5,1);P(2,3,1);P(3,3,2);P(3,4,5);P(1,3,5);P(1,2,1);P(3,2,5);P(2,4,3);g.s={x:-1,y:4,d:0};P(2,4,1);P(2,2,5);P(3,3,0);P(2,3,1);P(3,3,5);P(1,3,0);P(3,2,2);P(1,5,5);P(2,5,0);P(3,4,1);P(1,2,0);g.m=m;g.own=3;g.tr=this.trace(m,g.s);g.tr.lit.add(3*W+3)},
 bot(g,dt){if(g.w)return;g.bt=(g.bt||0)-dt;if(g.bt>0)return;g.bt=1.1;const k=g.m.findIndex((c,i)=>c!==g.sol[i]);if(k>=0)this.flip(g,k)}})}
 
+
 </script></body></html>

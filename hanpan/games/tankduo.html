@@ -80,4 +80,5 @@ draw(g,x){const v=g.view;g.rr(A[0]-10,A[1]-10,A[2]-A[0]+20,A[3]-A[1]+20,14,'#a87
 pose(g){g.wait=0;g.w=[{x:255,y:345,w:14,h:36,hp:2}];g.p[1]={x:140,y:430,a:-.75,s:1,on:1,am:2,re:0,hp:3,hit:0,sh:0,v:1,kick:0};g.p[0]={x:215,y:352,a:2.3,s:1,on:0,am:3,re:0,hp:2,hit:.9,sh:0,v:0,kick:0};g.b=[{x:178,y:390,vx:210,vy:-200,o:1}];g.p[0].hit=0},
 bot(g,dt){if(g.wait||g.end)return;const q=g.p[1],o=g.p[0];g.bt=(g.bt||0)-dt;if(q.on){if(g.bt<=0)this.rel(g,1);return}const an=Math.atan2(o.y-q.y,o.x-q.x),df=Math.atan2(Math.sin(an-q.a),Math.cos(an-q.a));if(q.am>0&&Math.abs(df)<.12){q.on=1;g.bt=.05}else if(Math.random()<dt*.6){q.on=1;g.bt=g.rnd(.3,.6)}}})}
 
+
 </script></body></html>

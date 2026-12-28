@@ -74,4 +74,5 @@ draw(g,x){const v=g.view,c=g.c;x.fillStyle='#a6d477';for(let i=0;i<40;i++){const
 pose(g){g.w=6;g.h=7;g.c=56;g.ox=12;g.oy=106;const N=42;g.m=Array(N).fill(0);for(const i of[8,15,20,3,30,33])g.m[i]=1;g.v=g.m.map((_,i)=>this.nb(g,i).filter(j=>g.m[j]).length);g.o=g.m.map((m,i)=>i===15||!m&&![2,4,9,31,32,36,25,40].includes(i)?1:0);g.f=g.m.map((m,i)=>i===8||i===20?1:0);g.an=Array(N).fill(0);g.wait=0;g.lose=0},
 bot(g,dt){if(g.wait)return;g.bt=(g.bt||0)+dt;if(g.bt<.35)return;g.bt=0;if(!g.m)return this.dig(g,g.w*(g.h>>1)+(g.w>>1));for(let i=0;i<g.o.length;i++){if(!g.o[i]||g.m[i])continue;const n=this.nb(g,i),u=n.filter(j=>!g.o[j]&&!g.f[j]),f=n.filter(j=>g.f[j]||g.o[j]&&g.m[j]).length;if(u.length&&g.v[i]===f){return this.dig(g,u[0])}if(u.length&&g.v[i]-f===u.length)return this.mark(g,u[0])}const u=g.o.map((o,i)=>o||g.f[i]?-1:i).filter(i=>i>=0);if(u.length)this.dig(g,g.pick(u))}})}
 
+
 </script></body></html>

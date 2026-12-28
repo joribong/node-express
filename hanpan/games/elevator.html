@@ -71,4 +71,5 @@ deco(g,x,f,y){const I='#2a2a3c55',b=y+FH-7;x.globalAlpha=.8;x.lineWidth=2;if(f==
 thumb:[20,320,280],pose(g){g.fx=[];g.y=g.to=1;g.in=[0,3,5].map((d,i)=>({d,s:i*2.4}));g.w=[[0,3],[0,5],[0,2],[1,4],[1,0],[2,1]].map(([f,d],i)=>({f,d,p:.9-i*.13,x:150+(i<3?i:i<5?i-3:0)*36,s:i*1.7,vip:i===1}))},
 bot(g){if(g.to!==g.y||g.door>0)return;const c=Array(N).fill(0);g.in.forEach(a=>c[a.d]+=3);if(g.in.length<4)g.w.forEach(a=>c[a.f]+=1+(1-a.p)*3);c[g.to]=0;const m=Math.max(...c.map((v,i)=>v?v-Math.abs(i-g.y)*.4+9:0));const i=c.findIndex((v,i)=>v&&v-Math.abs(i-g.y)*.4+9===m);if(i>=0)g.to=i}})}
 
+
 </script></body></html>

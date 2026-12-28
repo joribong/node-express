@@ -106,4 +106,5 @@ cover(g,x){x.save();x.translate(0,120);x.fillStyle='#aee3ff';x.fillRect(-60,-200
 pose(g){},
 bot(g,dt){if(g.ph==='fly'){if(g.ft>.55&&g.ft<.6)this.down(g,{x:0,y:0});return}if(g.ph!=='aim'||g.inn>0)return;g.bt=(g.bt||0)-dt;if(g.bt>0)return;g.bt=.8;const R=g.Z.b.filter(b=>b.k==='r'),t=R[Math.random()*R.length|0];if(!t)return;g.P=.45+Math.random()*.55;const V=this.v(g),dx=t.x-46,dy=430-t.y,G=520,d=V**4-G*(G*dx*dx+2*dy*V*V);g.A=d>0?Math.atan((V*V-Math.sqrt(d))/(G*dx)):.75;g.A=Math.max(-.25,Math.min(1.45,g.A+(Math.random()-.5)*.06));this.shoot(g)}})}
 
+
 </script></body></html>

@@ -72,4 +72,5 @@ draw(g,x){const wd=g.wide>0&&g.state!=='title'?.36:.17;if(g.fl>0){x.fillStyle=`r
 thumb:[40,330,280],pose(g){g.fx=[];g.a=g.ta=-1.25;g.b=[{x:226,y:400,lit:1,dark:0,r:1},{x:95,y:440,lit:0,dark:5,r:2},{x:290,y:470,lit:0,dark:0,p:1,r:0}]},
 bot(g){const t=g.b.filter(b=>!b.p&&(b.dark>5||!g.b.some(q=>q.p&&Math.abs(Math.atan2(q.y-520,q.x-180)-Math.atan2(b.y-520,b.x-180))<.2))).sort((a,b)=>b.dark-a.dark)[0];if(t)g.ta=Math.atan2(t.y-520,t.x-180)}});
 
+
 </script></body></html>

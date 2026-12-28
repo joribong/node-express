@@ -84,4 +84,5 @@ draw(g,x){const v=g.view;const q=x.createLinearGradient(0,v.t,0,v.b);q.addColorS
 pose(g){g.r=[];g.off=0;const M=[[0,1,3,3,1,2,0,2],[1,1,3,2,2,0,0,3,1]];g.f=[];g.r=[];for(let i=0;i<10;i++)g.r.push({o:i%2,c:Array(i%2?8:9).fill(null)});g.r[8].c=[1,1,3,2,2,0,0,3,1].map((k,i)=>({k,fish:i===3}));g.r[9].c=[null,1,null,2,0,null,3,null].map((k,i)=>k==null?null:{k,fish:i===4});g.a=-1.2;g.cur=0;g.nxt=3;g.b={x:236,y:410,k:0,vx:0,vy:0};g.b=null},
 bot(g,dt){if(g.b||g.end)return;g.bt=(g.bt||0)-dt;if(g.bt>0)return;g.bt=.6;let best=-1,ba=-1.57;for(let a=-2.9;a<-.24;a+=.045){let X=SX,Y=SY-26,vx=Math.cos(a)*7,vy=Math.sin(a)*7,n=0;while(n++<400){X+=vx;Y+=vy;if(X<28||X>332){vx*=-1;X+=vx}if(this.hitAt(g,X,Y))break}let s=0;for(let r=0;r<g.r.length;r++)for(let i=0;i<g.r[r].c.length;i++){const b=g.r[r].c[i];if(!b)continue;const[p,q]=this.xy(g,r,i);if(Math.hypot(p-X,q-Y)<44&&(b.k===g.cur||g.cur===9))s=Math.max(s,this.grp(g,r,i,b.k).length+1)}s+=Math.random()*.4;if(s>best){best=s;ba=a}}g.a=ba+g.rnd(-.02,.02);this.shoot(g)}})}
 
+
 </script></body></html>

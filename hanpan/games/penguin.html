@@ -67,4 +67,5 @@ draw(g,x){const v=g.view,ph=g.state==='title'?0:Math.min(2,g.i/14),mix=(a,b,t)=>
 pose(g){g.cam=0;g.i=0;g.sink=0;g.ch=0;g.st=0;g.f=[{x:78,w:86,b:0},{x:225,w:74,b:0,fish:1},{x:400,w:70,b:0}];g.j={t:.3,T:.7,d:140,h:80,x0:78};g.p={x:142,y:-78}},
 bot(g){if(g.j||g.sink)return;const n=g.f[g.i+1],d=n.x-g.p.x;if(!g.ch)this.down(g);else if(60+g.ch*230>=d-4+(g.err??=g.rnd(-24,24))){g.err=null;this.up(g)}}})}
 
+
 </script></body></html>

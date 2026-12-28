@@ -69,4 +69,5 @@ draw(g,x){const v=g.view;x.fillStyle='#ffdca8';x.beginPath();x.moveTo(v.l,520);x
 pose(g){g.w=4;g.h=5;g.c=66;g.ox=48;g.oy=140;g.m=[2,10,12,4,6,14,13,5,5,1,5,1,3,12,3,8,2,9,0,0].map(v=>v||2);g.src=6;g.a=g.m.map(()=>0);this.flow(g);g.wd=g.m.map((_,i)=>g.wet.has(i)?1:0)},
 bot(g,dt){if(g.wait)return;g.bt=(g.bt||0)+dt;if(g.bt<.28)return;g.bt=0;const i=g.m.findIndex((m,i)=>m!==g.sol[i]);if(i>=0)this.turn(g,i)}})}
 
+
 </script></body></html>

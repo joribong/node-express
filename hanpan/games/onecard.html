@@ -83,4 +83,5 @@ draw(g,x){const v=g.view;x.beginPath();x.ellipse(180,280,250,250,0,0,7);x.fillSt
 pose(g){g.np=3;g.h=[[{c:0,n:7},{c:1,n:'d'},{c:3,n:3}],[1,1,1],[1,1]];g.top={c:2,n:'d'};g.col=2;g.fly=[{c:{c:0,n:'d'},a:[180,400],b:[180,400],t:0,up:1}];g.fly=[];g.atk=0;g.turn=1;g.mood=[0,0,0,0];this.seat=(q,p)=>p===1?[118,400]:[242,400]},
 bot(g,dt){if(g.pickc){this.down(g,{x:90,y:370});return}if(g.turn||g.w>0||g.end)return;g.bt=(g.bt||0)+dt;if(g.bt<.4)return;g.bt=0;const i=g.h[0].findIndex(c=>this.ok(g,c)&&c.n!=='w'),j=i<0?g.h[0].findIndex(c=>this.ok(g,c)):i;j<0?this.take(g,0):this.play(g,0,j)}})}
 
+
 </script></body></html>

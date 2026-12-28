@@ -76,4 +76,5 @@ draw(g,x){const v=g.view,C=g.x-120,zi=Math.max(0,g.x/5000),i0=Math.floor(zi)%4,f
 pose(g){g.x=0;g.y=265;g.a=-.25;g.big=2;g.tr=[];g.o=[{k:"s",x:128,y:205},{k:'h',x:100,h:140,w:80,c:1},{k:'p',x:-10,y:340},{k:'p',x:24,y:352}];g.v=300;g.end=0},
 bot(g){g.big=1;const n=g.o.filter(o=>!o.d&&(o.k==='h'||o.k==='c')&&o.x>g.x-40&&o.x<g.x+330).sort((a,b)=>a.x-b.x)[0];let ty=270;if(n)ty=n.k==='h'?Math.min(270,G-n.h-75):n.y>210?n.y-95:n.y+105;const py=g.y+Math.sin(g.a)*g.v*.35;g.kb=py>ty&&g.v>(g.kb?135:185)||g.y>430&&g.v>120;g.go=1}})}
 
+
 </script></body></html>

@@ -88,4 +88,5 @@ cover(g,x){x.save();x.translate(0,120);x.fillStyle='#5b4a8a';x.fillRect(-60,-200
 pose(g){g.n=0;this.mk(g);g.ph='ask'},
 bot(g,dt){if(g.ph==='in')return;g.bt=(g.bt||0)-dt;if(g.bt>0)return;g.bt=.9;if(g.ph==='res'){if(g.res.ok&&g.w<97.5)this.mk(g);return}const z=g.z,c=this.cand(z,g.a,this).filter(i=>!z.s[i].x);if(c.length===1||!g.q){g.sel=c[0]??0;this.acc(g);return}const L=[];z.s.forEach((s,i)=>{for(let k=0;k<3;k++)if(!s.k[k])L.push([i,k])});const[a,b]=g.pick(L);g.sel=a;this.ask(g,b)}})}
 
+
 </script></body></html>

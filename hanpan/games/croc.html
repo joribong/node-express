@@ -67,4 +67,5 @@ draw(g,x){const v=g.view,s=g.sn>.5?1:g.sn?g.sn:0,up=s*118,[G,D]=SK[g.k||0],sh=g.
 pose(g){g.k=0;g.gold=0;g.state='title';g.n=1;g.dn=[0,0,1,0,0,1,0];g.sn=0;g.res=0;g.eye=1;g.time=0;g.w=0},
 bot(g,dt){if(g.w)return;g.bt=(g.bt||0)-dt;if(g.bt>0)return;g.bt=.7;const o=g.dn.map((d,i)=>d?-1:i).filter(i=>i>=0);if(o.length<=4)this.bank(g);else this.press(g,g.pick(o))}})}
 
+
 </script></body></html>

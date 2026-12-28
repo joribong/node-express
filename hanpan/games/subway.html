@@ -72,4 +72,5 @@ draw(g,x){g.rr(X0-4,Y0-4,N*S+8,M*S+8,10,'#e6dcc6',K);x.fillStyle='#ddd1b7';for(l
 pose(g){g.vip=null;g.cone=[];g.d=[1,0];g.st=[8,5];g.b=[[6,5],[5,5],[4,5],[3,5],[2,5],[2,6],[2,7],[3,7],[4,7],[5,7],[5,8]];g.cars=C.concat(C).slice(0,8);g.ppl=[{x:7,y:7,c:C[0],s:1},{x:8,y:9,c:C[3],s:2},{x:3,y:9,c:C[1],s:0}]},
 bot(g){if(g.t<.001||g.q.length)return;const h=g.b[0],T=g.cars.length>5?g.st:g.vip?g.vip:g.ppl.map(p=>[p.x,p.y]).sort((a,b)=>Math.abs(a[0]-h[0])+Math.abs(a[1]-h[1])-Math.abs(b[0]-h[0])-Math.abs(b[1]-h[1]))[0];const ok=(a,b)=>a>=0&&b>=0&&a<N&&b<M&&!g.cone.some(q=>q[0]===a&&q[1]===b)&&!g.b.slice(0,-1).some(q=>q[0]===a&&q[1]===b);const D=[[1,0],[-1,0],[0,1],[0,-1]].filter(d=>ok(h[0]+d[0],h[1]+d[1])).sort((a,b)=>Math.abs(h[0]+a[0]-T[0])+Math.abs(h[1]+a[1]-T[1])-Math.abs(h[0]+b[0]-T[0])-Math.abs(h[1]+b[1]-T[1]));if(D[0])this.turn(g,...D[0])}})}
 
+
 </script></body></html>

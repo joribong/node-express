@@ -80,4 +80,5 @@ draw(g,x){const v=g.view;x.fillStyle='#74aa81';for(let i=-3;i<10;i+=2)x.fillRect
 pose(g){g.pegs=[];g.mode='roll';g.s=[{p:0,x:150,y:360,vx:0,vy:0},{p:1,x:195,y:300,vx:400,vy:0},{p:0,x:158,y:325,vx:0,vy:0},{p:1,x:120,y:250,vx:0,vy:0},{p:1,x:245,y:260,vx:0,vy:0},{p:0,x:250,y:400,vx:0,vy:0}].map(s=>({...s,r:R,f:0}))},
 bot(g,dt){if(g.mode!=='aim'||g.turn)return;g.bt=(g.bt||0)+dt;if(g.bt<.7)return;g.bt=0;const o=g.pick(this.own(g,1)),a=this.own(g,0).sort((p,q)=>Math.hypot(p.x-o.x,p.y-o.y)-Math.hypot(q.x-o.x,q.y-o.y))[0],n=Math.atan2(o.y-a.y,o.x-a.x)+g.rnd(-.07,.07);this.flick(g,a,Math.cos(n),Math.sin(n),g.rnd(.5,.95))}})}
 
+
 </script></body></html>

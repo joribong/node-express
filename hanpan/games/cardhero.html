@@ -85,4 +85,5 @@ draw(g,x){const v=g.view;x.fillStyle='#403168';for(let j=-2;j<18;j++)for(let i=-
 pose(g){const f=(k,n)=>({k,n,f:3,a:1,dx:0,dy:0});g.c=[f('gold',3),f('dragon',12),f('potion',3),f('slime',2),null,f('bat',3),f('chest',0),f('skel',5),f('sword',6)];g.h=4;g.sw=5;g.vx=180;g.vy=266},
 bot(g,dt){if(g.an>0)return;g.bt=(g.bt||0)+dt;if(g.bt<.35)return;g.bt=0;let b=-1,m=-1e9;for(let i=0;i<9;i++)if(this.adj(g.h,i)){const c=g.c[i],s=T[c.k].m?-Math.max(0,c.n-g.sw)*6-Math.min(g.sw,c.n)*.9+(g.sw>=c.n?2:0):c.k==='sword'?Math.max(-1,c.n-g.sw)*1.5:c.k==='potion'?Math.min(10-g.hp,c.n)*4:c.k==='gold'?3:c.k==='bomb'?4:9;const q=s+Math.random();if(q>m){m=q;b=i}}this.go(g,b)}})}
 
+
 </script></body></html>

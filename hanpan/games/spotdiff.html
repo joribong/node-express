@@ -95,4 +95,5 @@ draw(g,x){for(const j of[0,1]){const S=j?g.b:g.a;x.save();x.translate(12,TY[j]);
 pose(g){g.rev=0;const M=(k,x,y,s,c,v=0,f=1)=>({k,x,y,s,c,v,f,on:1});g.a={th:1,o:[M('sun',180,44,1.1,'#ffc93c'),M('cloud',50,50,1,'#fff'),M('house',62,150,1.1,'#ff6b6b'),M('tree',186,142,1.1,'#57c785'),M('cat',130,196,1.25,'#ff9f5a',1),M('flower',30,222,1.2,'#b58bff'),M('flower',205,215,1.2,'#ff6b6b',1)]};g.d=[{x:130,y:190,r:42,ok:1,t:-9}]},
 bot(g,dt){if(g.wait)return;g.bt=(g.bt||0)+dt;if(g.bt<2.4)return;g.bt=0;const d=g.d.find(d=>!d.ok);if(d)this.down(g,{x:d.x+12,y:d.y+46})}})}
 
+
 </script></body></html>

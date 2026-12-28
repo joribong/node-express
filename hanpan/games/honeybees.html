@@ -112,4 +112,5 @@ cover(g,x){x.save();x.translate(0,120);x.fillStyle='#8fd3f7';x.fillRect(-60,-200
 pose(g){},
 bot(g,dt){if(g.sh){for(let i=0;i<4;i++)this.down(g,{x:180,y:236+i*58});this.down(g,{x:180,y:490});return}g.bt=(g.bt||0)-dt;if(g.br&&!g.br.run&&g.br.x>20&&g.br.x<340){if(g.bt<=0){g.bt=.2;this.down(g,{x:g.br.x,y:g.br.y})}return}if(g.bt>0)return;g.bt=.4;if(g.gd&&g.gd.x>30&&Math.random()<.3)return this.down(g,g.gd);if(g.wa>=1){const i=g.fw.map((f,i)=>i).reverse().find(i=>g.fw[i].b<=0);if(i!=null)return this.down(g,{x:POS[i][0],y:POS[i][1]})}let b=-1,m=1e18;UP.forEach((u,i)=>{if(i===3&&g.lv[3]>=5)return;const c=u.c(g.lv[i])*(i===3?.35:1);if(c<m){m=c;b=i}});if(b>=0&&g.hn>=UP[b].c(g.lv[b]))this.buy(g,b)}})}
 
+
 </script></body></html>

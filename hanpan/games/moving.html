@@ -72,4 +72,5 @@ draw(g,x){const v=g.view;x.fillStyle='#cdbcf2';x.fillRect(v.l,414,v.r-v.l,v.b);x
 pose(g){g.cat=[3,4];g.state='title';const P=['00000000','00110022','05510222','05533004','66533344','66100344','11122244','55512266'];g.m=P.map(r=>[...r].map(Number));g.cl=[];g.dr=null},
 bot(g,dt){if(g.end||g.off>.5)return;g.bt=(g.bt||0)-dt;if(g.bt>0)return;g.bt=.5;let best=-1e9,a;g.h.forEach((p,k)=>{if(!p)return;for(const[c,r]of this.spots(g,p.s)){const m=g.m.map(R=>[...R]);p.s.forEach((R,j)=>R.forEach((v,i)=>{if(v)m[r+j][c+i]=1}));let v=0;const rs=m.map(R=>R.every(Boolean)),cs=m[0].map((_,i)=>m.every(R=>R[i]));v+=(rs.filter(Boolean).length+cs.filter(Boolean).length)*40;for(let j=0;j<N;j++)for(let i=0;i<N;i++){const e=(q,w)=>q<0||w<0||q>=N||w>=N?1:rs[w]||cs[q]?0:m[w][q]?1:0,z=e(i,j);if(z!==e(i+1,j))v-=1;if(z!==e(i,j+1))v-=1;if(!z&&e(i-1,j)&&e(i+1,j)&&e(i,j-1)&&e(i,j+1))v-=6}if(v>best){best=v;a=[k,c,r]}}});if(a)this.put(g,...a)}})}
 
+
 </script></body></html>

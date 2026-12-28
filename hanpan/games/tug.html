@@ -65,4 +65,5 @@ draw(g,x){const v=g.view,o=g.p*78;x.fillStyle='#ff9f8f';x.fillRect(v.l,v.t,v.r-v
 pose(g){g.gold=0;g.fake=0;g.cov=1;g.state='title';g.two=1;g.green=1;g.p=0;g.pl=[0,0];g.sl=[0,0]},
 bot(g,dt){if(g.w)return;g.bt=(g.bt||0)-dt;if(g.bt>0)return;if(g.green){this.pull(g,1);g.bt=g.rnd(.13,.2)}}})}
 
+
 </script></body></html>

@@ -72,4 +72,5 @@ draw(g,x){const v=g.view;this.half(g,x,0);this.half(g,x,1);x.fillStyle=K;x.fillR
 pose(g){g.cov=1;g.two=1;g.p[1]={i:12,x:0,y:12,sl:0,j:.5,f:1};g.s=g.s.map((_,i)=>[0,1,2,1,0,1,2,3,2,1,0,-1,0,1,2,3,2,1,0,1,2,3,4,3][i]??0);g.p[1].x=g.s[12];g.p[0]={i:12,x:0,y:12,sl:0,j:.5,f:1}},
 bot(g,dt){g.cov=0;if(g.cd||g.w)return;g.bt=(g.bt||0)-dt;if(g.bt>0)return;g.bt=g.rnd(.15,.27);const p=g.p[1];this.step(g,1,Math.random()<.975?g.dir[p.i]:-g.dir[p.i])}})}
 
+
 </script></body></html>

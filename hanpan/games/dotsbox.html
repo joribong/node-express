@@ -72,4 +72,5 @@ draw(g,x){const v=g.view;x.fillStyle='#b9e19c';for(let i=0;i<22;i++){x.beginPath
 pose(g){g.two=1;g.o=B.map((_,i)=>({6:0,7:0,11:1,12:1,13:0,8:1,17:0,16:1}[i]??-1));g.e=E.map((_,i)=>{const b=EB[i].map(k=>g.o[k]).filter(v=>v>=0);return b.length?b[0]:-1});g.ot=B.map(()=>0);g.end=0;g.last=-1;g.mk=1},
 bot(g,dt){if(g.end||g.turn||g.w)return;this.put(g,this.ai(g,.95))}})}
 
+
 </script></body></html>

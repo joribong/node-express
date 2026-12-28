@@ -70,4 +70,5 @@ draw(g,x){const v=g.view;g.rr(X0-14,Y0-14,N*S+28,N*S+28,18,'#8d97a8',K,4);x.stro
 pose(g){g.lv=4;let c=0;do{g.lv=5;this.next(g)}while(c++<30&&g.cars.length<14);g.in=0;g.am=null;for(const c of g.cars)c.amb=0},
 bot(g,dt){g.bt=(g.bt||0)-dt;if(g.bt>0)return;g.bt=.75;const o=g.cars.filter(c=>!c.go),f=o.filter(c=>this.free(g,c)<0).sort((a,b)=>(b.amb===1)-(a.amb===1));if(o.length)this.tap(g,Math.random()<.93&&f.length?f[0]:o[0])}})}
 
+
 </script></body></html>

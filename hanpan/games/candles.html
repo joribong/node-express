@@ -71,4 +71,5 @@ draw(g,x){const v=g.view;x.fillStyle='#ffcadb';for(let i=0;i<12;i++){const a=i*.
 pose(g){g.boss=0;g.ap=1;g.sq=0;g.w=0;g.bang=0;g.ck=CK[0];g.a=0;g.c=[0,.62,1.35,2.2,3.0,3.7,4.4,5.2].map((a,i)=>({a:a+.3,k:i%5,n:1}));g.sb=[{a:2.05},{a:5.06}];g.f=null;g.fl=[];g.need=0;g.time=1},
 bot(g){if(g.f||g.w>0||g.need<=0)return;const T=.115,A=((Math.PI/2-g.a-this.spin(g)*T+g.rnd(-.05,.05))%6.2832+6.2832)%6.2832;if(g.tm>.6&&g.c.every(c=>this.df(c.a,A)>.27)&&Math.random()<.09)this.down(g)}})}
 
+
 </script></body></html>

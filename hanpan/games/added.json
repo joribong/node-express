@@ -3260,5 +3260,21 @@
    "calm",
    "funny"
   ]
+ },
+ {
+  "id": "starwalk",
+  "title": {
+   "ko": "빙글빙글 별 산책",
+   "en": "Twirly Star Walk"
+  },
+  "how": {
+   "ko": "빙글 돌다 다음 별돌에 닿는 순간 톡! 신나는 명곡 네 곡이 내 손끝에서 이어져요.",
+   "en": "Spin around and tap the moment you reach the next star stone. Four famous tunes flow from your fingertip."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "calm"
+  ]
  }
 ]

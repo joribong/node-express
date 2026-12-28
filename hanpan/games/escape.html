@@ -119,4 +119,5 @@ popup(g,x){const P=g.pop;x.fillStyle='#2b2340a0';x.fillRect(g.view.l,g.view.t,90
 pose(g){g.msgs=null;g.f={vase:0,rug:1};g.bag=[];g.room=2;g.pop='beasts';g.press=[2]},
 bot(g,dt){g.bt=(g.bt||0)+dt;if(g.bt<.5||g.win||g.enter)return;g.bt=0;const f=g.f,A=i=>this.act(g,i);if(g.room===0){if(!f.vase)A('vase');else if(!f.dr){g.hold='key';A('drawer')}else if(g.pop!=='pad')A('door');else{g.inp='';for(const c of g.code)this.digit(g,c)}}else if(g.room===1){if(!f.cur)A('curtain');else if(!f.lamp){g.hold='bulb';A('lamp')}else if(!f.safe){g.pop='safe';for(const c of String(g.hour).padStart(2,'0')+String(g.min).padStart(2,'0'))this.digit(g,c)}else if(!f.bear){g.hold='sc';A('bear')}else{g.hold='dkey';A('door')}}else{if(!f.v){g.pop='valve';g.lev=[...g.tar];g.lev[0]=(g.lev[0]+2)%3;this.popTap(g,{x:81,y:300})}else if(!f.fish)A('fish');else if(!f.box){g.hold='crank';A('box')}else{g.pop='beasts';const i=g.ord[g.press.length];this.popTap(g,{x:112+(i%2)*136,y:212+(i/2|0)*128})}}}})}
 
+
 </script></body></html>

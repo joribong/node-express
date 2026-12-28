@@ -75,4 +75,5 @@ draw(g,x){const v=g.view,X=i=>XL+(XR-XL)*i/N;for(let i=0;i<9;i++)for(let j=0;j<1
 pose(g){g.state='title';g.cov=1;g.n=2;g.hc=HC[1];g.sk=SK[0];g.ph='done';g.res=20;g.t=0;g.time=0;g.len=g.len.map((_,i)=>258+Math.sin(i*.42)*20+(i>26?-26:0));g.tg=g.tg.map(()=>272);g.fall=[]},
 bot(g,dt){g.cov=0;if(g.ph==='look'&&g.t>.5){g.bi=0;g.er=g.rnd(-9,9);this.down(g,{x:XL,y:g.tg[0]+g.er})}else if(g.ph==='cut'){g.bi++;const i=Math.min(N,g.bi);g.held=1;this.move(g,{x:XL+(XR-XL)*i/N,y:g.tg[i]+g.er*Math.cos(i*.2)});if(i===N){g.held=null;this.up(g)}}}})}
 
+
 </script></body></html>

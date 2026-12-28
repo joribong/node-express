@@ -91,4 +91,5 @@ cover(g,x){x.save();x.translate(0,120);x.fillStyle='#bfe3b4';x.fillRect(-60,-200
 pose(g){},
 bot(g,dt){if(g.turn||g.ph==='end')return;g.bt=(g.bt||0)-dt;if(g.bt>0)return;if(g.ph==='throw'&&g.t<=0){this.throw(g,Math.random()<.5);g.bt=.4}else if(g.ph==='pick'){const M=this.moves(g);M.forEach(m=>m.v=this.val(g,m.p,m.n));M.sort((a,b)=>b.v-a.v);this.go(g,M[0]);g.bt=.5}}})}
 
+
 </script></body></html>

@@ -71,4 +71,5 @@ draw(g,x){const v=g.view,E=X0+g.L;x.fillStyle='#e8c9a0';x.fillRect(v.l,530,v.r-v
 pose(g){g.state='title';g.c=CU[0];g.L=130;g.x=128;g.ph='go';g.paw=.9;g.gap=0;g.r=.16;g.fy=0;g.v=0},
 bot(g){if(g.ph!=='aim')return;if(g.hm>0){if(g.on){g.on=0;g.p=0}return}if(!g.on){this.down(g);g.tp=Math.sqrt(g.L/g.c[1])*g.rnd(.88,1.03)}else if(g.p>=g.tp)this.up(g)}})}
 
+
 </script></body></html>

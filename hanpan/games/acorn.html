@@ -84,4 +84,5 @@ sq(g,x,X,Y){const o=g.o,d=Math.hypot(o.x-X,o.y-Y),op=g.eat?Math.abs(Math.sin(g.e
 pose(g){g.n=9;g.i=0;g.L=LV[0];g.o=ASIM.mk({a:[182,322],r:[[80,215,150],[285,205,170]],q:[180,430],s:[[100,330],[266,318],[232,270]],b:[]});g.o.r[1].on=0;g.o.vy=0;g.o.q=[180,424];g.cut=[{x:285,y:205,l:70,t:.1,a:-.5}];g.o.s=[[100,360,0],[262,340,0]];g.w=0;g.eat=0;g.tr=[]},
 bot(g,dt){const o=g.o;if(g.w)return;if(!g.bs||g.bs.o!==o){g.bs={o,k:0,it:null,t0:null,m:g.L.w,bad:Math.random()<.12}}const b=g.bs,m=b.m;if(b.t0==null){b.t0=o.t}const t=o.t-b.t0+(b.bad?.25:0);while(b.k<m[0].length&&t>=m[1][b.k]-1e-9)o.r[m[0][b.k++]].on=0;if(o.in){b.it??=o.t;if(m[2]!=null&&o.t-b.it>=m[2])o.in=0}}})}
 
+
 </script></body></html>

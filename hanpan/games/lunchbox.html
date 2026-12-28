@@ -75,4 +75,5 @@ draw(g,x){const v=g.view;x.fillStyle='#ffffff55';for(let i=-2;i<14;i++){x.fillRe
 pose(g){g.w=4;g.h=3;g.c=52;g.ox=76;g.oy=130;const m=(f,c,gx,gy,x)=>({f,c,in:1,gx,gy,x:x??g.ox+gx*52,y:g.oy+gy*52,s:1});g.p=[m(0,[[0,0],[1,0],[0,1]],0,0),m(1,[[0,0],[1,0],[1,1]],2,0),m(2,[[1,0],[1,1],[0,1]],0,1),m(3,[[0,0],[1,1],[0,1]],2,1)];g.wait=0;g.gh=null;g.dr=null},
 bot(g,dt){if(g.wait)return;g.bt=(g.bt||0)+dt;if(g.bt<1.1)return;g.bt=0;const p=g.p.find(p=>!p.in);if(!p)return;p.c=nr(p.sol);const a=Math.min(...p.sol.map(q=>q[0])),b=Math.min(...p.sol.map(q=>q[1]));g.gh=[a,b];g.dr={p,mv:1};this.up(g)}})}
 
+
 </script></body></html>

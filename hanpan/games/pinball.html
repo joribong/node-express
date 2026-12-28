@@ -88,4 +88,5 @@ draw(g,x){const v=g.view;x.fillStyle='#ff9f59';for(let i=-3;i<10;i+=2)x.fillRect
 pose(g){g.b={x:196,y:236,vx:0,vy:0,hang:0,st:0};g.hit=[0,0,.9];g.on=[1,0,1,0];g.cat.x=250},
 bot(g,dt){const b=g.b;if(b.hang){if(b.hang<3)this.down(g,{id:'z',x:0});return}g.t={};if(b.y>492&&b.y<540&&b.vy>-100){if(b.x>125&&b.x<184)g.t.a=0;if(b.x<235&&b.x>176)g.t.b=1}}})}
 
+
 </script></body></html>

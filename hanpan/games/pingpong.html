@@ -71,4 +71,5 @@ draw(g,x){const v=g.view;x.fillStyle='#8fb7ff';x.fillRect(v.l,300,v.r-v.l,v.b-30
 pose(g){g.cov=1;g.p=[225,135];g.r=0;g.w=110;const b=this.ball(g,1);b.x=145;b.y=366;b.wait=0;for(let i=0;i<12;i++)b.tr.push([212-i*6,225+i*12]);g.b=[b];g.star={x:250,y:322};g.life=3},
 bot(g,dt){for(const i of[0,1]){const b=g.b.filter(b=>Math.sign(b.vy)===(i?1:-1)).sort((a,b)=>i?b.y-a.y:a.y-b.y)[0];if(b)g.p[i]+=Math.max(-300*dt,Math.min(300*dt,b.x+(b.e??=0)+Math.sin(g.r*3.7+i)*36-g.p[i]))}}})}
 
+
 </script></body></html>

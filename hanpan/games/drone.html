@@ -72,4 +72,5 @@ it(g,x,k,X,Y,s){x.save();x.translate(X,Y);x.scale(s,s);x.lineWidth=2.5;x.strokeS
 pose(g){g.star=null;g.cr=null;g.car=1;g.melt=15;g.cam=0;g.at=0;g.rest=0;g.side=1;g.bat=80;g.r=[{x:130,w:80,h:90,box:1},{x:245,w:96,h:120,wind:0}];g.p={x:172,y:290,vx:0,vy:0,a:.22}},
 bot(g){const p=g.p,t=g.r[g.at+1],y=this.Y(t.h)-17,over=Math.abs(p.x-t.x)<t.w*.3,ty=over?y:y-55,vy=over?70:Math.max(-150,Math.min(80,(ty-p.y)*1.6));const wx=(t.x-p.x)*.9-p.vx;g.side=p.vy>vy||g.rest?(Math.abs(wx)<6?(Math.random()<.5?1:-1):Math.sign(wx)):0}})}
 
+
 </script></body></html>

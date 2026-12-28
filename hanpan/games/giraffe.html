@@ -76,4 +76,5 @@ draw(g,x){const v=g.view,h=g.hp;x.fillStyle='#ffcb8a';for(let i=0;i<5;i++)x.fill
 pose(g){g.sd=1;g.sx=108;g.hp={x:246,y:262,s:1,mv:0,p:0,x0:246,y0:262};g.b={x:196,y:226,vx:150,vy:60,r:.5};g.st=4;g.thr=.8;g.net=0;g.wind=0;g.w=0;g.time=0},
 bot(g){if(g.b||g.w)return;g.bt=(g.bt||0)+1;if(g.bt<30)return;g.bt=0;const[X,Y]=this.bx(g),h=g.hp;let T=.95+g.rnd(0,.15),tx=h.x,ty=h.y;if(h.mv===1)ty=h.y0+Math.sin((g.time+T)*1.6+h.p)*46;if(h.mv===2)tx=h.x0+Math.sin((g.time+T)*1.4+h.p)*34*h.s;const vx=(tx-X)/T-g.wind*T/2+g.rnd(-13,13),vy=(ty-Y)/T-GV*T/2+g.rnd(-13,13);this.shoot(g,vx,vy)}})}
 
+
 </script></body></html>

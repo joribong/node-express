@@ -82,4 +82,5 @@ draw(g,x){const v=g.view;x.fillStyle='#7cc24f';for(let y=0;y<9;y++)for(let i=0;i
 thumb:[70,190,220],pose(g){g.fx=[];g.wf=null;g.combo=0;g.dog={x:120,y:352,tx:120,ty:352,a:1,f:1};const P=[[190,300],[222,322],[182,342],[232,360],[205,270],[250,292],[214,388],[262,336]];g.sh.length=8;g.sh.forEach((s,i)=>{s.x=P[i][0];s.y=P[i][1];s.f=1;s.vx=s.vy=0;s.black=i===3})},
 bot(g){if(g.wf&&!g.wf.run){g.dog.tx=g.wf.x;g.dog.ty=g.wf.y;return}const s=g.sh.reduce((a,b)=>Math.abs(b.x-180)+b.y<Math.abs(a.x-180)+a.y?b:a);const a=Math.atan2(s.y-60,s.x-180);g.dog.tx=s.x+Math.cos(a)*55;g.dog.ty=s.y+Math.sin(a)*55}});
 
+
 </script></body></html>

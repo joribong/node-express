@@ -71,4 +71,5 @@ draw(g,x){const v=g.view;x.fillStyle='#7fcb92';for(let i=0;i<7;i++)for(let j=0;j
 pose(g){g.big=1.5;g.cl=[];g.time=20.2;const e=this.ent(R[0]);g.p=[{k:0,x:92,y:206,a:.9,path:[[110,236],[112,264],[96,300],[74,330],e],ok:1,l:0},{k:1,x:262,y:330,a:-2.3,path:[[236,306],[214,276],[202,256]],ok:1,l:0},{k:2,x:196,y:396,a:.3,path:[],l:0}];g.p[0].path=[[112,232],[104,262],[80,296],[66,338]]},
 bot(g){g.big=1;for(const p of g.p){if(p.l||p.ok||p.nw>.9)continue;const r=R[p.k],e=this.ent(r),pts=[];if(!r.k){const s=[e[0]-Math.cos(r.a)*42,e[1]-Math.sin(r.a)*42];const side=Math.cos(Math.atan2(p.y-e[1],p.x-e[0])-r.a);if(side>-.2)pts.push([s[0]+(p.y>r.y?18:-18),s[1]+(p.y>r.y?56:-56)]);pts.push(s)}pts.push(e);const o=g.p.some(q=>q!==p&&q.ok&&q.k===p.k&&!q.l&&Math.hypot(q.x-e[0],q.y-e[1])<130);if(o)continue;p.path=pts;p.ok=1}}})}
 
+
 </script></body></html>
