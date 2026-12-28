@@ -1536,5 +1536,39 @@
    "quick",
    "calm"
   ]
+ },
+ {
+  "id": "ladder",
+  "title": {
+   "ko": "눈으로 타는 사다리",
+   "en": "Ghost Leg Dash"
+  },
+  "how": {
+   "ko": "사다리 타기를 눈으로만! 동물이 어느 간식에 도착할지 시간 안에 맞혀 보세요.",
+   "en": "Follow the ladder with your eyes only. Which snack will the animal land on? Answer before time runs out."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "rollmaze",
+  "title": {
+   "ko": "데굴데굴 미로 돌리기",
+   "en": "Roly-Poly Maze"
+  },
+  "how": {
+   "ko": "미로를 통째로 빙글빙글! 데굴데굴 굴러가는 콩벌레를 도토리와 출구로 데려다주세요.",
+   "en": "Spin the whole maze and let gravity do the work. Roll the little bug to its snacks and out the door."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "quick",
+   "funny"
+  ]
  }
 ]
