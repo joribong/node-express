@@ -2980,5 +2980,22 @@
    "calm",
    "funny"
   ]
+ },
+ {
+  "id": "coaster3d",
+  "title": {
+   "ko": "나만의 롤러코스터 3D",
+   "en": "My Roller Coaster 3D"
+  },
+  "how": {
+   "ko": "레일을 한 조각씩 이어 롤러코스터를 만들고 직접 타 보세요! 뒤집고, 떨어지고, 마지막은 수영장으로 풍덩!",
+   "en": "Build a roller coaster piece by piece, then ride it! Loops, drops, and a big splash into the pool at the end."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "quick",
+   "funny"
+  ]
  }
 ]
