@@ -1071,5 +1071,67 @@
    "brain",
    "funny"
   ]
+ },
+ {
+  "id": "cardhero",
+  "title": {
+   "ko": "카드 던전 용사",
+   "en": "Card Dungeon Hero"
+  },
+  "how": {
+   "ko": "아홉 장의 카드 위를 한 칸씩! 칼을 줍고 괴물을 물리치며 얼마나 깊이 내려갈 수 있을까요?",
+   "en": "Step across nine cards. Grab swords, dodge monsters and see how deep you can go."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain"
+  ]
+ },
+ {
+  "id": "escape",
+  "title": {
+   "ko": "꼬마 방 탈출",
+   "en": "Tiny Escape Room"
+  },
+  "how": {
+   "ko": "단서를 모아 자물쇠를 풀고 방에서 나가세요. 비밀번호는 매번 바뀌어요!",
+   "en": "Poke around, collect clues and open the door. The codes change every time."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain"
+  ]
+ },
+ {
+  "id": "penalty",
+  "title": {
+   "ko": "승부차기",
+   "en": "Penalty Shootout"
+  },
+  "how": {
+   "ko": "휘어 차고, 몸을 날려 막고! 번갈아 차는 승부차기에서 연달아 이겨 보세요.",
+   "en": "Curl your shot, then dive to save theirs. Win shootout after shootout."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick"
+  ]
+ },
+ {
+  "id": "cart",
+  "title": {
+   "ko": "할머니의 시장 질주",
+   "en": "Granny's Market Dash"
+  },
+  "how": {
+   "ko": "좌우로 끌어 카트를 몰아요. 굽은 길에서 길게 끌었다가 놓으면 확 빨라져요.",
+   "en": "Drag left and right to steer the cart. Hold a long drag in a bend, then let go for a turbo."
+  },
+  "thumb": true,
+  "made": "chatgpt",
+  "kinds": [
+   "quick",
+   "funny"
+  ]
  }
 ]
