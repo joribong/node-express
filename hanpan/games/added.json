@@ -2997,5 +2997,37 @@
    "quick",
    "funny"
   ]
+ },
+ {
+  "id": "heli3d",
+  "title": {
+   "ko": "헬리콥터 구조대 3D",
+   "en": "Helicopter Rescue 3D"
+  },
+  "how": {
+   "ko": "물에 잠긴 섬마을을 날며 지붕과 뗏목 위 동물을 줄로 끌어올려요! 불이 나면 물도 뿌려 주세요.",
+   "en": "Fly over flooded islands and winch animals off roofs and rafts! Put out the fires with your water tank too."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "mushking",
+  "title": {
+   "ko": "몽글몽글 버섯 왕국 3D",
+   "en": "Mushroom Kingdoms 3D"
+  },
+  "how": {
+   "ko": "손가락으로 슥 그으면 꼬마 병사들이 우르르! 버섯 마을을 하나씩 차지해 온 숲을 통일하세요.",
+   "en": "Swipe from village to village and send your tiny army marching! Take every mushroom village and rule the whole forest."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "quick"
+  ]
  }
 ]
