@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Alien Cafe Decoder</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: #fef3c7;
+    overflow: hidden;
+    font-family: system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    touch-action: manipulation;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  #wrap {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    max-width: 520px;
+    background: #fffbeb;
+    overflow: hidden;
+    box-shadow: 0 0 40px rgba(15, 23, 42, 0.25);
+    display: flex;
+    flex-direction: column;
+  }
+  #hud {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 12px 6px;
+    z-index: 4;
+  }
+  .pill {
+    background: #ffffff;
+    border: 2.5px solid #1e293b;
+    border-radius: 14px;
+    padding: 5px 10px;
+    font-weight: 900;
+    font-size: 13px;
+    color: #0f172a;
+    box-shadow: 0 3px 0 #1e293b;
+    font-variant-numeric: tabular-nums;
+  }
+  .pill .v { color: #ea580c; font-size: 15px; }
+  .pill.danger .v { color: #e11d48; }
+  .hud-btn {
+    background: #fde047;
+    border: 2.5px solid #1e293b;
+    border-radius: 14px;
+    padding: 5px 10px;
+    font-weight: 900;
+    font-size: 13px;
+    color: #0f172a;
+    cursor: pointer;
+    box-shadow: 0 3px 0 #1e293b;
+  }
+  .hud-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #1e293b; }
+
+  #order-strip {
+    margin: 2px 12px 4px;
+    background: #ffffff;
+    border: 2.5px solid #1e293b;
+    border-radius: 16px;
+    padding: 7px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    box-shadow: 0 3px 0 #1e293b;
+  }
+  #order-label {
+    font-size: 12px;
+    font-weight: 900;
+    color: #475569;
+  }
+  #order-syms {
+    font-size: 26px;
+    font-weight: 900;
+    letter-spacing: 8px;
+    color: #7c3aed;
+  }
+  #reaction-badge {
+    font-size: 12px;
+    font-weight: 900;
+    padding: 4px 9px;
+    border-radius: 999px;
+    border: 2px solid #1e293b;
+    background: #fef9c3;
+    color: #0f172a;
+    white-space: nowrap;
+  }
+
+  #stage {
+    flex: 1 1 auto;
+    width: 100%;
+    min-height: 220px;
+    display: block;
+  }
+
+  #maker {
+    background: #fde68a;
+    border-top: 3px solid #1e293b;
+    padding: 8px 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    z-index: 4;
+  }
+  .maker-row {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+  }
+  .opt-btn {
+    background: #ffffff;
+    border: 2.5px solid #1e293b;
+    border-radius: 12px;
+    padding: 8px 6px;
+    font-size: 13px;
+    font-weight: 900;
+    color: #0f172a;
+    cursor: pointer;
+    box-shadow: 0 3px 0 #1e293b;
+  }
+  .opt-btn.active {
+    background: #38bdf8;
+    color: #0f172a;
+    transform: translateY(1px);
+    box-shadow: 0 1px 0 #1e293b;
+  }
+  #serve-btn {
+    width: 100%;
+    padding: 11px;
+    border: 3px solid #1e293b;
+    border-radius: 14px;
+    background: #4ade80;
+    color: #0f172a;
+    font-size: 16px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #1e293b;
+  }
+  #serve-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #1e293b; }
+
+  /* Notebook modal */
+  #notebook {
+    position: absolute;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(3px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 18px;
+    z-index: 15;
+  }
+  .nb-card {
+    width: 100%;
+    max-width: 380px;
+    background: #fffbeb;
+    border: 3px solid #1e293b;
+    border-radius: 22px;
+    padding: 18px 16px;
+    box-shadow: 0 8px 0 #1e293b;
+  }
+  .nb-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 900;
+    font-size: 17px;
+    margin-bottom: 12px;
+  }
+  .nb-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 0;
+    border-bottom: 1.5px dashed #cbd5e1;
+  }
+  .nb-sym { font-size: 24px; font-weight: 900; width: 38px; text-align: center; color: #7c3aed; }
+  .nb-sel {
+    flex: 1;
+    padding: 6px 8px;
+    border-radius: 10px;
+    border: 2px solid #1e293b;
+    background: #ffffff;
+    font-weight: 800;
+    font-size: 13px;
+  }
+  .nb-close {
+    margin-top: 14px;
+    width: 100%;
+    padding: 11px;
+    border-radius: 14px;
+    border: 2.5px solid #1e293b;
+    background: #fde047;
+    font-weight: 900;
+    font-size: 15px;
+    cursor: pointer;
+  }
+
+  .overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(254, 243, 199, 0.94);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 22px;
+    text-align: center;
+    z-index: 20;
+  }
+  .hidden { display: none !important; }
+  .card {
+    width: 100%;
+    max-width: 360px;
+    background: #ffffff;
+    border: 3px solid #1e293b;
+    border-radius: 24px;
+    padding: 24px 20px;
+    box-shadow: 0 8px 0 #1e293b;
+  }
+  .badge {
+    display: inline-block;
+    background: #fde047;
+    border: 2px solid #1e293b;
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 12px;
+    font-weight: 900;
+    margin-bottom: 10px;
+  }
+  h1 { font-size: 28px; font-weight: 900; margin-bottom: 8px; }
+  .desc { font-size: 13px; color: #475569; font-weight: 700; line-height: 1.5; margin-bottom: 14px; }
+  .rules {
+    background: #fef9c3;
+    border: 2px solid #1e293b;
+    border-radius: 14px;
+    padding: 12px;
+    text-align: left;
+    font-size: 12.5px;
+    font-weight: 800;
+    line-height: 1.5;
+    margin-bottom: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .btn {
+    width: 100%;
+    padding: 14px;
+    border: 3px solid #1e293b;
+    border-radius: 16px;
+    background: #facc15;
+    font-size: 18px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 5px 0 #1e293b;
+  }
+  .btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #1e293b; }
+  .final-score { font-size: 50px; font-weight: 900; color: #ea580c; margin: 6px 0 14px; font-variant-numeric: tabular-nums; }
+  .stats { display: flex; gap: 10px; margin-bottom: 18px; }
+  .stat { flex: 1; background: #fef3c7; border: 2px solid #1e293b; border-radius: 14px; padding: 10px 6px; }
+  .stat .n { font-size: 20px; font-weight: 900; }
+  .stat .l { font-size: 11px; color: #475569; font-weight: 800; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="hud">
+    <div class="pill" id="time-pill">⏱ <span class="v" id="time-v">90.0</span></div>
+    <div class="pill">✨ <span class="v" id="score-v">0</span></div>
+    <div class="pill">😊 <span class="v" id="served-v">0</span></div>
+    <button class="hud-btn" id="nb-open-btn"></button>
+  </div>
+
+  <div id="order-strip">
+    <div>
+      <div id="order-label"></div>
+      <div id="order-syms">◇</div>
+    </div>
+    <div id="reaction-badge"></div>
+  </div>
+
+  <canvas id="stage"></canvas>
+
+  <div id="maker">
+    <div class="maker-row" id="row-size"></div>
+    <div class="maker-row" id="row-color"></div>
+    <div class="maker-row" id="row-topping"></div>
+    <button id="serve-btn"></button>
+  </div>
+
+  <div id="notebook" class="hidden">
+    <div class="nb-card">
+      <div class="nb-head">
+        <span id="nb-title"></span>
+        <button class="hud-btn" id="nb-clear-btn"></button>
+      </div>
+      <div id="nb-list"></div>
+      <button class="nb-close" id="nb-close-btn"></button>
+    </div>
+  </div>
+
+  <div id="start-screen" class="overlay">
+    <div class="card">
+      <div class="badge" id="s-badge"></div>
+      <h1 id="s-title"></h1>
+      <p class="desc" id="s-desc"></p>
+      <div class="rules" id="s-rules"></div>
+      <button class="btn" id="start-btn"></button>
+    </div>
+  </div>
+
+  <div id="end-screen" class="overlay hidden">
+    <div class="card">
+      <div class="badge" id="e-badge"></div>
+      <h1 id="e-title"></h1>
+      <div class="final-score" id="final-score">0</div>
+      <div class="stats">
+        <div class="stat">
+          <div class="n" id="stat-served">0</div>
+          <div class="l" id="stat-served-l"></div>
+        </div>
+        <div class="stat">
+          <div class="n" id="stat-first">0</div>
+          <div class="l" id="stat-first-l"></div>
+        </div>
+      </div>
+      <button class="btn" id="restart-btn"></button>
+    </div>
+  </div>
+</div>
+
+<script>
+// 원을 이어 그릴 때 원 사이에 선이 그어지지 않게 합니다.
+{
+  const P = CanvasRenderingContext2D.prototype, arcOf = P.arc, ellipseOf = P.ellipse, full = Math.PI * 2 - 0.001;
+  P.arc = function (x, y, r, a, b, c) { if (Math.abs(b - a) >= full) this.moveTo(x + r * Math.cos(a), y + r * Math.sin(a)); return arcOf.call(this, x, y, r, a, b, c); };
+  P.ellipse = function (x, y, rx, ry, t, a, b, c) { if (Math.abs(b - a) >= full) { const u = rx * Math.cos(a), v = ry * Math.sin(a); this.moveTo(x + u * Math.cos(t) - v * Math.sin(t), y + u * Math.sin(t) + v * Math.cos(t)); } return ellipseOf.call(this, x, y, rx, ry, t, a, b, c); };
+}
+
+(() => {
+  const isKo = (navigator.language || '').toLowerCase().startsWith('ko');
+  document.documentElement.lang = isKo ? 'ko' : 'en';
+
+  const SYMBOLS = ['◇', '~', '●', '▲', '★', '✚'];
+  const MEANINGS = [
+    { id: 'small', cat: 'size', ko: '작은 컵', en: 'Small Cup' },
+    { id: 'large', cat: 'size', ko: '큰 컵', en: 'Large Cup' },
+    { id: 'mint', cat: 'color', ko: '민트색', en: 'Mint' },
+    { id: 'berry', cat: 'color', ko: '베리색', en: 'Berry' },
+    { id: 'foam', cat: 'topping', ko: '구름 거품', en: 'Cloud Foam' },
+    { id: 'star', cat: 'topping', ko: '별 토핑', en: 'Star Dust' }
+  ];
+
+  const T = isKo ? {
+    title: '외계인 손님 통역',
+    badge: '90초 카페 추리',
+    desc: '기호 주문의 뜻을 추측해 음료를 만들어 내밀고, 수첩에 메모하세요!',
+    rules: [
+      '• 기호 6개 = 크기 2, 색 2, 토핑 2 (판마다 변경)',
+      '• 1기호 → 2기호 → 3기호 순서로 손님 등장',
+      '• 갸우뚱 반응은 일치 개수를 알려줍니다',
+      '• 한 번에 맞히면 대박 점수! (키보드 1/2/Enter)'
+    ],
+    startBtn: '카페 열기',
+    endBadge: '영업 종료',
+    endTitle: '최종 점수',
+    restartBtn: '다시 하기',
+    servedLbl: '만족 손님',
+    firstLbl: '원샷 성공',
+    orderLbl: '손님 주문',
+    ready: '만들어 주세요!',
+    serve: '음료 내밀기',
+    nbBtn: '수첩',
+    nbTitle: '기호 메모 수첩',
+    nbClear: '초기화',
+    nbClose: '닫기',
+    unknown: '모름',
+    happy: (pts, first) => first ? `완전 행복! 원샷 +${pts}` : `완전 행복! +${pts}`,
+    hmm: (n) => `갸우뚱… ${n}개 맞음!`,
+    mad: '분노! 0개 맞음!'
+  } : {
+    title: 'Alien Cafe Decoder',
+    badge: '90s Cafe Logic',
+    desc: 'Decode alien glyph orders, serve drinks, and jot notes in your notebook!',
+    rules: [
+      '• 6 glyphs = 2 sizes, 2 colors, 2 toppings (reshuffled)',
+      '• Orders grow from 1 → 2 → 3 glyphs',
+      '• Tilted head shows how many traits match',
+      '• First-try solves pay huge! (Keys 1/2/Enter)'
+    ],
+    startBtn: 'Open Cafe',
+    endBadge: 'Closing Time',
+    endTitle: 'Final Score',
+    restartBtn: 'Play Again',
+    servedLbl: 'Happy Guests',
+    firstLbl: '1st-Try Hits',
+    orderLbl: 'Order',
+    ready: 'Serve a drink!',
+    serve: 'Serve Drink',
+    nbBtn: 'Notes',
+    nbTitle: 'Glyph Notebook',
+    nbClear: 'Clear',
+    nbClose: 'Close',
+    unknown: 'Unknown',
+    happy: (pts, first) => first ? `Ecstatic! 1st-try +${pts}` : `Happy! +${pts}`,
+    hmm: (n) => `Hmm… ${n} match!`,
+    mad: 'Furious! 0 match!'
+  };
+
+  const wrap = document.getElementById('wrap');
+  const stage = document.getElementById('stage');
+  const ctx = stage.getContext('2d');
+  const timePill = document.getElementById('time-pill');
+  const timeV = document.getElementById('time-v');
+  const scoreV = document.getElementById('score-v');
+  const servedV = document.getElementById('served-v');
+  const orderLabel = document.getElementById('order-label');
+  const orderSyms = document.getElementById('order-syms');
+  const reactionBadge = document.getElementById('reaction-badge');
+  const serveBtn = document.getElementById('serve-btn');
+  const nbOpenBtn = document.getElementById('nb-open-btn');
+  const nbCloseBtn = document.getElementById('nb-close-btn');
+  const notebookEl = document.getElementById('notebook');
+  const nbList = document.getElementById('nb-list');
+
+  const startScreen = document.getElementById('start-screen');
+  const endScreen = document.getElementById('end-screen');
+  const startBtn = document.getElementById('start-btn');
+  const restartBtn = document.getElementById('restart-btn');
+
+  document.title = T.title;
+  document.getElementById('s-badge').textContent = T.badge;
+  document.getElementById('s-title').textContent = T.title;
+  document.getElementById('s-desc').textContent = T.desc;
+  document.getElementById('s-rules').innerHTML = T.rules.map(r => `<div>${r}</div>`).join('');
+  startBtn.textContent = T.startBtn;
+  document.getElementById('e-badge').textContent = T.endBadge;
+  document.getElementById('e-title').textContent = T.endTitle;
+  document.getElementById('stat-served-l').textContent = T.servedLbl;
+  document.getElementById('stat-first-l').textContent = T.firstLbl;
+  restartBtn.textContent = T.restartBtn;
+  orderLabel.textContent = T.orderLbl;
+  reactionBadge.textContent = T.ready;
+  serveBtn.textContent = T.serve;
+  nbOpenBtn.textContent = T.nbBtn;
+  document.getElementById('nb-title').textContent = T.nbTitle;
+  document.getElementById('nb-clear-btn').textContent = T.nbClear;
+  document.getElementById('nb-close-btn').textContent = T.nbClose;
+
+  let audioCtx = null;
+  function chime(kind) {
+    try {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (!audioCtx) return;
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      if (kind === 'happy') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(587, now);
+        osc.frequency.setValueAtTime(880, now + 0.1);
+        g.gain.setValueAtTime(0.22, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.26);
+      } else if (kind === 'hmm') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(420, now);
+        osc.frequency.linearRampToValueAtTime(360, now + 0.16);
+        g.gain.setValueAtTime(0.18, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.19);
+      } else {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(190, now);
+        osc.frequency.linearRampToValueAtTime(95, now + 0.25);
+        g.gain.setValueAtTime(0.24, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.27);
+      }
+    } catch (_) {}
+  }
+
+  // Drink selection state
+  const sel = { size: 'small', color: 'mint', topping: 'foam' };
+  const rows = {
+    size: document.getElementById('row-size'),
+    color: document.getElementById('row-color'),
+    topping: document.getElementById('row-topping')
+  };
+
+  function buildMakerButtons() {
+    for (const cat of ['size', 'color', 'topping']) {
+      rows[cat].innerHTML = '';
+      MEANINGS.filter(m => m.cat === cat).forEach(m => {
+        const b = document.createElement('button');
+        b.className = 'opt-btn' + (sel[cat] === m.id ? ' active' : '');
+        b.textContent = isKo ? m.ko : m.en;
+        b.addEventListener('click', () => {
+          sel[cat] = m.id;
+          buildMakerButtons();
+        });
+        rows[cat].appendChild(b);
+      });
+    }
+  }
+  buildMakerButtons();
+
+  // Notebook notes
+  let notes = {};
+  function buildNotebook() {
+    nbList.innerHTML = '';
+    SYMBOLS.forEach((sym, i) => {
+      const row = document.createElement('div');
+      row.className = 'nb-row';
+      const sEl = document.createElement('div');
+      sEl.className = 'nb-sym';
+      sEl.textContent = sym;
+      const selEl = document.createElement('select');
+      selEl.className = 'nb-sel';
+      const opt0 = document.createElement('option');
+      opt0.value = '';
+      opt0.textContent = T.unknown;
+      selEl.appendChild(opt0);
+      MEANINGS.forEach(m => {
+        const o = document.createElement('option');
+        o.value = m.id;
+        o.textContent = isKo ? m.ko : m.en;
+        if (notes[i] === m.id) o.selected = true;
+        selEl.appendChild(o);
+      });
+      selEl.addEventListener('change', () => { notes[i] = selEl.value; });
+      row.appendChild(sEl);
+      row.appendChild(selEl);
+      nbList.appendChild(row);
+    });
+  }
+  nbOpenBtn.addEventListener('click', () => { buildNotebook(); notebookEl.classList.remove('hidden'); });
+  nbCloseBtn.addEventListener('click', () => notebookEl.classList.add('hidden'));
+  document.getElementById('nb-clear-btn').addEventListener('click', () => { notes = {}; buildNotebook(); });
+
+  // Game state
+  const TOTAL_TIME = 90;
+  let state = 'start'; // start | playing | ended
+  let timeLeft = TOTAL_TIME;
+  let score = 0, served = 0, firstTryHits = 0;
+  let scoreReported = false;
+  let cipher = {}; // symbolIndex -> meaningId
+  let order = []; // array of symbolIndex
+  let attempts = 0;
+  let alienHue = 155;
+  let alienMood = 'idle'; // idle | happy | hmm | mad
+  let moodTimer = 0;
+  let bouncePhase = 0;
+  let lastTs = 0;
+
+  function shuffleCipher() {
+    const ids = MEANINGS.map(m => m.id);
+    for (let i = ids.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [ids[i], ids[j]] = [ids[j], ids[i]];
+    }
+    cipher = {};
+    SYMBOLS.forEach((_, idx) => { cipher[idx] = ids[idx]; });
+  }
+
+  function nextGuest() {
+    const len = served === 0 ? 1 : served === 1 ? 2 : 3;
+    const pool = [0, 1, 2, 3, 4, 5].sort(() => Math.random() - 0.5);
+    // 크기, 색, 토핑에서 하나씩만 골라야 만들 수 있는 주문이 됩니다.
+    const used = new Set();
+    order = pool.filter(i => { const c = MEANINGS.find(m => m.id === cipher[i]).cat; if (used.has(c)) return false; used.add(c); return true; }).slice(0, len);
+    attempts = 0;
+    alienHue = [155, 280, 195, 330, 45][served % 5];
+    alienMood = 'idle';
+    orderSyms.textContent = order.map(i => SYMBOLS[i]).join(' ');
+    reactionBadge.textContent = T.ready;
+    reactionBadge.style.background = '#fef9c3';
+  }
+
+  function updateHUD() {
+    timeV.textContent = Math.max(0, timeLeft).toFixed(1);
+    scoreV.textContent = score;
+    servedV.textContent = served;
+    timePill.classList.toggle('danger', timeLeft <= 15);
+  }
+
+  function startGame() {
+    state = 'playing';
+    timeLeft = TOTAL_TIME;
+    score = 0; served = 0; firstTryHits = 0;
+    scoreReported = false;
+    notes = {};
+    shuffleCipher();
+    nextGuest();
+    updateHUD();
+    startScreen.classList.add('hidden');
+    endScreen.classList.add('hidden');
+  }
+
+  function endGame() {
+    if (state === 'ended') return;
+    state = 'ended';
+    document.getElementById('final-score').textContent = score;
+    document.getElementById('stat-served').textContent = served;
+    document.getElementById('stat-first').textContent = firstTryHits;
+    endScreen.classList.remove('hidden');
+    if (!scoreReported) {
+      scoreReported = true;
+      try { window.HANPAN?.score(score); } catch (_) {}
+    }
+  }
+
+  startBtn.addEventListener('click', startGame);
+  restartBtn.addEventListener('click', startGame);
+
+  function serveDrink() {
+    if (state !== 'playing' || moodTimer > 0) return;
+    attempts++;
+
+    // Compare selected traits against the traits referenced by the guest's symbols
+    const reqTraits = order.map(symIdx => {
+      const m = MEANINGS.find(x => x.id === cipher[symIdx]);
+      return m ? m.id : null;
+    });
+    const chosen = [sel.size, sel.color, sel.topping];
+    const matches = reqTraits.filter(id => id && chosen.includes(id)).length;
+
+    if (matches === reqTraits.length) {
+      const isFirst = attempts === 1;
+      if (isFirst) firstTryHits++;
+      const pts = (isFirst ? 350 : 160) + order.length * 60;
+      score += pts;
+      served++;
+      alienMood = 'happy';
+      moodTimer = 1.05;
+      reactionBadge.textContent = T.happy(pts, isFirst);
+      reactionBadge.style.background = '#bbf7d0';
+      chime('happy');
+      updateHUD();
+    } else if (matches > 0) {
+      alienMood = 'hmm';
+      moodTimer = 0.95;
+      reactionBadge.textContent = T.hmm(matches);
+      reactionBadge.style.background = '#fef08a';
+      chime('hmm');
+    } else {
+      alienMood = 'mad';
+      moodTimer = 0.95;
+      reactionBadge.textContent = T.mad;
+      reactionBadge.style.background = '#fecdd3';
+      chime('mad');
+    }
+  }
+
+  serveBtn.addEventListener('click', serveDrink);
+
+  window.addEventListener('keydown', (e) => {
+    if (state !== 'playing') return;
+    if (e.key === '1') { sel.size = sel.size === 'small' ? 'large' : 'small'; buildMakerButtons(); }
+    else if (e.key === '2') { sel.color = sel.color === 'mint' ? 'berry' : 'mint'; buildMakerButtons(); }
+    else if (e.key === 'Enter' || e.code === 'Space') { e.preventDefault(); serveDrink(); }
+  });
+
+  function drawAlien(cx, cy, size) {
+    ctx.save();
+    const tilt = alienMood === 'hmm' ? 0.22 : alienMood === 'mad' ? -0.14 : 0;
+    const shake = alienMood === 'mad' ? Math.sin(performance.now() * 0.06) * 8 : 0;
+    ctx.translate(cx + shake, cy);
+    ctx.rotate(tilt);
+
+    // Antennae
+    ctx.strokeStyle = '#1e293b';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(-size * 0.28, -size * 0.85);
+    ctx.quadraticCurveTo(-size * 0.55, -size * 1.25, -size * 0.45, -size * 1.38);
+    ctx.moveTo(size * 0.28, -size * 0.85);
+    ctx.quadraticCurveTo(size * 0.55, -size * 1.25, size * 0.45, -size * 1.38);
+    ctx.stroke();
+
+    ctx.fillStyle = '#facc15';
+    ctx.beginPath();
+    ctx.arc(-size * 0.45, -size * 1.4, 11, 0, Math.PI * 2);
+    ctx.arc(size * 0.45, -size * 1.4, 11, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Big bouncy alien head/body
+    ctx.fillStyle = `hsl(${alienHue}, 75%, 62%)`;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, size * 0.92, size * 0.82, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Eyes
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.ellipse(-size * 0.3, -size * 0.12, size * 0.22, size * 0.27, 0, 0, Math.PI * 2);
+    ctx.ellipse(size * 0.3, -size * 0.12, size * 0.22, size * 0.27, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath();
+    ctx.arc(-size * 0.3, -size * 0.1, size * 0.09, 0, Math.PI * 2);
+    ctx.arc(size * 0.3, -size * 0.1, size * 0.09, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Mouth by mood
+    ctx.beginPath();
+    if (alienMood === 'happy') {
+      ctx.fillStyle = '#fb7185';
+      ctx.arc(0, size * 0.28, size * 0.28, 0, Math.PI);
+      ctx.fill(); ctx.stroke();
+    } else if (alienMood === 'mad') {
+      ctx.strokeStyle = '#dc2626';
+      ctx.lineWidth = 5;
+      ctx.arc(0, size * 0.52, size * 0.24, Math.PI * 1.15, Math.PI * 1.85);
+      ctx.stroke();
+    } else {
+      ctx.moveTo(-size * 0.18, size * 0.36);
+      ctx.lineTo(size * 0.18, size * 0.30);
+      ctx.stroke();
+    }
+
+    ctx.restore();
+  }
+
+  function drawDrink(cx, cy) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    const scale = sel.size === 'large' ? 1.25 : 0.92;
+    ctx.scale(scale, scale);
+
+    // Cup
+    ctx.fillStyle = sel.color === 'mint' ? '#5eead4' : '#f472b6';
+    ctx.strokeStyle = '#1e293b';
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.moveTo(-34, -30);
+    ctx.lineTo(34, -30);
+    ctx.lineTo(25, 36);
+    ctx.lineTo(-25, 36);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    // Topping
+    if (sel.topping === 'foam') {
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(-16, -34, 16, 0, Math.PI * 2);
+      ctx.arc(0, -40, 20, 0, Math.PI * 2);
+      ctx.arc(16, -34, 16, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+    } else {
+      ctx.fillStyle = '#fde047';
+      ctx.beginPath();
+      ctx.arc(0, -34, 18, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function render() {
+    const rect = stage.getBoundingClientRect();
+    const w = Math.max(240, rect.width);
+    const h = Math.max(200, rect.height);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (stage.width !== Math.round(w * dpr) || stage.height !== Math.round(h * dpr)) {
+      stage.width = Math.round(w * dpr);
+      stage.height = Math.round(h * dpr);
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    // Bright cafe background
+    const bg = ctx.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, '#fef9c3');
+    bg.addColorStop(0.7, '#ffedd5');
+    bg.addColorStop(1, '#d97706');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    // Bouncy alien ~1/3 screen height
+    const alienSize = Math.min(w * 0.25, h * 0.29, 98);
+    const bounce = Math.abs(Math.sin(bouncePhase)) * 18;
+    drawAlien(w * 0.5, h * 0.43 - bounce, alienSize);
+
+    // Counter & served drink
+    ctx.fillStyle = '#92400e';
+    ctx.fillRect(0, h * 0.74, w, h * 0.26);
+    drawDrink(w * 0.5, h * 0.73);
+  }
+
+  function loop(ts) {
+    if (!lastTs) lastTs = ts;
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+
+    bouncePhase += dt * (alienMood === 'happy' ? 14 : 6.5);
+
+    if (state === 'playing') {
+      timeLeft -= dt;
+      if (timeLeft <= 0) {
+        updateHUD();
+        endGame();
+      } else {
+        updateHUD();
+      }
+
+      if (moodTimer > 0) {
+        moodTimer -= dt;
+        if (moodTimer <= 0) {
+          if (alienMood === 'happy') nextGuest();
+          else {
+            alienMood = 'idle';
+            reactionBadge.textContent = T.ready;
+            reactionBadge.style.background = '#fef9c3';
+          }
+        }
+      }
+    }
+
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

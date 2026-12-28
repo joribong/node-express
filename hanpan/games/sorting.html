@@ -221,6 +221,13 @@
 </div>
 
 <script>
+// 원을 이어 그릴 때 원 사이에 선이 그어지지 않게 합니다.
+{
+  const P = CanvasRenderingContext2D.prototype, arcOf = P.arc, ellipseOf = P.ellipse, full = Math.PI * 2 - 0.001;
+  P.arc = function (x, y, r, a, b, c) { if (Math.abs(b - a) >= full) this.moveTo(x + r * Math.cos(a), y + r * Math.sin(a)); return arcOf.call(this, x, y, r, a, b, c); };
+  P.ellipse = function (x, y, rx, ry, t, a, b, c) { if (Math.abs(b - a) >= full) { const u = rx * Math.cos(a), v = ry * Math.sin(a); this.moveTo(x + u * Math.cos(t) - v * Math.sin(t), y + u * Math.sin(t) + v * Math.cos(t)); } return ellipseOf.call(this, x, y, rx, ry, t, a, b, c); };
+}
+
 (() => {
   const isKo = (navigator.language || '').toLowerCase().startsWith('ko');
   document.documentElement.lang = isKo ? 'ko' : 'en';

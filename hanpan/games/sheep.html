@@ -47,8 +47,8 @@ return{run}})();
 const META={"slug": "sheep", "title": {"ko": "양 떼 몰이", "en": "Sheep Rush"}};
 /*META {"title": {"ko": "양 떼 몰이", "en": "Sheep Rush"}, "description": {"ko": "손가락이 곧 양치기 개! 45초 동안 양을 우리로 몰아넣으세요. 검은 양은 3배예요.", "en": "Your finger is the sheepdog. Herd as many sheep as you can into the pen in 45 seconds. Black sheep count triple."}, "tags": ["animals", "action", "funny"]} */
 KIT.run({...META,bg:'#8ccf5f',ink:'#1f3a1a',
-how:{ko:'개를 끌고 다니며 양을 위쪽 우리로 몰아요. 양은 개를 피해 도망가요. 검은 양은 3마리로 쳐요!',en:'Drag the dog. Sheep run away from it. Push them into the pen at the top. Black sheep count as 3!'},
-init(g){g.left=45;g.dog={x:180,y:540,tx:180,ty:540,a:0};g.sh=[];g.combo=0;g.ct=0;for(let i=0;i<9;i++)this.add(g,g.rnd(50,310),g.rnd(240,480));g.sh[0].black=true},
+how:{ko:'개를 끌고 다니며 양을 위쪽 우리로 몰아요. 양은 개를 피해 도망가요. 검은 양은 3마리! 늑대가 나타나면 개로 쫓아내세요.',en:'Drag the dog. Sheep run away from it. Push them into the pen at the top. Black sheep count as 3! Chase off the wolf when it shows up.'},
+init(g){g.left=45;g.dog={x:180,y:540,tx:180,ty:540,a:0};g.sh=[];g.combo=0;g.ct=0;g.wf=null;g.nw=9;for(let i=0;i<9;i++)this.add(g,g.rnd(50,310),g.rnd(240,480));g.sh[0].black=true},
 add(g,x,y){g.sh.push({x,y,vx:0,vy:0,h:g.rnd(0,6),black:Math.random()<.12,f:1})},
 down(g,p){g.dog.tx=p.x;g.dog.ty=p.y-20},move(g,p){if(g.held){g.dog.tx=p.x;g.dog.ty=p.y-20}},
 key(g,k,on){(g.keys??={})[k]=on},
@@ -62,17 +62,20 @@ tick(g,dt){g.left-=dt;g.ct-=dt;if(g.ct<0)g.combo=0;const d=g.dog,K=g.keys||{};fo
   if(s.x<20){s.x=20;s.vx=60}if(s.x>340){s.x=340;s.vx=-60}if(s.y>582){s.y=582;s.vy=-60}
   if(s.y<140){if(s.x>118&&s.x<242){s.in=true}else{s.y=140;s.vy=50}}}
  for(const s of g.sh.filter(s=>s.in)){g.combo++;g.ct=1.6;const v=(s.black?3:1)*(g.combo>=6?3:g.combo>=3?2:1);g.score+=v;g.say('+'+v,s.x,120,s.black?'#1f3a1a':'#fff');g.S.pop()}
- const n=g.sh.length;g.sh=g.sh.filter(s=>!s.in);for(let i=g.sh.length;i<n;i++){const sd=Math.random()<.5;this.add(g,sd?22:338,g.rnd(300,560))}
+ if(!g.wf){g.nw-=dt;if(g.nw<=0&&g.left>4){const l=Math.random()<.5;g.wf={x:l?-20:380,y:g.rnd(230,520),f:l?1:-1,t:0};g.tone(300,.5,'sawtooth',.07,520);g.say({ko:'늑대다!',en:'WOLF!'},l?80:280,g.wf.y-46,'#c4213c')}}
+ else{const w=g.wf;w.t+=dt;if(w.run){w.x+=w.f*330*dt;if(w.x<-50||w.x>410){g.wf=null;g.nw=g.rnd(6,10)}}else{const t=g.sh.filter(s=>!s.in).sort((a,b)=>Math.hypot(a.x-w.x,a.y-w.y)-Math.hypot(b.x-w.x,b.y-w.y))[0];if(t){const X=t.x-w.x,Y=t.y-w.y,D=Math.hypot(X,Y)||1;w.x+=X/D*82*dt;w.y+=Y/D*82*dt;if(Math.abs(X)>4)w.f=X<0?-1:1;if(D<17){t.gone=1;w.run=1;w.meal=1;w.f=w.x<180?-1:1;g.score=Math.max(0,g.score-3);g.say('-3',w.x,w.y-34,'#c4213c');g.S.bad()}}if(!w.run&&Math.hypot(d.x-w.x,d.y-w.y)<46){w.run=1;w.f=d.x>w.x?-1:1;g.score+=5;g.say({ko:'멍! +5',en:'WOOF! +5'},w.x,w.y-34,'#1f3a1a');g.S.win();g.burst(w.x,w.y,'#fff',12)}}}
+ const n=g.sh.length;g.sh=g.sh.filter(s=>!s.in&&!s.gone);for(let i=g.sh.length;i<n;i++){const sd=Math.random()<.5;this.add(g,sd?22:338,g.rnd(300,560))}
  if(g.left<=0)g.over(g.score>=60?{ko:'전설의 양치기!',en:'A legendary shepherd!'}:g.score>=30?{ko:'양들이 당신을 따르네요.',en:'The flock trusts you.'}:{ko:'양들이 아직 들판에서 놀고 있어요. 천천히 뒤로 돌아가 보세요.',en:'The sheep are still partying. Try circling behind them.'})},
 idle(g,dt){for(const s of g.sh)s.h+=dt},
 draw(g,x){const v=g.view;x.fillStyle='#7cc24f';for(let y=0;y<9;y++)for(let i=0;i<4;i++)g.circ(i*110+(y%2)*55-10,y*74+40,16,'#83c957');
  x.fillStyle='#5aa33a';x.fillRect(v.l,v.t,v.r-v.l,118-v.t);g.rr(118,46,124,84,0,'#e9cf8b');for(const X of[118,242]){g.rr(X-5,40,10,96,4,'#8a5a2b','#1f3a1a')}g.rr(112,34,136,16,6,'#c8462f','#1f3a1a');
  for(let X=Math.floor(v.l/28)*28;X<v.r;X+=28){if(X>96&&X<236)continue;g.rr(X+4,98,8,34,3,'#fff','#1f3a1a',2);g.rr(X-2,108,30,6,2,'#fff')}
- const all=[...g.sh,g.dog].sort((a,b)=>a.y-b.y);for(const s of all){x.save();x.translate(s.x,s.y);x.fillStyle='#0002';x.beginPath();x.ellipse(0,12,17,6,0,0,7);x.fill();
+ const all=[...g.sh,g.dog,...(g.wf?[g.wf]:[])].sort((a,b)=>a.y-b.y);for(const s of all){x.save();x.translate(s.x,s.y);x.fillStyle='#0002';x.beginPath();x.ellipse(0,12,17,6,0,0,7);x.fill();
   if(s===g.dog){x.scale(s.f||1,1);const w=Math.sin(s.a)*4;x.strokeStyle='#1f3a1a';x.lineWidth=5;x.beginPath();x.moveTo(-9,6);x.lineTo(-10+w,15);x.moveTo(9,6);x.lineTo(10-w,15);x.moveTo(-15,-4);x.quadraticCurveTo(-24,-10,-22,-18);x.stroke();g.rr(-16,-9,32,17,8,'#3b2a20','#1f3a1a',2.5);g.rr(-4,-7,9,14,4,'#fff');g.circ(17,-11,9,'#3b2a20','#1f3a1a',2.5);g.rr(18,-11,11,8,4,'#fff','#1f3a1a',2);g.circ(28,-9,2,'#1f3a1a');g.circ(18,-14,1.8,'#fff');x.fillStyle='#1f3a1a';x.beginPath();x.moveTo(9,-17);x.lineTo(12,-25);x.lineTo(17,-18);x.fill()}
+  else if(s===g.wf){x.scale(s.f*1.25,1.25);const w=Math.sin(s.t*(s.run?26:13))*5;x.strokeStyle='#1f3a1a';x.lineWidth=5;x.beginPath();x.moveTo(-10,5);x.lineTo(-11+w,14);x.moveTo(9,5);x.lineTo(10-w,14);x.stroke();x.fillStyle='#7a8296';x.lineWidth=2.5;x.beginPath();x.moveTo(-14,-6);x.quadraticCurveTo(-32,-16,-34,2);x.quadraticCurveTo(-24,4,-14,3);x.fill();x.stroke();g.rr(-18,-10,35,18,8,'#7a8296','#1f3a1a',2.5);g.circ(17,-13,10,'#7a8296','#1f3a1a',2.5);g.rr(19,-14,17,9,3,'#c9cede','#1f3a1a',2);g.circ(35,-12,2.4,'#1f3a1a');for(const e of[9,17]){x.fillStyle='#7a8296';x.beginPath();x.moveTo(e,-20);x.lineTo(e+2,-30);x.lineTo(e+8,-20);x.fill();x.stroke()}g.circ(18,-16,2.2,'#ffd23f','#1f3a1a',1);if(s.meal)g.circ(37,-3,8,'#fff','#1f3a1a',2)}
   else{x.scale(s.f,1);const b=s.black?'#3a3a48':'#fff',w=Math.sin(g.time*14+s.h)*Math.min(3,Math.hypot(s.vx,s.vy)/20);x.strokeStyle='#1f3a1a';x.lineWidth=3.5;x.beginPath();x.moveTo(-6,7);x.lineTo(-6+w,14);x.moveTo(6,7);x.lineTo(6-w,14);x.stroke();for(const[a,c,r]of[[-9,-2,8],[-3,-8,8],[5,-7,8],[8,1,8],[-2,4,9]])g.circ(a,c,r+1.6,'#1f3a1a');for(const[a,c,r]of[[-9,-2,8],[-3,-8,8],[5,-7,8],[8,1,8],[-2,4,9],[0,-2,9]])g.circ(a,c,r,b);g.rr(10,-9,11,12,5,'#f3c9a5','#1f3a1a',2);g.circ(16,-4,1.6,'#1f3a1a')}
   x.restore()}if(g.state==='play'&&g.combo>=3)g.text({ko:'콤보 ×',en:'Combo ×'}[g.lang()]+(g.combo>=6?3:2),180,80,18,'#1f3a1a')},
-thumb:[70,190,220],pose(g){g.fx=[];g.combo=0;g.dog={x:120,y:352,tx:120,ty:352,a:1,f:1};const P=[[190,300],[222,322],[182,342],[232,360],[205,270],[250,292],[214,388],[262,336]];g.sh.length=8;g.sh.forEach((s,i)=>{s.x=P[i][0];s.y=P[i][1];s.f=1;s.vx=s.vy=0;s.black=i===3})},
-bot(g){const s=g.sh.reduce((a,b)=>Math.abs(b.x-180)+b.y<Math.abs(a.x-180)+a.y?b:a);const a=Math.atan2(s.y-60,s.x-180);g.dog.tx=s.x+Math.cos(a)*55;g.dog.ty=s.y+Math.sin(a)*55}});
+thumb:[70,190,220],pose(g){g.fx=[];g.wf=null;g.combo=0;g.dog={x:120,y:352,tx:120,ty:352,a:1,f:1};const P=[[190,300],[222,322],[182,342],[232,360],[205,270],[250,292],[214,388],[262,336]];g.sh.length=8;g.sh.forEach((s,i)=>{s.x=P[i][0];s.y=P[i][1];s.f=1;s.vx=s.vy=0;s.black=i===3})},
+bot(g){if(g.wf&&!g.wf.run){g.dog.tx=g.wf.x;g.dog.ty=g.wf.y;return}const s=g.sh.reduce((a,b)=>Math.abs(b.x-180)+b.y<Math.abs(a.x-180)+a.y?b:a);const a=Math.atan2(s.y-60,s.x-180);g.dog.tx=s.x+Math.cos(a)*55;g.dog.ty=s.y+Math.sin(a)*55}});
 
 </script></body></html>
