@@ -10,7 +10,7 @@
     var d = null;
     try { d = JSON.parse(localStorage.getItem(KEY)); } catch (_) {}
     d = d && typeof d === 'object' ? d : {};
-    memory = { wrong: Array.isArray(d.wrong) ? d.wrong.filter(function (w) { return w && B.IDS.indexOf(w.id) >= 0; }) : [], stats: d.stats || {}, days: d.days || {}, exam: d.exam || null };
+    memory = { wrong: Array.isArray(d.wrong) ? d.wrong.filter(function (w) { return w && B.IDS.indexOf(w.id) >= 0; }) : [], stats: d.stats || {}, days: d.days || {}, exam: d.exam || null, visit: d.visit || null };
     return memory;
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(memory)); } catch (_) {} }
@@ -41,6 +41,15 @@
   function button(cls, text, onClick) { var b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', onClick); return b; }
   function link(cls, text, href) { var a = el('a', cls, text); a.href = href; return a; }
   function newSeed() { return Math.floor(Math.random() * 4294967296); }
+  // 하루에 한 번만, 처음 온 날부터 며칠째인지에 따라 이름만 보냅니다. 날짜는 이 브라우저에만 남습니다.
+  function countVisit() {
+    var d = load(), today = B.kstDate(Date.now()), v = d.visit;
+    if (v && v.last === today) return;
+    var days = v ? Math.round((Date.parse(today) - Date.parse(v.first)) / 864e5) : 0;
+    d.visit = { first: v ? v.first : today, last: today }; save();
+    try { if (JSON.parse(localStorage.getItem(KEY)).visit.last !== today) return; } catch (_) { return; } // 저장이 안 되면 매번 새 방문으로 세게 되므로 보내지 않음
+    track(!v ? 'visit_new' : days <= 7 ? 'visit_return_week' : 'visit_return_later');
+  }
   function track(name) {
     if (window.HAPGYEOK_PREVIEW) return;
     try { fetch('/api/event', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name }), keepalive: true }).catch(function () {}); } catch (_) {}
@@ -84,7 +93,25 @@
     if (q.kind === 'calc') {
       var ol = el('ol', 'steps'); q.steps.forEach(function (s) { ol.appendChild(el('li', '', s)); }); box.appendChild(ol);
     } else box.appendChild(el('p', '', q.steps[0]));
+    if (q.ref) box.appendChild(el('p', 'ref', '근거: ' + q.ref + ' (개정될 수 있으니 시험 전에 최신 조항을 확인하세요)'));
     if (q.tip && !right) box.appendChild(el('p', 'tip', q.tip));
+    if (!window.HAPGYEOK_PREVIEW) box.appendChild(reporter(q));
+    return box;
+  }
+  // 문제 번호만 서버로 보냅니다. 자세한 내용은 CONTACT_EMAIL이 있을 때 메일로 받습니다.
+  function reporter(q) {
+    var box = el('p', 'report'), b = button('linklike', '이 문제 오류 신고', function () {
+      b.disabled = true;
+      fetch('/api/report', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: q.id, seed: q.seed }) })
+        .then(function (r) { if (!r.ok) throw new Error(r.status); done(); })
+        .catch(function () { b.disabled = false; b.textContent = '보내지 못했습니다. 다시 누르기'; });
+    });
+    function done() {
+      var mail = document.body.dataset.contact;
+      box.textContent = '신고를 받았습니다. 확인해 보겠습니다.';
+      if (mail) box.append(' 무엇이 이상한지 ', link('', mail, 'mailto:' + mail + '?subject=' + encodeURIComponent('합격회로 문제 오류 ' + q.id + '-' + q.seed)), '로 알려 주시면 더 빨리 고칠 수 있습니다.');
+    }
+    box.appendChild(b);
     return box;
   }
   // 숫자키 1~4로 답 고르기 (화면에 보이는 문제에만)
@@ -197,32 +224,38 @@
     }
   }
 
-  // ---------- 미니 모의고사 ----------
-  var EXAM_MS = 20 * 60 * 1000;
+  // ---------- 모의고사 ----------
+  function examMs(e) { return B.EXAMS[e.kind].minutes * 60000; }
   function mountExam(root) {
     var tick = null, d = load();
-    if (d.exam && Array.isArray(d.exam.a) && Date.now() - d.exam.at < EXAM_MS) run(d.exam); else intro();
+    var e = d.exam, kind = e && B.EXAMS[e.kind];
+    if (kind && Array.isArray(e.a) && e.a.length === kind.count && Date.now() - e.at < examMs(e)) run(e); else intro();
 
     function intro() {
       root.textContent = '';
-      root.append(el('p', '', '전기이론 7, 전기기기 7, 전기설비 6문제입니다. 100점 만점에 60점을 넘기면 합격선입니다.'));
-      root.append(button('btn primary', '20분 시작하기', function () {
-        var e = { seed: newSeed(), at: Date.now(), a: new Array(20).fill(null) };
-        load().exam = e; save(); track('exam_start'); run(e); focusTop(root);
-      }));
+      root.append(el('p', '', '실전 모의고사는 실제 필기시험처럼 60문항을 60분 동안 풉니다. 시간이 없으면 20문항만 풀어 보세요. 둘 다 100점 만점에 60점 이상이면 합격선입니다.'));
+      var row = el('div', 'actions');
+      Object.keys(B.EXAMS).forEach(function (kind) {
+        var x = B.EXAMS[kind];
+        row.appendChild(button(kind === 'full' ? 'btn primary' : 'btn', x.name + ' ' + x.count + '문항, ' + x.minutes + '분', function () {
+          var e = { kind: kind, seed: newSeed(), at: Date.now(), a: new Array(x.count).fill(null) };
+          load().exam = e; save(); track('exam_start'); run(e); focusTop(root);
+        }));
+      });
+      root.appendChild(row);
     }
     function run(e) {
-      var set = B.exam(e.seed), at = 0, asked = false;
+      var set = B.exam(e.seed, e.kind), at = 0, asked = false;
       root.textContent = '';
       var clock = el('p', 'clock'), nav = el('div', 'nums'), slot = el('div'), foot = el('div', 'actions'), note = el('p', 'score');
       note.setAttribute('role', 'status');
-      root.append(clock, nav, slot, foot, note);
+      root.append(clock, slot, foot, note, nav); // 번호판은 60칸이라 휴대폰에서 문제를 가리지 않게 아래에 둡니다
       set.forEach(function (_, i) { nav.appendChild(button('num', String(i + 1), function () { show(i); })); });
-      foot.append(button('btn', '이전', function () { show(Math.max(0, at - 1)); }), button('btn primary', '다음', function () { show(Math.min(19, at + 1)); }), button('btn', '채점하기', submit));
-      show(0); time(); tick = setInterval(time, 500);
+      foot.append(button('btn', '이전', function () { show(Math.max(0, at - 1)); }), button('btn primary', '다음', function () { show(Math.min(set.length - 1, at + 1)); }), button('btn', '채점하기', submit));
+      show(Math.max(0, e.a.indexOf(null))); time(); tick = setInterval(time, 500); // 이어서 풀 때는 안 푼 문제부터
 
       function time() {
-        var ms = Math.max(0, e.at + EXAM_MS - Date.now());
+        var ms = Math.max(0, e.at + examMs(e) - Date.now());
         clock.textContent = '남은 시간 ' + Math.floor(ms / 60000) + '분 ' + String(Math.floor(ms / 1000) % 60).padStart(2, '0') + '초';
         if (!ms) finish();
       }
@@ -249,16 +282,17 @@
       }
       function finish() {
         clearInterval(tick); load().exam = null;
-        var by = {}, score = 0;
+        var by = {}, right = 0;
         set.forEach(function (q, i) {
           var ok = e.a[i] === q.answer, s = by[q.subject] || (by[q.subject] = { name: q.subjectName, c: 0, t: 0 });
-          s.t++; if (ok) { s.c++; score += 5; }
+          s.t++; if (ok) { s.c++; right++; }
           record(q, ok);
         });
         save(); track('exam_done');
+        var need = Math.ceil(set.length * 0.6), score = Math.floor(right / set.length * 100);
         root.textContent = '';
         var box = el('div', 'result');
-        box.append(el('p', 'big', score + '점'), el('p', '', score >= 60 ? '합격선 60점을 넘겼습니다.' : '합격선까지 ' + (60 - score) / 5 + '문제 남았습니다.'));
+        box.append(el('p', 'big', score + '점'), el('p', '', set.length + '문제 중 ' + right + '문제를 맞혔습니다. ' + (right >= need ? '합격선 60점을 넘었습니다.' : '합격선까지 ' + (need - right) + '문제 남았습니다.')));
         Object.keys(by).forEach(function (k) {
           var s = by[k], row = el('div', 'bar'), track_ = el('span', 'bar-track'), fill = el('i'); fill.style.width = s.c / s.t * 100 + '%';
           track_.appendChild(fill); row.append(el('span', '', s.name), track_, el('span', '', s.c + ' / ' + s.t)); box.appendChild(row);
@@ -302,5 +336,6 @@
 
   window.App = { track: track };
   var MOUNT = { daily: mountDaily, practice: mountPractice, wrong: mountWrong, exam: mountExam, record: mountRecord, price: mountPrice };
+  countVisit();
   document.querySelectorAll('[data-view]').forEach(function (n) { MOUNT[n.dataset.view](n); });
 })();
