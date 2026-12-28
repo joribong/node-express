@@ -1354,5 +1354,54 @@
   "kinds": [
    "brain"
   ]
+ },
+ {
+  "id": "animalstack",
+  "title": {
+   "ko": "동물 탑 쌓기",
+   "en": "Animal Tower"
+  },
+  "how": {
+   "ko": "삐죽빼죽한 동물들을 돌려 가며 아슬아슬 쌓으세요. 한 마리라도 떨어지면 끝! 둘이서 번갈아 해도 재밌어요.",
+   "en": "Turn the wobbly animals and stack them as high as you dare. One falls, it's over. Great for taking turns."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny",
+   "two"
+  ]
+ },
+ {
+  "id": "nono",
+  "title": {
+   "ko": "숫자로 그리는 그림",
+   "en": "Picture by Numbers"
+  },
+  "how": {
+   "ko": "줄마다 적힌 숫자만큼 칸을 칠하면 숨은 그림이 나타나요. 천천히 생각하는 논리 퍼즐이에요.",
+   "en": "The numbers say how many squares to fill in each line. Get them right and a picture appears."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "calm"
+  ]
+ },
+ {
+  "id": "sandpath",
+  "title": {
+   "ko": "색 모래 길",
+   "en": "Sand Trails"
+  },
+  "how": {
+   "ko": "사르르 떨어지는 모래! 손가락으로 길을 그려 색이 맞는 병에 담으세요.",
+   "en": "Soft sand keeps falling. Draw ramps with your finger and guide each colour into its jar."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "calm"
+  ]
  }
 ]
