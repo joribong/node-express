@@ -3341,5 +3341,56 @@
   "kinds": [
    "quick"
   ]
+ },
+ {
+  "id": "antking",
+  "title": {
+   "ko": "영차영차 개미 왕국 3D",
+   "en": "Heave-Ho Ant Kingdom 3D"
+  },
+  "how": {
+   "ko": "작은 개미들이 힘을 모아 쿠키도 수박도 영차! 개미를 늘려 케이크까지 집으로 날라요.",
+   "en": "Tiny ants team up to haul cookies, melons and even a cake. Grow your colony and bring it all home."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "calm",
+   "funny"
+  ]
+ },
+ {
+  "id": "drumbuddy",
+  "title": {
+   "ko": "둥둥 북 치는 숲속 밴드",
+   "en": "Forest Drum Band"
+  },
+  "how": {
+   "ko": "너구리가 치는 박자를 듣고 똑같이 둥둥 딱! 맞힐수록 동물 연주자가 늘어 숲속 잔치가 커져요.",
+   "en": "Listen to the raccoon, then play it back: boom, boom, tak! Each good round brings another musician to the party."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "bearband",
+  "title": {
+   "ko": "꼬마 곰의 행진 악단",
+   "en": "Little Bear's Parade"
+  },
+  "how": {
+   "ko": "박자에 맞춰 톡, 꾹, 쓱! 동물 친구들이 악기를 들고 하나씩 합류해 음악이 점점 풍성해져요.",
+   "en": "Tap, hold and swipe to the beat. Animal friends join with their instruments and the music grows richer."
+  },
+  "thumb": true,
+  "made": "chatgpt",
+  "kinds": [
+   "quick",
+   "funny"
+  ]
  }
 ]
