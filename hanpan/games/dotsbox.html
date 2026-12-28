@@ -23,7 +23,7 @@ function run(D){
  const c=document.querySelector('canvas'),x=c.getContext('2d'),$=i=>document.getElementById(i),ov=$('ov');
  const calm=self.matchMedia?.('(prefers-reduced-motion:reduce)').matches,CF=['#ff5d6c','#ffc531','#4cc38a','#4d9fff','#b57bee','#ff9544'];
  const confetti=n=>{if(calm)return;for(let i=0;i<n;i++){const L=i%2;g._cf.push({x:L?-6:366,y:g.rnd(150,330),vx:(L?1:-1)*g.rnd(60,300),vy:g.rnd(-330,-90),a:g.rnd(0,6),w:g.rnd(-9,9),c:CF[i%6],s:g.rnd(5,9),t:g.rnd(1.1,1.8)})}if(g._cf.length>120)g._cf.splice(0,g._cf.length-120)};
- const g={W,H,state:'title',score:0,time:0,_cf:[],_shk:0,T,S:{...S,win(){S.win();confetti(22)},bad(){S.bad();g._shk=.28}},tone,lang:()=>lang,rnd:(a,b)=>a+Math.random()*(b-a),pick:a=>a[Math.random()*a.length|0],
+ const g={W,H,state:'title',score:0,time:0,_cf:[],_shk:0,T,S:{...S,win(){S.win();confetti(22)},bad(){S.bad();g._shk=.28}},tone,ac:()=>snd?ac:null,lang:()=>lang,rnd:(a,b)=>a+Math.random()*(b-a),pick:a=>a[Math.random()*a.length|0],
   over(msg){if(g.state!=='play')return;g.state='over';g.score=Math.round(g.score);const old=+store.get('best-'+D.slug)||0,nb=g.score>old;if(nb)store.set('best-'+D.slug,g.score);if(nb){S.win();setTimeout(()=>confetti(60),650)}else g.S.bad();try{self.HANPAN?.score(g.score)}catch{}
    setTimeout(()=>screen(msg,nb),650)},fx:[],burst(X,Y,col,n=10){for(let i=0;i<n;i++){const a=Math.random()*6.3,s=g.rnd(40,170);g.fx.push({x:X,y:Y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:.6,col})}},say(t,X,Y,col){g.fx.push({x:X,y:Y,vx:0,vy:-38,t:1.1,text:T(t),col})},
   text(t,X,Y,size=20,col=D.ink||'#1b1b2b',al='center'){x.font=`800 ${size}px system-ui,"Apple SD Gothic Neo","Noto Sans KR",sans-serif`;x.textAlign=al;x.textBaseline='middle';x.fillStyle=col;x.fillText(T(t),X,Y)},

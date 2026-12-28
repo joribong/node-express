@@ -13,6 +13,7 @@ module.exports = {
   siteUrl: (env.SITE_URL || env.RENDER_EXTERNAL_URL || 'http://localhost:' + port).replace(/\/+$/, ''),
   secret: env.SECRET || crypto.randomBytes(32).toString('hex'),
   adminKey: env.ADMIN_KEY || (production ? '' : 'local-admin-key'),
+  pickHash: env.PICK_HASH || 'e0d0900bd4e910550b725690374fa16c35a67997e3ff0cda499928f565eae2bc', // 게임을 고르는 주인의 열쇠를 되돌릴 수 없게 바꾼 값. 열쇠 자체는 저장소에 없습니다.
   contact: env.CONTACT_EMAIL || '',
   ipHeader: (env.CLIENT_IP_HEADER || '').toLowerCase(), // 앞단 서버가 방문자 IP를 넣어 주는 머리글(예: cf-connecting-ip)
   maxCode: 500_000,     // 게임 한 개의 최대 글자 수

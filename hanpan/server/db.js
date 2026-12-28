@@ -26,6 +26,7 @@ create table if not exists reports (
   net text not null, why text not null, created_at timestamptz not null default now(), primary key (game, person));
 alter table games add column if not exists thumb boolean not null default false;
 alter table games add column if not exists kinds jsonb not null default '[]';
+create table if not exists picks (game text primary key references games(id) on delete cascade, v smallint not null check (v in (1, -1)), at timestamptz not null default now());
 create table if not exists daily (day date primary key, game text not null references games(id) on delete cascade);
 `;
 

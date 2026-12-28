@@ -1,4 +1,4 @@
-process.env.NODE_ENV = 'test'; process.env.CLIENT_IP_HEADER = 'x-test-ip';
+process.env.NODE_ENV = 'test'; process.env.CLIENT_IP_HEADER = 'x-test-ip'; process.env.PICK_HASH = require('crypto').createHash('sha256').update('test-pick').digest('hex');
 const test = require('node:test'), assert = require('node:assert/strict');
 const { start } = require('../server/index');
 const db = require('../server/db');
@@ -81,4 +81,16 @@ test('붙여 넣은 채팅에서 코드만 골라냅니다', () => {
   assert.equal(W.clean(' <script>const a="```"</script> '), '<script>const a="```"</script>');
   assert.equal(W.clean('여기요\n<!DOCTYPE html><html><script>1</script></html>\n<El x/>'), '<!DOCTYPE html><html><script>1</script></html>');
   assert.match(W.wrap('<!doctype html><html><header>'), /^<!doctype html><script>/); assert.match(W.wrap('<html><head lang="x"><title>'), /^<html><head lang="x"><script>/);
+});
+
+test('주인만 게임을 고르고, 별로인 게임은 목록에서만 빠집니다', async () => {
+  const v = visitor(), key = { 'x-pick-key': 'test-pick' }, ids = async () => (await v.api('GET', '/home')).games.map(g => g.id);
+  assert.equal((await v.api('GET', '/picks')).status, 401); assert.equal((await v.api('POST', '/picks', { id: 'omok', v: -1 })).status, 401);
+  const day = (await v.api('GET', '/home')).daily;
+  for (const id of ['omok', day]) assert.equal((await v.api('POST', '/picks', { id, v: -1 }, key)).status, 200);
+  assert.ok(!(await ids()).includes('omok')); assert.notEqual((await v.api('GET', '/home')).daily, day);
+  assert.equal((await v('GET', '/raw/omok')).status, 200);
+  await v.api('POST', '/picks', { id: 'omok', v: 1 }, key); assert.equal((await ids())[0], 'omok');
+  await v.api('POST', '/picks', { id: 'omok', v: 0 }, key); assert.equal((await v.api('GET', '/picks', null, key)).picks.length, 1);
+  assert.equal((await v.api('POST', '/picks', { id: 'nope', v: 1 }, key)).status, 404);
 });

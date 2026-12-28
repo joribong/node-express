@@ -3177,5 +3177,38 @@
    "brain",
    "quick"
   ]
+ },
+ {
+  "id": "skijump",
+  "title": {
+   "ko": "펭귄 스키 점프 3D",
+   "en": "Penguin Ski Jump 3D"
+  },
+  "how": {
+   "ko": "쌩 내려가 끝에서 톡! 몸을 기울여 더 멀리 날고, 땅에 닿기 직전에 예쁘게 착지하세요.",
+   "en": "Race down, tap at the very end to leap, lean to fly further and land neatly at the last moment."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "calm",
+   "funny"
+  ]
+ },
+ {
+  "id": "unscrew",
+  "title": {
+   "ko": "나사 풀어 구해 줘 3D",
+   "en": "Unscrew and Rescue 3D"
+  },
+  "how": {
+   "ko": "겹겹이 막은 판 뒤에 동물이 갇혔어요! 나사를 순서대로 풀어 같은 색 상자에 담고 구해 주세요.",
+   "en": "An animal is stuck behind layers of plates! Take out the screws in the right order and sort them into matching boxes."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "funny"
+  ]
  }
 ]

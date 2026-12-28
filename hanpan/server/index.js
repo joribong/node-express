@@ -60,11 +60,14 @@ const admin = (req, res, next) => {
   const h = s => crypto.createHash('sha256').update(String(s || '')).digest();
   next(cfg.adminKey && crypto.timingSafeEqual(h(req.headers['x-admin-key']), h(cfg.adminKey)) ? undefined : S.fail(401, 'admin'));
 };
+const picker = (req, res, next) => next(crypto.timingSafeEqual(crypto.createHash('sha256').update(String(req.headers['x-pick-key'] || '')).digest(), Buffer.from(cfg.pickHash, 'hex')) ? undefined : S.fail(401, 'admin'));
 const small = express.json({ limit: '2kb' }), J = fn => wrap(async (req, res) => res.json((await fn(req)) || {}));
 api.use(limit('api', 300), sameSite, (req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
 api.get('/admin', limit('admin', 30), admin, J(async () => ({ games: await S.queue() })));
 api.get('/admin/code/:id', admin, J(async req => ({ code: await S.anyCode(req.params.id) })));
 api.post('/admin/review', admin, small, J(req => S.review(req.body.id, req.body.ok === true)));
+api.get('/picks', limit('picks', 60), picker, J(async () => ({ picks: await S.picks() })));
+api.post('/picks', limit('picks', 60), picker, small, J(req => S.setPick(req.body.id, req.body.v)));
 api.get('/duel/:id', J(req => S.readDuel(req.params.id)));
 api.use(who);
 api.get('/home', J(req => S.home(req.me)));

@@ -17,17 +17,37 @@
   let kind = '', token = 0, leave = () => {}, made = { idea: '', code: '', title: '', how: '', made: '' };
 
   // 처음 온 사람에게 먼저 보여 줄 게임. 직접 해 보고 고른 것이고, 인기 순위가 아닙니다.
-  const PICKS = ['octo', 'obby3d', 'sandbox', 'fossil','dj','pottery','spelltower','boo','petleague','island','puprun','hexvillage','metro','hedgehog','catking','detective','snow','ants','cloud','claw','cart','attic', 'photo', 'park', 'bowling', 'pinball', 'fishing', 'chicken', 'croc', 'frog', 'ghosts', 'sketch', 'snatch'];
+  const PICKS = ['honeybees', 'pianotiles', 'octo', 'obby3d', 'sandbox', 'fossil','dj','pottery','spelltower','boo','petleague','island','puprun','hexvillage','metro','hedgehog','catking','detective','snow','ants','cloud','claw','cart','attic', 'photo', 'park', 'bowling', 'pinball', 'fishing', 'chicken', 'croc', 'frog', 'ghosts', 'sketch', 'snatch'];
   // 입체로 움직이는 게임. 따로 한 줄로 보여 줍니다.
   const SOLID = ['obby3d', 'kart3d', 'coaster3d', 'heli3d', 'icebump', 'sheepmow', 'mushking', 'chess3d', 'taxi3d', 'beetle', 'pigball', 'blockisle', 'skyflight', 'bunnydash', 'cheesemaze', 'bathblast', 'kitchen', 'tinystar', 'sneakcat', 'carsoccer', 'archery3d', 'forklift', 'jellytower', 'cube3d'];
+  // 소리와 박자로 노는 게임, 조금씩 키워 나가는 게임. 가장 반응이 좋았던 두 종류라 앞에 둡니다.
+  const MUSIC = ['pianotiles', 'dj', 'sushi', 'catchoir', 'ricecake', 'ropejump'];
+  const GROW = ['honeybees', 'hexvillage', 'metro', 'island', 'garden', 'petleague', 'chicken', 'merchant', 'factory', 'mergeshop', 'mushking'];
   const cover = g => (g.thumb ? h('span', { class: 'art pic' }, h('img', { src: A.thumb(g.id), alt: '', loading: 'lazy', width: 400, height: 400 })) : h('span', { class: 'art', html: ddakji(g.id, t(g.title)) }));
   const maker = g => (g.kind === 'user' ? w.by(g.by || w.noName) : g.made ? w.withAi(w.made[g.made]) : w.ours);
+  // ---------- 게임 고르기 (주인만) ----------
+  const setPick = async (id, v) => { await A.call('POST', '/picks', { id, v }); toast(v > 0 ? w.pkFunOk : v < 0 ? w.pkDullOk : w.pkUndo); };
+  async function toSort(games, not) { const seen = new Set((await A.call('GET', '/picks')).picks.map(p => p.id)), left = games.filter(g => !seen.has(g.id) && g.id !== not); if (left.length) A.go('/g/' + left[Math.floor(Math.random() * left.length)].id); else { toast(w.pkDone); A.go('/'); } }
+  async function marks(games) {
+    let list; try { list = (await A.call('GET', '/picks')).picks; } catch { return null; }
+    const fun = list.filter(p => p.v > 0), dull = list.filter(p => p.v < 0), seen = new Set(list.map(p => p.id)), left = games.filter(g => !seen.has(g.id)).length;
+    const line = (p, label) => h('li', {}, link('/g/' + p.id, {}, t(p.title)), btn(label, async () => { try { await setPick(p.id, 0); route(); } catch (e) { wrong(e); } }, 'text'));
+    return h('section', { class: 'mypick', id: 'mypick' }, h('h2', {}, w.pkT), h('p', {}, w.pkCount(fun.length, dull.length, left)), btn(w.pkGo, () => toSort(games).catch(wrong), 'btn yellow', { id: 'sort' }),
+      dull.length ? h('details', {}, h('summary', {}, w.pkHidden(dull.length)), h('ul', { class: 'mine' }, dull.map(p => line(p, w.pkBack)))) : null, fun.length ? h('details', {}, h('summary', {}, w.pkFuns(fun.length)), h('ul', { class: 'mine' }, fun.map(p => line(p, w.pkCancel)))) : null);
+  }
+  async function judge(id) {
+    let now; try { now = (await A.call('GET', '/picks')).picks.find(p => p.id === id)?.v || 0; } catch { return null; }
+    const b = [[1, w.pkFun], [-1, w.pkDull]].map(([v, s]) => btn(s, async () => { const to = now === v ? 0 : v; try { await setPick(id, to); now = to; paint(); } catch (e) { wrong(e); } }, 'v' + v));
+    const paint = () => b.forEach((x, i) => x.setAttribute('aria-pressed', String(now === (i ? -1 : 1)))); paint();
+    return h('div', { class: 'judge', id: 'judge' }, b, btn(w.pkNext, async () => { try { await toSort((await A.call('GET', '/home')).games, id); } catch (e) { wrong(e); } }, 'go'));
+  }
   // ---------- 처음 화면 ----------
   const card = g => link('/g/' + g.id, { class: 'card' }, cover(g), h('b', {}, t(g.title)), h('small', {}, t(g.how)), h('small', { class: 'who' }, maker(g) + (g.players ? ' · ' + w.players(g.players) : '')));
   async function home(mine) {
     const d = await A.call('GET', '/home'); if (mine !== token) return;
     const day = d.games.find(g => g.id === d.daily), fresh = d.games.filter(g => g.kind === 'user' && g.players < d.firstPlayers);
-    const row = ids => ids.map(id => d.games.find(g => g.id === id)).filter(Boolean), picks = row(PICKS), solid = row(SOLID);
+    const row = ids => ids.map(id => d.games.find(g => g.id === id)).filter(Boolean), funs = d.games.filter(g => g.fun).map(g => g.id), first = ids => [...new Set([...funs.filter(i => ids.includes(i)), ...ids])], picks = row([...new Set([...funs, ...PICKS])]), music = row(first(MUSIC)), grow = row(first(GROW)), solid = row(first(SOLID));
+    const mark = A.pick && await marks(d.games); if (mine !== token) return;
     const any = async () => { try { A.go('/g/' + (await A.call('GET', '/next?not=')).id); } catch (e) { wrong(e); } };
     const grid = h('div', { class: 'grid', id: 'all' }), chips = Object.entries(w.kinds).filter(([k]) => !k || d.games.some(g => g.kinds?.includes(k))).map(([k, v]) => btn(v, () => { kind = k; shown = 24; fill(); }, 'chip', { 'data-k': k }));
     let shown = 24, word = '';
@@ -42,8 +62,11 @@
         h('div', {}, h('p', {}, w.dailyT), h('h1', {}, t(day.title)), h('p', { class: 'sub' }, w.dailyS), h('div', { class: 'row' }, link('/g/' + day.id, { class: 'btn yellow', id: 'daily' }, w.go), btn(w.any, any, 'btn line', { id: 'any' })))),
       h('main', {}, d.mine.length ? [h('h2', {}, w.mineT), h('ul', { class: 'mine' }, d.mine.map(g => h('li', {}, link('/g/' + g.id, {}, t(g.title)), h('span', { class: 'tag ' + g.status }, w[g.status]), h('small', {}, w.players(g.players)),
         btn(w.del, async e => { const b = e.currentTarget; if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = w.delSure; return; } try { await A.call('DELETE', '/game/' + g.id); route(); } catch (x) { wrong(x); } }, 'text'))))] : null,
+      mark || null,
       fresh.length ? [h('h2', {}, w.freshT), h('p', { class: 'lead' }, w.freshS(d.firstPlayers)), h('div', { class: 'grid' }, fresh.map(card))] : null,
       picks.length > 3 ? [h('h2', {}, w.pickT), h('div', { class: 'row-scroll', id: 'picks' }, picks.map(card))] : null,
+      music.length > 3 ? [h('h2', {}, w.musicT), h('div', { class: 'row-scroll', id: 'music' }, music.map(card))] : null,
+      grow.length > 3 ? [h('h2', {}, w.growT), h('div', { class: 'row-scroll', id: 'grow' }, grow.map(card))] : null,
       solid.length > 3 ? [h('h2', {}, w.solidT), h('div', { class: 'row-scroll', id: 'solid' }, solid.map(card))] : null,
       h('h2', {}, w.allT), find, h('div', { class: 'chips' }, chips), grid, more,
       link('/new', { class: 'invite' }, h('b', {}, w.mk1), h('span', {}, w.mk1s))),
@@ -54,7 +77,8 @@
   // sandbox에 allow-same-origin을 넣으면 올라온 게임이 이 사이트를 마음대로 할 수 있습니다. 절대 넣지 마세요.
   function stage(id, on) {
     const frame = h('iframe', { sandbox: 'allow-scripts allow-pointer-lock', allow: 'autoplay', title: w.name, referrerpolicy: 'no-referrer' });
-    const hear = e => { if (e.source !== frame.contentWindow || !e.data || typeof e.data !== 'object') return; const { hanpan: k, value: v } = e.data; if (k === 'score' && Number.isFinite(v)) on.score?.(v); else if (k === 'error') on.error?.(String(v).slice(0, 200)); else if (k === 'ready') on.ready?.(); };
+    const hear = e => { if (e.source !== frame.contentWindow || !e.data || typeof e.data !== 'object') return; const { hanpan: k, value: v } = e.data; if (k === 'score' && Number.isFinite(v)) on.score?.(v); else if (k === 'error') on.error?.(String(v).slice(0, 200)); else if (k === 'ready') on.ready?.();
+      else if (k === 'save' && typeof v === 'string' && v.length <= 20000) { try { localStorage.setItem('save.' + id, v); } catch { /* 저장이 막힌 브라우저 */ } } else if (k === 'load') { let s = null; try { s = localStorage.getItem('save.' + id); } catch { /* 없음 */ } frame.contentWindow.postMessage({ hanpan: 'saved', value: s }, '*'); } };
     addEventListener('message', hear);
     return { frame, start: () => A.load(frame, id), stop: () => removeEventListener('message', hear) };
   }
@@ -93,6 +117,7 @@
     const menu = () => { const s = sheet(w.more, ranks(board), h('p', { class: 'lead' }, maker(g) + (g.kind === 'user' && w.made[g.made] ? ' · ' + w.made[g.made] : '')), g.mine || g.kind !== 'user' ? null : btn(w.report, () => { s.close(); const r = sheet(w.report, h('h3', {}, w.reportT), Object.entries(w.why).map(([k, v]) => btn(v, async () => { try { await A.call('POST', `/game/${id}/report`, { why: k }); r.close(); toast(w.thanks); } catch (e) { wrong(e); } }, 'choice'))); }, 'text red')); };
     put(h('div', { class: 'play' }, h('header', { class: 'bar' }, link('/', { class: 'icon', 'aria-label': w.back }, '←'), h('h1', {}, foe ? w.duelBar(foe.name || w.friend, w.num(foe.score)) : title), btn('⋯', menu, 'icon', { 'aria-label': w.more, id: 'more' })), st.frame, under));
     if (foe) root.firstChild.classList.add('foe');
+    if (A.pick) judge(id).then(j => { if (j && mine === token) root.querySelector('.bar').after(j); });
     document.title = title + ' · ' + w.name; leave = () => { clearTimeout(timer); st.stop(); };
     A.call('POST', `/game/${id}/play`).catch(() => {}); st.start(); st.frame.focus();
   }

@@ -6,7 +6,9 @@
     // 격리된 화면에서는 localStorage를 부르는 순간 오류가 나서 게임이 멈춥니다. 잠깐만 기억하는 가짜를 넣어 줍니다.
     const store = () => { const m = new Map(); return { getItem: k => (m.has(String(k)) ? m.get(String(k)) : null), setItem: (k, v) => { m.set(String(k), String(v)); }, removeItem: k => { m.delete(String(k)); }, clear: () => m.clear(), key: i => [...m.keys()][i] ?? null, get length() { return m.size; } }; };
     for (const k of ['localStorage', 'sessionStorage']) { try { Object.defineProperty(window, k, { value: store(), configurable: true }); } catch (e) { /* 그대로 둡니다 */ } }
-    Object.defineProperty(window, 'HANPAN', { value: Object.freeze({ score: v => { v = Number(v); if (Number.isFinite(v)) send('score', v); } }) });
+    // save(글)로 2만 글자까지 이 방문자의 브라우저에 남기고, load()로 다시 받습니다. 없으면 null입니다.
+    const wait = []; addEventListener('message', e => { if (e.source === parent && e.data && e.data.hanpan === 'saved') { const v = typeof e.data.value === 'string' ? e.data.value : null; wait.splice(0).forEach(f => f(v)); } });
+    Object.defineProperty(window, 'HANPAN', { value: Object.freeze({ score: v => { v = Number(v); if (Number.isFinite(v)) send('score', v); }, save: s => send('save', String(s).slice(0, 20000)), load: () => new Promise(r => { wait.push(r); send('load'); setTimeout(() => r(null), 1500); }) }) });
     addEventListener('error', e => send('error', String(e.message || (e.target && e.target.src) || 'error').slice(0, 200)), true);
     addEventListener('unhandledrejection', e => send('error', String(e.reason).slice(0, 200)));
     addEventListener('load', () => send('ready'));

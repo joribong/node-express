@@ -55,3 +55,5 @@ form .btn{margin-top:14px}dialog form .btn{width:100%}.quote{font-size:18px;marg
 
 .more{display:block;margin:28px auto 0}.more[hidden]{display:none}
 .find{display:block;width:100%;max-width:420px;min-height:48px;margin:0 0 12px;padding:8px 14px;border:2px solid var(--ink);border-radius:6px;font:inherit;background:#fff;color:var(--ink)}#none{grid-column:1/-1}
+.judge{display:flex;gap:6px;padding:0 8px 6px;color:#fff}.judge button{flex:1;min-height:44px;border:0;border-radius:6px;background:#3a3752;color:#fff;font-weight:700;font-size:15px}.judge .v1[aria-pressed=true]{background:#1f8f55}.judge .v-1[aria-pressed=true]{background:var(--red)}.judge .go{flex:0 0 84px;background:#fff;color:var(--ink)}
+.mypick{background:var(--mist);padding:16px;border-radius:8px;margin:0 0 26px}.mypick h2{margin-top:0}.mypick details{margin-top:12px}.mypick summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700}

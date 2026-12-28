@@ -18,19 +18,29 @@ const nameOf = p => p.name || '';
 const CARD = `g.id, g.kind, g.thumb, g.kinds, g.title, g.how, g.made_with as made, g.status, g.created_at as at, coalesce(p.name, '') as by,
   (select count(*)::int from plays x where x.game = g.id) as players, (select count(*)::int from plays x where x.game = g.id and x.liked) as likes`;
 
+// 주인이 '별로예요'로 고른 게임은 지우지 않고 목록, 오늘의 한 판, 다음 게임에서만 뺍니다. 링크로는 그대로 열립니다.
+const SHOWN = `g.status = 'live' and not exists (select 1 from picks k where k.game = g.id and k.v = -1)`;
+const picks = () => q('select k.game as id, k.v, g.title from picks k join games g on g.id = k.game order by k.at desc');
+async function setPick(id, v) {
+  if (![1, -1, 0].includes(v)) throw fail(400, 'pick');
+  if (!(await q('select 1 from games where id = $1', [String(id)])).length) throw fail(404, 'gone');
+  if (v) await q('insert into picks (game, v) values ($1, $2) on conflict (game) do update set v = excluded.v, at = now()', [String(id), v]);
+  else await q('delete from picks where game = $1', [String(id)]);
+}
+
 async function dailyId() {
   const day = today();
-  const [now] = await q(`select d.game from daily d join games g on g.id = d.game and g.status = 'live' where d.day = $1`, [day]);
+  const [now] = await q(`select d.game from daily d join games g on g.id = d.game and ${SHOWN} where d.day = $1`, [day]);
   if (now) return now.game;
   // 어제와 겹치지 않게, 날짜로 섞은 순서에서 하나를 고릅니다.
-  await q(`insert into daily (day, game) select $1::date, g.id from games g where g.status = 'live'
+  await q(`insert into daily (day, game) select $1::date, g.id from games g where ${SHOWN}
     order by (g.id in (select game from daily where day >= $1::date - 5 and day < $1::date)), md5(g.id || $2) limit 1 on conflict (day) do update set game = excluded.game`, [day, day]);
   return (await q('select game from daily where day = $1', [day]))[0].game;
 }
 
 async function home(me) {
   const daily = await dailyId();
-  const games = await q(`select ${CARD} from games g left join people p on p.id = g.owner where g.status = 'live' order by (select count(*) from plays x where x.game = g.id and x.liked) * 5 + (select count(*) from plays x where x.game = g.id) desc, g.created_at desc limit 500`);
+  const games = await q(`select ${CARD}, exists (select 1 from picks k where k.game = g.id and k.v = 1) as fun from games g left join people p on p.id = g.owner where ${SHOWN} order by fun desc, (select count(*) from plays x where x.game = g.id and x.liked) * 5 + (select count(*) from plays x where x.game = g.id) desc, g.created_at desc limit 500`);
   const mine = await q(`select ${CARD} from games g left join people p on p.id = g.owner where g.owner = $1 and g.status <> 'draft' order by g.created_at desc limit 50`, [me.id]);
   return { daily, games, mine, name: nameOf(me), firstPlayers: cfg.firstPlayers };
 }
@@ -84,7 +94,7 @@ async function rename(me, name) { await q('update people set name = $2 where id 
 // 아직 100명이 안 해 본 새 게임을 먼저 내보내, 처음 올린 사람도 반드시 손님을 만나게 합니다.
 async function next(me, not) {
   const [g] = await q(`select g.id from games g left join plays mine on mine.game = g.id and mine.person = $1
-    where g.status = 'live' and g.id <> $2 order by (mine.person is null) desc,
+    where ${SHOWN} and g.id <> $2 order by (mine.person is null) desc,
     (g.kind = 'user' and g.owner is distinct from $1 and (select count(*) from plays x where x.game = g.id) < $3) desc, random() limit 1`, [me.id, String(not || ''), cfg.firstPlayers]);
   if (!g) throw fail(404, 'gone');
   return { id: g.id };
@@ -150,4 +160,4 @@ async function review(id, ok) {
 }
 const anyCode = async id => (await q('select code from games where id = $1', [String(id)]))[0]?.code;
 
-module.exports = { fail, mac, person, newPerson, home, game, code, play, score, like, rename, next, duel, readDuel, report, draft, publish, remove, queue, review, anyCode };
+module.exports = { fail, mac, person, newPerson, home, game, code, play, score, like, rename, next, duel, readDuel, report, draft, publish, remove, queue, review, anyCode, picks, setPick };
