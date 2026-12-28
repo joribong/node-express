@@ -3095,5 +3095,87 @@
    "quick",
    "funny"
   ]
+ },
+ {
+  "id": "vet",
+  "title": {
+   "ko": "꼬마 동물 병원",
+   "en": "Little Animal Hospital"
+  },
+  "how": {
+   "ko": "가시 뽑기, 엑스레이 보기, 안약 넣기까지! 아픈 동물 친구들을 재빨리 치료해 주세요.",
+   "en": "Pull thorns, read X-rays, drip eye drops! Treat every poorly animal before it runs out of patience."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "chess3d",
+  "title": {
+   "ko": "꼬마 왕국 체스 3D",
+   "en": "Little Kingdom Chess 3D"
+  },
+  "how": {
+   "ko": "체스를 몰라도 괜찮아요! 갈 수 있는 칸이 빛나요. 토끼부터 용까지 다섯 상대를 이기거나, 둘이서 대결하세요.",
+   "en": "New to chess? The squares you can use light up. Beat five rivals from rabbit to dragon, or play a friend."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "two"
+  ]
+ },
+ {
+  "id": "fashion",
+  "title": {
+   "ko": "동물 패션쇼 대작전",
+   "en": "Animal Fashion Show"
+  },
+  "how": {
+   "ko": "바닷가, 우주여행, 해적 파티! 주제에 맞게 동물을 꾸미고 까다로운 심사위원의 마음을 사로잡으세요.",
+   "en": "Beach day, space trip, pirate party! Dress your animal for the theme and win over three picky judges."
+  },
+  "thumb": true,
+  "kinds": [
+   "calm",
+   "funny"
+  ]
+ },
+ {
+  "id": "candypush",
+  "title": {
+   "ko": "와르르 사탕 밀기 3D",
+   "en": "Candy Pusher 3D"
+  },
+  "how": {
+   "ko": "사탕을 톡 떨어뜨리면 밀판이 스르륵! 와르르 쏟아지는 사탕과 동물 인형을 모아 보세요.",
+   "en": "Drop a candy and let the shelf push! Tumble piles of candy and little animal toys over the edge."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "calm",
+   "funny"
+  ]
+ },
+ {
+  "id": "sandbox",
+  "title": {
+   "ko": "꼬마 신의 모래 상자",
+   "en": "Little God's Sandbox"
+  },
+  "how": {
+   "ko": "모래, 물, 불, 씨앗을 뿌려 작은 마을의 부탁을 들어줘요. 마음껏 섞어 보는 자유 놀이도 있어요.",
+   "en": "Sprinkle sand, water, fire and seeds to grant a tiny village's wishes, or just mix everything in free play."
+  },
+  "thumb": true,
+  "made": "chatgpt",
+  "kinds": [
+   "brain",
+   "quick"
+  ]
  }
 ]
