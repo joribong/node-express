@@ -34,8 +34,8 @@ function run(D){
   r.append(el('button',T(snd?UI.on:UI.off),{className:'s',onclick:e=>{snd=!snd;e.target.textContent=T(snd?UI.on:UI.off)}}));if(!over)r.append(el('button',lang==='ko'?'English':'한국어',{className:'s',onclick:()=>{lang=lang==='ko'?'en':'ko';document.title=T(D.title);document.documentElement.lang=lang;screen()}}));ov.append(r)}
  const P=e=>({x:(e.clientX-ox)/k,y:(e.clientY-oy)/k,id:e.pointerId});
  c.addEventListener('pointerdown',e=>{try{c.setPointerCapture(e.pointerId)}catch{}g.held=P(e);if(g.state==='play')D.down?.(g,g.held)});
- c.addEventListener('pointermove',e=>{const p=P(e);if(g.held)g.held=p;if(g.state==='play')D.move?.(g,p)});
- for(const n of['pointerup','pointercancel'])c.addEventListener(n,e=>{g.held=null;if(g.state==='play')D.up?.(g,P(e))});
+ c.addEventListener('pointermove',e=>{const p=P(e);if(g.held?.id===p.id)g.held=p;if(g.state==='play')D.move?.(g,p)});
+ for(const n of['pointerup','pointercancel'])c.addEventListener(n,e=>{if(g.held?.id===e.pointerId)g.held=null;if(g.state==='play')D.up?.(g,P(e))});
  addEventListener('keydown',e=>{if(e.repeat)return;if((e.key===' '||e.key==='Enter')&&!ov.hidden&&document.activeElement?.tagName!=='BUTTON'){e.preventDefault();$('play')?.click();return}if(g.state==='play'){D.key?.(g,e.key,true);if(/^Arrow| /.test(e.key))e.preventDefault()}});
  addEventListener('keyup',e=>{if(g.state==='play')D.key?.(g,e.key,false)});
  D.init(g);let last=0;
