@@ -1782,5 +1782,72 @@
    "quick",
    "funny"
   ]
+ },
+ {
+  "id": "garden",
+  "title": {
+   "ko": "해 지기 전 텃밭",
+   "en": "Sundown Garden"
+  },
+  "how": {
+   "ko": "심고, 물 주고, 쓱쓱 거두고! 번 돈으로 밭을 넓혀 해가 지기 전까지 최고의 농부가 되세요.",
+   "en": "Plant, water and swipe to harvest. Spend coins on more land and become the best farmer before the sun goes down."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "calm",
+   "funny"
+  ]
+ },
+ {
+  "id": "peaks",
+  "title": {
+   "ko": "두 봉우리 카드",
+   "en": "Twin Peaks Cards"
+  },
+  "how": {
+   "ko": "하나 크거나 하나 작은 카드를 톡톡! 끊기지 않고 이어서 산봉우리를 모두 치우세요.",
+   "en": "Tap cards one higher or one lower and keep the run going until both mountains are gone."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "calm"
+  ]
+ },
+ {
+  "id": "stairs",
+  "title": {
+   "ko": "둘이서 계단 오르기",
+   "en": "Stair Dash Duel"
+  },
+  "how": {
+   "ko": "왼쪽, 오른쪽, 왼쪽! 계단 방향대로 눌러 먼저 꼭대기에 오르세요. 혼자면 로봇과 달려요.",
+   "en": "Left, right, left! Tap the way the stairs turn and race to the top. A robot runs with you if you are alone."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny",
+   "two"
+  ]
+ },
+ {
+  "id": "snow",
+  "title": {
+   "ko": "눈사태 스노보드",
+   "en": "Avalanche Snowboard"
+  },
+  "how": {
+   "ko": "눈사태를 등지고 산을 내려가요! 점프대에서 묘기를 부리고 딱 맞게 착지하세요.",
+   "en": "Outrun an avalanche on a snowboard. Hit the ramps, spin through the air and stick the landing."
+  },
+  "thumb": true,
+  "made": "chatgpt",
+  "kinds": [
+   "quick",
+   "funny"
+  ]
  }
 ]

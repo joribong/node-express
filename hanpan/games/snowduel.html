@@ -50,7 +50,7 @@ return{run}})();
 const META={"slug": "snowduel", "title": {"ko": "둘이서 눈싸움", "en": "Snowball Duel"}};
 /*META {"title": {"ko": "둘이서 눈싸움", "en": "Snowball Duel"}, "description": {"ko": "눈벽 뒤에 숨었다가 고개를 내밀고 휙! 친구와 한 휴대폰에서, 혼자라면 눈사람 로봇과 겨뤄요.", "en": "Hide behind the snow wall, pop up and throw! Two players on one phone, or face the snowman robot."}, "tags": ["2 players", "action", "reaction"]} */
 {const K='#1f3657',Y=[96,504],WY=[168,432];
-KIT.run({...META,bg:'#d9f0fb',ink:K,thumb:[92,340,200],
+KIT.run({...META,bg:'#d9f0fb',ink:K,thumb:[118,424,134],
 how:{ko:'누르고 옆으로 움직이면 아이가 따라와요. 누르는 동안 눈이 뭉쳐지고, 떼면 던져요. 오래 뭉칠수록 크고 빨라요. 친구는 위쪽을 만지면 참가!',en:'Hold and slide to move. Holding packs a snowball, letting go throws it. A longer hold makes it bigger and faster. A friend can join by touching the top half.'},
 init(g){g.two=0;g.win=[0,0];g.rd=0;g.id={};this.round(g)},
 round(g){g.rd++;g.p=[0,1].map(i=>({x:180,tx:180,hp:5,ch:0,on:0,hit:0,froz:0,duck:0}));g.b=[];g.w=[0,1].map(()=>[70,180,290].map(x=>({x,hp:3})));g.it=null;g.itt=5;g.ai={t:1,x:180,h:0};g.wait=.9;g.end=0;g.t=0},

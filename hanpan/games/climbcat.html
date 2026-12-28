@@ -49,7 +49,7 @@ return{run}})();
 
 const META={"slug": "climbcat", "title": {"ko": "벽 타는 고양이", "en": "Alley Cat Climb"}};
 /*META {"title": {"ko": "벽 타는 고양이", "en": "Alley Cat Climb"}, "description": {"ko": "톡! 벽에서 벽으로 뛰어오르세요. 물이 차오르기 전에 달까지 갈 수 있을까요?", "en": "Tap to leap from wall to wall. How high can you climb before the flood catches your tail?"}, "tags": ["one-tap", "action", "animals"]} */
-{const K='#2a1a3e',L=62,R=298;KIT.run({...META,bg:'#f7a072',ink:'#2a1a3e',thumb:[50,230,260],
+{const K='#2a1a3e',L=62,R=298;KIT.run({...META,bg:'#f7a072',ink:'#2a1a3e',thumb:[105,275,150],
 how:{ko:'누르면 반대편 벽으로 뛰어요. 공중에서 한 번 더 누르면 되돌아와요. 선인장은 피하고 생선은 먹어요! 별을 먹으면 잠깐 무적으로 슝!',en:'Tap to leap to the other wall. Tap again in mid-air to turn back. Dodge the cacti, grab the fish! A star makes you fly, safe from everything!'},
 init(g){g.c={x:L,s:-1,y:0,vx:0,vy:0,on:1,tw:1};g.cam=0;g.w=-300;g.o=[];g.top=230;g.go=0;g.fish=0;g.boost=0;g.ns=1400;while(g.top<1000)this.gen(g)},
 gen(g){const n=g.top/190,gap=Math.max(125,265-n*4.5);g.top+=gap+g.rnd(0,40);const s=g.pick([-1,1]);g.o.push({k:'c',x:s<0?L-18:R+18,s,y:g.top});if(Math.random()<.6)g.o.push({k:'f',x:g.pick([95,180,265]),y:g.top+g.rnd(-70,70)});if(g.top>g.ns){g.ns=g.top+g.rnd(2200,3200);g.o.push({k:'s',x:g.pick([110,180,250]),y:g.top+60})}if(n>9&&Math.random()<.35)g.o.push({k:'b',x:180,y:g.top+80,v:g.rnd(50,90)*(Math.random()<.5?-1:1)})},

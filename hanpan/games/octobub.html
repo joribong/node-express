@@ -50,7 +50,7 @@ return{run}})();
 const META={"slug": "octobub", "title": {"ko": "문어의 방울 쏘기", "en": "Octo Bubble Pop"}};
 /*META {"title": {"ko": "문어의 방울 쏘기", "en": "Octo Bubble Pop"}, "description": {"ko": "같은 색 방울 세 개를 붙이면 퐁! 매달린 방울을 떨어뜨려 갇힌 아기 물고기를 구해 주세요.", "en": "Match three bubbles to pop them. Drop whole clusters and free the baby fish trapped inside."}, "tags": ["puzzle", "colour", "precision"]} */
 {const K='#1f2a56',R=19,RH=33,T0=66,LY=462,SX=180,SY=512,C=['#ff6b7d','#ffd23f','#4cc9a0','#5aa8ff','#c08bf5','#ff9f45'];
-KIT.run({...META,bg:'#8fdcf0',ink:K,thumb:[52,330,262],
+KIT.run({...META,bg:'#8fdcf0',ink:K,thumb:[80,366,200],
 how:{ko:'누른 채 움직여 겨누고 손을 떼면 쏘아요. 벽에 튕길 수도 있어요. 문어를 톡 누르면 다음 방울과 바꿔요. 방울이 문어까지 내려오면 끝!',en:'Hold and slide to aim, let go to shoot. Bubbles bounce off the walls. Tap the octopus to swap with the next one. Do not let them reach the octopus!'},
 init(g){g.r=[];g.off=0;g.dy=0;g.n=4;g.shots=0;g.miss=0;g.lv=1;g.b=null;g.f=[];g.p=[];g.aim=null;g.fish=0;g.cb=0;g.end=0;g.a=-1.57;g.sq=0;for(let i=0;i<6;i++)this.row(g);g.cur=this.col(g);g.nxt=this.col(g)},
 row(g){g.off^=1;const n=g.off?8:9,p=g.r[0],c=[];for(let i=0;i<n;i++){const t=Math.random();c.push(p&&t<.32&&p.c[Math.min(p.c.length-1,i)]?{...p.c[Math.min(p.c.length-1,i)],fish:0}:{k:Math.random()*g.n|0,fish:0})}if(Math.random()<.55)c[Math.random()*n|0].fish=1;g.r.unshift({o:g.off,c})},

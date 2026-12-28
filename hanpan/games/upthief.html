@@ -50,7 +50,7 @@ return{run}})();
 const META={"slug": "upthief", "title": {"ko": "층층이 로봇", "en": "One-Button Climber"}};
 /*META {"title": {"ko": "층층이 로봇", "en": "One-Button Climber"}, "description": {"ko": "로봇은 멈추지 않아요! 톡 누르면 점프, 벽을 만나면 돌아서요. 단추 하나로 꼭대기까지 올라가세요.", "en": "The robot never stops walking. One button jumps, walls turn it round. How many floors can you climb?"}, "tags": ["one-tap", "action", "reaction"]} */
 {const K='#2a2150',FH=112,PAL=[['#ffe1b8','#f4a261','#e76f51'],['#c9f0e4','#4fb99f','#2a7f6f'],['#dcd6ff','#8f7be8','#5a45b5'],['#ffd3df','#f27a9b','#b83e67'],['#cfe6ff','#5fa8ee','#2f6cb3']];
-KIT.run({...META,bg:'#ffe1b8',ink:K,thumb:[60,215,220],
+KIT.run({...META,bg:'#ffe1b8',ink:K,thumb:[104,216,140],
 how:{ko:'누르면 점프, 공중에서 한 번 더 누르면 2단 점프예요. 열린 문으로 뛰어오르면 위층! 아래에서 톱니가 쫓아와요.',en:'Tap to jump, tap again in the air for a double jump. Leap through the open hatch to reach the next floor. The saw is chasing you!'},
 init(g){g.f=[];g.top=0;g.cam=0;g.p={x:60,y:0,vy:0,d:1,fl:0,j:0,sq:0};g.saw=-250;g.best=0;g.dead=0;g.co=0;for(let i=0;i<9;i++)this.floor(g)},
 floor(g){const n=g.f.length,prev=g.f[n-1],f={n,h:[],c:[],gap:null};const side=n%2?-1:1;f.gap=n===0?null:{x:side>0?g.rnd(222,290):g.rnd(70,138),w:Math.max(56,92-n*.8)};
