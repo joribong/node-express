@@ -1133,5 +1133,68 @@
    "quick",
    "funny"
   ]
+ },
+ {
+  "id": "alkkagi",
+  "title": {
+   "ko": "알까기 대결",
+   "en": "Marble Flick Duel"
+  },
+  "how": {
+   "ko": "바둑알을 튕겨 상대 알을 판 밖으로! 혼자서는 로봇과, 둘이서는 마주 앉아 겨뤄요.",
+   "en": "Flick your stones to knock theirs off the board. Play the robot, or a friend across the phone."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "calm",
+   "two"
+  ]
+ },
+ {
+  "id": "chosung",
+  "title": {
+   "ko": "초성 퀴즈",
+   "en": "Missing Vowels"
+  },
+  "how": {
+   "ko": "ㄱㅇㅇ, 이게 뭘까요? 초성과 힌트만 보고 단어를 맞혀 보세요!",
+   "en": "PNGN? BNN? The vowels have gone missing. Work out the word from what is left."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain"
+  ]
+ },
+ {
+  "id": "onecard",
+  "title": {
+   "ko": "동물 원카드",
+   "en": "Last Card Zoo"
+  },
+  "how": {
+   "ko": "색이나 숫자가 같은 카드를 내세요. 손에 든 카드를 가장 먼저 다 털면 승리! 공격 카드로 역전하세요.",
+   "en": "Match the colour or the number and be first to empty your hand. Attack cards turn the tables."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "funny"
+  ]
+ },
+ {
+  "id": "whodunit",
+  "title": {
+   "ko": "케이크 도둑은 누구?",
+   "en": "Who Ate the Cake?"
+  },
+  "how": {
+   "ko": "단서를 하나씩 읽고 용의자를 지워 나가세요. 단서를 적게 볼수록 명탐정!",
+   "en": "Read the clues and rule out suspects one by one. The fewer clues you need, the better the detective."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain"
+  ]
  }
 ]
