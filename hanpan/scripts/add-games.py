@@ -29,6 +29,6 @@ for d in sorted(pathlib.Path(sys.argv[1]).iterdir()):
     im.crop((l, t, l + s, t + s)).resize((400, 400), Image.LANCZOS).save(root / 'public' / 'thumb' / f'{slug}.jpg', quality=86)
     (root / 'games' / f'{slug}.html').write_text(code)
     print('바뀜' if slug in games else '새 게임', slug, meta['title']['ko'])
-    games[slug] = {'id': slug, 'title': meta['title'], 'how': meta['description'], 'thumb': True,
+    games[slug] = {'id': slug, 'title': meta['title'], 'how': meta['description'], 'thumb': True, **({'made': meta['made']} if meta.get('made') else {}),
                    'kinds': [k for k, v in KINDS.items() if v & set(meta.get('tags', []))]}
 book.write_text(json.dumps(list(games.values()), ensure_ascii=False, indent=1) + '\n')

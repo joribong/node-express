@@ -17,7 +17,7 @@
   let kind = '', token = 0, leave = () => {}, made = { idea: '', code: '', title: '', how: '', made: '' };
 
   const cover = g => (g.thumb ? h('span', { class: 'art pic' }, h('img', { src: A.thumb(g.id), alt: '', loading: 'lazy', width: 400, height: 400 })) : h('span', { class: 'art', html: ddakji(g.id, t(g.title)) }));
-  const maker = g => (g.kind === 'user' ? w.by(g.by || w.noName) : w.ours);
+  const maker = g => (g.kind === 'user' ? w.by(g.by || w.noName) : g.made ? w.withAi(w.made[g.made]) : w.ours);
   // ---------- 처음 화면 ----------
   const card = g => link('/g/' + g.id, { class: 'card' }, cover(g), h('b', {}, t(g.title)), h('small', {}, t(g.how)), h('small', { class: 'who' }, maker(g) + (g.players ? ' · ' + w.players(g.players) : '')));
   async function home(mine) {
@@ -78,7 +78,7 @@
         } catch (x) { wrong(x); }
       } }, h('h3', {}, w.sendT), h('p', { class: 'quote' }, w.duelText(title, w.num(board.best))), h('label', { for: 'name' }, w.nameL), name, h('button', { class: 'btn yellow' }, A.trial ? A.trial.send : w.sendGo)));
     }
-    const menu = () => { const s = sheet(w.more, ranks(board), h('p', { class: 'lead' }, maker(g) + (w.made[g.made] ? ' · ' + w.made[g.made] : '')), g.mine || g.kind !== 'user' ? null : btn(w.report, () => { s.close(); const r = sheet(w.report, h('h3', {}, w.reportT), Object.entries(w.why).map(([k, v]) => btn(v, async () => { try { await A.call('POST', `/game/${id}/report`, { why: k }); r.close(); toast(w.thanks); } catch (e) { wrong(e); } }, 'choice'))); }, 'text red')); };
+    const menu = () => { const s = sheet(w.more, ranks(board), h('p', { class: 'lead' }, maker(g) + (g.kind === 'user' && w.made[g.made] ? ' · ' + w.made[g.made] : '')), g.mine || g.kind !== 'user' ? null : btn(w.report, () => { s.close(); const r = sheet(w.report, h('h3', {}, w.reportT), Object.entries(w.why).map(([k, v]) => btn(v, async () => { try { await A.call('POST', `/game/${id}/report`, { why: k }); r.close(); toast(w.thanks); } catch (e) { wrong(e); } }, 'choice'))); }, 'text red')); };
     put(h('div', { class: 'play' }, h('header', { class: 'bar' }, link('/', { class: 'icon', 'aria-label': w.back }, '←'), h('h1', {}, foe ? w.duelBar(foe.name || w.friend, w.num(foe.score)) : title), btn('⋯', menu, 'icon', { 'aria-label': w.more, id: 'more' })), st.frame, under));
     if (foe) root.firstChild.classList.add('foe');
     document.title = title + ' · ' + w.name; leave = () => { clearTimeout(timer); st.stop(); };

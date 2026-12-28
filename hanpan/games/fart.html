@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>엘리베이터 방귀 참기</title></head><body>
+<script>
+/* Shared frame for every small game: 360x600 stage, start and end screens, two languages, sound, score. */
+const KIT=(()=>{
+const ko=(navigator.language||'').startsWith('ko');let lang=ko?'ko':'en';
+const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+const T=o=>o==null?'':typeof o==='object'?o[lang]:String(o);
+const UI={start:{ko:'시작',en:'Play'},again:{ko:'한 판 더',en:'Play again'},best:{ko:'최고 ',en:'Best '},score:{ko:'점',en:' pts'},copy:{ko:'점수 자랑하기',en:'Copy my score'},copied:{ko:'복사했어요',en:'Copied'},nocopy:{ko:'복사가 막혔어요',en:'Copy is blocked'},newbest:{ko:'새 기록!',en:'New best!'},on:{ko:'소리 켬',en:'Sound on'},off:{ko:'소리 끔',en:'Sound off'}};
+let ac,snd=true;
+const tone=(f,d=.12,type='sine',v=.12,to)=>{if(!snd||!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)};
+const S={good:()=>{tone(660,.1);setTimeout(()=>tone(990,.14),70)},bad:()=>tone(200,.3,'sawtooth',.07,80),tick:()=>tone(520,.04,'square',.04),pop:()=>tone(420,.09,'triangle',.14,760),win:()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.18),i*90))};
+const W=360,H=600;
+function run(D){
+ document.title=T(D.title);document.documentElement.lang=lang;
+ document.head.insertAdjacentHTML('beforeend',`<style>*{box-sizing:border-box}html,body{height:100%;margin:0}body{background:${D.bg};color:${D.ink||'#1b1b2b'};font:16px/1.45 system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow:hidden;word-break:keep-all;user-select:none;-webkit-user-select:none}
+ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}#hud{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;gap:12px;padding:10px 14px;font-weight:800;font-size:20px;pointer-events:none}
+ #ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:12px;padding:20px 22px max(28px,6vh);text-align:center;background:linear-gradient(transparent 20%,${D.bg} 62%)}#ov[hidden]{display:none}
+ h1{font-size:34px;line-height:1.1;margin:0;font-weight:900}#ov p{margin:0;max-width:22em;font-size:17px}#big{font-size:52px;font-weight:900;line-height:1}
+ button{font-family:inherit;font-weight:800;font-size:20px;line-height:1.2;min-height:50px;border:0;border-radius:14px;padding:10px 26px;background:${D.ink||'#1b1b2b'};color:${D.bg};cursor:pointer}button.s{background:transparent;color:inherit;font-size:16px;min-height:44px;padding:6px 14px;text-decoration:underline;text-underline-offset:4px}button:focus-visible{outline:3px solid currentColor;outline-offset:3px}.r{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}</style>`);
+ document.body.innerHTML='<canvas></canvas><div id="hud"><span id="h1"></span><span id="h2"></span></div><div id="ov"></div>';
+ const c=document.querySelector('canvas'),x=c.getContext('2d'),$=i=>document.getElementById(i),ov=$('ov');
+ const g={W,H,state:'title',score:0,time:0,T,S,tone,lang:()=>lang,rnd:(a,b)=>a+Math.random()*(b-a),pick:a=>a[Math.random()*a.length|0],
+  over(msg){if(g.state!=='play')return;g.state='over';g.score=Math.round(g.score);const old=+store.get('best-'+D.slug)||0,nb=g.score>old;if(nb)store.set('best-'+D.slug,g.score);nb?S.win():S.bad();try{self.HANPAN?.score(g.score)}catch{}
+   setTimeout(()=>screen(msg,nb),650)},fx:[],burst(X,Y,col,n=10){for(let i=0;i<n;i++){const a=Math.random()*6.3,s=g.rnd(40,170);g.fx.push({x:X,y:Y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:.6,col})}},say(t,X,Y,col){g.fx.push({x:X,y:Y,vx:0,vy:-45,t:.9,text:T(t),col})},
+  text(t,X,Y,size=20,col=D.ink||'#1b1b2b',al='center'){x.font=`800 ${size}px system-ui,"Apple SD Gothic Neo","Noto Sans KR",sans-serif`;x.textAlign=al;x.textBaseline='middle';x.fillStyle=col;x.fillText(T(t),X,Y)},
+  rr(X,Y,w,h,r,f,s,lw=3){x.beginPath();x.roundRect(X,Y,w,h,r);if(f){x.fillStyle=f;x.fill()}if(s){x.strokeStyle=s;x.lineWidth=lw;x.stroke()}},circ(X,Y,r,f,s,lw=3){x.beginPath();x.arc(X,Y,Math.max(0,r),0,7);if(f){x.fillStyle=f;x.fill()}if(s){x.strokeStyle=s;x.lineWidth=lw;x.stroke()}}};
+ let k=1,ox=0,oy=0,dpr=1;const size=()=>{const w=innerWidth,h=innerHeight;dpr=Math.min(3,devicePixelRatio||1);c.width=w*dpr;c.height=h*dpr;k=Math.min(w/W,h/H);ox=(w-W*k)/2;oy=(h-H*k)/2;g.view={l:-ox/k,t:-oy/k,r:W+ox/k,b:H+oy/k}};size();addEventListener('resize',size);
+ function start(){try{ac??=new(self.AudioContext||self.webkitAudioContext)}catch{}ac?.resume();g.score=0;g.time=0;g.fx=[];ov.hidden=true;D.init(g);g.state='play'}
+ function screen(msg,nb){ov.textContent='';ov.hidden=false;const el=(t,s,p={})=>{const e=document.createElement(t);e.textContent=s;Object.assign(e,p);return e},over=g.state==='over',best=store.get('best-'+D.slug);
+  if(over){ov.append(el('div',g.score+T(UI.score),{id:'big'}));if(nb)ov.append(el('p',T(UI.newbest)));ov.append(el('p',T(msg)))}else ov.append(el('h1',T(D.title)),el('p',T(D.how)));
+  if(best&&!nb)ov.append(el('p',T(UI.best)+best+T(UI.score)));ov.append(el('button',T(over?UI.again:UI.start),{id:'play',onclick:start}));
+  const r=el('div','',{className:'r'});if(over)r.append(el('button',T(UI.copy),{className:'s',onclick:e=>{const b=e.target;Promise.resolve().then(()=>navigator.clipboard.writeText(T(D.title)+' '+g.score+T(UI.score))).then(()=>b.textContent=T(UI.copied),()=>b.textContent=T(UI.nocopy))}}));
+  r.append(el('button',T(snd?UI.on:UI.off),{className:'s',onclick:e=>{snd=!snd;e.target.textContent=T(snd?UI.on:UI.off)}}));if(!over)r.append(el('button',lang==='ko'?'English':'한국어',{className:'s',onclick:()=>{lang=lang==='ko'?'en':'ko';document.title=T(D.title);document.documentElement.lang=lang;screen()}}));ov.append(r)}
+ const P=e=>({x:(e.clientX-ox)/k,y:(e.clientY-oy)/k,id:e.pointerId});
+ c.addEventListener('pointerdown',e=>{try{c.setPointerCapture(e.pointerId)}catch{}g.held=P(e);if(g.state==='play')D.down?.(g,g.held)});
+ c.addEventListener('pointermove',e=>{const p=P(e);if(g.held?.id===p.id)g.held=p;if(g.state==='play')D.move?.(g,p)});
+ for(const n of['pointerup','pointercancel'])c.addEventListener(n,e=>{if(g.held?.id===e.pointerId)g.held=null;if(g.state==='play')D.up?.(g,P(e))});
+ addEventListener('keydown',e=>{if(e.repeat)return;if((e.key===' '||e.key==='Enter')&&!ov.hidden&&document.activeElement?.tagName!=='BUTTON'){e.preventDefault();$('play')?.click();return}if(g.state==='play'){D.key?.(g,e.key,true);if(/^Arrow| /.test(e.key))e.preventDefault()}});
+ addEventListener('keyup',e=>{if(g.state==='play')D.key?.(g,e.key,false)});
+ D.init(g);let last=0;
+ g.step=dt=>{if(g.state==='play'){g.time+=dt;D.tick(g,dt)}else D.idle?.(g,dt);g.fx=g.fx.filter(f=>(f.t-=dt)>0);for(const f of g.fx){f.x+=f.vx*dt;f.y+=f.vy*dt;if(!f.text)f.vy+=300*dt}};
+ g.paint=()=>{x.setTransform(dpr,0,0,dpr,0,0);x.fillStyle=D.bg;x.fillRect(0,0,innerWidth,innerHeight);x.translate(ox,oy);x.scale(k,k);x.lineCap=x.lineJoin='round';D.draw(g,x);for(const f of g.fx){x.globalAlpha=Math.min(1,f.t*2);f.text?g.text(f.text,f.x,f.y,20,f.col):g.circ(f.x,f.y,4,f.col)}x.globalAlpha=1;const h=g.state==='title'?['','']:D.hud(g);$('h1').textContent=T(typeof h[0]==='number'?Math.floor(h[0]):h[0]);$('h2').textContent=T(h[1])};
+ const loop=n=>{requestAnimationFrame(loop);const dt=Math.min(.05,(n-last)/1000||0);last=n;if(!g.manual){g.step(dt);g.paint()}};screen();requestAnimationFrame(loop);self.GAME=g;g.start=start;g.D=D;return g}
+return{run}})();
+
+const META={"slug": "fart", "title": {"ko": "엘리베이터 방귀 참기", "en": "Elevator Emergency"}};
+/*META {"title":{"ko":"엘리베이터 방귀 참기","en":"Elevator Emergency"},"description":{"ko":"꾸르륵… 시끄러울 때만 살짝 뀌세요. 조용할 때 들키면 끝장이에요!","en":"Your stomach is rumbling. Let it out only while something loud covers it. Do not get caught!"},"tags":["one-tap","funny","reaction"]} */
+{const K='#33263f',EV=[['cough',{ko:'에…에…',en:'ah… ah…'},{ko:'에취!!',en:'ACHOO!!'},0],['phone',{ko:'(진동)',en:'(buzz)'},{ko:'따르릉!!',en:'RING RING!!'},2],['baby',{ko:'히잉…',en:'sniff…'},{ko:'으아앙!!',en:'WAAAH!!'},1]];
+KIT.run({...META,bg:'#e9dcc4',ink:'#33263f',thumb:[52,232,256],
+how:{ko:'누르고 있으면 방귀가 나와요. 재채기, 전화, 아기 울음처럼 시끄러울 때만! 조용할 때 뀌면 의심이 쌓이고, 너무 참으면 펑!',en:'Hold to let it out, but only while a sneeze, phone or crying baby covers it. In silence people get suspicious. Hold it in too long and… boom!'},
+init(g){g.gas=.25;g.sus=0;g.fl=1;g.ft=0;g.ph='q';g.t=1;g.ev=EV[0];g.on=0;g.pf=[];g.cb=0;g.sn=0},
+down(g){g.on=1},up(g){g.on=0;if(g.cb>.12){const v=Math.round(g.cb*g.cb*300+g.cb*60);if(!g.bad){g.score+=v;g.S.good();g.say({ko:'시원~ +',en:'Phew +'}[g.lang()]+v,180,250,'#2f8f4e')}}g.cb=0;g.bad=0},key(g,k,on){if(k===' ')on?g.on||this.down(g):this.up(g)},
+hud:g=>[g.score,{ko:g.fl+'층',en:'Floor '+g.fl}],
+tick(g,dt){const lv=Math.min(1,g.time/70);g.gas+=dt*(.085+lv*.1);g.ft+=dt;if(g.ft>4){g.ft=0;g.fl++;g.score+=5}g.t-=dt;if(g.t<=0){if(g.ph==='q'){g.ph='pre';g.ev=g.pick(EV);g.t=g.rnd(.35,.75);g.fake=g.time>12&&Math.random()<.2}else if(g.ph==='pre'){if(g.fake){g.ph='q';g.t=g.rnd(.5,1.2);g.say({ko:'…아니네',en:'…never mind'},180,205,K)}else{g.ph='loud';g.t=g.rnd(1.0,1.9)*(1-lv*.35)}}else{g.ph='q';g.t=g.rnd(.8,2.2)*(1-lv*.2)}}
+ const loud=g.ph==='loud';g.sn-=dt;if(loud&&g.sn<=0){g.sn=.12;const e=g.ev[0];e==='phone'?g.tone(Math.floor(g.time*8)%2?1100:900,.1,'square',.04):e==='baby'?g.tone(620+Math.sin(g.time*20)*90,.12,'sawtooth',.035):g.tone(240,.1,'sawtooth',.05,90)}
+ if(g.on&&g.gas>0){const q=Math.min(g.gas,dt*.42);g.gas-=q;if(loud)g.cb+=q;else{g.sus+=dt*1.15;if(g.cb<.12||g.sus>.5)g.bad=1}if(Math.random()<dt*22)g.pf.push({x:180+g.rnd(-16,16),y:512,vx:g.rnd(-46,46),t:0});if(Math.random()<dt*16)g.tone(g.rnd(62,105),.08,'sawtooth',loud?.05:.13,50);if(g.gas<=0)this.up(g)}else g.sus=Math.max(0,g.sus-dt*.09);for(const p of g.pf){p.t+=dt;p.x+=p.vx*dt;p.y-=dt*34}g.pf=g.pf.filter(p=>p.t<1.6);
+ if(g.sus>=1){g.say({ko:'당신이죠?!',en:'It was YOU!'},180,220,'#c2255c');g.over({ko:g.fl+'층에서 들켰어요. 다음 엘리베이터를 타는 게 좋겠어요.',en:'Caught at floor '+g.fl+'. Maybe take the stairs next time.'})}else if(g.gas>=1){for(let i=0;i<4;i++)g.burst(180,480,'#a8d35f',16);g.tone(70,.7,'sawtooth',.2,35);g.over({ko:g.fl+'층에서 대폭발! 전설로 남았어요.',en:'Total eruption at floor '+g.fl+'. You are a legend now.'})}},
+per(g,x,X,Y,s,c,hair,mood,k){x.save();x.translate(X,Y);x.scale(s,s);g.rr(-30,34,60,120,24,c,K,3.5);g.circ(0,0,36,'#ffd9b8',K,3.5);x.fillStyle=hair;x.beginPath();x.arc(0,-3,36,Math.PI*1.02,Math.PI*1.98);x.quadraticCurveTo(0,-24,-36,-5);x.fill();x.stroke();x.lineWidth=3;x.strokeStyle=K;for(const a of[-1,1]){if(mood==='eye'){g.circ(a*13,2,8,'#fff',K,2.5);g.circ(a*13+(X<180?3:-3),4,3.5,K);x.beginPath();x.moveTo(a*5,-9);x.lineTo(a*21,-13);x.stroke()}else if(mood==='loud'){x.beginPath();x.moveTo(a*7,-1);x.lineTo(a*19,3);x.moveTo(a*7,6);x.lineTo(a*19,3);x.stroke()}else if(mood==='strain'){x.beginPath();x.moveTo(a*7,5);x.lineTo(a*19,0);x.stroke();x.beginPath();x.moveTo(a*5,-7);x.lineTo(a*20,-13);x.stroke()}else if(mood==='bliss'){x.beginPath();x.arc(a*13,4,6,Math.PI,0);x.stroke()}else g.circ(a*13,2,3.2,K)}x.beginPath();if(mood==='loud'){x.ellipse(0,19,9,11,0,0,7);x.fillStyle='#a8323e';x.fill();x.stroke()}else if(mood==='strain'){x.moveTo(-10,20);for(let i=1;i<5;i++)x.lineTo(-10+i*5,20+(i%2?-4:0));x.stroke()}else{x.arc(0,mood==='eye'?24:13,7,mood==='eye'?3.4:.3,mood==='eye'?6:2.84);x.stroke()}x.restore()},
+draw(g,x){const v=g.view;g.rr(16,96,328,520,8,'#cdb791',K,4);g.rr(30,110,300,506,4,'#f3e8d2',K,3);x.strokeStyle='#d9c7a3';x.lineWidth=3;for(const a of[105,180,255]){x.beginPath();x.moveTo(a,112);x.lineTo(a,614);x.stroke()}g.rr(128,54,104,36,8,K);g.text('▲ '+g.fl,180,73,20,'#ffb347');g.rr(30,470,300,10,5,'#a88d5c',K,2.5);
+ const loud=g.ph==='loud',M=i=>loud&&g.ev[3]===i?'loud':g.sus>.35?'eye':'';this.per(g,x,86,300,.92,'#5a9e6f','#5b3a29',M(0));this.per(g,x,272,300,.92,'#4d6fb5','#2c2438',M(2));
+ /* baby in its parent's arms */this.per(g,x,180,276,.8,'#c86b8e','#7a3d23',g.sus>.35?'eye':'');this.per(g,x,212,330,.44,'#ffe27a','#a86b3c',M(1));
+ const ph=g.ph!=='q'&&g.state==='play';if(ph){const X=[96,196,264][g.ev[3]],Y=212-(loud?6:0),s=loud?1+Math.sin(g.time*30)*.05:1;x.save();x.translate(X,Y);x.scale(s,s);g.rr(-68,-24,136,46,20,loud?'#ffd23f':'#fff',K,3.5);x.fillStyle=loud?'#ffd23f':'#fff';x.beginPath();x.moveTo(-8,20);x.lineTo(0,36);x.lineTo(12,20);x.fill();x.stroke();g.text(loud?g.ev[2]:g.ev[1],0,0,loud?22:18,K);x.restore()}
+ for(const p of g.pf){x.globalAlpha=Math.max(0,.75-p.t*.45);g.circ(p.x,p.y,11+p.t*14,'#a8d35f')}x.globalAlpha=1;
+ const q=g.gas>.7&&g.state==='play'?Math.sin(g.time*50)*(g.gas-.7)*9:0;this.per(g,x,180+q,430,1.12,g.cov?'#ff7a59':'#ff7a59','#33263f',g.on?'bliss':g.gas>.45?'strain':'');if(g.gas>.6)for(const s of[-1,1]){x.fillStyle='#7cc9ff';x.beginPath();x.arc(180+s*47,408+(g.time*40%26),4.5,0,7);x.fill()}
+ if(g.state==='play'){g.rr(30,126,142,18,9,'#fff',K,3);g.rr(33,129,136*Math.max(.03,Math.min(1,g.gas)),12,6,g.gas>.75?'#e0303a':'#8fc93a');g.text({ko:'가스',en:'Gas'},101,157,15,K);g.rr(188,126,142,18,9,'#fff',K,3);g.rr(191,129,136*Math.max(.03,Math.min(1,g.sus)),12,6,'#b57bee');g.text({ko:'의심',en:'Suspicion'},259,157,15,K);if(g.time<5)g.text({ko:'시끄러울 때 꾹!',en:'Hold when it gets loud!'},180,588,20,K)}},
+pose(g){g.state='title';g.gas=.9;g.time=0;g.on=0;g.sus=.6;g.pf=[[104,470,.2],[252,476,.3],[120,432,.7],[246,428,.8]].map(([x,y,t])=>({x,y,t,vx:0}))},
+bot(g){const w=g.ph==='loud'&&g.t>.2&&g.gas>.12;if(w&&!g.on)this.down(g);if(!w&&g.on)this.up(g)}})}
+
+</script></body></html>

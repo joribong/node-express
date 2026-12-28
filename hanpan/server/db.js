@@ -60,8 +60,8 @@ async function setup() {
   await exec(SCHEMA);
   for (const g of require('../games/list')) {
     const code = fs.readFileSync(path.join(__dirname, '..', 'games', g.id + '.html'), 'utf8');
-    await q(`insert into games (id, kind, title, how, code, hash, status, checked, thumb, kinds) values ($1,'ours',$2,$3,$4,$1,'live',true,$5,$6)
-      on conflict (id) do update set title = excluded.title, how = excluded.how, code = excluded.code, thumb = excluded.thumb, kinds = excluded.kinds`, [g.id, JSON.stringify(g.title), JSON.stringify(g.how), code, !!g.thumb, JSON.stringify(g.kinds)]);
+    await q(`insert into games (id, kind, title, how, code, hash, status, checked, thumb, kinds, made_with) values ($1,'ours',$2,$3,$4,$1,'live',true,$5,$6,$7)
+      on conflict (id) do update set title = excluded.title, how = excluded.how, code = excluded.code, thumb = excluded.thumb, kinds = excluded.kinds, made_with = excluded.made_with`, [g.id, JSON.stringify(g.title), JSON.stringify(g.how), code, !!g.thumb, JSON.stringify(g.kinds), g.made || '']);
   }
 }
 module.exports = { q, close, setup };

@@ -456,5 +456,72 @@
    "funny",
    "two"
   ]
+ },
+ {
+  "id": "catcup",
+  "title": {
+   "ko": "고양이 컵 밀기",
+   "en": "Cat vs Cup"
+  },
+  "how": {
+   "ko": "고양이의 자존심! 컵을 책상 끝에 아슬아슬하게 세우세요. 떨어지면 와장창!",
+   "en": "A matter of feline honour: push the cup as close to the edge as you dare. One push too many and… crash!"
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "calm",
+   "funny"
+  ]
+ },
+ {
+  "id": "fart",
+  "title": {
+   "ko": "엘리베이터 방귀 참기",
+   "en": "Elevator Emergency"
+  },
+  "how": {
+   "ko": "꾸르륵… 시끄러울 때만 살짝 뀌세요. 조용할 때 들키면 끝장이에요!",
+   "en": "Your stomach is rumbling. Let it out only while something loud covers it. Do not get caught!"
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "snatch",
+  "title": {
+   "ko": "둘이서 생선 뺏기",
+   "en": "Fish Snatch"
+  },
+  "how": {
+   "ko": "생선이 나오면 먼저 잡고, 선인장이면 참으세요! 손이 먼저 나가면 따끔해요.",
+   "en": "Grab the fish first, but never the cactus! Two paws, one plate, zero mercy."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny",
+   "two"
+  ]
+ },
+ {
+  "id": "sumo",
+  "title": {
+   "ko": "둘이서 곰 씨름",
+   "en": "Bear Bump"
+  },
+  "how": {
+   "ko": "버튼은 하나! 화살표가 돌 때 눌러 친구 곰을 얼음 밖으로 밀어내세요. 혼자면 로봇 곰과 붙어요.",
+   "en": "One button each. Time the spinning arrow and bump the other bear off the ice. A robot bear steps in if you are alone."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny",
+   "two"
+  ]
  }
 ]
