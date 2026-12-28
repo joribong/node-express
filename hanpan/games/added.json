@@ -1196,5 +1196,85 @@
   "kinds": [
    "brain"
   ]
+ },
+ {
+  "id": "upthief",
+  "title": {
+   "ko": "층층이 로봇",
+   "en": "One-Button Climber"
+  },
+  "how": {
+   "ko": "로봇은 멈추지 않아요! 톡 누르면 점프, 벽을 만나면 돌아서요. 단추 하나로 꼭대기까지 올라가세요.",
+   "en": "The robot never stops walking. One button jumps, walls turn it round. How many floors can you climb?"
+  },
+  "thumb": true,
+  "kinds": [
+   "quick"
+  ]
+ },
+ {
+  "id": "omok",
+  "title": {
+   "ko": "오목 한 판",
+   "en": "Five in a Row"
+  },
+  "how": {
+   "ko": "돌 다섯 개를 먼저 나란히! 로봇은 이길수록 강해지고, 친구와는 한 휴대폰에서 겨뤄요.",
+   "en": "Line up five stones first. The robot gets sharper each time you win, or play a friend on one phone."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "two"
+  ]
+ },
+ {
+  "id": "snowduel",
+  "title": {
+   "ko": "둘이서 눈싸움",
+   "en": "Snowball Duel"
+  },
+  "how": {
+   "ko": "눈벽 뒤에 숨었다가 고개를 내밀고 휙! 친구와 한 휴대폰에서, 혼자라면 눈사람 로봇과 겨뤄요.",
+   "en": "Hide behind the snow wall, pop up and throw! Two players on one phone, or face the snowman robot."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "two"
+  ]
+ },
+ {
+  "id": "spotdiff",
+  "title": {
+   "ko": "틀린 그림 찾기",
+   "en": "Spot the Difference"
+  },
+  "how": {
+   "ko": "위아래 그림에서 다른 곳을 찾아 톡! 그림은 할 때마다 새로 그려져요.",
+   "en": "Two pictures, a few sneaky changes. Tap them all. Every scene is drawn fresh for you."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "quick",
+   "calm"
+  ]
+ },
+ {
+  "id": "tankduo",
+  "title": {
+   "ko": "둘이서 회전 탱크",
+   "en": "Spin Tanks for Two"
+  },
+  "how": {
+   "ko": "포탑은 저절로 빙글빙글! 단추 하나로 전진하고 떼면 쏘는 초간단 탱크 대결이에요.",
+   "en": "Your tank spins by itself. Hold to drive, let go to fire. One button each, total chaos."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "two"
+  ]
  }
 ]
