@@ -807,5 +807,57 @@
    "quick",
    "funny"
   ]
+ },
+ {
+  "id": "claw",
+  "title": {
+   "ko": "몽글몽글 인형 뽑기",
+   "en": "Cuddle Claw"
+  },
+  "how": {
+   "ko": "집게를 가운데에 맞추고 내리세요. 삐끗하면 올라오다 미끄러져요.",
+   "en": "Line up the claw and drop it. Off-center grabs slip on the way up."
+  },
+  "thumb": true,
+  "made": "chatgpt",
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "dino",
+  "title": {
+   "ko": "공룡 발굴단",
+   "en": "Dino Dig Crew"
+  },
+  "how": {
+   "ko": "모래를 문질러 뼈를 찾아요. 곡괭이는 빠르지만 뼈에 닿으면 금이 가요!",
+   "en": "Rub the sand to find bones. The pick is fast, but it cracks what it hits."
+  },
+  "thumb": true,
+  "made": "gemini",
+  "kinds": [
+   "brain",
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "sushi",
+  "title": {
+   "ko": "초밥 회전 리듬",
+   "en": "Sushi Belt Rhythm"
+  },
+  "how": {
+   "ko": "문어 요리사의 북소리에 맞춰 초밥을 집으세요. 와사비는 그냥 보내고요.",
+   "en": "Grab sushi on the octopus chef's drum beat. Let the wasabi pass."
+  },
+  "thumb": true,
+  "made": "gemini",
+  "kinds": [
+   "quick",
+   "funny"
+  ]
  }
 ]
