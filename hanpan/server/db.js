@@ -58,10 +58,13 @@ if (databaseUrl) {
 async function setup() {
   await prepare();
   await exec(SCHEMA);
-  for (const g of require('../games/list')) {
+  const ours = require('../games/list');
+  for (const g of ours) {
     const code = fs.readFileSync(path.join(__dirname, '..', 'games', g.id + '.html'), 'utf8');
     await q(`insert into games (id, kind, title, how, code, hash, status, checked, thumb, kinds, made_with) values ($1,'ours',$2,$3,$4,$1,'live',true,$5,$6,$7)
-      on conflict (id) do update set title = excluded.title, how = excluded.how, code = excluded.code, thumb = excluded.thumb, kinds = excluded.kinds, made_with = excluded.made_with`, [g.id, JSON.stringify(g.title), JSON.stringify(g.how), code, !!g.thumb, JSON.stringify(g.kinds), g.made || '']);
+      on conflict (id) do update set title = excluded.title, how = excluded.how, code = excluded.code, thumb = excluded.thumb, kinds = excluded.kinds, made_with = excluded.made_with, status = case when games.checked then 'live' else games.status end`, [g.id, JSON.stringify(g.title), JSON.stringify(g.how), code, !!g.thumb, JSON.stringify(g.kinds), g.made || '']);
   }
+  // 목록에서 뺀 우리 게임은 내립니다. 기록은 남겨 두어서, 다시 넣으면 그대로 살아납니다.
+  await q(`update games set status = 'hidden' where kind = 'ours' and status = 'live' and not (id = any($1))`, [ours.map(g => g.id)]);
 }
 module.exports = { q, close, setup };

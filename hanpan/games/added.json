@@ -2273,5 +2273,37 @@
    "brain",
    "calm"
   ]
+ },
+ {
+  "id": "catking",
+  "title": {
+   "ko": "고양이 임금님의 하루",
+   "en": "The Cat King’s Decrees"
+  },
+  "how": {
+   "ko": "신하들의 황당한 부탁에 왼쪽 오른쪽으로 답하세요. 곳간, 백성, 병사, 기운 중 하나라도 넘치거나 바닥나면 쫓겨나요!",
+   "en": "Swipe left or right to answer your court’s silly requests. Let the fish, the people, the guards or your energy run out, or overflow, and you lose the crown!"
+  },
+  "thumb": true,
+  "kinds": [
+   "calm",
+   "funny"
+  ]
+ },
+ {
+  "id": "hedgehog",
+  "title": {
+   "ko": "고슴도치 대 채소 군단",
+   "en": "Hedgehog vs. Veggies"
+  },
+  "how": {
+   "ko": "움직이기만 하면 가시는 저절로 나가요. 보석을 모아 레벨을 올리고 마음에 드는 무기를 골라 5분을 버텨 보세요!",
+   "en": "Just move: your spikes fire by themselves. Gather gems, level up, pick your weapons and survive five minutes!"
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny"
+  ]
  }
 ]
