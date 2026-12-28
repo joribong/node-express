@@ -1619,5 +1619,69 @@
    "brain",
    "funny"
   ]
+ },
+ {
+  "id": "mirror",
+  "title": {
+   "ko": "부엉이 깨우는 거울",
+   "en": "Wake the Owls"
+  },
+  "how": {
+   "ko": "손전등 빛을 거울로 이리저리 튕겨 쿨쿨 자는 부엉이를 모두 깨우세요.",
+   "en": "Bounce the torch beam from mirror to mirror and wake every sleeping owl."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "calm"
+  ]
+ },
+ {
+  "id": "numball",
+  "title": {
+   "ko": "숫자 야구 금고",
+   "en": "Vault Code Cracker"
+  },
+  "how": {
+   "ko": "숫자도 자리도 맞으면 스트라이크, 숫자만 맞으면 볼! 단서로 너구리 금고의 비밀번호를 알아내세요.",
+   "en": "Right digit in the right place, or right digit in the wrong place? Use the clues to crack the raccoon's vault."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain"
+  ]
+ },
+ {
+  "id": "teddy",
+  "title": {
+   "ko": "곰인형 대 먼지괴물",
+   "en": "Teddy vs Dust Monsters"
+  },
+  "how": {
+   "ko": "침대 밑 먼지괴물이 몰려와요! 공격은 저절로, 나는 피하기만. 레벨이 오를 때마다 무기를 골라 점점 강해지세요.",
+   "en": "Dust monsters pour out from under the bed! You dodge, your toys attack on their own. Pick a new upgrade every level and grow mighty."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "octo",
+  "title": {
+   "ko": "거대 오문어 요리사",
+   "en": "Octo Chef Chaos"
+  },
+  "how": {
+   "ko": "흐느적거리는 문어 팔 하나로 재료를 넣고, 프라이팬을 흔들고, 손님에게 요리를 밀어 줘요.",
+   "en": "One wobbly tentacle runs the kitchen: fill the pot, shake the pan and slide dinner to the guest."
+  },
+  "thumb": true,
+  "made": "chatgpt",
+  "kinds": [
+   "quick",
+   "funny"
+  ]
  }
 ]
