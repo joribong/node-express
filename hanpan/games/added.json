@@ -2011,5 +2011,122 @@
   "kinds": [
    "brain"
   ]
+ },
+ {
+  "id": "fingers",
+  "title": {
+   "ko": "손가락 룰렛",
+   "en": "Finger Roulette"
+  },
+  "how": {
+   "ko": "다 같이 손가락을 하나씩 올리면 한 명이 뽑혀요. 팀 나누기, 순서 정하기도 돼요. 혼자라면 오늘의 운세!",
+   "en": "Everyone puts a finger down and one is chosen. Split teams or set an order too. All alone? Get your fortune!"
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny",
+   "two"
+  ]
+ },
+ {
+  "id": "hotbomb",
+  "title": {
+   "ko": "폭탄 돌리기",
+   "en": "Pass the Bomb"
+  },
+  "how": {
+   "ko": "문제를 맞혀야 폭탄을 넘길 수 있어요. 언제 터질지는 아무도 몰라요. 끝까지 살아남으세요!",
+   "en": "Answer to pass the bomb on. Nobody knows when it will blow. Be the last one standing!"
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "jigsaw",
+  "title": {
+   "ko": "조각 그림 맞추기",
+   "en": "Cosy Jigsaw"
+  },
+  "how": {
+   "ko": "귀여운 그림을 조각조각! 조각을 끌어 제자리에 딱 맞춰 보세요. 갈수록 조각이 늘어나요.",
+   "en": "Drag the pieces home and watch a cute picture come together. Each puzzle has more pieces than the last."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "calm",
+   "funny"
+  ]
+ },
+ {
+  "id": "sudoku",
+  "title": {
+   "ko": "동물 스도쿠",
+   "en": "Animal Sudoku"
+  },
+  "how": {
+   "ko": "가로, 세로, 네모 칸마다 같은 동물은 한 마리만! 작은 판부터 차근차근 풀어요.",
+   "en": "Each row, column and box holds every animal just once. Starts tiny and grows step by step."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "calm"
+  ]
+ },
+ {
+  "id": "tensec",
+  "title": {
+   "ko": "마음속 10초",
+   "en": "Ten Seconds in Your Head"
+  },
+  "how": {
+   "ko": "시계가 커튼 뒤로 숨어요. 속으로 세다가 딱 그 순간에 누르세요. 방해꾼 고양이를 조심!",
+   "en": "The clock hides behind a curtain. Count in your head and stop it at just the right moment. Mind the cheeky cat!"
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "calm",
+   "funny"
+  ]
+ },
+ {
+  "id": "wordfind",
+  "title": {
+   "ko": "숨은 낱말 찾기",
+   "en": "Word Hunt"
+  },
+  "how": {
+   "ko": "글자판에 숨은 낱말을 손가락으로 쓱 그으세요. 가로, 세로, 대각선 어디든 숨어 있어요!",
+   "en": "Swipe through the hidden words. They run across, down and diagonally!"
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "calm"
+  ]
+ },
+ {
+  "id": "boo",
+  "title": {
+   "ko": "꼬마 유령의 깜짝 저택",
+   "en": "Little Boo's Mansion"
+  },
+  "how": {
+   "ko": "꼬마 유령이 되어 손전등을 피해 숨고, 손님이 다가오면 깜짝! 놀래서 내보내세요.",
+   "en": "You are the little ghost! Hide in the furniture, dodge the flashlights and boo the guests out."
+  },
+  "thumb": true,
+  "made": "chatgpt",
+  "kinds": [
+   "quick",
+   "funny"
+  ]
  }
 ]
