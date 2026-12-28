@@ -27,7 +27,7 @@
   },
   "thumb": true,
   "kinds": [
-   "brain",
+   "quick",
    "calm"
   ]
  },
@@ -75,8 +75,7 @@
   },
   "thumb": true,
   "kinds": [
-   "brain",
-   "quick"
+   "brain"
   ]
  },
  {
@@ -107,7 +106,8 @@
   },
   "thumb": true,
   "kinds": [
-   "brain"
+   "brain",
+   "calm"
   ]
  },
  {
@@ -168,8 +168,7 @@
   },
   "thumb": true,
   "kinds": [
-   "brain",
-   "funny"
+   "brain"
   ]
  },
  {
@@ -215,7 +214,8 @@
   },
   "thumb": true,
   "kinds": [
-   "brain"
+   "brain",
+   "calm"
   ]
  },
  {
@@ -261,6 +261,7 @@
   },
   "thumb": true,
   "kinds": [
+   "quick",
    "two"
   ]
  },
@@ -276,7 +277,8 @@
   },
   "thumb": true,
   "kinds": [
-   "quick"
+   "quick",
+   "funny"
   ]
  },
  {
@@ -291,7 +293,102 @@
   },
   "thumb": true,
   "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "bigger",
+  "title": {
+   "ko": "뭐가 더 클까?",
+   "en": "Which Is Bigger?"
+  },
+  "how": {
+   "ko": "대왕고래와 비행기, 뭐가 더 길까요? 점점 헷갈리는 크기 대결!",
+   "en": "Blue whale or jumbo jet? A size showdown that gets sneakier every round."
+  },
+  "thumb": true,
+  "kinds": [
    "brain"
+  ]
+ },
+ {
+  "id": "golf",
+  "title": {
+   "ko": "우리 동네 미니 골프",
+   "en": "Pocket Putt"
+  },
+  "how": {
+   "ko": "당겼다 놓으면 또르르! 벽에 튕기고 모래를 피해 홀에 넣으세요. 코스는 매번 달라져요.",
+   "en": "Pull back, let go. Bank off walls, dodge the sand and sink it. The course is new every time."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "calm"
+  ]
+ },
+ {
+  "id": "moving",
+  "title": {
+   "ko": "이삿짐 싸기",
+   "en": "Moving Day"
+  },
+  "how": {
+   "ko": "트럭에 상자를 빈틈없이! 가로나 세로 한 줄을 채우면 싹 비워져요.",
+   "en": "Pack the truck without gaps. Fill a row or a column and it clears."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "calm"
+  ]
+ },
+ {
+  "id": "parking",
+  "title": {
+   "ko": "주차장 탈출",
+   "en": "Parking Panic"
+  },
+  "how": {
+   "ko": "꽉 막힌 주차장! 앞이 뚫린 차부터 톡톡 눌러 전부 내보내세요.",
+   "en": "Total gridlock! Tap the cars that have a clear way out and empty the lot."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain"
+  ]
+ },
+ {
+  "id": "planets",
+  "title": {
+   "ko": "행성 합치기",
+   "en": "Planet Pop"
+  },
+  "how": {
+   "ko": "같은 행성끼리 부딪치면 한 단계 큰 행성이 돼요. 상자가 넘치기 전에 태양을 만들어 보세요!",
+   "en": "Two of a kind merge into the next planet up. Can you make a Sun before the box overflows?"
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "calm"
+  ]
+ },
+ {
+  "id": "tiger",
+  "title": {
+   "ko": "무궁화 꽃이 피었습니다",
+   "en": "Tiger, Tiger, Turn!"
+  },
+  "how": {
+   "ko": "누르면 걷고 떼면 멈춰요. 호랑이가 돌아보기 전에 멈추고 떡을 훔쳐 오세요!",
+   "en": "Hold to sneak, let go to freeze. Reach the rice cakes before the tiger turns around!"
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny"
   ]
  }
 ]

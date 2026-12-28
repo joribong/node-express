@@ -45,7 +45,7 @@ function run(D){
 return{run}})();
 
 const META={"slug": "climbcat", "title": {"ko": "벽 타는 고양이", "en": "Alley Cat Climb"}};
-/*META {"title":{"ko":"벽 타는 고양이","en":"Alley Cat Climb"},"description":{"ko":"톡! 벽에서 벽으로 뛰어오르세요. 물이 차오르기 전에 달까지 갈 수 있을까요?","en":"Tap to leap from wall to wall. How high can you climb before the flood catches your tail?"},"tags":["one-tap","animals"]} */
+/*META {"title": {"ko": "벽 타는 고양이", "en": "Alley Cat Climb"}, "description": {"ko": "톡! 벽에서 벽으로 뛰어오르세요. 물이 차오르기 전에 달까지 갈 수 있을까요?", "en": "Tap to leap from wall to wall. How high can you climb before the flood catches your tail?"}, "tags": ["one-tap", "action", "animals"]} */
 {const K='#2a1a3e',L=62,R=298;KIT.run({...META,bg:'#f7a072',ink:'#2a1a3e',thumb:[50,230,260],
 how:{ko:'누르면 반대편 벽으로 뛰어요. 공중에서 한 번 더 누르면 되돌아와요. 선인장은 피하고 생선은 먹어요!',en:'Tap to leap to the other wall. Tap again in mid-air to turn back. Dodge the cacti, grab the fish!'},
 init(g){g.c={x:L,s:-1,y:0,vx:0,vy:0,on:1,tw:1};g.cam=0;g.w=-300;g.o=[];g.top=230;g.go=0;g.fish=0;while(g.top<1000)this.gen(g)},

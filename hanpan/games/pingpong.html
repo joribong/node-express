@@ -45,7 +45,7 @@ function run(D){
 return{run}})();
 
 const META={"slug": "pingpong", "title": {"ko": "둘이서 핑퐁", "en": "Ping Pong for Two"}};
-/*META {"title":{"ko":"둘이서 핑퐁","en":"Ping Pong for Two"},"description":{"ko":"휴대폰 하나로 마주 앉아 해요. 싸우지 말고 협동! 둘이서 몇 번이나 주고받을까요?","en":"Two people, one phone, one team. Keep the ball alive together. Solo works too, with both thumbs."},"tags":["2 players","co-op"]} */
+/*META {"title": {"ko": "둘이서 핑퐁", "en": "Ping Pong for Two"}, "description": {"ko": "휴대폰 하나로 마주 앉아 해요. 싸우지 말고 협동! 둘이서 몇 번이나 주고받을까요?", "en": "Two people, one phone, one team. Keep the ball alive together. Solo works too, with both thumbs."}, "tags": ["2 players", "action", "skill"]} */
 {const K='#1b2a49';KIT.run({...META,bg:'#ff9f8a',ink:'#1b2a49',thumb:[40,160,280],
 how:{ko:'한 명은 위, 한 명은 아래 막대를 움직여요. 별을 맞히면 보너스, 10번마다 공이 빨라져요. 혼자라면 두 손으로!',en:'One player takes the top paddle, the other the bottom. Hit stars for a bonus. Alone? Use both hands!'},
 init(g){g.cov=0;g.p=[180,180];g.v=[0,0];g.who={};g.life=3;g.r=0;g.star=null;g.sq=[0,0];g.b=[this.ball(g,1)];g.w=92},

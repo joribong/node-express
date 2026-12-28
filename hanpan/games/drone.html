@@ -45,7 +45,7 @@ function run(D){
 return{run}})();
 
 const META={"slug": "drone", "title": {"ko": "덜덜 택배 드론", "en": "Wobbly Drone Delivery"}};
-/*META {"title":{"ko":"덜덜 택배 드론","en":"Wobbly Drone Delivery"},"description":{"ko":"왼쪽, 오른쪽 프로펠러만으로 아슬아슬하게! 옥상에 택배를 살살 내려놓으세요.","en":"Two propellers, one parcel. Tap left and right to land gently on each rooftop."},"tags":["skill","physics"]} */
+/*META {"title": {"ko": "덜덜 택배 드론", "en": "Wobbly Drone Delivery"}, "description": {"ko": "왼쪽, 오른쪽 프로펠러만으로 아슬아슬하게! 옥상에 택배를 살살 내려놓으세요.", "en": "Two propellers, one parcel. Tap left and right to land gently on each rooftop."}, "tags": ["skill", "action"]} */
 {const K='#20304a';KIT.run({...META,bg:'#9fe0e6',ink:'#20304a',thumb:[100,215,215],
 how:{ko:'화면 왼쪽을 누르면 왼쪽으로, 오른쪽을 누르면 오른쪽으로 떠올라요. 노란 옥상에 천천히 내려앉으세요. 배터리 조심!',en:'Hold the left side to rise left, the right side to rise right. Touch down softly on the yellow roof. Watch the battery!'},
 init(g){g.n=0;g.k={};g.cam=0;g.p={x:180,y:470,vx:0,vy:0,a:0};g.r=[{x:180,w:110,h:0}];g.bat=100;g.life=3;g.at=0;g.rest=1;this.roof(g);this.roof(g)},

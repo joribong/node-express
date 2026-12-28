@@ -45,7 +45,7 @@ function run(D){
 return{run}})();
 
 const META={"slug": "ricecake", "title": {"ko": "쿵덕 떡메치기", "en": "Rice Cake Rhythm"}};
-/*META {"title":{"ko":"쿵덕 떡메치기","en":"Rice Cake Rhythm"},"description":{"ko":"쿵! 하고 치고 휙! 하고 뒤집어요. 박자가 점점 빨라지는 두 손 리듬 게임.","en":"Pound, flip, pound! A two-thumb rhythm game that keeps speeding up."},"tags":["rhythm","music"]} */
+/*META {"title": {"ko": "쿵덕 떡메치기", "en": "Rice Cake Rhythm"}, "description": {"ko": "쿵! 하고 치고 휙! 하고 뒤집어요. 박자가 점점 빨라지는 두 손 리듬 게임.", "en": "Pound, flip, pound! A two-thumb rhythm game that keeps speeding up."}, "tags": ["rhythm", "animals", "reaction"]} */
 {const K='#3a1d2e',PT=['p.p.p.f.','p.f.p.f.','p.p.pfp.','pp.fpp.f','p.fpp.f.','pfp.pfp.','ppf.ppf.','p.pfp.pf','pfpfp.f.','ppppf.f.'];KIT.run({...META,bg:'#b9e3c6',ink:'#3a1d2e',thumb:[18,150,324],
 how:{ko:'동그라미가 줄에 닿을 때 누르세요. 빨강은 왼쪽 쿵, 파랑은 오른쪽 휙! 박자에 맞출수록 점수가 커져요.',en:'Press when a circle reaches the line. Red: left, pound! Blue: right, flip! Tighter timing scores more.'},
 init(g){g.bt=0;g.notes=[];g.nx=4;g.bar=0;g.life=10;g.st=0;g.max=0;g.ham=0;g.flip=0;g.bpm=96;g.lb=-1;g.sq=0;g.lab=0},

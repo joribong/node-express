@@ -45,7 +45,7 @@ function run(D){
 return{run}})();
 
 const META={"slug": "shadow", "title": {"ko": "그림자 탐정", "en": "Shadow Detective"}};
-/*META {"title":{"ko":"그림자 탐정","en":"Shadow Detective"},"description":{"ko":"블록을 이리저리 돌려 벽의 그림자와 똑같이 만드세요. 공간 감각 테스트!","en":"Spin the 3D blocks until their shadow matches the one on the wall. A quick test of spatial sense."},"tags":["puzzle","3d"]} */
+/*META {"title": {"ko": "그림자 탐정", "en": "Shadow Detective"}, "description": {"ko": "블록을 이리저리 돌려 벽의 그림자와 똑같이 만드세요. 공간 감각 테스트!", "en": "Spin the 3D blocks until their shadow matches the one on the wall. A quick test of spatial sense."}, "tags": ["puzzle", "calm"]} */
 {const mul=(a,b)=>a.map((_,i)=>a[0].map((_,j)=>a[i].reduce((s,v,k)=>s+v*b[k][j],0))),RX=t=>[[1,0,0],[0,Math.cos(t),-Math.sin(t)],[0,Math.sin(t),Math.cos(t)]],RY=t=>[[Math.cos(t),0,Math.sin(t)],[0,1,0],[-Math.sin(t),0,Math.cos(t)]],ap=(m,v)=>m.map(r=>r[0]*v[0]+r[1]*v[1]+r[2]*v[2]);
 const F=[[[1,0,0],[[1,0,0],[1,1,0],[1,1,1],[1,0,1]]],[[-1,0,0],[[0,0,0],[0,0,1],[0,1,1],[0,1,0]]],[[0,1,0],[[0,1,0],[0,1,1],[1,1,1],[1,1,0]]],[[0,-1,0],[[0,0,0],[1,0,0],[1,0,1],[0,0,1]]],[[0,0,1],[[0,0,1],[1,0,1],[1,1,1],[0,1,1]]],[[0,0,-1],[[0,0,0],[0,1,0],[1,1,0],[1,0,0]]]];
 const M=30,cv=()=>{const c=document.createElement('canvas');c.width=c.height=M;return c.getContext('2d',{willReadFrequently:true})},ca=cv();

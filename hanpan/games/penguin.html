@@ -45,7 +45,7 @@ function run(D){
 return{run}})();
 
 const META={"slug": "penguin", "title": {"ko": "빙하 펭귄", "en": "Iceberg Penguin"}};
-/*META {"title":{"ko":"빙하 펭귄","en":"Iceberg Penguin"},"description":{"ko":"꾹 눌러 힘을 모으고 떼면 점프! 다음 얼음 한가운데에 착지하면 보너스가 쌓여요.","en":"Hold to charge, release to jump. Land dead centre on the next floe to build a streak."},"tags":["one-tap","animals"]} */
+/*META {"title": {"ko": "빙하 펭귄", "en": "Iceberg Penguin"}, "description": {"ko": "꾹 눌러 힘을 모으고 떼면 점프! 다음 얼음 한가운데에 착지하면 보너스가 쌓여요.", "en": "Hold to charge, release to jump. Land dead centre on the next floe to build a streak."}, "tags": ["one-tap", "animals", "skill"]} */
 {const K='#12324f';KIT.run({...META,bg:'#7fd0f0',ink:'#12324f',thumb:[30,260,230],
 how:{ko:'오래 누를수록 멀리 뛰어요. 얼음이 점점 작아지니 거리를 잘 재세요. 물고기는 +5점!',en:'The longer you hold, the farther you jump. Floes keep shrinking. Fish are worth +5!'},
 init(g){g.f=[{x:80,w:92,b:0}];g.i=0;g.cam=0;g.p={x:80,y:0,sq:0};g.ch=0;g.j=null;g.st=0;g.sink=0;for(let i=0;i<4;i++)this.add(g)},

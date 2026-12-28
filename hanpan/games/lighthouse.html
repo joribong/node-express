@@ -45,7 +45,7 @@ function run(D){
 return{run}})();
 
 const META={"slug": "lighthouse", "title": {"ko": "등대지기", "en": "Lighthouse Keeper"}};
-/*META {"title":{"ko":"등대지기","en":"Lighthouse Keeper"},"description":{"ko":"빛줄기를 돌려 안개 속 배를 항구까지 안내하세요. 빛이 없으면 배는 길을 잃어요.","en":"Swing the beam to guide boats through the dark. Boats that lose the light drift onto the rocks."},"tags":["action","calm"]} */
+/*META {"title": {"ko": "등대지기", "en": "Lighthouse Keeper"}, "description": {"ko": "빛줄기를 돌려 안개 속 배를 항구까지 안내하세요. 빛이 없으면 배는 길을 잃어요.", "en": "Swing the beam to guide boats through the dark. Boats that lose the light drift onto the rocks."}, "tags": ["calm", "skill"]} */
 KIT.run({...META,bg:'#101d42',ink:'#ffe9a8',
 how:{ko:'화면을 끌어 빛을 돌려요. 빛을 받은 배만 등대로 와요. 어둠에 오래 두면 가라앉아요. 해적선은 비추지 마세요!',en:'Drag to swing the beam. Lit boats sail to you. Boats left in the dark sink. Never light the pirate ship!'},
 init(g){g.a=-1.57;g.ta=-1.57;g.b=[];g.life=3;g.next=.2;g.n=0;g.stars=Array.from({length:40},()=>[g.rnd(-200,560),g.rnd(-100,600),g.rnd(.6,1.8)])},

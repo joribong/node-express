@@ -45,7 +45,7 @@ function run(D){
 return{run}})();
 
 const META={"slug": "orbit", "title": {"ko": "중력 우체부", "en": "Gravity Mail"}};
-/*META {"title":{"ko":"중력 우체부","en":"Gravity Mail"},"description":{"ko":"편지를 던져 행성의 중력으로 휘게 만드세요. 한 번에 도착할수록 점수가 커요.","en":"Fling letters and let gravity bend their path to the mailbox. Fewer throws, more points."},"tags":["puzzle","space"]} */
+/*META {"title": {"ko": "중력 우체부", "en": "Gravity Mail"}, "description": {"ko": "편지를 던져 행성의 중력으로 휘게 만드세요. 한 번에 도착할수록 점수가 커요.", "en": "Fling letters and let gravity bend their path to the mailbox. Fewer throws, more points."}, "tags": ["skill", "calm"]} */
 KIT.run({...META,bg:'#231942',ink:'#fff4d6',
 how:{ko:'로켓에서 뒤로 끌었다 놓으면 편지가 날아가요. 행성은 편지를 끌어당겨요. 편지는 모두 8통!',en:'Drag back from the rocket and let go to fling a letter. Planets pull it in. You have 8 letters.'},
 init(g){g.lv=0;g.ammo=8;g.tr=[];this.lvl(g)},

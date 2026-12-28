@@ -45,7 +45,7 @@ function run(D){
 return{run}})();
 
 const META={"slug": "pour", "title": {"ko": "마지막 한 방울", "en": "The Last Drop"}};
-/*META {"title":{"ko":"마지막 한 방울","en":"The Last Drop"},"description":{"ko":"누르는 동안 음료가 쏟아져요. 선에 딱 맞춰 멈추세요. 넘치면 끝!","en":"Hold to pour and stop exactly on the line. Spill it and the party is over."},"tags":["precision","one-tap"]} */
+/*META {"title": {"ko": "마지막 한 방울", "en": "The Last Drop"}, "description": {"ko": "누르는 동안 음료가 쏟아져요. 선에 딱 맞춰 멈추세요. 넘치면 끝!", "en": "Hold to pour and stop exactly on the line. Spill it and the party is over."}, "tags": ["precision", "one-tap"]} */
 {const DR=[{ko:'딸기우유',en:'Strawberry milk',c:'#ff8fb1',v:1},{ko:'오렌지주스',en:'Orange juice',c:'#ff9f1c',v:1.15},{ko:'콜라',en:'Cola',c:'#5a2d20',v:1.35,f:1},{ko:'멜론소다',en:'Melon soda',c:'#3ecf8e',v:1.25,f:1},{ko:'꿀',en:'Honey',c:'#e6a100',v:.6}];
 const SH=[y=>70,y=>46+y*42,y=>84-y*34,y=>52+Math.sin(y*3.14)*34,y=>y<.35?26:26+(y-.35)*100];
 KIT.run({...META,bg:'#ffe5ec',ink:'#4a1f3d',crop:.72,

@@ -45,7 +45,7 @@ function run(D){
 return{run}})();
 
 const META={"slug": "sheep", "title": {"ko": "양 떼 몰이", "en": "Sheep Rush"}};
-/*META {"title":{"ko":"양 떼 몰이","en":"Sheep Rush"},"description":{"ko":"손가락이 곧 양치기 개! 45초 동안 양을 우리로 몰아넣으세요. 검은 양은 3배예요.","en":"Your finger is the sheepdog. Herd as many sheep as you can into the pen in 45 seconds. Black sheep count triple."},"tags":["action","animals"]} */
+/*META {"title": {"ko": "양 떼 몰이", "en": "Sheep Rush"}, "description": {"ko": "손가락이 곧 양치기 개! 45초 동안 양을 우리로 몰아넣으세요. 검은 양은 3배예요.", "en": "Your finger is the sheepdog. Herd as many sheep as you can into the pen in 45 seconds. Black sheep count triple."}, "tags": ["animals", "action", "funny"]} */
 KIT.run({...META,bg:'#8ccf5f',ink:'#1f3a1a',
 how:{ko:'개를 끌고 다니며 양을 위쪽 우리로 몰아요. 양은 개를 피해 도망가요. 검은 양은 3마리로 쳐요!',en:'Drag the dog. Sheep run away from it. Push them into the pen at the top. Black sheep count as 3!'},
 init(g){g.left=45;g.dog={x:180,y:540,tx:180,ty:540,a:0};g.sh=[];g.combo=0;g.ct=0;for(let i=0;i<9;i++)this.add(g,g.rnd(50,310),g.rnd(240,480));g.sh[0].black=true},

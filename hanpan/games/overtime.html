@@ -45,7 +45,7 @@ function run(D){
 return{run}})();
 
 const META={"slug": "overtime", "title": {"ko": "몰래 퇴근하기", "en": "Sneak Out of Work"}};
-/*META {"title":{"ko":"몰래 퇴근하기","en":"Sneak Out of Work"},"description":{"ko":"상사가 돌아보면 얼음! 화면을 눌러 살금살금 문까지 가세요.","en":"Tiptoe to the door while the boss is not looking. Freeze the moment they turn around."},"tags":["funny","reaction"]} */
+/*META {"title": {"ko": "몰래 퇴근하기", "en": "Sneak Out of Work"}, "description": {"ko": "상사가 돌아보면 얼음! 화면을 눌러 살금살금 문까지 가세요.", "en": "Tiptoe to the door while the boss is not looking. Freeze the moment they turn around."}, "tags": ["reaction", "one-tap", "funny"]} */
 KIT.run({...META,bg:'#ffd9c2',ink:'#3a2340',
 how:{ko:'누르고 있으면 걸어요. 상사가 돌아보면 바로 손을 떼세요. 문에 닿을 때마다 다음 날, 상사는 더 예민해져요.',en:'Hold to walk. Let go before the boss turns around. Every escape leads to the next day, and the boss gets jumpier.'},
 init(g){g.day=1;this.day(g)},day(g){g.px=36;g.walk=false;g.boss="work";g.bt=g.rnd(.7,1.7);g.lt=0;g.warn=0;g.turn=0;g.run=0;g.coins=[120,185,250].map(x=>({x,ok:1}))},

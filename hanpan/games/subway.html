@@ -45,7 +45,7 @@ function run(D){
 return{run}})();
 
 const META={"slug": "subway", "title": {"ko": "만원 지하철", "en": "Packed Subway"}};
-/*META {"title":{"ko":"만원 지하철","en":"Packed Subway"},"description":{"ko":"승객을 태울수록 열차가 길어져요. 꼬리에 부딪히기 전에 역에 내려 주세요. 많이 태울수록 대박!","en":"Every passenger makes your train longer. Drop them at a station before you hit your own tail. Fuller trains pay far more."},"tags":["classic","strategy"]} */
+/*META {"title": {"ko": "만원 지하철", "en": "Packed Subway"}, "description": {"ko": "승객을 태울수록 열차가 길어져요. 꼬리에 부딪히기 전에 역에 내려 주세요. 많이 태울수록 대박!", "en": "Every passenger makes your train longer. Drop them at a station before you hit your own tail. Fuller trains pay far more."}, "tags": ["action", "skill", "funny"]} */
 {const N=11,M=15,S=32,X0=4,Y0=78,K='#1d2433',C=['#ff6b6b','#ffce3a','#5bc0ff','#6ddc8b','#d08bff','#ff9ed2'];KIT.run({...META,bg:'#f4efe4',ink:'#1d2433',thumb:[36,190,270],
 how:{ko:'밀어서 방향을 바꿔요. 승객을 태우면 칸이 늘어나요. 초록 역에 들어가면 모두 내리고, 많이 태웠을수록 점수가 확 뛰어요.',en:'Swipe to steer. Passengers add cars. Enter the green station to drop everyone off. Bigger loads pay much more.'},
 init(g){g.b=[[5,9],[5,10],[5,11]];g.d=[0,-1];g.q=[];g.cars=[];g.t=0;g.ppl=[];g.st=null;g.n=0;this.sta(g);for(let i=0;i<3;i++)this.per(g)},

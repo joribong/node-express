@@ -45,7 +45,7 @@ function run(D){
 return{run}})();
 
 const META={"slug": "elevator", "title": {"ko": "엘리베이터 대란", "en": "Elevator Rush"}};
-/*META {"title":{"ko":"엘리베이터 대란","en":"Elevator Rush"},"description":{"ko":"층을 눌러 승객을 원하는 층에 내려 주세요. 기다리다 화나면 계단으로 가버려요.","en":"Tap a floor to send the elevator. Drop everyone where they want to go before they lose patience."},"tags":["strategy","reaction"]} */
+/*META {"title": {"ko": "엘리베이터 대란", "en": "Elevator Rush"}, "description": {"ko": "층을 눌러 승객을 원하는 층에 내려 주세요. 기다리다 화나면 계단으로 가버려요.", "en": "Tap a floor to send the elevator. Drop everyone where they want to go before they lose patience."}, "tags": ["logic", "puzzle"]} */
 {const N=6,FH=88,FY=i=>590-(i+1)*FH+4,COL=['#ff6b6b','#ffa53b','#ffd93b','#55c667','#4aa8ff','#b07cff'];
 KIT.run({...META,bg:'#f3e7d3',ink:'#2a2a3c',
 how:{ko:'가고 싶은 층을 누르면 엘리베이터가 가요. 승객 옷 색이 내릴 층의 색이에요. 한 번에 4명까지 타요.',en:'Tap a floor to send the elevator there. Shirt colour is the floor they want. It holds 4 people.'},
