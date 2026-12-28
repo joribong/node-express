@@ -3276,5 +3276,55 @@
    "quick",
    "calm"
   ]
+ },
+ {
+  "id": "holecity",
+  "title": {
+   "ko": "꿀꺽 구멍 대소동 3D",
+   "en": "Gulp! Hungry Hole 3D"
+  },
+  "how": {
+   "ko": "작은 구멍이 꽃을 꿀꺽, 자동차를 꿀꺽, 마지막엔 빌딩까지! 먹을수록 커지는 3D 게임.",
+   "en": "Start by gulping flowers, then cars, then whole buildings! The more you eat, the bigger the hole."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "aquarium",
+  "title": {
+   "ko": "반짝반짝 어항 키우기",
+   "en": "Sparkling Aquarium"
+  },
+  "how": {
+   "ko": "먹이를 톡톡 주면 물고기가 자라 진주를 떨어뜨려요. 열두 친구를 모아 나만의 바다를 꾸며 보세요.",
+   "en": "Feed your fish, watch them grow and drop pearls. Collect twelve friends and build your own little sea."
+  },
+  "thumb": true,
+  "kinds": [
+   "calm",
+   "funny"
+  ]
+ },
+ {
+  "id": "songgarden",
+  "title": {
+   "ko": "노래하는 비밀 정원",
+   "en": "The Singing Garden"
+  },
+  "how": {
+   "ko": "꽃과 버섯을 심으면 빛나는 바늘이 지날 때마다 노래해요. 정원이 자랄수록 나만의 곡이 풍성해져요.",
+   "en": "Plant flowers and mushrooms that sing as the glowing hand sweeps by. The bigger the garden, the richer your own song."
+  },
+  "thumb": true,
+  "made": "chatgpt",
+  "kinds": [
+   "brain",
+   "quick",
+   "calm"
+  ]
  }
 ]
