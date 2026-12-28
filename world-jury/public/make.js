@@ -14,6 +14,7 @@
   const save = () => WJ.set('make', S);
   const src = k => (/^own\d$/.test(k) ? (S.own ? S.own[+k[3]] : '/make/own/' + S.id + '/' + k[3] + '.jpg') : '/make/p/' + k + '.jpg');
   const pic = k => { const i = el('img'); i.src = src(k); i.alt = PH[k] ? PH[k][L === 'ko' ? 0 : 1] : ''; return i; };
+  const side = i => { const x = self.WORDS[L][i ? 'right_' : 'left_']; return L === 'en' ? x.toLowerCase() : x; };
   const isYes = q => q.a.photo === q.b.photo, sideOf = (q, i) => (i ? q.b : q.a);
   const yes = i => { const s = el('span', 'yes'); s.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${i ? 'M5 5l14 14M19 5L5 19' : 'M4 13l6 6L20 6'}"/></svg>`; return s; };
   function half(q, i, fn) { const h = fn ? btn('half ' + 'ab'[i], undefined, fn) : el('div', 'half ' + 'ab'[i]); h.append(pic(sideOf(q, i).photo)); if (isYes(q)) h.append(yes(i)); return h; }
@@ -84,8 +85,8 @@
     w.append(el('p', 'note', t('fix')), warn, area('top_', S.title, t('title'), LIMIT.title, v => { S.title = v; }, t('titleHint')));
     S.q.forEach((q, n) => {
       const box = el('section', 'ques'), pair = el('div', 'pair');
-      [0, 1].forEach(i => { const h = half(q, i, () => choose(q, i)); h.setAttribute('aria-label', t('q', { n: n + 1 }) + ' ' + 'AB'[i] + ' ' + t('change')); h.append(el('span', 'swap', t('change'))); pair.append(h); });
-      [0, 1].forEach(i => { const o = sideOf(q, i), x = el('input', 'ab'[i]); x.value = o.label; x.placeholder = t('sideHint', { s: 'AB'[i] }); x.maxLength = LIMIT.label; x.setAttribute('aria-label', t('side', { n: n + 1, s: 'AB'[i] })); x.oninput = () => { o.label = x.value; save(); }; pair.append(x); });
+      [0, 1].forEach(i => { const h = half(q, i, () => choose(q, i)); h.setAttribute('aria-label', t('q', { n: n + 1 }) + ' ' + side(i) + ' ' + t('change')); h.append(el('span', 'swap', t('change'))); pair.append(h); });
+      [0, 1].forEach(i => { const o = sideOf(q, i), x = el('input', 'ab'[i]); x.value = o.label; x.placeholder = t('sideHint', { s: side(i) }); x.maxLength = LIMIT.label; x.setAttribute('aria-label', t('side', { n: n + 1, s: side(i) })); x.oninput = () => { o.label = x.value; save(); }; pair.append(x); });
       box.append(area('', q.text, t('q', { n: n + 1 }), LIMIT.text, v => { q.text = v; }, t('textHint')), pair, btn('link', t(isYes(q) ? 'toTwo' : 'toYes'), () => { const y = scrollY; q.b.photo = isYes(q) ? mix().find(k => !used().includes(k)) : q.a.photo; edit(); scrollTo(0, y); })); w.append(box);
     });
     if (S.make) tools.append(btn('link', t('other'), () => { typed = ''; home(); }), btn('link', t('again'), () => make(S.topic)));
@@ -116,7 +117,7 @@
     if (id) { const r = btn('link', t('report'), async () => { r.disabled = true; try { await api('/set/' + id + '/report', { body: {} }); r.textContent = t('reported'); } catch (e) { r.disabled = false; r.textContent = oops(e); } }); r.style.color = 'inherit'; bar.append(r); }
     const h = [0, 1].map(i => { const x = half(q, i, () => pick(i)); x.append(el('span', 'tag', sideOf(q, i).label)); return x; });
     function pick(i) {
-      if (st.classList.contains('done_')) return; st.classList.add('done_'); h[i].classList.add('my'); h[i].append(el('em', 'stamp', t('my'))); const all = [...got, i];
+      if (st.classList.contains('done_')) return; st.classList.add('done_'); h[i].classList.add('my'); WJ.burst(h[i]); h[i].append(WJ.heart('cue'), el('em', 'stamp', t('my'))); const all = [...got, i];
       const go = btn('go', n < 4 ? undefined : t(id ? 'toEnd' : 'toSend'), () => (n < 4 ? play(n + 1, all, finish) : finish(all, go)));
       if (n < 4) go.append(el('small', '', t('next')), S.q[n + 1].text.split(/(?<=[.!?”]) /)[0]);
       hint.replaceWith(go); go.focus({ preventScroll: true });
@@ -134,9 +135,9 @@
       sent(r);
     } catch (e) { edit(oops(e)); }
   }
-  const linkOf = x => location.origin + '/m/' + x;
+  const linkOf = x => location.origin + '/m/' + x + '?from=friend';
   function sharer(x) {
-    const b = btn('go', t('share'), async () => { const url = linkOf(x); try { if (navigator.share && matchMedia('(pointer: coarse)').matches) await navigator.share({ title: S.title, text: t('dare'), url }); else { await navigator.clipboard.writeText(url); b.textContent = t('copied'); } } catch (e) { if (e.name !== 'AbortError') prompt(t('share'), url); } });
+    const b = btn('go', t('share'), async () => { WJ.note('share'); const url = linkOf(x); try { if (navigator.share && matchMedia('(pointer: coarse)').matches) await navigator.share({ title: S.title, text: t('dare'), url }); else { await navigator.clipboard.writeText(url); b.textContent = t('copied'); } } catch (e) { if (e.name !== 'AbortError') prompt(t('share'), url); } });
     return b;
   }
   function card() { const c = el('div', 'sent'), p = el('div', 'pair'), q = S.q.find(x => !isYes(x)) || S.q[0]; p.append(half(q, 0), half(q, 1)); c.append(p, el('b', '', S.title), el('span', '', t('dare'))); return c; }
@@ -150,7 +151,7 @@
   function end(r) {
     const w = wrap(), five = el('div', 'five'), same = r.picks.filter((x, i) => x === r.theirs[i]).length;
     if (!r.owner) w.append(el('p', 'huge', same + ' / 5'), el('h1', '', self.MAKE[L].say[same])); else w.append(el('h1', '', S.title), el('p', '', WJ.fill(self.MAKE[L].status[r.status], { n: r.n })));
-    r.picks.forEach((x, i) => { const ok = x === r.theirs[i], d = el('div', ok ? 'same' : ''); d.append(pic(sideOf(S.q[i], x).photo), el('i', '', r.owner ? 'AB'[x] : t(ok ? 'same' : 'diff'))); five.append(d); }); w.append(five);
+    r.picks.forEach((x, i) => { const ok = x === r.theirs[i], d = el('div', ok ? 'same' : ''); d.append(pic(sideOf(S.q[i], x).photo), el('i', '', r.owner ? sideOf(S.q[i], x).label : t(ok ? 'same' : 'diff'))); five.append(d); }); w.append(five);
     if (r.n) { const ul = el('ul'); r.each.forEach(([a, b], i) => ul.append(el('li', '', t('per', { n: i + 1, a, b, x: S.q[i].a.label, y: S.q[i].b.label })))); if (!r.owner) w.append(el('p', '', t('picked', { n: r.n }))); w.append(ul); }
     if (r.owner) { if (r.status === 'live' || r.status === 'review') w.append(el('p', '', WJ.fill(WJ.words().hall.likes, { n: r.likes })), opener(r)); } else if (r.status === 'live') w.append(liker(r));
     if (r.next) { const n = el('a', 'go make_', t('nextSet', { t: r.next.title })); n.href = '/m/' + r.next.id; w.append(n); }
@@ -160,7 +161,7 @@
   }
   function liker(r) {
     const box = el('div', 'likebox'), b = btn('like', undefined, async () => { b.disabled = true; try { Object.assign(r, await api('/set/' + id + '/like', { body: { on: !r.liked } })); warn.textContent = ''; draw(); if (r.liked && navigator.vibrate) navigator.vibrate(12); } catch (e) { warn.textContent = oops(e); } b.disabled = false; }), warn = status('warn');
-    const draw = () => { b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C5 15.500 2 12 2 8.300A5.300 5.300 0 0 1 12 5.800 5.300 5.300 0 0 1 22 8.300C22 12 19 15.500 12 21z"/></svg>'; b.append(el('span', '', t(r.liked ? 'liked' : 'like')), el('span', '', WJ.num(r.likes))); b.setAttribute('aria-pressed', String(r.liked)); };
+    const draw = () => { b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11v9H3.5v-9zM7 11l4-8a2.5 2.5 0 0 1 2.8 2.6L13.3 9H19a2 2 0 0 1 2 2.3l-1.2 7a2 2 0 0 1-2 1.7H7"/></svg>'; b.append(el('span', '', t(r.liked ? 'liked' : 'like')), el('span', '', WJ.num(r.likes))); b.setAttribute('aria-pressed', String(r.liked)); };
     draw(); box.append(b, warn); return box;
   }
 

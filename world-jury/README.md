@@ -32,7 +32,13 @@ npm test
 
 켜진 뒤 `주소/admin`을 엽니다. 열쇠는 Render의 Environment에 있는 `ADMIN_KEY`입니다. **서버가 본 내 접속 주소**가 내 실제 IP와 같은지 꼭 확인하세요. 다르면 중복 표를 제대로 막지 못합니다.
 
-무료 서버는 15분 동안 방문이 없으면 잠들고, 다음 방문자는 켜질 때까지 기다려야 합니다. 광고를 시작하기 전에 유료 서버로 바꾸세요.
+무료 서버는 15분 동안 방문이 없으면 잠들고, 다음 방문자는 켜질 때까지 기다려야 합니다. 광고를 시작하기 전에 유료 서버로 바꾸세요. 아무도 쓰지 않을 때는 정리 작업을 한 시간에 한 번만 해서, 서버를 늘 켜 두어도 무료 Neon의 사용 시간을 아낍니다.
+
+### 방문자가 어디에서 오는지 보기
+글을 올릴 때 주소 끝에 온 곳을 적습니다. 예: `주소/trial?l=en&from=reddit`. 쓸 수 있는 이름은 `server/store.js`의 `SOURCES`에 있습니다. `/admin`의 **어디에서 왔나** 표에 들어온 횟수, 투표한 사람, 5표 이상, 다른 날 또 투표한 사람이 나뉘어 나옵니다. 방문 수는 날짜별 숫자만 남기고 쿠키를 쓰지 않습니다.
+
+### 검색에 등록하기
+`주소/sitemap.xml`에 모든 언어의 주소가 있습니다. [Google Search Console](https://search.google.com/search-console)과 네이버 서치어드바이저가 주는 확인용 글자(content 값)를 Render의 `GOOGLE_VERIFY`, `NAVER_VERIFY`에 넣으면 내 사이트로 확인되고, 그다음 사이트맵 주소를 등록합니다.
 
 ### 3. 결제 (Polar)
 먼저 연습용([sandbox.polar.sh](https://sandbox.polar.sh))에서 해 보고, 잘되면 실제 [polar.sh](https://polar.sh)에서 똑같이 합니다.
@@ -82,7 +88,8 @@ npm test
 - `server/maker.js` AI 질문 만들기의 규칙, 한도, 안전 검사. 화면은 `public/make.*`, 사진은 `server/maker/`와 `public/make-photos.js`
 - `server/hall.js` 방문자가 공개한 묶음의 좋아요와 인기 순위(최근 7일 좋아요 순서). 화면은 `public/hall.*`, 문구는 `public/hall-words.js`(13개 언어)
 - `public/card.js` 투표 뒤 공유하는 결과 카드 그림. 전체 10표부터 비율을, 우리나라와 다른 나라가 각각 10표부터 나라 비교를 보여 줍니다. 공유 링크로 온 투표 수는 `/admin`에서 봅니다.
-- `public/style.css` 디자인. A는 주황, B는 파랑, 노랑은 '나'(내 선택, 내 나라, 질문권)와 다음 단추에만 씁니다.
+- `public/theme.css` 색, 글꼴, 하트 모양. 모든 화면이 이 값만 씁니다. 디자인을 바꿀 때 여기부터 봅니다.
+- `public/style.css` 화면 모양(마음 카드). 사진은 둥근 흰 테두리 카드이고 A, B라고 부르지 않습니다. 채운 하트는 나와 같은 마음, 빈 하트는 다른 마음이고, 묶음의 좋아요는 엄지로 나타냅니다. 노랑은 질문권과 내 자리에만 씁니다. 두 쪽을 글로 부르는 사업자 보고서에만 작은 A, B가 남아 있습니다.
 - `public/map.js` 점으로 된 세계 지도. 지도 모양(`map-data.js`)은 `scripts/make-map.js`로 만들었고, 원본은 퍼블릭 도메인인 Natural Earth입니다.
 - `public/trial.js`, `trial.css`, `trial-words.js` 성격 재판(`/trial`). 장면과 유형, 한국어와 영어 글은 `trial-words.js`에, 나머지 언어는 `trial-more.js`에 있고 사진은 `server/trial`에 있습니다. 새 언어를 더할 때는 `trial-more.js`와 `words.js`의 `trial`(테스트 이름)에도 넣습니다. 고른 답은 서버로 보내지 않고 유형과 나라별 인원만 `trials` 표에 셉니다. 30명부터 비율을 보여 줍니다.
 - `public/words.js` 13개 언어 문구와 언어 목록, `public/art.js` 처음 만든 기본 질문 32개의 그림과 언어별 제목, `public/series.js` 이야기로 이어지는 질문 묶음과 주제. `until` 날짜가 있는 질문은 그날부터 새로 나오지 않습니다. 언어를 더할 때는 이 세 파일에 추가합니다.

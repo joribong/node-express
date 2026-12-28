@@ -26,10 +26,16 @@
       ['최근 하루 투표', d.votes_day + '표'], ['최근 7일 투표', d.votes_week + '표'], ['최근 7일 공유 링크로 온 투표', d.links_week + '표'], ['최근 7일 새 투표자', d.people_week + '명'],
       ['7일 동안 5번 이상 투표한 사람', d.capacity.people + '명 (100명부터 9달러, 400명부터 29달러 상품이 열립니다)'], ['아직 채워야 할 유료 표', d.capacity.due + '표'],
       ['최근 30일 매출 (수수료 빼기 전)', money(d.money) + ', ' + d.orders + '건'], ['서버가 본 내 접속 주소', d.yourIp]]));
+    // 어디에서 온 사람이 실제로 투표하고 다시 오는지. 글을 올릴 때 주소 끝에 ?from=reddit 처럼 적으면 여기에 나뉘어 나옵니다.
+    const f = d.funnel, FROM = { friend: '친구가 보낸 링크', search: '검색', kakao: '카카오', instagram: '인스타그램', facebook: '페이스북', threads: '스레드', x: 'X', reddit: '레딧', youtube: '유튜브', tiktok: '틱톡', hackernews: '해커뉴스', geeknews: '긱뉴스', other: '그 밖의 사이트', direct: '주소를 바로 엶, 알 수 없음' };
+    a.append(el('h2', '', '최근 30일, 어디에서 왔나'), f.sources.length ? table(['온 곳', '들어온 횟수', '투표한 사람', '5표 이상', '다른 날 또 투표'], f.sources.map(s => [FROM[s.source], s.in + '번', s.one + '명', s.five + '명', s.again + '명'])) : el('p', 'note', '아직 없습니다.'),
+      el('p', 'note', `공유 단추를 누른 방문 ${f.steps.share}번 · 성격 재판을 연 방문 ${f.steps.trial}번, 판결까지 본 방문 ${f.steps.verdict}번. 내가 들어온 것도 함께 셉니다.`));
+    if (f.countries.length) a.append(el('p', 'note', '투표한 사람의 나라: ' + f.countries.map(c => WJ.land(c.country) + ' ' + c.n + '명').join(', ')));
     b.append(el('h2', '', '확인할 사진 ' + d.queue.length + '건'), el('p', 'note', '얼굴이 나온 미성년자, 노출, 폭력, 다른 사람의 상표나 사진을 훔쳐 쓴 것은 거절하세요. 거절하면 사진이 지워지고, 유료 질문은 전액 환불됩니다.'));
     d.queue.forEach(q => {
-      const post = el('article', 'post'), duo = el('div', 'stage flat'), r = el('div', 'btns');
-      [0, 1].forEach(async s => { const p = el('div', 'pick ' + 'ab'[s]), x = el('span', 'art'), k = el('strong', 'score'); k.append(el('b', '', 'AB'[s])); p.append(x, k); duo.append(p); x.append(await image(q.id, s)); });
+      const post = el('article', 'post'), duo = el('div', 'stage flat'), pair = el('div', 'pair'), r = el('div', 'btns');
+      [0, 1].forEach(async s => { const p = el('div', 'pick ' + 'ab'[s]), x = el('span', 'art'), k = el('span', 'cap'); k.append(el('b', 'letter', 'AB'[s])); p.append(x, k); pair.append(p); x.append(await image(q.id, s)); });
+      duo.append(pair);
       const act = ok => async e => { [...r.children].forEach(x => { x.disabled = true; }); try { await api('/admin/review', { headers: headers(), body: { id: q.id, ok } }); load(); } catch (x) { e.target.textContent = WJ.oops(x); } };
       const no = btn('sub', '거절', e => { if (!no.dataset.sure) { no.dataset.sure = 1; no.textContent = q.kind === 'paid' ? '한 번 더 누르면 거절하고 환불' : '한 번 더 누르면 거절'; } else act(false)(e); });
       r.append(btn('go', '승인', act(true)), no); post.append(el('p', 'state', (q.kind === 'paid' ? '유료' : '무료') + ' · ' + words().cats[q.cat] + ' · ' + when(q.created_at) + (q.reports ? ' · 신고 ' + q.reports + '건' : '')), duo, r); b.append(post);

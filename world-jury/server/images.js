@@ -15,20 +15,14 @@ async function clean(base64) {
   } catch { throw Object.assign(new Error('photo'), { status: 400, code: 'photo' }); }
 }
 
-// 점수판 글자. 서버에 글꼴이 없어도 똑같이 나오도록 Dela Gothic One(OFL)의 글자를 도형으로 넣었습니다. [모양, 너비]
-const GLYPH = {"A": ["M671 0Q652 57 620 143H301L251 0H0L280 726H648L930 0ZM563 299Q525 404 485 509L461 574Q426 483 358 299Z", 943], "B": ["M854 216Q854 148 823 100Q792 53 712 26Q632 0 490 0H40Q48 194 48 363Q48 532 40 726H275V725H488Q612 725 684 704Q755 684 784 645Q814 606 814 546Q814 485 772 438Q729 390 626 361Q854 361 854 216ZM275 543V450H467Q529 450 554 461Q578 472 578 501Q578 524 552 534Q527 543 467 543ZM467 183Q519 183 546 188Q574 192 586 204Q598 215 598 235Q598 261 570 272Q541 284 467 284H275V183Z", 894], "?": ["M734 540Q734 480 705 437Q676 394 631 367L578 337Q535 313 521 304Q498 290 489 273Q480 256 480 233H251Q251 309 287 360Q323 412 408 450Q446 467 464 488Q481 508 481 534Q481 563 454 584Q426 605 384 605Q327 605 296 577Q264 549 264 498Q264 478 270 452Q190 475 31 475Q30 484 30 500Q30 584 74 650Q119 717 200 754Q280 792 384 792Q479 792 560 760Q640 728 687 671Q734 614 734 540ZM481 -20H249V158H481Z", 764], "%": ["M879 179Q879 128 854 87Q830 46 783 22Q736 -1 670 -1Q603 -1 556 22Q508 46 484 87Q459 128 459 179Q459 209 468 236L291 -1H60L371 415Q315 367 221 367Q154 367 106 390Q59 414 34 455Q10 496 10 547Q10 597 34 638Q59 679 106 702Q154 726 221 726Q287 726 334 702Q381 679 406 638Q430 597 430 547Q430 507 415 474L598 718H828L531 320Q585 358 670 358Q736 358 783 334Q830 311 854 270Q879 229 879 179ZM277 548Q277 569 260 584Q242 599 221 599Q198 599 180 584Q163 569 163 548Q163 526 180 510Q198 493 221 493Q242 493 260 510Q277 527 277 548ZM726 180Q726 201 708 216Q691 231 670 231Q647 231 630 216Q612 201 612 180Q612 158 630 142Q647 125 670 125Q691 125 708 142Q726 159 726 180Z", 889]};
-function word(text, x, y, size) {
-  const k = size / 1000; let out = '';
-  for (const c of text) { out += `<path fill="#fff" transform="translate(${x} ${y}) scale(${k} ${-k})" d="${GLYPH[c][0]}"/>`; x += GLYPH[c][1] * k; }
-  return out;
-}
-const BOARD = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><rect x="280" y="470" width="320" height="160" fill="#ff5a1f"/><rect x="600" y="470" width="320" height="160" fill="#00799a"/>${word('A', 302, 592, 62)}${word('?%', 372, 592, 116)}${word('B', 622, 592, 62)}${word('?%', 692, 592, 116)}</svg>`);
-
-// 링크를 공유할 때 메신저에 보이는 그림: 두 장을 나란히 놓고, 아직 모르는 점수판을 얹습니다.
+// 링크를 공유할 때 메신저에 보이는 그림: 비스듬히 놓인 사진 카드 두 장과 아직 비어 있는 하트.
+const HEART = 'M12 21C5 15.5 2 12 2 8a5 5 0 0 1 10-1.5A5 5 0 0 1 22 8c0 4-3 7.5-10 13z';
 async function pair(a, b) {
-  const half = x => sharp(x).resize(600, 630, { fit: 'cover' }).png().toBuffer();
-  return sharp({ create: { width: 1200, height: 630, channels: 3, background: '#fff' } })
-    .composite([{ input: await half(a), left: 0, top: 0 }, { input: await half(b), left: 600, top: 0 }, { input: BOARD, left: 0, top: 0 }]).jpeg({ quality: 80 }).toBuffer();
+  const cards = await Promise.all([a, b].map(async (x, i) => {
+    const src = 'data:image/jpeg;base64,' + (await sharp(x).resize(480, 480, { fit: 'cover' }).flatten({ background: '#fff' }).jpeg({ quality: 88 }).toBuffer()).toString('base64'), at = i ? 866 : 334, hx = i ? 226 : -226;
+    return `<g transform="translate(${at} 312) rotate(${i ? 4 : -4})"><rect x="-254" y="-240" width="508" height="508" rx="64" fill="#3a1220" opacity=".12"/><rect x="-254" y="-254" width="508" height="508" rx="64" fill="#fff"/><g clip-path="url(#r)"><image href="${src}" x="-240" y="-240" width="480" height="480"/></g><circle cx="${hx}" cy="222" r="66" fill="#fff"/><path transform="translate(${hx - 40} 184) scale(3.35)" d="${HEART}" fill="none" stroke="#c81e55" stroke-width="2.2"/></g>`;
+  }));
+  return sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><defs><clipPath id="r"><rect x="-240" y="-240" width="480" height="480" rx="52"/></clipPath></defs><rect width="1200" height="630" fill="#ffe1d9"/>${cards.join('')}</svg>`)).jpeg({ quality: 82 }).toBuffer();
 }
 const art = id => { const s = QUESTIONS.find(x => x.id === id); return s && photo(id, 0) ? [0, 1].map(i => photo(id, i)) : s && [s.a, s.b].map(x => Buffer.from(x.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="700" height="700" '))); };
 

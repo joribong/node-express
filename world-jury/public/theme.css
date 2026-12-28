@@ -1,0 +1,15 @@
+/* 모든 화면이 같이 쓰는 색과 글꼴: 마음 카드.
+   --a 진한 분홍: 나와 같은 선택, 채운 하트, 큰 단추.  --other: 다른 선택, 빈 하트.  --me 노랑: 질문권과 작은 강조.
+   --b 금색: 내 선택이 없는 화면(내 질문, 보고서)에서만 두 번째 사진. 밝기가 --a와 크게 달라 색각 이상이 있어도 구별됩니다.
+   --mat: 사진 카드의 흰 테두리.  --card: 사진이 아닌 칸의 바탕. */
+@import url(/font/jua/400.css); @import url(/font/baloo-2/800.css); @import url(/font/baloo-bhaijaan-2/800.css); @import url(/font/m-plus-rounded-1c/800.css);
+:root { color-scheme: light dark; --bg: light-dark(#ffe1d9, #2b101a); --card: light-dark(#fff, #42202c); --mat: light-dark(#fff, #ffe6ea); --ink: light-dark(#3a1220, #ffeef0); --soft: light-dark(#7a4350, #dcaab4); --line: light-dark(#eab9b0, #69404c); --fill: light-dark(#ffcfc5, #381722); --a: light-dark(#c81e55, #ff7f9f); --b: light-dark(#eba834, #ffd76e); --other: light-dark(#8b5a66, #c79aa5); --me: #ffc94d; --on: #3a1220; --onA: light-dark(#fff, #2b101a);
+  --heavy: 800; --display: "Baloo 2", system-ui, sans-serif;
+  --heart: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21C5 15.5 2 12 2 8a5 5 0 0 1 10-1.5A5 5 0 0 1 22 8c0 4-3 7.5-10 13z'/%3E%3C/svg%3E");
+  --hollow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 20C5.5 15 3 11.8 3 8a4.2 4.2 0 0 1 9-1.2A4.2 4.2 0 0 1 21 8c0 3.8-2.5 7-9 12z' fill='none' stroke='%23000' stroke-width='2.2'/%3E%3C/svg%3E"); }
+:root[data-theme=light] { color-scheme: light; } :root[data-theme=dark] { color-scheme: dark; }
+:lang(ko) { --display: "Jua", "Baloo 2", sans-serif; --heavy: 400; }
+:lang(ja) { --display: "M PLUS Rounded 1c", "Baloo 2", sans-serif; }
+:lang(zh) { --display: "Baloo 2", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif; }
+:lang(zh-Hant) { --display: "Baloo 2", "PingFang TC", "Microsoft JhengHei", "Noto Sans CJK TC", "Noto Sans TC", sans-serif; }
+:lang(ar) { --display: "Baloo Bhaijaan 2", "Baloo 2", sans-serif; }

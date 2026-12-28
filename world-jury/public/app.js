@@ -1,7 +1,7 @@
 /* 투표, 묻기, 나 화면 */
 {
   'use strict';
-  const { $, el, btn, t, words, api, oops, stage, split, share, land, num, state, calm } = WJ;
+  const { $, el, btn, t, words, api, oops, stage, split, meter, share, land, num, state, calm } = WJ;
   let me = { country: WJ.country(), votes: 0, tickets: 0, toTicket: 10 }, timer = 0, turn = 0, linked = (/^\/q\/([\w-]+)$/.exec(location.pathname) || [])[1];
   const skipped = new Set(), draft = { a: '', b: '', cat: 'any' };
   let ready = null; // 결과를 보는 동안 다음 질문을 미리 받아 둡니다.
@@ -12,11 +12,11 @@
 
   function setMe(m) {
     const x = $('tickets'), more = m.tickets > me.tickets && me.votes; me = m;
-    // 질문권이 열 칸으로 나뉘어 투표할 때마다 한 칸씩 찹니다.
-    x.style.setProperty('--got', m.votes % 10); x.firstChild.textContent = t('ticket') + ' ' + m.tickets; x.title = t('left', { n: m.toTicket });
+    // 동그란 테두리가 열 칸으로 나뉘어 투표할 때마다 한 칸씩 찹니다.
+    x.style.setProperty('--got', m.votes % 10); x.querySelector('b').textContent = m.tickets; x.querySelector('span').textContent = t('ticket'); x.title = t('left', { n: m.toTicket });
     if (more) { x.classList.remove('pop'); void x.offsetWidth; x.classList.add('pop'); }
   }
-  const failed = (v, e, again) => { const b = el('div', 'end'), r = el('div', 'btns'); r.append(btn('go', t('retry'), again)); b.append(el('h1', '', oops(e)), r); v.className = 'view'; v.replaceChildren(b); };
+  const failed = (v, e, again) => { const b = el('div', 'end'), r = el('div', 'btns'); r.append(btn('go', t('retry'), again)); b.append(el('h1', '', oops(e)), r); const first = v.querySelector('.first'); v.className = 'view'; if (first) { v.querySelector('.fail')?.remove(); b.classList.add('fail'); b.replaceChildren(el('p', 'warn', oops(e)), r); first.firstElementChild.after(b); } else v.replaceChildren(b); };
 
   // ---------- 투표 ----------
   async function voteView() {
@@ -32,19 +32,19 @@
       const e = el('div', 'end'), r = el('div', 'btns'); r.append(btn('go', t('ask'), () => { location.hash = 'ask'; }), btn('sub', t('again'), () => { skipped.clear(); voteView(); })); if (topic()) r.append(topics());
       e.append(el('h1', '', t('endT')), el('p', '', t('endP')), r); v.replaceChildren(e); return;
     }
-    const story = q.art && self.seriesOf(q.art), warn = el('p', 'warn over'), tools = el('div', 'over tools'), d = stage(q, { title: titleOf(q), paid: q.paid, onPick: q.done ? null : choose });
-    warn.setAttribute('role', 'status'); d.append(warn, tools); if (story) d.append(el('p', 'over story', story.t[state.lang] + ' ' + (story.ids.indexOf(q.art) + 1) + '/' + story.ids.length)); v.replaceChildren(d);
-    if (q.done) { v.classList.add('shown'); tools.remove(); return result(q, d, q.mine, { result: q.result }); }
+    const story = q.art && self.seriesOf(q.art), warn = el('p', 'warn'), foot = el('div', 'foot'), tools = el('div', 'tools'), d = stage(q, { title: titleOf(q), paid: q.paid, onPick: q.done ? null : choose, story: story && { name: story.t[state.lang], at: story.ids.indexOf(q.art), of: story.ids.length } });
+    warn.setAttribute('role', 'status'); foot.append(el('p', 'hint', t('hint')), warn, tools); d.append(foot); v.replaceChildren(d);
+    if (q.done) { v.classList.add('shown'); foot.remove(); return result(q, d, q.mine, { result: q.result }); }
     v.classList.add('open'); v.choose = choose;
     tools.append(topics()); tools.append(btn('link', t('skip'), () => { skipped.add(q.id); leave(); voteView(); })); if (!q.art) tools.append(report(q));
 
     let busy = false;
-    async function choose(i) {
-      if (busy) return; busy = true; warn.textContent = ''; d.cards[i].classList.add('press'); if (navigator.vibrate) navigator.vibrate(12);
+    async function choose(i, e) {
+      if (busy) return; busy = true; warn.textContent = ''; d.cards[i].classList.add('press'); WJ.burst(d.cards[i], e); if (navigator.vibrate) navigator.vibrate(12);
       try {
         const r = await api('/vote', { body: { token: q.token, side: i } });
         if (my !== turn) return;
-        v.choose = null; setMe(r.me); v.classList.replace('open', 'shown'); tools.remove(); result(q, d, i, r);
+        v.choose = null; setMe(r.me); WJ.glide(d.cards, () => { v.classList.replace('open', 'shown'); foot.remove(); result(q, d, i, r); });
       } catch (e) {
         if (my !== turn) return;
         busy = false; d.cards[i].classList.remove('press');
@@ -59,23 +59,28 @@
   // pos: 내가 고른 자리(0 왼쪽, 1 오른쪽). 서버의 a, b를 화면에 보이는 순서로 바꿔 그립니다.
   function result(q, d, pos, r) {
     const flip = q.order[0] === 1, at = x => (flip ? [x.b, x.a] : [x.a, x.b]), [x, y] = at(r.result), n = x + y;
-    d.cards.forEach(c => { c.disabled = true; c.classList.remove('press'); }); if (pos === 0 || pos === 1) d.mine(pos);
+    d.cards.forEach(c => { c.disabled = true; c.classList.remove('press'); }); const picked = pos === 0 || pos === 1; if (picked) d.mine(pos);
     d.score(x, y, true);
     const side = el('div', 'panel'), left = el('div', 'left'), right = el('div', 'right'), say = el('p', 'say'), next = btn('go', t('next'), () => { leave(); voteView(); scrollTo(0, 0); });
     say.setAttribute('role', 'status');
     if (r.closed) say.textContent = t('closed'); else if (pos === null || !n) say.textContent = t('votes', { n: num(n) }); else say.textContent = n === 1 ? t('first') : t('same', { n: num(n), p: share(...(pos ? [y, x] : [x, y])) });
-    left.append(say); if (n > 1 && n < 10) left.append(el('p', 'note', t('few_', { n })));
+    left.append(say, next); if (n > 1 && n < 10) left.append(el('p', 'note', t('few_', { n })));
     if (!q.paid) left.append(btn('sub send', t('card'), () => {
       const art = q.art && self.QUESTIONS.find(x => x.id === q.art);
-      WJ.card.open({ title: titleOf(q), url: location.origin + '/q/' + q.id + '?l=' + state.lang, mine: pos, home: me.country, sides: q.sides.map(s => (art ? self.artUrl(art, s) || WJ.card.drawing(s ? art.b : art.a) : s)),
+      WJ.card.open({ title: titleOf(q), url: location.origin + '/q/' + q.id + '?l=' + state.lang + '&from=friend', mine: pos, home: me.country, sides: q.sides.map(s => (art ? self.artUrl(art, s) || WJ.card.drawing(s ? art.b : art.a) : s)),
         credits: art && self.PHOTOS[art.id] ? q.sides.map(s => { const [name, , license] = self.PHOTOS[art.id][s]; return 'Photo: ' + name + ' / ' + (license.includes('unsplash') ? 'Unsplash' : 'CC BY 2.0') + ' (cropped)'; }) : [], list: r.result.countries.map(c => { const [a, b] = at(c); return { c: c.c, a, b }; }) });
     }));
     const list = r.result.countries, home = list.find(c => c.c === me.country) || { c: me.country, a: 0, b: 0 }, rest = list.filter(c => c !== home && c.c !== me.country);
     if (list.length) {
-      const by = {}; list.forEach(c => { const [a, b] = at(c); by[c.c] = { a, b }; }); left.append(WJ.map({ by, home: me.country, move: true }), el('p', 'note', t('mapNote')));
+      // 내가 고른 것이 있으면 a는 나와 같은 선택입니다.
+      const by = {}; list.forEach(c => { const [a, b] = at(c); by[c.c] = pos === 1 ? { a: b, b: a } : { a, b }; });
+      const geo = el('div', 'geo'); geo.append(WJ.map({ by, home: me.country, move: true, like: picked }), el('p', 'note', t(picked ? 'mapSame' : 'mapNote'))); left.append(geo);
+      if (picked) { const l = el('p', 'legend'); [['mark on', 'like_'], ['mark', 'other_']].forEach(([c, k]) => { const s = el('span'); s.append(el('i', c), t(k)); l.append(s); }); right.append(l); }
       const top = rest.slice(0, 7), more = rest.slice(7).reduce((s, c) => ({ c: 'ZZ', a: s.a + c.a, b: s.b + c.b }), { c: 'ZZ', a: 0, b: 0 }), box = el('div', 'rows');
       if (more.a + more.b) top.push(more);
-      [home, ...top].forEach((c, i) => { const row = el('div', 'row' + (i ? '' : ' home')); row.append(el('span', 'land', land(c.c)), split(...at(c)), el('span', 'n', t('votes', { n: num(c.a + c.b) }))); box.append(row); });
+      [home, ...top].forEach((c, i) => { const row = el('div', 'row' + (i ? '' : ' home')); const p = share(...(pos === 1 ? at(c).reverse() : at(c))), votes = t('votes', { n: num(c.a + c.b) });
+        if (picked) { const n = el('span', 'n'); n.append(el('b', '', p === null ? '' : p + '%'), el('small', '', votes)); row.style.setProperty('--i', i); row.append(el('span', 'land', land(c.c)), meter(p), n); } else row.append(el('span', 'land', land(c.c)), split(...at(c)), el('span', 'n', votes));
+        box.append(row); });
       right.append(box);
     }
     if (r.gained) left.prepend(el('p', 'gain', t('gain')));
@@ -92,7 +97,7 @@
     const trial = el('a', done ? 'sub trial' : 'link', t('trial')); trial.href = '/trial'; if (done) say.after(trial); else tools.append(trial);
     const by = q.art && self.PHOTOS[q.art];
     if (by) { const c = el('p', 'note'); c.dir = 'ltr'; c.append('Photos (cropped): '); by.filter((x, i) => !i || x[1] !== by[0][1]).forEach(([name, page, license], i) => { if (i) c.append(', '); [[name, page], [license.includes('unsplash') ? 'Unsplash' : 'CC BY 2.0', license]].forEach(([text, href], k) => { const l = el('a', '', text); l.href = href; l.target = '_blank'; l.rel = 'noopener'; if (k) c.append(' / '); c.append(l); }); }); left.append(c); }
-    right.append(tools); side.append(left, right, next); $('vote').append(side); next.focus({ preventScroll: true });
+    right.append(tools); side.append(left, right); $('vote').append(side); next.focus({ preventScroll: true });
     const mine = ready = load(); mine.then(n => {
       // 같은 이야기가 이어지면 단추에 다음 질문의 첫 문장을 보여 줍니다.
       if (mine === ready && n && n.art && q.art && self.seriesOf(q.art) && self.seriesOf(q.art) === self.seriesOf(n.art)) next.replaceChildren(el('small', '', t('next')), titleOf(n).split(/(?<=[.!?।。！？؟]["”」』»]?)\s*(?=\S)/)[0]);
@@ -141,9 +146,9 @@
       const r = await api('/close');
       if (!r.list.length) { const w = el('div', 'wrap'); w.append(el('h1', 'giant', t('meE')), WJ.map({ home: me.country }), el('p', 'lead', t('meFew', { n: r.votes })), btn('go', t('toVote'), () => { location.hash = 'vote'; })); a.replaceChildren(w); return; }
       const bars = el('div', 'bars');
-      [...r.list.map((x, i) => [land(x.c), x.percent, i ? '' : 'first']), [t('world'), r.world, 'all']].forEach(([name, p, cls]) => { const row = el('div', 'bar ' + cls), track = el('span', 'track'), f = el('i'); f.style.width = p + '%'; track.append(f); row.append(el('span', '', name), track, el('b', '', p + '%')); bars.append(row); });
+      [...r.list.map((x, i) => [land(x.c), x.percent, i ? '' : 'first']), [t('world'), r.world, 'all']].forEach(([name, p, cls]) => { const row = el('div', 'bar ' + cls); row.append(el('span', '', name), meter(p), el('b', '', p + '%')); bars.append(row); });
       const best = r.list[0], of = {}, w = el('div', 'wrap two'), one = el('div'); r.list.forEach(x => { of[x.c] = x.percent; });
-      // 가장 통하는 나라는 주황, 비교할 수 있는 다른 나라는 회색 점
+      // 가장 통하는 나라는 진한 분홍, 비교할 수 있는 다른 나라는 흐린 점
       one.append(el('p', 'lead', t('meT')), el('h1', 'giant', land(best.c)), WJ.map({ home: me.country, move: true, paint: c => (c === best.c ? 'a' : of[c] ? 'soft' : 'line'), tip: c => (of[c] ? land(c) + '  ' + of[c] + '%' : '') }));
       const two = el('div'); two.append(bars, el('p', 'note', t('meP'))); w.append(one, two); a.replaceChildren(w);
     } catch (e) { a.replaceChildren(el('p', 'warn', oops(e))); }
@@ -162,7 +167,7 @@
     if (e.ctrlKey || e.metaKey || e.altKey || document.body.dataset.view !== 'vote' || !$('vote').choose) return;
     const i = { ArrowLeft: 0, a: 0, 1: 0, ArrowRight: 1, b: 1, 2: 1 }[e.key]; if (i !== undefined) { e.preventDefault(); $('vote').choose(i); }
   });
-  WJ.label();
+  WJ.label(); WJ.note('in');
   // 처음 온 사람의 쿠키는 이 요청에서 한 번만 만들어집니다.
   api('/me').then(m => { setMe(m); route(); }, e => failed($('vote'), e, () => location.reload()));
 }
