@@ -1,9 +1,0 @@
-{
-  "name": "합격회로 전기기능사 연습",
-  "short_name": "합격회로",
-  "start_url": "/today",
-  "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#0b57d0",
-  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
-}
