@@ -32,6 +32,8 @@ create table if not exists orders (
   created_at timestamptz not null default now(), paid_at timestamptz, deliver_by timestamptz);
 create table if not exists trials (type text not null, country text not null, n int not null default 0, primary key (type, country));
 create table if not exists webhook_events (id text primary key, at timestamptz not null default now());
+alter table people add column if not exists source text;
+create table if not exists visits (day date not null, step text not null, source text not null, n int not null default 0, primary key (day, step, source));
 alter table people add column if not exists makes int not null default 0;
 alter table orders add column if not exists person uuid references people(id) on delete set null;
 create table if not exists ai_calls (

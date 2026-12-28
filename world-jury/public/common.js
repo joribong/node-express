@@ -36,11 +36,26 @@ const WJ = (() => {
   const land = c => { if (c === 'ZZ') return t('others'); try { return new Intl.DisplayNames([state.lang], { type: 'region' }).of(c); } catch { return c; } };
   const lands = () => COUNTRIES.map(c => [c, land(c)]).sort((a, b) => a[1].localeCompare(b[1], state.lang));
 
+  // ---------- 온 곳 ----------
+  // 어디에서 왔는지 큰 갈래 하나로만 줄여 이 탭에서만 기억합니다. 주소에 ?from=reddit 처럼 적으면 그 이름을 씁니다.
+  const HOSTS = [['search', /(^|\.)(google|bing|duckduckgo|yahoo|baidu|yandex|ecosia|daum)\.|(^|\.)search\.naver\./], ['kakao', /kakao/], ['instagram', /instagram\./], ['facebook', /facebook\.|(^|\.)fb\./], ['threads', /threads\./], ['x', /(^|\.)(x|twitter)\.com$|^t\.co$/], ['reddit', /reddit\./], ['youtube', /youtube\.|youtu\.be/], ['tiktok', /tiktok\./], ['hackernews', /news\.ycombinator\./], ['geeknews', /hada\.io/]];
+  const tab = (k, v) => { try { if (v === undefined) return sessionStorage.getItem('wj.' + k); sessionStorage.setItem('wj.' + k, v); } catch {} return null; };
+  const from = (() => {
+    const here = new URL(location.href), said = here.searchParams.get('from'); let host = ''; try { host = new URL(document.referrer).host; } catch {}
+    // 이 주소를 다시 복사해 보내도 온 곳이 섞이지 않게 표시를 지웁니다.
+    if (said) { here.searchParams.delete('from'); history.replaceState(history.state, '', here); }
+    const old = tab('from'), hit = said || old || (!host || host === location.host ? 'direct' : (HOSTS.find(([, r]) => r.test(host)) || ['other'])[0]);
+    if (hit !== old) tab('from', hit); return encodeURIComponent(hit).slice(0, 20);
+  })();
+  // 한 탭에서 한 일마다 한 번만 셉니다. 못 세어도 화면은 그대로입니다.
+  const noted = new Set();
+  const note = step => { if (noted.has(step) || tab('did.' + step)) return; noted.add(step); tab('did.' + step, 1); api('/visit', { body: { step } }).catch(() => {}); };
+
   // ---------- 서버 ----------
   async function api(path, { method, body, headers } = {}) {
     let res;
     try {
-      res = await fetch('/api' + path, { method: method || (body ? 'POST' : 'GET'), headers: { 'X-Country': country(), ...(body && { 'Content-Type': 'application/json' }), ...headers }, body: body && JSON.stringify(body) });
+      res = await fetch('/api' + path, { method: method || (body ? 'POST' : 'GET'), headers: { 'X-Country': country(), 'X-From': from, ...(body && { 'Content-Type': 'application/json' }), ...headers }, body: body && JSON.stringify(body) });
     } catch { throw Object.assign(new Error('net'), { code: 'net' }); }
     const j = await res.json().catch(() => ({}));
     if (!res.ok) throw Object.assign(new Error(j.error), { code: j.error || 'server' });
@@ -179,5 +194,5 @@ const WJ = (() => {
   const setLang = l => { state.lang = l; set('lang', l); mark(); };
   const label = () => document.querySelectorAll('[data-t]').forEach(n => { n.textContent = t(n.dataset.t); });
 
-  return { $, el, btn, get, set, state, words, t, fill, num, day, money, country, setCountry: c => { known = c; set('country', c); }, land, lands, api, oops, shrink, stage, heart, burst, glide, share, split, meter, slots, chips, agree, select, LANGS: self.LANGS, setLang, label, calm: state.calm };
+  return { $, el, btn, get, set, state, words, t, fill, num, day, money, country, setCountry: c => { known = c; set('country', c); }, land, lands, api, note, oops, shrink, stage, heart, burst, glide, share, split, meter, slots, chips, agree, select, LANGS: self.LANGS, setLang, label, calm: state.calm };
 })();

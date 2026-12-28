@@ -135,9 +135,9 @@
       sent(r);
     } catch (e) { edit(oops(e)); }
   }
-  const linkOf = x => location.origin + '/m/' + x;
+  const linkOf = x => location.origin + '/m/' + x + '?from=friend';
   function sharer(x) {
-    const b = btn('go', t('share'), async () => { const url = linkOf(x); try { if (navigator.share && matchMedia('(pointer: coarse)').matches) await navigator.share({ title: S.title, text: t('dare'), url }); else { await navigator.clipboard.writeText(url); b.textContent = t('copied'); } } catch (e) { if (e.name !== 'AbortError') prompt(t('share'), url); } });
+    const b = btn('go', t('share'), async () => { WJ.note('share'); const url = linkOf(x); try { if (navigator.share && matchMedia('(pointer: coarse)').matches) await navigator.share({ title: S.title, text: t('dare'), url }); else { await navigator.clipboard.writeText(url); b.textContent = t('copied'); } } catch (e) { if (e.name !== 'AbortError') prompt(t('share'), url); } });
     return b;
   }
   function card() { const c = el('div', 'sent'), p = el('div', 'pair'), q = S.q.find(x => !isYes(x)) || S.q[0]; p.append(half(q, 0), half(q, 1)); c.append(p, el('b', '', S.title), el('span', '', t('dare'))); return c; }

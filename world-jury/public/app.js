@@ -16,7 +16,7 @@
     x.style.setProperty('--got', m.votes % 10); x.querySelector('b').textContent = m.tickets; x.querySelector('span').textContent = t('ticket'); x.title = t('left', { n: m.toTicket });
     if (more) { x.classList.remove('pop'); void x.offsetWidth; x.classList.add('pop'); }
   }
-  const failed = (v, e, again) => { const b = el('div', 'end'), r = el('div', 'btns'); r.append(btn('go', t('retry'), again)); b.append(el('h1', '', oops(e)), r); v.className = 'view'; v.replaceChildren(b); };
+  const failed = (v, e, again) => { const b = el('div', 'end'), r = el('div', 'btns'); r.append(btn('go', t('retry'), again)); b.append(el('h1', '', oops(e)), r); const first = v.querySelector('.first'); v.className = 'view'; if (first) { v.querySelector('.fail')?.remove(); b.classList.add('fail'); b.replaceChildren(el('p', 'warn', oops(e)), r); first.firstElementChild.after(b); } else v.replaceChildren(b); };
 
   // ---------- 투표 ----------
   async function voteView() {
@@ -67,7 +67,7 @@
     left.append(say, next); if (n > 1 && n < 10) left.append(el('p', 'note', t('few_', { n })));
     if (!q.paid) left.append(btn('sub send', t('card'), () => {
       const art = q.art && self.QUESTIONS.find(x => x.id === q.art);
-      WJ.card.open({ title: titleOf(q), url: location.origin + '/q/' + q.id + '?l=' + state.lang, mine: pos, home: me.country, sides: q.sides.map(s => (art ? self.artUrl(art, s) || WJ.card.drawing(s ? art.b : art.a) : s)),
+      WJ.card.open({ title: titleOf(q), url: location.origin + '/q/' + q.id + '?l=' + state.lang + '&from=friend', mine: pos, home: me.country, sides: q.sides.map(s => (art ? self.artUrl(art, s) || WJ.card.drawing(s ? art.b : art.a) : s)),
         credits: art && self.PHOTOS[art.id] ? q.sides.map(s => { const [name, , license] = self.PHOTOS[art.id][s]; return 'Photo: ' + name + ' / ' + (license.includes('unsplash') ? 'Unsplash' : 'CC BY 2.0') + ' (cropped)'; }) : [], list: r.result.countries.map(c => { const [a, b] = at(c); return { c: c.c, a, b }; }) });
     }));
     const list = r.result.countries, home = list.find(c => c.c === me.country) || { c: me.country, a: 0, b: 0 }, rest = list.filter(c => c !== home && c.c !== me.country);
@@ -169,7 +169,7 @@
     if (e.ctrlKey || e.metaKey || e.altKey || document.body.dataset.view !== 'vote' || !$('vote').choose) return;
     const i = { ArrowLeft: 0, a: 0, 1: 0, ArrowRight: 1, b: 1, 2: 1 }[e.key]; if (i !== undefined) { e.preventDefault(); $('vote').choose(i); }
   });
-  WJ.label();
+  WJ.label(); WJ.note('in');
   // 처음 온 사람의 쿠키는 이 요청에서 한 번만 만들어집니다.
   api('/me').then(m => { setMe(m); route(); }, e => failed($('vote'), e, () => location.reload()));
 }
