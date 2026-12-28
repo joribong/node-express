@@ -1185,8 +1185,8 @@
  {
   "id": "whodunit",
   "title": {
-   "ko": "케이크 도둑은 누구?",
-   "en": "Who Ate the Cake?"
+   "ko": "범인은 바로 너!",
+   "en": "It Was You!"
   },
   "how": {
    "ko": "단서를 하나씩 읽고 용의자를 지워 나가세요. 단서를 적게 볼수록 명탐정!",
@@ -2304,6 +2304,55 @@
   "kinds": [
    "quick",
    "funny"
+  ]
+ },
+ {
+  "id": "cannon",
+  "title": {
+   "ko": "수박 대포와 너구리 요새",
+   "en": "Melon Cannon"
+  },
+  "how": {
+   "ko": "대포를 당겨 수박을 쏘고 요새를 와르르! 숨은 너구리를 모두 맞히면 다음 요새로 가요.",
+   "en": "Pull back, fire a melon and bring the fort crashing down! Bop every raccoon to reach the next fort."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "chickdungeon",
+  "title": {
+   "ko": "병아리 기사의 한 걸음 던전",
+   "en": "Chick Knight Dungeon"
+  },
+  "how": {
+   "ko": "내가 한 걸음 움직이면 몬스터도 한 걸음! 빨간 칸은 다음에 맞는 자리예요. 피하고, 베고, 더 깊이 내려가요.",
+   "en": "You take one step, the monsters take one step. Red tiles get hit next, so dodge, strike and go deeper!"
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "funny"
+  ]
+ },
+ {
+  "id": "mergeshop",
+  "title": {
+   "ko": "합쳐 합쳐 요술 가게",
+   "en": "Merge Magic Shop"
+  },
+  "how": {
+   "ko": "같은 것 두 개를 합치면 더 좋은 것으로 변신! 손님이 기다리다 떠나기 전에 주문한 물건을 만들어 주세요.",
+   "en": "Merge two of the same into something better! Make what the customers ordered before they run out of patience."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "calm"
   ]
  }
 ]

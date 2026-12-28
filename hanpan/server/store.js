@@ -30,7 +30,7 @@ async function dailyId() {
 
 async function home(me) {
   const daily = await dailyId();
-  const games = await q(`select ${CARD} from games g left join people p on p.id = g.owner where g.status = 'live' order by (select count(*) from plays x where x.game = g.id and x.liked) * 5 + (select count(*) from plays x where x.game = g.id) desc, g.created_at desc limit 200`);
+  const games = await q(`select ${CARD} from games g left join people p on p.id = g.owner where g.status = 'live' order by (select count(*) from plays x where x.game = g.id and x.liked) * 5 + (select count(*) from plays x where x.game = g.id) desc, g.created_at desc limit 500`);
   const mine = await q(`select ${CARD} from games g left join people p on p.id = g.owner where g.owner = $1 and g.status <> 'draft' order by g.created_at desc limit 50`, [me.id]);
   return { daily, games, mine, name: nameOf(me), firstPlayers: cfg.firstPlayers };
 }

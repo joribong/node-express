@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>케이크 도둑은 누구?</title></head><body>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>범인은 바로 너!</title></head><body>
 <script>
 /* Shared frame for every small game: 360x600 stage, start and end screens, two languages, sound, score. */
 const KIT=(()=>{
@@ -48,8 +48,8 @@ function run(D){
  const loop=n=>{requestAnimationFrame(loop);const dt=Math.min(.05,(n-last)/1000||0);last=n;if(!g.manual){g.step(dt);g.paint()}};screen();requestAnimationFrame(loop);self.GAME=g;g.start=start;g.D=D;return g}
 return{run}})();
 
-const META={"slug": "whodunit", "title": {"ko": "케이크 도둑은 누구?", "en": "Who Ate the Cake?"}, "medals": [240, 700, 1500]};
-/*META {"title": {"ko": "케이크 도둑은 누구?", "en": "Who Ate the Cake?"}, "description": {"ko": "단서를 하나씩 읽고 용의자를 지워 나가세요. 단서를 적게 볼수록 명탐정!", "en": "Read the clues and rule out suspects one by one. The fewer clues you need, the better the detective."}, "tags": ["logic", "puzzle", "quiz"]} */
+const META={"slug": "whodunit", "title": {"ko": "범인은 바로 너!", "en": "It Was You!"}, "medals": [240, 700, 1500]};
+/*META {"title": {"ko": "범인은 바로 너!", "en": "It Was You!"}, "description": {"ko": "단서를 하나씩 읽고 용의자를 지워 나가세요. 단서를 적게 볼수록 명탐정!", "en": "Read the clues and rule out suspects one by one. The fewer clues you need, the better the detective."}, "tags": ["logic", "puzzle", "quiz"]} */
 {const K='#2d2a45',SP=[{n:['고양이','cat'],c:'#ffb35c'},{n:['토끼','rabbit'],c:'#f7f3ff'},{n:['곰','bear'],c:'#b9825a'},{n:['개구리','frog'],c:'#7fcf7a'}],HAT=[null,['빨간 모자','a red hat','#e5394f'],['파란 모자','a blue hat','#2f80ed']],ACC=[null,['안경','glasses'],['나비넥타이','a bow tie']],HOLD=[['우산','an umbrella'],['책','a book'],['풍선','a balloon']];
 const ho=w=>{const c=(w.charCodeAt(w.length-1)-44032)%28;return c};const eul=w=>w+(ho(w)?'을':'를'),eun=w=>w+(ho(w)?'은':'는'),ga=w=>w+(ho(w)?'이':'가');
 KIT.run({...META,bg:'#f4d9c6',ink:K,thumb:[8,180,230],
