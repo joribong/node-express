@@ -3079,5 +3079,21 @@
    "calm",
    "funny"
   ]
+ },
+ {
+  "id": "obby3d",
+  "title": {
+   "ko": "우당탕 장애물 대회 3D",
+   "en": "Tumble Animal Race 3D"
+  },
+  "how": {
+   "ko": "동물 열둘이 우르르! 빙글 막대, 흔들 망치, 가짜 문을 지나 왕관을 차지하세요.",
+   "en": "Twelve animals, one crown! Run past spinning bars, swinging hammers and fake doors to win the show."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny"
+  ]
  }
 ]
