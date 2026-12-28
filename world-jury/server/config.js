@@ -48,6 +48,12 @@ module.exports = {
     // 추가 횟수 상품. price는 센트이며 Polar에 만든 상품 가격과 같아야 합니다. 상품을 넣기 전에는 팔지 않습니다.
     pack: { makes: 30, price: 300, product: env.POLAR_PRODUCT_MORE || '' }
   },
+  // 모임용 실시간 방. 무료 인원을 넘기려면 한 번 결제하는 이용권이 필요합니다. price는 센트이며 Polar에 만든 상품 가격과 같아야 합니다.
+  room: {
+    free: num('ROOM_FREE_PEOPLE', 10), hours: 24, questions: 10, perDay: 20, // 무료 인원, 방이 열려 있는 시간, 한 판의 질문 수, 한 사람이 하루에 여는 방
+    days: 90, // 산 이용권을 쓰기 시작해야 하는 기한
+    pass: { people: 100, price: 1200, product: env.POLAR_PRODUCT_ROOM || '' }
+  },
   polar: {
     sandbox: env.POLAR_ENV === 'sandbox', // 시험 결제: 가짜 카드로 연습합니다. 투표자가 모자라도 주문이 열립니다.
     token: env.POLAR_TOKEN || '', webhookSecret: env.POLAR_WEBHOOK_SECRET || '',

@@ -56,6 +56,18 @@ alter table set_answers add column if not exists counted boolean not null defaul
 alter table set_answers add column if not exists net text;
 alter table set_reports add column if not exists net text;
 alter table set_reports add column if not exists created_at timestamptz not null default now();
+create table if not exists rooms (
+  code text primary key, key text not null, hosts uuid[] not null, body jsonb not null, game int not null default 1,
+  phase text not null default 'lobby' check (phase in ('lobby','ask','show','end')), at int not null default 0,
+  cap int not null, paid boolean not null default false, missed int not null default 0,
+  created_at timestamptz not null default now(), started_at timestamptz, closes_at timestamptz not null);
+create table if not exists room_people (
+  room text not null references rooms(code) on delete cascade, no int not null, person uuid not null references people(id) on delete cascade, name text not null,
+  gone boolean not null default false, primary key (room, no), unique (room, person));
+create table if not exists room_picks (
+  room text not null, no int not null, at int not null, side int not null check (side in (0,1)), primary key (room, no, at),
+  foreign key (room, no) references room_people(room, no) on delete cascade);
+alter table orders add column if not exists room text;
 `;
 
 let q, tx, close, exec;

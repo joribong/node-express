@@ -43,6 +43,7 @@ async function forget(id) {
   await db.tx(async q => {
     await q(`delete from questions where owner = $1 and kind = 'free'`, [id]);
     await q('update votes set net = null where person_id = $1', [id]);
+    await q('delete from rooms where hosts[1] = $1 and not paid', [id]);
     await q('delete from people where id = $1', [id]);
   });
 }
@@ -229,15 +230,23 @@ async function more(q, o, d) {
   const [who] = wrong ? [] : await q('update people set makes = makes + $2 where id = $1 returning id', [o.person, pack.makes]);
   await q('update orders set status = $2, polar_order = $3, net = $4, paid_at = now(), note = $5 where id = $1', [o.id, who ? 'delivered' : 'refund_due', d.id, net, wrong ? '상품이나 금액이 다름' : who ? null : '산 사람의 기록이 지워짐']);
 }
-// Polar가 보낸 알림 처리. 같은 알림이 여러 번 와도 한 번만 처리합니다.
+// 모임용 방의 이용권을 샀을 때. 방이 없어졌거나 이미 산 방이면 돌려줍니다.
+async function roomPass(q, o, d) {
+  const pass = cfg.room.pass, net = Number.isInteger(d.net_amount) ? d.net_amount : o.price, wrong = d.product_id !== pass.product || net < o.price;
+  const [r] = wrong ? [] : await q(`update rooms set paid = true, cap = $2, closes_at = now() + make_interval(days => $3::int) where code = $1 and not paid returning code`, [o.room, pass.people, cfg.room.days]);
+  await q('update orders set status = $2, polar_order = $3, net = $4, paid_at = now(), note = $5 where id = $1', [o.id, r ? 'delivered' : 'refund_due', d.id, net, wrong ? '상품이나 금액이 다름' : r ? null : '방이 없거나 이미 이용권이 있음']);
+  return o.room;
+}
+// Polar가 보낸 알림 처리. 같은 알림이 여러 번 와도 한 번만 처리합니다. 방의 상태가 바뀌었으면 그 방 번호를 돌려줍니다.
 async function paymentEvent(e) {
-  await db.tx(async q => {
+  return db.tx(async q => {
     const fresh = await q('insert into webhook_events (id) values ($1) on conflict do nothing returning id', [e.id]);
     if (!fresh.length || !e.data) return;
     if (e.type === 'order.paid') {
       const [o] = await q('select * from orders where id = $1 for update', [String((e.data.metadata || {}).order || '')]);
       if (!o || o.status !== 'pending') return;
-      if (o.plan === 'more') return more(q, o, e.data);
+      if (o.plan === 'more') return void await more(q, o, e.data);
+      if (o.plan === 'room') return roomPass(q, o, e.data);
       const [x] = await q(`update questions set status = 'review' where id = $1 and status = 'unpaid' returning id`, [o.question_id]);
       const net = Number.isInteger(e.data.net_amount) ? e.data.net_amount : o.price, wrong = e.data.product_id !== cfg.plans[o.plan].product || net < o.price;
       // 질문이 이미 지워졌거나 금액이 다르면 받지 않고 돌려줍니다.
@@ -247,14 +256,18 @@ async function paymentEvent(e) {
     } else if (e.type === 'order.refunded') {
       if (Number.isInteger(e.data.net_amount) && e.data.refunded_amount < e.data.net_amount) return; // 일부 환불
       const [was] = await q('select status from orders where polar_order = $1 for update', [String(e.data.id)]);
-      const [o] = await q(`update orders set status = 'refunded' where polar_order = $1 returning question_id, plan, person`, [String(e.data.id)]);
+      const [o] = await q(`update orders set status = 'refunded' where polar_order = $1 returning question_id, plan, person, room`, [String(e.data.id)]);
       if (o && o.plan === 'more' && was.status === 'delivered') await q('update people set makes = greatest(0, makes - $2) where id = $1', [o.person, cfg.maker.pack.makes]);
+      if (o && o.plan === 'room') {
+        if (was.status === 'delivered') await q(`update rooms set paid = false, cap = $2, closes_at = least(closes_at, now() + interval '1 day') where code = $1`, [o.room, cfg.room.free]);
+        return o.room;
+      }
       if (o) await q(`update questions set status = 'rejected' where id = $1 and status in ('review','live','hidden')`, [o.question_id]);
     }
   });
 }
 async function receipt(key) {
-  const [o] = await db.q('select o.*, q.cat, q.target, q.countries, q.status as qstatus from orders o left join questions q on q.id = o.question_id where o.key = $1 and o.plan <> \'more\'', [String(key)]);
+  const [o] = await db.q('select o.*, q.cat, q.target, q.countries, q.status as qstatus from orders o left join questions q on q.id = o.question_id where o.key = $1 and o.plan not in (\'more\', \'room\')', [String(key)]);
   if (!o) throw fail(404, 'gone');
   const out = { plan: o.plan, status: o.status, question: o.qstatus, cat: o.cat, target: o.target, countries: o.countries, deliverBy: o.deliver_by, result: null, reasons: [], verdict: null, sides: null };
   if (o.question_id && o.status !== 'pending') {
@@ -327,7 +340,7 @@ async function dashboard() {
   const [r] = await db.q(`with d as (select id, (created_at at time zone 'UTC')::date as day from people where votes > 0 and created_at > now() - interval '30 days')
     select count(*)::int as n, count(*) filter (where exists (select 1 from votes v where v.person_id = d.id and (v.created_at at time zone 'UTC')::date = d.day + 1))::int as back from d where day < (now() at time zone 'UTC')::date - 1`);
   const queue = await db.q(`select q.id, q.kind, q.cat, q.status, q.created_at, (select count(*)::int from reports r where r.question_id = q.id) as reports from questions q where q.status in ('review','hidden') order by (q.kind = 'paid') desc, q.created_at limit 50`);
-  const orders = await db.q(`select o.plan, o.status, o.net, o.price, o.paid_at, o.deliver_by, o.note, o.refund_tries, o.key, q.target, (select count(*)::int from votes v where v.question_id = q.id and v.counted and v.source = 'feed') as got from orders o left join questions q on q.id = o.question_id where o.status <> 'pending' order by o.paid_at desc limit 30`);
+  const orders = await db.q(`select o.plan, o.room, o.status, o.net, o.price, o.paid_at, o.deliver_by, o.note, o.refund_tries, o.key, q.target, (select count(*)::int from votes v where v.question_id = q.id and v.counted and v.source = 'feed') as got from orders o left join questions q on q.id = o.question_id where o.status <> 'pending' order by o.paid_at desc limit 30`);
   return { ...n, cohort: r.n, back: r.back, capacity: await capacity(), queue, orders_: orders };
 }
 

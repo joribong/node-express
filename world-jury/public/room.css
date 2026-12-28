@@ -1,0 +1,25 @@
+/* 모임용 실시간 방. 색과 글꼴은 theme.css, 사진 카드와 단추는 style.css의 것을 씁니다. 진행자 화면은 멀리서도 읽히게 크게 보입니다. */
+.rm { --nav: 0px; } .rm main { padding: 0 0 40px; }
+.code_ { padding: 6px 16px; border-radius: 99px; background: var(--card); font: 800 18px/1.3 ui-monospace, monospace; letter-spacing: .12em; }
+.box { max-width: 760px; margin: auto; padding: 24px 16px 0; display: grid; gap: 18px; } .box .note { margin: 0; } .box.center { text-align: center; padding-top: 22vh; } .box > .go { width: 100%; } .box details > :not(summary) { margin-top: 12px; } .box summary { min-height: 44px; align-content: center; cursor: pointer; font-weight: 700; }
+.decks { display: grid; gap: 6px; } .decks fieldset { gap: 8px; } .decks .chip span { min-height: 46px; text-align: center; padding-block: 8px; }
+.enter, .join { display: grid; gap: 12px; } .enter { grid-template-columns: 1fr auto; } .enter .text { text-transform: uppercase; letter-spacing: .1em; } .enter .text::placeholder { text-transform: none; letter-spacing: 0; } .join .text { min-height: 58px; font-size: 18px; font-weight: 700; }
+.plans_ { display: grid; gap: 12px; margin-top: 14px; } .plans_ .plan { cursor: default; align-content: start; } .plans_ .plan strong { font-size: 38px; }
+/* 대기실 */
+.lobby { max-width: 1160px; gap: 28px; } .invite { display: grid; justify-items: center; align-content: start; gap: 12px; text-align: center; } .invite h1 { font-size: clamp(26px, 5vw, 40px); }
+.qr { width: min(320px, 74vw); height: auto; padding: 10px; border-radius: 28px; background: #fff; } .big { font: 800 clamp(44px, 11vw, 76px)/1.1 ui-monospace, monospace; letter-spacing: .12em; margin-inline-end: -.12em; }
+.who_ { display: grid; align-content: start; gap: 16px; } .names { display: flex; flex-wrap: wrap; gap: 8px; } .names:empty, .grow:empty { display: none; } .nick { min-height: 44px; padding: 0 16px; border: 0; border-radius: 99px; background: var(--card); font-weight: 800; } .nick[data-sure] { background: var(--ink); color: var(--bg); }
+.metoo { display: grid; gap: 8px; } .metoo .join { grid-template-columns: 1fr auto; } .metoo .text { min-height: 54px; } .grow { display: grid; gap: 10px; }
+/* 질문과 결과 */
+.play { max-width: 1160px; margin: auto; } .step { text-align: center; color: var(--soft); font-weight: 700; padding: 6px 16px 4px; } .play .pick { flex: 0 1 190px !important; transition: opacity .3s, transform .2s; } .play .cue { display: block; } [data-phase=show] .cue { display: none; } .play .pair { align-items: flex-start !important; }
+.play .cue { width: 46px; height: 46px; padding: 11px 10px 9px; } .on_ .cue { fill: var(--a); animation: beat .45s; } .picked_ .pick:not(.on_) { opacity: .5; } .play button.pick:active { transform: scale(.97); }
+.play .pick:not(.mine, .other) .mark { display: none !important; }
+.label { display: block; margin-top: 16px; font-weight: 800; line-height: 1.3; } .ppl { display: block; font-size: 15px; color: var(--soft); }
+.yn { position: absolute; right: 14px; top: 14px; width: 46px; height: 46px; border-radius: 50%; background: #fff; display: grid; place-items: center; box-shadow: 0 0 0 3px #3a1220; } .yn svg { width: 27px !important; height: 27px !important; border-radius: 0 !important; fill: none; stroke: #3a1220; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.under { display: grid; justify-items: center; gap: 12px; padding: 22px 16px 0; text-align: center; } .under .note { margin: 0; font-size: 16px; } .under .say:empty { display: none; } .under .go { width: min(520px, 100%); } .under .ready { box-shadow: 0 0 0 5px var(--me); } .world { font-weight: 700; }
+/* 마무리 */
+.ending { max-width: 1000px; } .ending .say { text-align: start; } .two_, .all { display: grid; gap: 22px; } .one_ { padding: 16px 12px; border-radius: 28px; background: var(--card); } .one_ h2 { text-align: center; margin-bottom: 8px; } .one_ .band h1 { font-size: 20px; } .again { display: grid; gap: 12px; } .again > div { display: grid; gap: 14px; } .ending details a { color: inherit; }
+@media (min-width: 760px) {
+  .lobby { grid-template-columns: 1fr 1fr; padding-top: 34px; } .plans_ { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); } .two_, .all { grid-template-columns: 1fr 1fr; }
+  .play .band h1 { font-size: clamp(34px, 4.2vw, 58px); } .play .stage .pair { gap: 40px !important; padding-top: 22px !important; } .play .pick { flex-basis: min(36vw, 44dvh) !important; } .play .pc { font-size: 60px; } .play .ppl, .play .label { font-size: 20px; } .under .note { font-size: 20px; } .step { font-size: 18px; }
+}

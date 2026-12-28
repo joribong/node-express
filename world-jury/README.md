@@ -6,6 +6,9 @@
 |---|---|---|
 | 빠른 확인 | 9달러 | 실제 사람 50표, 비율과 고른 이유 |
 | 자세한 조사 | 29달러 | 실제 사람 200표, 나라별 결과, 투표받을 나라 고르기 |
+| 모임 이용권 | 12달러 | 실시간 방(`/room`) 하나에 100명까지, 24시간. 무료는 10명까지 |
+
+모임 이용권은 사는 사람이 참가자를 데려오므로 방문자가 적어도 팔 수 있습니다. 상품 ID를 넣기 전에는 무료 방만 열리고 가격도 보이지 않습니다.
 
 - 표는 모두 실제 방문자의 표입니다. 가짜 표를 넣는 기능은 없습니다.
 - 최근 7일 동안 5번 이상 투표한 사람이 100명을 넘으면 9달러, 400명을 넘으면 29달러 상품이 저절로 열립니다. 못 지킬 약속을 팔지 않기 위해서입니다.
@@ -40,7 +43,8 @@ npm test
 1. 한 번 결제하는 상품을 9달러와 29달러로 하나씩 만들고, 상품 ID를 `POLAR_PRODUCT_QUICK`과 `POLAR_PRODUCT_DEEP`에 넣습니다. 가격을 바꾸려면 `server/config.js`의 `plans`도 같이 바꿔야 합니다.
 2. `checkouts:write`, `refunds:write` 권한으로 토큰을 만들어 `POLAR_TOKEN`에 넣습니다.
 3. 웹훅 주소를 `주소/webhooks/polar`로 등록하고 `order.paid`, `order.refunded`를 고릅니다. 비밀 값은 `POLAR_WEBHOOK_SECRET`에 넣습니다.
-4. 실제로 받을 때 `POLAR_ENV`를 `production`으로 바꿉니다.
+4. 모임 이용권을 팔려면 12달러짜리 상품을 만들고 상품 ID를 `POLAR_PRODUCT_ROOM`에 넣습니다. 가격과 인원은 `server/config.js`의 `room`에 있습니다.
+5. 실제로 받을 때 `POLAR_ENV`를 `production`으로 바꿉니다.
 
 ### 4. AI 질문 만들기 (Anthropic)
 열쇠를 넣기 전에는 꺼져 있고 화면에도 나오지 않습니다.
@@ -81,6 +85,7 @@ npm test
 - `public/app.js` 투표 화면, `public/business.js` 주문, `public/report-view.js` 보고서, `public/admin.js` 운영
 - `server/maker.js` AI 질문 만들기의 규칙, 한도, 안전 검사. 화면은 `public/make.*`, 사진은 `server/maker/`와 `public/make-photos.js`
 - `server/hall.js` 방문자가 공개한 묶음의 좋아요와 인기 순위(최근 7일 좋아요 순서). 화면은 `public/hall.*`, 문구는 `public/hall-words.js`(13개 언어)
+- `server/room.js` 모임용 실시간 방의 규칙. 서버가 화면으로 계속 소식을 보내는 연결(Server-Sent Events)을 씁니다. 연결은 서버 한 대의 메모리에 있으므로 서버를 두 대 이상으로 늘리면 고쳐야 합니다. 화면은 `public/room.*`, 문구는 `public/room-words.js`(참가자 13개 언어, 진행자는 한국어와 영어)
 - `public/card.js` 투표 뒤 공유하는 결과 카드 그림. 전체 10표부터 비율을, 우리나라와 다른 나라가 각각 10표부터 나라 비교를 보여 줍니다. 공유 링크로 온 투표 수는 `/admin`에서 봅니다.
 - `public/theme.css` 색, 글꼴, 하트 모양. 모든 화면이 이 값만 씁니다. 디자인을 바꿀 때 여기부터 봅니다.
 - `public/style.css` 화면 모양(마음 카드). 사진은 둥근 흰 테두리 카드이고 A, B라고 부르지 않습니다. 채운 하트는 나와 같은 마음, 빈 하트는 다른 마음이고, 묶음의 좋아요는 엄지로 나타냅니다. 노랑은 질문권과 내 자리에만 씁니다. 두 쪽을 글로 부르는 사업자 보고서에만 작은 A, B가 남아 있습니다.

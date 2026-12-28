@@ -46,8 +46,10 @@
       r.append(btn('go', s.share === 'ask' ? '승인하고 인기 순위에 공개' : '승인', act({ ok: true }))); if (s.share === 'ask' || (s.status === 'hidden' && s.share === 'yes')) r.append(btn('sub', '링크로만 허용', act({ linkOnly: true }))); r.append(btn('sub', '거절하고 닫기', act({ ok: false })));
       post.append(el('p', 'state', [s.status === 'hidden' ? '신고로 숨김' : s.share === 'ask' ? '공개 신청' : '링크 열기', s.hand ? '직접 씀' : 'AI로 만듦', s.lang].join(' · ')), el('p', 'state', s.title + ' · ' + when(s.created_at) + (s.reports ? ' · 신고 ' + s.reports + '건' : '')), ...s.q.map(q => el('p', 'note', q.text + ' (' + q.a.label + ' / ' + q.b.label + ')')), own, r); k.append(post);
     });
+    const rm = d.room;
+    c.append(el('h2', '', '모임용 실시간 방'), table(['최근 7일, 이용권 ' + (rm.open ? '판매 중' : '판매 꺼짐'), ''], [['만든 방', rm.rooms + '개'], ['세 명 이상 들어온 방', rm.used + '개'], ['자리가 모자랐던 방', rm.full_ + '개'], ['이용권을 산 방', rm.paid + '개']]));
     c.append(el('h2', '', '주문'));
-    c.append(d.orders_.length ? table(['상품', '상태', '표', '기한', '보고서'], d.orders_.map(o => { const l = el('a', '', '열기'); l.href = o.plan === 'more' ? '/make' : '/r/' + o.key; const note = o.note ? ' (' + o.note + (o.status === 'refund_due' && o.refund_tries >= 5 ? '. 자동 환불 실패, Polar에서 직접 환불하세요' : '') + ')' : ''; return [(o.plan === 'more' ? 'AI 추가 횟수' : words()['p_' + o.plan]) + ' ' + money(o.price), STATE[o.status] + note, o.got + '/' + (o.target || '-'), when(o.deliver_by), l]; })) : el('p', '', '아직 주문이 없습니다.'));
+    c.append(d.orders_.length ? table(['상품', '상태', '표', '기한', '보고서'], d.orders_.map(o => { const l = el('a', '', '열기'); l.href = o.plan === 'more' ? '/make' : o.plan === 'room' ? '/room/' + o.room : '/r/' + o.key; const note = o.note ? ' (' + o.note + (o.status === 'refund_due' && o.refund_tries >= 5 ? '. 자동 환불 실패, Polar에서 직접 환불하세요' : '') + ')' : ''; return [(o.plan === 'more' ? 'AI 추가 횟수' : o.plan === 'room' ? '모임용 방 이용권' : words()['p_' + o.plan]) + ' ' + money(o.price), STATE[o.status] + note, o.got + '/' + (o.target || '-'), when(o.deliver_by), l]; })) : el('p', '', '아직 주문이 없습니다.'));
     main.replaceChildren(a, b, k, c);
   }
   key ? load() : login();

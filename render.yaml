@@ -38,6 +38,8 @@ services:
         sync: false
       - key: POLAR_PRODUCT_DEEP
         sync: false
+      - key: POLAR_PRODUCT_ROOM
+        sync: false
       # AI 질문 만들기. ANTHROPIC_API_KEY를 비워 두면 꺼져 있습니다.
       - key: ANTHROPIC_API_KEY
         sync: false
