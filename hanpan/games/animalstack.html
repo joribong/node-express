@@ -40,7 +40,7 @@ function run(D){
  addEventListener('keyup',e=>{if(g.state==='play')D.key?.(g,e.key,false)});
  D.init(g);let last=0;
  g.step=dt=>{if(g.state==='play'){g.time+=dt;D.tick(g,dt)}else D.idle?.(g,dt);g.fx=g.fx.filter(f=>(f.t-=dt)>0);for(const f of g.fx){f.x+=f.vx*dt;f.y+=f.vy*dt;if(!f.text)f.vy+=300*dt}};
- g.paint=()=>{x.setTransform(dpr,0,0,dpr,0,0);x.fillStyle=D.bg;x.fillRect(0,0,innerWidth,innerHeight);x.translate(ox,oy);x.scale(k,k);x.lineCap=x.lineJoin='round';D.draw(g,x);for(const f of g.fx){x.globalAlpha=Math.min(1,f.t*2);f.text?g.text(f.text,f.x,f.y,20,f.col):g.circ(f.x,f.y,4,f.col)}x.globalAlpha=1;const h=g.state==='title'?['','']:D.hud(g);$('h1').textContent=T(typeof h[0]==='number'?Math.floor(h[0]):h[0]);$('h2').textContent=T(h[1])};
+ g.paint=()=>{x.setTransform(dpr,0,0,dpr,0,0);x.fillStyle=D.bg;x.fillRect(0,0,innerWidth,innerHeight);x.translate(ox,oy);x.scale(k,k);x.lineCap=x.lineJoin='round';D.draw(g,x);for(const f of g.fx){x.globalAlpha=Math.min(1,f.t*2);f.text?(()=>{const s=T(f.text);x.font='800 20px system-ui,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';const w=x.measureText(s).width,z=Math.min(20,20*344/w),h=w*z/40;g.text(s,Math.max(h+8,Math.min(352-h,f.x)),f.y,z,f.col)})():g.circ(f.x,f.y,4,f.col)}x.globalAlpha=1;const h=g.state==='title'?['','']:D.hud(g);$('h1').textContent=T(typeof h[0]==='number'?Math.floor(h[0]):h[0]);$('h2').textContent=T(h[1])};
  const loop=n=>{requestAnimationFrame(loop);const dt=Math.min(.05,(n-last)/1000||0);last=n;if(!g.manual){g.step(dt);g.paint()}};screen();requestAnimationFrame(loop);self.GAME=g;g.start=start;g.D=D;return g}
 return{run}})();
 

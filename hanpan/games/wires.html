@@ -40,12 +40,12 @@ function run(D){
  addEventListener('keyup',e=>{if(g.state==='play')D.key?.(g,e.key,false)});
  D.init(g);let last=0;
  g.step=dt=>{if(g.state==='play'){g.time+=dt;D.tick(g,dt)}else D.idle?.(g,dt);g.fx=g.fx.filter(f=>(f.t-=dt)>0);for(const f of g.fx){f.x+=f.vx*dt;f.y+=f.vy*dt;if(!f.text)f.vy+=300*dt}};
- g.paint=()=>{x.setTransform(dpr,0,0,dpr,0,0);x.fillStyle=D.bg;x.fillRect(0,0,innerWidth,innerHeight);x.translate(ox,oy);x.scale(k,k);x.lineCap=x.lineJoin='round';D.draw(g,x);for(const f of g.fx){x.globalAlpha=Math.min(1,f.t*2);f.text?g.text(f.text,f.x,f.y,20,f.col):g.circ(f.x,f.y,4,f.col)}x.globalAlpha=1;const h=g.state==='title'?['','']:D.hud(g);$('h1').textContent=T(typeof h[0]==='number'?Math.floor(h[0]):h[0]);$('h2').textContent=T(h[1])};
+ g.paint=()=>{x.setTransform(dpr,0,0,dpr,0,0);x.fillStyle=D.bg;x.fillRect(0,0,innerWidth,innerHeight);x.translate(ox,oy);x.scale(k,k);x.lineCap=x.lineJoin='round';D.draw(g,x);for(const f of g.fx){x.globalAlpha=Math.min(1,f.t*2);f.text?(()=>{const s=T(f.text);x.font='800 20px system-ui,"Apple SD Gothic Neo","Noto Sans KR",sans-serif';const w=x.measureText(s).width,z=Math.min(20,20*344/w),h=w*z/40;g.text(s,Math.max(h+8,Math.min(352-h,f.x)),f.y,z,f.col)})():g.circ(f.x,f.y,4,f.col)}x.globalAlpha=1;const h=g.state==='title'?['','']:D.hud(g);$('h1').textContent=T(typeof h[0]==='number'?Math.floor(h[0]):h[0]);$('h2').textContent=T(h[1])};
  const loop=n=>{requestAnimationFrame(loop);const dt=Math.min(.05,(n-last)/1000||0);last=n;if(!g.manual){g.step(dt);g.paint()}};screen();requestAnimationFrame(loop);self.GAME=g;g.start=start;g.D=D;return g}
 return{run}})();
 
 const META={"slug": "wires", "title": {"ko": "폭탄 해체반", "en": "Bomb Squad Intern"}};
-/*META {"title": {"ko": "폭탄 해체반", "en": "Bomb Squad Intern"}, "description": {"ko": "설명서를 읽고 알맞은 전선을 자르세요. 시간은 줄고 설명서는 헷갈려져요.", "en": "Read the manual, cut the right wire. The clock gets shorter and the manual gets trickier."}, "tags": ["puzzle", "logic"]} */
+/*META {"title": {"ko": "폭탄 해체반", "en": "Bomb Squad Intern"}, "description": {"ko": "설명서를 읽고 알맞은 전선을 자르세요. 시간은 줄고 설명서는 헷갈리는데, 고양이까지 방해해요.", "en": "Read the manual, cut the right wire. The clock gets shorter, the manual gets trickier, and the cat will not stop helping."}, "tags": ["puzzle", "logic"]} */
 {const C=[['빨간','red','#f0443c'],['파란','blue','#2f80ed'],['노란','yellow','#ffce2e'],['초록','green','#2fae66'],['하얀','white','#ffffff']],K='#2b2b33',O=[['첫 번째','1st'],['두 번째','2nd'],['세 번째','3rd'],['네 번째','4th'],['다섯 번째','5th']];
 const cnt=(w,c)=>w.filter(v=>v===c).length;
 KIT.run({...META,bg:'#c9c4ea',ink:'#2b2b33',thumb:[40,250,280],
@@ -56,7 +56,7 @@ next(g){g.n++;const N=Math.min(5,3+(g.n>3)+(g.n>8)),w=g.w=Array.from({length:N},
  const act=()=>{const r=Math.random();return r<.45?pos(g.rnd(0,N)|0):r<.8?col():not()};
  if(g.n<3){const a=act();g.rule=[a.t];g.ok=a.ok}else{const cond=()=>{const c=g.rnd(0,5)|0,r=Math.random();if(r<.4)return[{ko:C[c][0]+' 선이 있으면',en:'If there is a '+C[c][1]+' wire,'},cnt(w,c)>0];if(r<.7)return[{ko:C[c][0]+' 선이 2개 이상이면',en:'If there are 2 or more '+C[c][1]+' wires,'},cnt(w,c)>1];const e=g.pick([0,N-1]);return[{ko:(e?'마지막':'첫 번째')+' 선이 '+['빨간색','파란색','노란색','초록색','하얀색'][c]+'이면',en:'If the '+(e?'last':'1st')+' wire is '+C[c][1]+','},w[e]===c]};
   let a,b,q;const m=g.n>7?2:1;g.rule=[];g.ok=null;for(let i=0;i<m;i++){q=cond();if(m===1&&Math.random()<.5)for(let k=0;k<6&&!q[1];k++)q=cond();a=act();g.rule.push(q[0],a.t);if(q[1]&&!g.ok)g.ok=a.ok}b=act();g.rule.push({ko:'아니면',en:'Otherwise,'},b.t);if(!g.ok)g.ok=b.ok}
- g.cut=-1;g.wait=0;g.max=Math.max(4.5,(g.n<3?8:g.n<8?13:17)-g.n*.28);g.lim=g.max;g.bt=0},
+ g.cut=-1;g.wait=0;g.max=Math.max(4.5,(g.n<3?8:g.n<8?13:17)-g.n*.28);g.lim=g.max;g.bt=0;g.cat=g.n>4&&(g.n===5||Math.random()<.5)?1:0;g.cy=.9},
 wy:(g,i)=>338+(i+.5)*(170/g.w.length),
 down(g,p){if(g.wait)return;let b=-1,m=26;g.w.forEach((_,i)=>{const d=Math.abs(p.y-this.wy(g,i));if(d<m){m=d;b=i}});if(b>=0&&p.x>40&&p.x<320)this.snip(g,b)},key(g,k,on){if(on&&k>='1'&&k<=g.w.length&&!g.wait)this.snip(g,k-1)},
 snip(g,i){g.cut=i;if(g.ok.includes(i)){const v=20+Math.round(g.lim/g.max*30)+g.n*2;g.score+=v;g.wait=.9;g.win=1;g.S.good();g.say({ko:'해체! +',en:'Defused! +'}[g.lang()]+v,180,300,K)}else this.boom(g)},
@@ -64,10 +64,11 @@ boom(g){g.win=0;g.wait=1.7;g.life--;g.S.bad();g.tone(70,.6,'sawtooth',.16,30);fo
 hud:g=>[g.score,'♥'.repeat(Math.max(0,g.life))],
 tick(g,dt){if(g.wait>0){g.wait-=dt;if(g.wait<=0){if(g.life<=0)return g.over({ko:g.n+'번째 폭탄까지 왔어요. 조건이 맞는지부터 확인하세요.',en:'You reached bomb '+g.n+'. Check whether the condition is true first.'});this.next(g)}return}const o=Math.ceil(g.lim);g.lim-=dt;if(Math.ceil(g.lim)<o)g.S.tick();if(g.lim<=0)this.boom(g)},
 draw(g,x){const v=g.view;x.fillStyle='#a9a2d8';x.fillRect(v.l,470,v.r-v.l,v.b);g.rr(24,56,312,204,6,'#fffdf2',K);for(let y=84;y<250;y+=26){x.fillStyle='#cfe0ff';x.fillRect(27,y,306,1.5)}x.fillStyle='#ff9d9d';x.fillRect(46,58,2,200);const R=g.rule,st=R.length>4?29:34,y0=158-(R.length-1)*st/2;g.state!=='title'&&R.forEach((r,i)=>{let s=g.T(r),z=R.length>4?18:20;x.font=`800 ${z}px system-ui,sans-serif`;const w=x.measureText(s).width;if(w>270)z*=270/w;const c=R.length>1&&i%2===0;g.text(s,c?56:R.length>1?64:190,y0+i*st,z,c?'#5b4bc4':K,R.length>1?'left':'center')});
+ if(g.cat&&!g.wait&&g.state==='play'){const e=Math.min(1,Math.max(0,(g.max-g.lim)*1.6-.6)),Y=112+(Math.sin((g.max-g.lim)*1.25)+1)*46,X=355-e*235;x.save();x.translate(X,Y);x.rotate(Math.sin(g.time*5)*.05);g.rr(-6,-23,330,46,23,'#ffb347',K,4);x.fillStyle='#e8892b';for(const a of[70,104,138])x.fillRect(a,-20,12,40);x.beginPath();x.ellipse(8,0,27,26,0,0,7);x.fillStyle='#fff3e0';x.fill();x.strokeStyle=K;x.lineWidth=4;x.stroke();x.fillStyle='#ff9fb0';x.beginPath();x.ellipse(13,0,9,11,0,0,7);x.fill();for(const a of[-13,0,13])g.circ(-8+Math.abs(a)*.25,a,4.5,'#ff9fb0');x.restore();if(g.n===5&&g.lim>g.max-2.5)g.text({ko:'야옹? 고양이가 가려요!',en:'Meow? The cat is in the way!'},180,280,16,K)}
  const sh=g.lim<3&&!g.wait?Math.sin(g.time*50)*1.5:0,bad=g.wait&&!g.win;x.save();x.translate(sh,0);x.strokeStyle=K;x.lineWidth=5;x.beginPath();x.moveTo(300,300);x.quadraticCurveTo(330,280,316,264);x.stroke();if(!g.wait)g.circ(316+Math.random()*2,262,4+Math.random()*5,'#ffb52e');g.rr(26,296,308,254,22,bad?'#5d3030':'#4a4a5a',K,5);g.rr(44,326,272,190,10,'#34343f',K);
  g.w.forEach((c,i)=>{const y=this.wy(g,i),q=(i%2?1:-1)*9;x.lineWidth=15;for(const[w,k]of[[15,K],[9,C[c][2]]]){x.strokeStyle=k;x.lineWidth=w;x.beginPath();if(g.cut===i){x.moveTo(62,y);x.quadraticCurveTo(110,y+q,146,y+16);x.moveTo(298,y);x.quadraticCurveTo(250,y-q,214,y+16)}else{x.moveTo(62,y);x.bezierCurveTo(130,y+q,230,y-q,298,y)}x.stroke()}for(const X of[54,306])g.rr(X-10,y-11,20,22,4,'#c9c9d6',K);g.text(String(i+1),54,y+1,14,K)});
  g.rr(124,520,112,46,8,'#17171c',K);g.text((Math.max(0,g.lim)).toFixed(1),180,544,28,g.lim<3?'#ff5a4f':'#7dff9a');x.restore()},
-pose(g){g.w=[0,2,1,4,3];g.cut=1;g.wait=.5;g.win=1;g.lim=7.3;g.life=3},
+pose(g){g.cat=0;g.w=[0,2,1,4,3];g.cut=1;g.wait=.5;g.win=1;g.lim=7.3;g.life=3},
 bot(g,dt){if(g.wait)return;g.bt+=dt;if(g.bt>2)this.snip(g,Math.random()<.94?g.ok[0]:g.rnd(0,g.w.length)|0)}})}
 
 </script></body></html>

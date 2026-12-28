@@ -132,8 +132,8 @@
    "en": "Memory Burger"
   },
   "how": {
-   "ko": "주문서를 잠깐 보고 외운 대로 버거를 쌓으세요. 손님이 올수록 버거가 높아져요!",
-   "en": "Glance at the order, then stack the burger from memory. Every customer wants a taller one."
+   "ko": "주문서를 잠깐 보고 외운 대로 버거를 쌓으세요. 가끔은 거꾸로 쌓아 달라는 이상한 손님도 와요!",
+   "en": "Glance at the order, then stack the burger from memory. Now and then an odd customer wants it upside down!"
   },
   "thumb": true,
   "kinds": [
@@ -163,8 +163,8 @@
    "en": "Bomb Squad Intern"
   },
   "how": {
-   "ko": "설명서를 읽고 알맞은 전선을 자르세요. 시간은 줄고 설명서는 헷갈려져요.",
-   "en": "Read the manual, cut the right wire. The clock gets shorter and the manual gets trickier."
+   "ko": "설명서를 읽고 알맞은 전선을 자르세요. 시간은 줄고 설명서는 헷갈리는데, 고양이까지 방해해요.",
+   "en": "Read the manual, cut the right wire. The clock gets shorter, the manual gets trickier, and the cat will not stop helping."
   },
   "thumb": true,
   "kinds": [
@@ -304,8 +304,8 @@
    "en": "Which Is Bigger?"
   },
   "how": {
-   "ko": "대왕고래와 비행기, 뭐가 더 길까요? 점점 헷갈리는 크기 대결!",
-   "en": "Blue whale or jumbo jet? A size showdown that gets sneakier every round."
+   "ko": "대왕고래와 비행기, 뭐가 더 길까요? 크기, 무게, 빠르기까지 겨루는 헷갈리는 대결!",
+   "en": "Blue whale or jumbo jet? Size, weight and speed duels that get sneakier every round."
   },
   "thumb": true,
   "kinds": [
@@ -351,8 +351,8 @@
    "en": "Parking Panic"
   },
   "how": {
-   "ko": "꽉 막힌 주차장! 앞이 뚫린 차부터 톡톡 눌러 전부 내보내세요.",
-   "en": "Total gridlock! Tap the cars that have a clear way out and empty the lot."
+   "ko": "꽉 막힌 주차장! 앞이 뚫린 차부터 톡톡! 삐뽀삐뽀 구급차는 먼저 길을 터 주세요.",
+   "en": "Total gridlock! Tap the cars that have a clear way out, and clear a path for the ambulance first."
   },
   "thumb": true,
   "kinds": [
@@ -414,8 +414,8 @@
    "en": "One-Way Snowplow"
   },
   "how": {
-   "ko": "눈 쌓인 길을 한 번에 전부! 지나온 길로는 돌아갈 수 없어요.",
-   "en": "Clear every snowy tile in one go. You can never cross your own path."
+   "ko": "눈 쌓인 길을 한 번에 전부! 지나온 길로는 못 돌아가요. 코코아가 있는 집은 꼭 맨 마지막에!",
+   "en": "Clear every snowy tile in one go. You can never cross your own path, and the cocoa house always comes last."
   },
   "thumb": true,
   "kinds": [
@@ -430,8 +430,8 @@
    "en": "Lost Socks"
   },
   "how": {
-   "ko": "빨래 더미에서 똑같은 양말을 찾아 주세요. 무늬가 비슷해서 자꾸 속아요!",
-   "en": "Flip the laundry and match the socks. Some patterns are sneaky lookalikes!"
+   "ko": "빨래 더미에서 똑같은 양말을 찾아 주세요. 무늬도 비슷한데 장난꾸러기 고양이까지 숨어 있어요!",
+   "en": "Flip the laundry and match the socks. Patterns look alike, and a naughty cat is hiding in the pile!"
   },
   "thumb": true,
   "kinds": [
@@ -481,8 +481,8 @@
    "en": "Elevator Emergency"
   },
   "how": {
-   "ko": "꾸르륵… 시끄러울 때만 살짝 뀌세요. 조용할 때 들키면 끝장이에요!",
-   "en": "Your stomach is rumbling. Let it out only while something loud covers it. Do not get caught!"
+   "ko": "꾸르륵… 시끄러울 때만 살짝 뀌세요. 조용할 때 들키면 끝장! 가끔 사장님이 타요.",
+   "en": "Your stomach is rumbling. Let it out only while something loud covers it. Do not get caught, least of all when the boss steps in!"
   },
   "thumb": true,
   "kinds": [
@@ -565,8 +565,8 @@
    "en": "Croc Dentist"
   },
   "how": {
-   "ko": "이빨 하나가 함정! 친구들과 휴대폰을 돌리며 한 개씩 누르세요. 물리면 벌칙!",
-   "en": "One tooth is a trap. Pass the phone around, press one each. Whoever gets bitten does the dare!"
+   "ko": "이빨 하나가 함정! 친구들과 휴대폰을 돌리며 한 개씩 누르세요. 물리면 벌칙! 황금 악어는 상금이 두 배.",
+   "en": "One tooth is a trap. Pass the phone around, press one each. Whoever gets bitten does the dare! Golden crocs pay double."
   },
   "thumb": true,
   "kinds": [
@@ -581,8 +581,8 @@
    "en": "Two Thumbs, Two Ducks"
   },
   "how": {
-   "ko": "왼손은 왼쪽 오리, 오른손은 오른쪽 오리! 뇌가 둘로 갈라지는 느낌을 맛보세요.",
-   "en": "Left thumb, left duck. Right thumb, right duck. Feel your brain split in two."
+   "ko": "왼손은 왼쪽 오리, 오른손은 오른쪽 오리! 빵을 잘 먹이면 아기 오리가 졸졸 따라와 한 번 지켜 줘요.",
+   "en": "Left thumb, left duck. Right thumb, right duck. Feed them well and ducklings follow along to save you once."
   },
   "thumb": true,
   "kinds": [
@@ -630,8 +630,8 @@
    "en": "Pigeon Panic"
   },
   "how": {
-   "ko": "하늘에서 뭔가 떨어진다! 새 옷을 지키며 끝까지 버텨 보세요. 스칠수록 점수가 커요.",
-   "en": "Something is falling, and it is not rain. Protect your new suit. Near misses pay extra!"
+   "ko": "하늘에서 뭔가 떨어진다! 새 옷을 지키며 끝까지 버텨 보세요. 금빛 똥은 행운이니 꼭 맞으세요!",
+   "en": "Something is falling, and it is not rain. Protect your new suit. The golden one is good luck, so catch it!"
   },
   "thumb": true,
   "kinds": [
@@ -1468,6 +1468,23 @@
   "kinds": [
    "brain",
    "calm"
+  ]
+ },
+ {
+  "id": "photo",
+  "title": {
+   "ko": "숲속 동물 사진사",
+   "en": "Animal Photo Train"
+  },
+  "how": {
+   "ko": "기차를 타고 가며 동물들의 웃긴 순간을 찍어요. 누르고 있으면 당겨지고, 떼면 찰칵!",
+   "en": "Ride the train and catch animals in their funniest moments. Hold to zoom, let go to snap."
+  },
+  "thumb": true,
+  "made": "chatgpt",
+  "kinds": [
+   "calm",
+   "funny"
   ]
  }
 ]
