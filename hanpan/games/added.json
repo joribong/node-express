@@ -85,8 +85,8 @@
    "en": "The Last Drop"
   },
   "how": {
-   "ko": "누르는 동안 음료가 쏟아져요. 선에 딱 맞춰 멈추세요. 넘치면 끝!",
-   "en": "Hold to pour and stop exactly on the line. Spill it and the party is over."
+   "ko": "누르는 동안 음료가 쏟아져요. 선에 딱 맞춰 멈추세요. 두 층 음료 주문도 들어와요. 손님 표정이 점수판!",
+   "en": "Hold to pour and stop exactly on the line. Two-layer orders come in too, and the customer's face tells you how you did."
   },
   "thumb": true,
   "kinds": [
@@ -148,8 +148,8 @@
    "en": "Wobbly Drone Delivery"
   },
   "how": {
-   "ko": "왼쪽, 오른쪽 프로펠러만으로 아슬아슬하게! 옥상에 택배를 살살 내려놓으세요.",
-   "en": "Two propellers, one parcel. Tap left and right to land gently on each rooftop."
+   "ko": "왼쪽, 오른쪽 프로펠러만으로 아슬아슬하게! 옥상에 택배를 살살 내려놓으세요. 케이크는 살포시, 아이스크림은 녹기 전에, 수박은 무거워요!",
+   "en": "Two propellers, wobbly parcels. Land gently on each rooftop: cakes hate bumps, ice cream melts, watermelons are heavy!"
   },
   "thumb": true,
   "kinds": [
@@ -288,8 +288,8 @@
    "en": "Packed Subway"
   },
   "how": {
-   "ko": "승객을 태울수록 열차가 길어져요. 꼬리에 부딪히기 전에 역에 내려 주세요. 많이 태울수록 대박!",
-   "en": "Every passenger makes your train longer. Drop them at a station before you hit your own tail. Fuller trains pay far more."
+   "ko": "승객을 태울수록 열차가 길어져요. 꼬리에 부딪히기 전에 역에 내려 주세요. 많이 태울수록 대박! 금빛 손님은 금방 떠나니 서두르세요.",
+   "en": "Every passenger makes your train longer. Drop them at a station before you hit your own tail. Fuller trains pay far more, and golden guests won't wait."
   },
   "thumb": true,
   "kinds": [
@@ -447,8 +447,8 @@
    "en": "Tug of Two"
   },
   "how": {
-   "ko": "휴대폰 하나로 진짜 대결! 줄이 초록일 때만 당기세요. 혼자면 로봇과 붙어요.",
-   "en": "One phone, two rivals. Pull only when the rope is green. Alone? The robot is waiting."
+   "ko": "휴대폰 하나로 진짜 대결! 줄이 초록일 때만 당기세요. 금색이면 힘이 두 배, 노랑은 속임수! 혼자면 로봇과 붙어요.",
+   "en": "One phone, two rivals. Pull only when the rope is green. Gold is double power, and yellow is a trick! Alone? The robot is waiting."
   },
   "thumb": true,
   "kinds": [
@@ -1397,6 +1397,72 @@
   "how": {
    "ko": "사르르 떨어지는 모래! 손가락으로 길을 그려 색이 맞는 병에 담으세요.",
    "en": "Soft sand keeps falling. Draw ramps with your finger and guide each colour into its jar."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "calm"
+  ]
+ },
+ {
+  "id": "acorn",
+  "title": {
+   "ko": "도토리 줄 끊기",
+   "en": "Snip the Acorn"
+  },
+  "how": {
+   "ko": "흔들리는 줄을 딱 맞는 순간에 싹둑! 별을 모으며 배고픈 다람쥐 입에 도토리를 넣어 주세요.",
+   "en": "Snip the swinging ropes at just the right moment, collect the stars and feed a very hungry squirrel."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "calm",
+   "funny"
+  ]
+ },
+ {
+  "id": "dotsbox",
+  "title": {
+   "ko": "둘이서 땅따먹기",
+   "en": "Garden Grab"
+  },
+  "how": {
+   "ko": "번갈아 울타리를 하나씩! 네모를 완성하면 내 땅이 되고 한 번 더 놓아요. 친구나 로봇과 겨뤄 보세요.",
+   "en": "Take turns placing one fence. Close a square and it is yours, plus another turn. Play a friend or the robot."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "two"
+  ]
+ },
+ {
+  "id": "leash",
+  "title": {
+   "ko": "엉킨 강아지 산책줄",
+   "en": "Tangled Dog Walk"
+  },
+  "how": {
+   "ko": "산책 나온 강아지들의 줄이 몽땅 엉켰어요! 강아지를 옮겨 줄이 하나도 겹치지 않게 풀어 주세요.",
+   "en": "The dogs have tangled every leash. Move them around until no two leashes cross."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "calm",
+   "funny"
+  ]
+ },
+ {
+  "id": "lunchbox",
+  "title": {
+   "ko": "도시락 싸기",
+   "en": "Pack the Lunchbox"
+  },
+  "how": {
+   "ko": "김밥, 소시지, 달걀말이를 빈틈없이! 반찬을 돌려 가며 도시락을 꽉 채우세요.",
+   "en": "Rice rolls, sausages, egg and greens. Turn the food and fill the lunchbox with no gaps."
   },
   "thumb": true,
   "kinds": [
