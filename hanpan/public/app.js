@@ -17,7 +17,7 @@
   let kind = '', token = 0, leave = () => {}, made = { idea: '', code: '', title: '', how: '', made: '' };
 
   // 처음 온 사람에게 먼저 보여 줄 게임. 직접 해 보고 고른 것이고, 인기 순위가 아닙니다.
-  const PICKS = ['claw', 'cart', 'bowling', 'pinball', 'fishing', 'chicken', 'croc', 'frog', 'ghosts', 'sketch', 'snatch'];
+  const PICKS = ['claw', 'cart', 'attic', 'bowling', 'pinball', 'fishing', 'chicken', 'croc', 'frog', 'ghosts', 'sketch', 'snatch'];
   const cover = g => (g.thumb ? h('span', { class: 'art pic' }, h('img', { src: A.thumb(g.id), alt: '', loading: 'lazy', width: 400, height: 400 })) : h('span', { class: 'art', html: ddakji(g.id, t(g.title)) }));
   const maker = g => (g.kind === 'user' ? w.by(g.by || w.noName) : g.made ? w.withAi(w.made[g.made]) : w.ours);
   // ---------- 처음 화면 ----------

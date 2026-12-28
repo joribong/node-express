@@ -1276,5 +1276,83 @@
    "quick",
    "two"
   ]
+ },
+ {
+  "id": "bricks",
+  "title": {
+   "ko": "꿀벌 벽돌깨기",
+   "en": "Bee Breaker"
+  },
+  "how": {
+   "ko": "공을 튕겨 벌집을 부수고 꿀을 모으세요. 떨어지는 아이템을 받으면 공이 와르르!",
+   "en": "Bounce the ball, crack the honeycomb and catch falling treats for a storm of extra balls."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick"
+  ]
+ },
+ {
+  "id": "glass",
+  "title": {
+   "ko": "유리 다리 건너기",
+   "en": "Glass Bridge"
+  },
+  "how": {
+   "ko": "반짝인 안전한 유리를 외우고 한 칸씩! 한 번만 틀려도 와장창!",
+   "en": "Memorise the panes that flash, then cross one step at a time. One wrong step and crash!"
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "quick"
+  ]
+ },
+ {
+  "id": "molefield",
+  "title": {
+   "ko": "두더지 밭 지뢰찾기",
+   "en": "Mole Sweeper"
+  },
+  "how": {
+   "ko": "숫자를 보고 두더지가 숨은 칸을 피해 당근을 캐세요. 첫 칸은 언제나 안전해요.",
+   "en": "Dig up carrots, but not the sleeping moles. Numbers tell you how many are next door. First dig is always safe."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain"
+  ]
+ },
+ {
+  "id": "pipes",
+  "title": {
+   "ko": "목마른 선인장",
+   "en": "Thirsty Cactus"
+  },
+  "how": {
+   "ko": "수도관을 돌려 물길을 이으세요. 물이 닿은 선인장마다 꽃이 활짝 펴요!",
+   "en": "Turn the pipes and send water to every cactus. Each one bursts into flower."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "calm"
+  ]
+ },
+ {
+  "id": "attic",
+  "title": {
+   "ko": "수상한 다락방 탈출",
+   "en": "The Curious Attic"
+  },
+  "how": {
+   "ko": "달빛 드는 다락방에서 단서를 찾아 수수께끼 일곱 개를 풀고 나가요. 검은 고양이가 힌트를 줘요.",
+   "en": "Find clues in a moonlit attic, solve seven puzzles and get out. The black cat gives hints."
+  },
+  "thumb": true,
+  "made": "chatgpt",
+  "kinds": [
+   "brain"
+  ]
  }
 ]
