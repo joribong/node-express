@@ -6,6 +6,7 @@
     "start": "node ./bin/www",
     "dev": "node --watch ./bin/www",
     "rules": "node scripts/list-rules.js",
+    "events": "node scripts/count-events.js",
     "build:static": "node scripts/build-static.js",
     "test": "node --test \"test/*.test.js\""
   },

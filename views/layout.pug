@@ -31,7 +31,7 @@ html(lang='ko')
     link(rel='stylesheet' href='/stylesheets/style.css')
     if adsense
       script(async src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + adsense crossorigin='anonymous')
-  body
+  body(data-contact=contact || false)
     header.site
       a.logo(href='/')
         img(src='/icon.svg' alt='' width='28' height='28')
@@ -54,6 +54,9 @@ html(lang='ko')
           |
           |
           a(href='/pass') 합격패스 의견 남기기
+          |
+          |
+          a(href='/contact') 오류 신고와 문의
     +nav('bottom')
     block scripts
       script(src='/js/concepts.js')

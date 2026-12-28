@@ -1,0 +1,21 @@
+# Render(https://render.com) 배포 설정: 합격회로
+# New > Blueprint 에서 이 저장소를 고르고 Blueprint Path 에 render.hapgyeok.yaml 을 적습니다.
+# render.yaml 은 세계 배심원용입니다. 두 서비스를 한 파일에 넣지 마세요. 넣으면 합치는 순간 새 서버가 만들어집니다.
+# sync: false 인 값은 처음 만들 때 Render가 화면에서 물어봅니다. 비워 두어도 됩니다.
+services:
+  - type: web
+    name: hapgyeok-circuit
+    runtime: node
+    plan: free # 15분쯤 방문이 없으면 잠들고, 다음 방문 때 깨어나느라 느립니다
+    region: singapore
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /healthz
+    autoDeployTrigger: 'off' # 올릴 때마다 Render 화면에서 Manual Deploy
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SITE_URL
+        sync: false
+      - key: CONTACT_EMAIL # 넣으면 누구나 볼 수 있는 주소입니다
+        sync: false

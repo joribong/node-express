@@ -10,7 +10,7 @@
     var d = null;
     try { d = JSON.parse(localStorage.getItem(KEY)); } catch (_) {}
     d = d && typeof d === 'object' ? d : {};
-    memory = { wrong: Array.isArray(d.wrong) ? d.wrong.filter(function (w) { return w && B.IDS.indexOf(w.id) >= 0; }) : [], stats: d.stats || {}, days: d.days || {}, exam: d.exam || null };
+    memory = { wrong: Array.isArray(d.wrong) ? d.wrong.filter(function (w) { return w && B.IDS.indexOf(w.id) >= 0; }) : [], stats: d.stats || {}, days: d.days || {}, exam: d.exam || null, visit: d.visit || null };
     return memory;
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(memory)); } catch (_) {} }
@@ -41,6 +41,15 @@
   function button(cls, text, onClick) { var b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', onClick); return b; }
   function link(cls, text, href) { var a = el('a', cls, text); a.href = href; return a; }
   function newSeed() { return Math.floor(Math.random() * 4294967296); }
+  // 하루에 한 번만, 처음 온 날부터 며칠째인지에 따라 이름만 보냅니다. 날짜는 이 브라우저에만 남습니다.
+  function countVisit() {
+    var d = load(), today = B.kstDate(Date.now()), v = d.visit;
+    if (v && v.last === today) return;
+    var days = v ? Math.round((Date.parse(today) - Date.parse(v.first)) / 864e5) : 0;
+    d.visit = { first: v ? v.first : today, last: today }; save();
+    try { if (JSON.parse(localStorage.getItem(KEY)).visit.last !== today) return; } catch (_) { return; } // 저장이 안 되면 매번 새 방문으로 세게 되므로 보내지 않음
+    track(!v ? 'visit_new' : days <= 7 ? 'visit_return_week' : 'visit_return_later');
+  }
   function track(name) {
     if (window.HAPGYEOK_PREVIEW) return;
     try { fetch('/api/event', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name }), keepalive: true }).catch(function () {}); } catch (_) {}
@@ -86,6 +95,23 @@
     } else box.appendChild(el('p', '', q.steps[0]));
     if (q.ref) box.appendChild(el('p', 'ref', '근거: ' + q.ref + ' (개정될 수 있으니 시험 전에 최신 조항을 확인하세요)'));
     if (q.tip && !right) box.appendChild(el('p', 'tip', q.tip));
+    if (!window.HAPGYEOK_PREVIEW) box.appendChild(reporter(q));
+    return box;
+  }
+  // 문제 번호만 서버로 보냅니다. 자세한 내용은 CONTACT_EMAIL이 있을 때 메일로 받습니다.
+  function reporter(q) {
+    var box = el('p', 'report'), b = button('linklike', '이 문제 오류 신고', function () {
+      b.disabled = true;
+      fetch('/api/report', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: q.id, seed: q.seed }) })
+        .then(function (r) { if (!r.ok) throw new Error(r.status); done(); })
+        .catch(function () { b.disabled = false; b.textContent = '보내지 못했습니다. 다시 누르기'; });
+    });
+    function done() {
+      var mail = document.body.dataset.contact;
+      box.textContent = '신고를 받았습니다. 확인해 보겠습니다.';
+      if (mail) box.append(' 무엇이 이상한지 ', link('', mail, 'mailto:' + mail + '?subject=' + encodeURIComponent('합격회로 문제 오류 ' + q.id + '-' + q.seed)), '로 알려 주시면 더 빨리 고칠 수 있습니다.');
+    }
+    box.appendChild(b);
     return box;
   }
   // 숫자키 1~4로 답 고르기 (화면에 보이는 문제에만)
@@ -310,5 +336,6 @@
 
   window.App = { track: track };
   var MOUNT = { daily: mountDaily, practice: mountPractice, wrong: mountWrong, exam: mountExam, record: mountRecord, price: mountPrice };
+  countVisit();
   document.querySelectorAll('[data-view]').forEach(function (n) { MOUNT[n.dataset.view](n); });
 })();
