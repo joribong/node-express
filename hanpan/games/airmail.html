@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Balloon Postman Penguin</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: #38bdf8;
+    overflow: hidden;
+    font-family: system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    touch-action: none;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  #wrap {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    max-width: 560px;
+    background: #bae6fd;
+    overflow: hidden;
+    box-shadow: 0 0 40px rgba(15, 23, 42, 0.4);
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  #hud {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 5px;
+    z-index: 6;
+    pointer-events: none;
+  }
+  .pill {
+    background: #fffbeb;
+    border: 3px solid #0f172a;
+    border-radius: 15px;
+    padding: 5px 9px;
+    font-weight: 900;
+    font-size: 12.5px;
+    color: #0f172a;
+    box-shadow: 0 3px 0 #0f172a;
+    font-variant-numeric: tabular-nums;
+  }
+  .pill .v { color: #0284c7; font-size: 14.5px; }
+  .pill.fuel .v { color: #ea580c; }
+  .pill.score .v { color: #16a34a; }
+  .pill.danger .v { color: #e11d48; }
+  #parcel-bar {
+    position: absolute;
+    bottom: 16px;
+    left: 14px;
+    display: flex;
+    gap: 6px;
+    z-index: 7;
+  }
+  .parcel-chip {
+    background: #fffbeb;
+    border: 3px solid #0f172a;
+    border-radius: 14px;
+    padding: 7px 10px;
+    font-weight: 900;
+    font-size: 12px;
+    color: #0f172a;
+    cursor: pointer;
+    box-shadow: 0 3px 0 #0f172a;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .parcel-chip.selected {
+    background: #fde047;
+    transform: translateY(-3px);
+  }
+  .swatch {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2px solid #0f172a;
+    display: inline-block;
+  }
+  #drop-btn {
+    position: absolute;
+    bottom: 16px;
+    right: 14px;
+    background: #fb923c;
+    border: 3px solid #0f172a;
+    border-radius: 18px;
+    padding: 12px 18px;
+    font-weight: 900;
+    font-size: 15px;
+    color: #0f172a;
+    cursor: pointer;
+    box-shadow: 0 5px 0 #0f172a;
+    z-index: 8;
+  }
+  #drop-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #0f172a; }
+  #toast {
+    position: absolute;
+    top: 58px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #fffbeb;
+    border: 3px solid #0f172a;
+    border-radius: 999px;
+    padding: 5px 14px;
+    font-size: 12.5px;
+    font-weight: 900;
+    color: #0f172a;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 9;
+    box-shadow: 0 3px 0 #0f172a;
+    transition: opacity 0.14s ease;
+  }
+  #toast.show { opacity: 1; }
+  #toast.good { background: #bbf7d0; }
+  #toast.bad { background: #fecdd3; }
+  .overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(14, 116, 144, 0.84);
+    backdrop-filter: blur(5px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 22px;
+    text-align: center;
+    z-index: 20;
+  }
+  .hidden { display: none !important; }
+  .card {
+    width: 100%;
+    max-width: 360px;
+    background: #fffbeb;
+    border: 3px solid #0f172a;
+    border-radius: 24px;
+    padding: 24px 20px;
+    box-shadow: 0 8px 0 #0f172a;
+  }
+  .badge {
+    display: inline-block;
+    background: #fde047;
+    border: 2.5px solid #0f172a;
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 12px;
+    font-weight: 900;
+    margin-bottom: 10px;
+  }
+  h1 { font-size: 27px; font-weight: 900; margin-bottom: 8px; }
+  .desc { font-size: 13.5px; font-weight: 700; color: #334155; line-height: 1.5; margin-bottom: 14px; }
+  .rules {
+    background: #fef3c7;
+    border: 2.5px solid #0f172a;
+    border-radius: 16px;
+    padding: 12px 14px;
+    text-align: left;
+    font-size: 12.5px;
+    font-weight: 800;
+    line-height: 1.5;
+    margin-bottom: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .btn {
+    width: 100%;
+    padding: 15px;
+    border: 3px solid #0f172a;
+    border-radius: 16px;
+    background: #4ade80;
+    font-size: 18px;
+    font-weight: 900;
+    color: #0f172a;
+    cursor: pointer;
+    box-shadow: 0 5px 0 #0f172a;
+  }
+  .btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #0f172a; }
+  .final-score { font-size: 52px; font-weight: 900; color: #16a34a; margin: 6px 0 14px; font-variant-numeric: tabular-nums; }
+  .stats { display: flex; gap: 10px; margin-bottom: 18px; }
+  .stat { flex: 1; background: #fef3c7; border: 2.5px solid #0f172a; border-radius: 14px; padding: 10px 6px; }
+  .stat .n { font-size: 20px; font-weight: 900; }
+  .stat .l { font-size: 11px; color: #475569; font-weight: 800; }
+.parcel-chip{min-width:44px;justify-content:center}.parcel-chip span:last-child{display:none}.parcel-chip .swatch{width:20px;height:20px}</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="hud">
+    <div class="pill" id="time-pill">⏱ <span class="v" id="time-v">100.0</span></div>
+    <div class="pill fuel">⛽ <span class="v" id="fuel-v">100</span></div>
+    <div class="pill">x<span class="v" id="mult-v">1</span></div>
+    <div class="pill score">📦 <span class="v" id="score-v">0</span></div>
+  </div>
+  <div id="toast"></div>
+  <canvas id="canvas"></canvas>
+
+  <div id="parcel-bar"></div>
+  <button id="drop-btn"></button>
+
+  <div id="start-screen" class="overlay">
+    <div class="card">
+      <div class="badge" id="s-badge"></div>
+      <h1 id="s-title"></h1>
+      <p class="desc" id="s-desc"></p>
+      <div class="rules" id="s-rules"></div>
+      <button class="btn" id="start-btn"></button>
+    </div>
+  </div>
+
+  <div id="end-screen" class="overlay hidden">
+    <div class="card">
+      <div class="badge" id="e-badge"></div>
+      <h1 id="e-title"></h1>
+      <div class="final-score" id="final-score">0</div>
+      <div class="stats">
+        <div class="stat">
+          <div class="n" id="stat-delivered">0</div>
+          <div class="l" id="stat-delivered-l"></div>
+        </div>
+        <div class="stat">
+          <div class="n" id="stat-streak">0</div>
+          <div class="l" id="stat-streak-l"></div>
+        </div>
+      </div>
+      <button class="btn" id="restart-btn"></button>
+    </div>
+  </div>
+</div>
+
+<script>
+// 원을 이어 그릴 때 원 사이에 선이 그어지지 않게 합니다.
+{
+  const P = CanvasRenderingContext2D.prototype, arcOf = P.arc, ellipseOf = P.ellipse, full = Math.PI * 2 - 0.001;
+  P.arc = function (x, y, r, a, b, c) { if (Math.abs(b - a) >= full) this.moveTo(x + r * Math.cos(a), y + r * Math.sin(a)); return arcOf.call(this, x, y, r, a, b, c); };
+  P.ellipse = function (x, y, rx, ry, t, a, b, c) { if (Math.abs(b - a) >= full) { const u = rx * Math.cos(a), v = ry * Math.sin(a); this.moveTo(x + u * Math.cos(t) - v * Math.sin(t), y + u * Math.sin(t) + v * Math.cos(t)); } return ellipseOf.call(this, x, y, rx, ry, t, a, b, c); };
+}
+
+(() => {
+  const isKo = (navigator.language || '').toLowerCase().startsWith('ko');
+  document.documentElement.lang = isKo ? 'ko' : 'en';
+
+  const ROOF_COLORS = [
+    { id: 'red',    hex: '#ef4444', ko: '빨강', en: 'Red' },
+    { id: 'blue',   hex: '#3b82f6', ko: '파랑', en: 'Blue' },
+    { id: 'yellow', hex: '#facc15', ko: '노랑', en: 'Yellow' },
+    { id: 'green',  hex: '#22c55e', ko: '초록', en: 'Green' }
+  ];
+
+  const T = isKo ? {
+    title: '열기구 우체부 펭귄',
+    badge: 'SKY MAIL · 구름 마을 배달',
+    desc: '바람층을 타고 섬 지붕과 같은 색 소포를 굴뚝에 투하하세요!',
+    rules: [
+      '• 화면 누름: 불꽃 상승 | 떼면 하강 (높이별 바람 방향 다름)',
+      '• 오른쪽 아래 [투하]로 소포 발사 · 굴뚝 직격 시 대박!',
+      '• 빗물 소나기·딱따구리(빠른 상하 흔들기) 주의',
+      '• 헛투하 감점 · 100초/연료/바다 추락 시 종료'
+    ],
+    drop: '🪂 떨어뜨리기',
+    startBtn: '비행 시작',
+    endBadge: '비행 종료',
+    endTitle: '배달 점수',
+    restartBtn: '다시 하기',
+    deliveredLbl: '성공 배달',
+    streakLbl: '최대 연속',
+    chimneyHit: (pts, m) => `🏠 굴뚝 직격! +${pts} (x${m})`,
+    islandHit: (pts) => `📦 지붕 배달! +${pts}`,
+    missDrop: '💨 헛투하! -80',
+    fuelUp: '⛽ 연료 충전! +28',
+    boost: '🌈 무지개 부스트!',
+    woodpeck: '🪵 딱따구리! 흔들어 쫓으세요!'
+  } : {
+    title: 'Balloon Postman Penguin',
+    badge: 'SKY MAIL · 구름 마을 배달',
+    desc: 'Ride wind layers & match roof colors to drop parcels down chimneys!',
+    rules: [
+      '• Hold to flame up, release to sink across wind bands',
+      '• Tap Drop to launch parachute; chimney hits score big',
+      '• Storm clouds weaken flame; shake rapidly to scare woodpeckers',
+      '• Missed drops lose points · 100s, fuel, or sea ends run'
+    ],
+    drop: '🪂 Drop',
+    startBtn: 'Launch',
+    endBadge: 'Flight Ended',
+    endTitle: 'Delivery Score',
+    restartBtn: 'Play Again',
+    deliveredLbl: 'Delivered',
+    streakLbl: 'Best Streak',
+    chimneyHit: (pts, m) => `🏠 Chimney! +${pts} (x${m})`,
+    islandHit: (pts) => `📦 Roof drop! +${pts}`,
+    missDrop: '💨 Missed! -80',
+    fuelUp: '⛽ Fuel! +28',
+    boost: '🌈 Rainbow boost!',
+    woodpeck: '🪵 Woodpecker! Shake to scare!'
+  };
+
+  const wrap = document.getElementById('wrap');
+  const canvas = document.getElementById('canvas');
+  const ctx = canvas.getContext('2d');
+  const timePill = document.getElementById('time-pill');
+  const timeV = document.getElementById('time-v');
+  const fuelV = document.getElementById('fuel-v');
+  const multV = document.getElementById('mult-v');
+  const scoreV = document.getElementById('score-v');
+  const parcelBar = document.getElementById('parcel-bar');
+  const dropBtn = document.getElementById('drop-btn');
+  const toastEl = document.getElementById('toast');
+
+  const startScreen = document.getElementById('start-screen');
+  const endScreen = document.getElementById('end-screen');
+  const startBtn = document.getElementById('start-btn');
+  const restartBtn = document.getElementById('restart-btn');
+
+  document.title = T.title;
+  document.getElementById('s-badge').textContent = T.badge;
+  document.getElementById('s-title').textContent = T.title;
+  document.getElementById('s-desc').textContent = T.desc;
+  document.getElementById('s-rules').innerHTML = T.rules.map(r => `<div>${r}</div>`).join('');
+  dropBtn.textContent = T.drop;
+  startBtn.textContent = T.startBtn;
+  document.getElementById('e-badge').textContent = T.endBadge;
+  document.getElementById('e-title').textContent = T.endTitle;
+  document.getElementById('stat-delivered-l').textContent = T.deliveredLbl;
+  document.getElementById('stat-streak-l').textContent = T.streakLbl;
+  restartBtn.textContent = T.restartBtn;
+
+  let audioCtx = null;
+  function sfx(type) {
+    try {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (!audioCtx) return;
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      if (type === 'ding') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(660, now);
+        osc.frequency.exponentialRampToValueAtTime(1180, now + 0.14);
+        g.gain.setValueAtTime(0.22, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.21);
+      } else if (type === 'drop') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(420, now);
+        osc.frequency.exponentialRampToValueAtTime(210, now + 0.1);
+        g.gain.setValueAtTime(0.16, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.13);
+      } else {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(180, now);
+        osc.frequency.linearRampToValueAtTime(80, now + 0.16);
+        g.gain.setValueAtTime(0.18, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.19);
+      }
+    } catch (_) {}
+  }
+
+  let width = 360, height = 640, dpr = 1;
+  function resize() {
+    const r = wrap.getBoundingClientRect();
+    width = r.width; height = r.height;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  const FLIGHT_TIME = 100.0;
+  let state = 'start';
+  let timeLeft = FLIGHT_TIME;
+  let fuel = 100;
+  let score = 0, delivered = 0, streak = 0, bestStreak = 0, mult = 1;
+  let scoreReported = false;
+
+  // Balloon world coordinates (y grows downward from 0; sea is near height * 0.90)
+  let bx = 240, by = 220, bvx = 0, bvy = 0;
+  let holdingFlame = false;
+  let hover = 0;
+  let boostTimer = 0;
+  let holeLeak = 0; // woodpecker hole leak rate
+
+  // Parcel inventory (4 slots)
+  let parcels = [0, 1, 2, 3];
+  let selectedSlot = 0;
+  let activeDrops = []; // { x, y, vx, vy, colorIdx, chute }
+
+  // Floating islands, storm clouds, woodpeckers, rainbow rings, fuel cans
+  let islands = [];
+  let clouds = [];
+  let woodpeckers = [];
+  let rings = [];
+  let fuelCans = [];
+  let toastTimer = 0;
+  let lastTs = 0;
+  let lastDragY = null;
+  let shakeAccum = 0;
+
+  function showToast(msg, kind) {
+    toastEl.textContent = msg;
+    toastEl.className = `show ${kind}`;
+    toastTimer = 1.25;
+  }
+
+  function renderParcelBar() {
+    parcelBar.innerHTML = '';
+    parcels.forEach((cIdx, i) => {
+      const chip = document.createElement('button');
+      chip.className = 'parcel-chip' + (i === selectedSlot ? ' selected' : '');
+      const rc = ROOF_COLORS[cIdx];
+      chip.innerHTML = `<span class="swatch" style="background:${rc.hex}"></span><span>${isKo ? rc.ko : rc.en}</span>`;
+      chip.addEventListener('click', (e) => {
+        e.stopPropagation();
+        selectedSlot = i;
+        renderParcelBar();
+      });
+      parcelBar.appendChild(chip);
+    });
+  }
+  renderParcelBar();
+
+  function updateHUD() {
+    timeV.textContent = Math.max(0, timeLeft).toFixed(1);
+    fuelV.textContent = Math.round(fuel);
+    multV.textContent = mult;
+    scoreV.textContent = score;
+    timePill.classList.toggle('danger', timeLeft <= 15 || fuel <= 20);
+  }
+
+  function getWindAt(y) {
+    const band = Math.floor(y / 115);
+    const dirs = [-130, 145, -95, 165, -110];
+    return dirs[((band % dirs.length) + dirs.length) % dirs.length];
+  }
+
+  function initWorld() {
+    bx = 260; by = 210; bvx = 0; bvy = 0;
+    holdingFlame = false; hover = 4;
+    boostTimer = 0;
+    holeLeak = 0;
+    parcels = [0, 1, 2, 3];
+    selectedSlot = 0;
+    activeDrops = [];
+    islands = [];
+    clouds = [];
+    woodpeckers = [];
+    rings = [];
+    fuelCans = [];
+
+    for (let i = 0; i < 40; i++) {
+      const ix = 420 + i * 520 + (Math.random() - 0.5) * 140;
+      const iy = height * (0.48 + (i % 3) * 0.12);
+      islands.push({
+        x: ix,
+        y: iy,
+        w: 132,
+        colorIdx: i % ROOF_COLORS.length,
+        delivered: false,
+        danceTimer: 0
+      });
+      if (i % 2 === 1) {
+        clouds.push({ x: ix + 240, y: 120 + (i % 3) * 90, vx: -26 });
+      }
+      if (i % 3 === 0) {
+        rings.push({ x: ix - 190, y: 180 + (i % 2) * 120, used: false });
+      }
+      if (i % 2 === 0) {
+        fuelCans.push({ x: ix + 150, y: 210 + (i % 3) * 80, taken: false });
+      }
+    }
+    for (let k = 0; k < 9; k++) woodpeckers.push({ x: 1450 + k * 2100, y: 170 + (k % 3) * 70, active: true, hp: 3, t: k });
+    renderParcelBar();
+  }
+
+  function startGame() {
+    resize();
+    state = 'playing';
+    timeLeft = FLIGHT_TIME;
+    fuel = 100;
+    score = 0; delivered = 0; streak = 0; bestStreak = 0; mult = 1;
+    scoreReported = false;
+    initWorld();
+    updateHUD();
+    startScreen.classList.add('hidden');
+    endScreen.classList.add('hidden');
+  }
+
+  function endGame() {
+    if (state === 'ended') return;
+    state = 'ended';
+    holdingFlame = false;
+    document.getElementById('final-score').textContent = score;
+    document.getElementById('stat-delivered').textContent = delivered;
+    document.getElementById('stat-streak').textContent = bestStreak;
+    endScreen.classList.remove('hidden');
+    if (!scoreReported) {
+      scoreReported = true;
+      try { window.HANPAN?.score(score); } catch (_) {}
+    }
+  }
+
+  startBtn.addEventListener('click', startGame);
+  restartBtn.addEventListener('click', startGame);
+
+  dropBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (state !== 'playing') return;
+    const colorIdx = parcels[selectedSlot];
+    activeDrops.push({
+      x: bx,
+      y: by + 44,
+      vx: bvx * 0.45,
+      vy: 45,
+      colorIdx,
+      chute: 0.25
+    });
+    // Cycle to next color
+    parcels[selectedSlot] = (colorIdx + 1) % ROOF_COLORS.length;
+    renderParcelBar();
+    sfx('drop');
+  });
+
+  canvas.addEventListener('pointerdown', (e) => {
+    if (state !== 'playing') return;
+    holdingFlame = true;
+    lastDragY = e.clientY;
+    shakeAccum = 0;
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    if (!holdingFlame || lastDragY === null) return;
+    const dy = Math.abs(e.clientY - lastDragY);
+    lastDragY = e.clientY;
+    shakeAccum += dy;
+    if (shakeAccum > 130 && woodpeckers.some(w => w.active && Math.hypot(w.x - bx, w.y - by) < 180)) {
+      shakeAccum = 0;
+      woodpeckers.forEach(w => {
+        if (Math.hypot(w.x - bx, w.y - by) < 180) {
+          w.active = false;
+          holeLeak = Math.max(0, holeLeak - 2.5);
+          sfx('ding');
+        }
+      });
+    }
+  });
+
+  const stopFlame = () => { holdingFlame = false; lastDragY = null; };
+  canvas.addEventListener('pointerup', stopFlame);
+  canvas.addEventListener('pointercancel', stopFlame);
+
+  function findNextIsland() {
+    for (const isl of islands) {
+      if (!isl.delivered && isl.x > bx - 60) return isl;
+    }
+    return islands.find(i => !i.delivered) || null;
+  }
+
+  function drawSkyAndSea(camX) {
+    const sky = ctx.createLinearGradient(0, 0, 0, height);
+    sky.addColorStop(0, '#38bdf8');
+    sky.addColorStop(0.75, '#e0f2fe');
+    sky.addColorStop(1, '#0284c7');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, width, height);
+
+    // 해, 먼 구름, 먼 섬
+    const now = performance.now() / 1000;
+    ctx.fillStyle = 'rgba(253,224,71,.35)'; ctx.beginPath(); ctx.arc(width * 0.8, height * 0.2, 54, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(width * 0.8, height * 0.2, 36, 0, Math.PI * 2); ctx.fill();
+    const wrapX = (x, span) => ((x % span) + span) % span - 120;
+    for (let i = 0; i < 7; i++) {
+      const x = wrapX(i * 170 - camX * 0.18 + now * 4, 1190), y = 110 + (i * 83) % (height * 0.5);
+      ctx.fillStyle = 'rgba(255,255,255,.75)';
+      for (const [u, v, q] of [[-26, 4, 18], [0, -6, 25], [28, 4, 19], [0, 8, 20]]) { ctx.beginPath(); ctx.arc(x + u, y + v, q, 0, Math.PI * 2); ctx.fill(); }
+    }
+    ctx.fillStyle = 'rgba(56,120,170,.35)';
+    for (let i = 0; i < 6; i++) { const x = wrapX(i * 210 - camX * 0.3, 1260); ctx.beginPath(); ctx.ellipse(x, height * 0.89, 80, 34 + (i % 3) * 16, 0, Math.PI, 0); ctx.fill(); }
+
+    // 높이마다 다른 바람 줄기: 화살표가 흐르는 쪽이 바람 방향
+    ctx.lineCap = 'round';
+    for (let band = 0; band * 115 < height * 0.86; band++) {
+      const wy = band * 115 + 58, wind = getWindAt(wy), dir = Math.sign(wind), here = Math.floor(by / 115) === band;
+      ctx.strokeStyle = here ? 'rgba(255,255,255,.95)' : 'rgba(255,255,255,.5)'; ctx.lineWidth = here ? 4 : 2.5;
+      for (let i = 0; i < 5; i++) {
+        const x = wrapX(i * 150 + band * 60 - camX + now * wind * 0.9, 750), y = wy + Math.sin(i * 2 + now) * 10;
+        ctx.beginPath(); ctx.moveTo(x - dir * 34, y); ctx.quadraticCurveTo(x - dir * 10, y - 7, x + dir * 14, y); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x + dir * 6, y - 7); ctx.lineTo(x + dir * 15, y); ctx.lineTo(x + dir * 6, y + 7); ctx.stroke();
+      }
+    }
+
+    // 바다
+    const seaY = height * 0.89;
+    for (const [c, o, k] of [['#0284c7', 0, 1], ['#0369a1', 14, 1.5]]) {
+      ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(0, height + 20);
+      for (let x = 0; x <= width + 14; x += 14) ctx.lineTo(x, seaY + o + Math.sin((x + camX * k) * 0.035 + now * 2 * k) * 5);
+      ctx.lineTo(width + 14, height + 20); ctx.closePath(); ctx.fill();
+    }
+  }
+
+  function drawWorld(camX) {
+    // Rainbow rings
+    for (const r of rings) {
+      const sx = r.x - camX;
+      if (sx < -80 || sx > width + 80) continue;
+      ctx.globalAlpha = r.used ? 0.3 : 1;
+      ['#ef4444', '#facc15', '#22c55e', '#3b82f6'].forEach((c, i) => {
+        ctx.strokeStyle = c; ctx.lineWidth = 5; ctx.beginPath(); ctx.ellipse(sx, r.y, 24 - i * 4, 52 - i * 4.5, 0, 0, Math.PI * 2); ctx.stroke();
+      });
+      ctx.globalAlpha = 1;
+    }
+
+    // Fuel cans
+    for (const fc of fuelCans) {
+      if (fc.taken) continue;
+      const sx = fc.x - camX;
+      if (sx < -50 || sx > width + 50) continue;
+      ctx.fillStyle = '#facc15';
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(sx - 14, fc.y - 18, 28, 36, 7);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.moveTo(sx, fc.y - 11); ctx.quadraticCurveTo(sx + 13, fc.y + 8, sx, fc.y + 11); ctx.quadraticCurveTo(sx - 13, fc.y + 8, sx, fc.y - 11); ctx.fill();
+    }
+
+    // Storm clouds
+    for (const cl of clouds) {
+      const sx = cl.x - camX;
+      if (sx < -120 || sx > width + 120) continue;
+      ctx.fillStyle = '#64748b';
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 3;
+      for (const [u, v, q] of [[-28, 6, 22], [28, 6, 22], [0, -8, 30]]) { ctx.beginPath(); ctx.arc(sx + u, cl.y + v, q, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+      ctx.beginPath(); ctx.ellipse(sx, cl.y + 6, 40, 19, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#0f172a';
+      for (const q of [-9, 9]) { ctx.beginPath(); ctx.arc(sx + q, cl.y, 3.5, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.moveTo(sx + q * 1.7, cl.y - 10); ctx.lineTo(sx + q * 0.6, cl.y - 6); ctx.stroke(); }
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 2;
+      for (let k = -20; k <= 20; k += 14) {
+        ctx.beginPath();
+        ctx.moveTo(sx + k, cl.y + 32);
+        ctx.lineTo(sx + k - 5, cl.y + 58);
+        ctx.stroke();
+      }
+    }
+
+    // Floating islands + colored roofs + chimney
+    for (const isl of islands) {
+      const sx = isl.x - camX;
+      if (sx < -160 || sx > width + 160) continue;
+      const rc = ROOF_COLORS[isl.colorIdx];
+
+      // 공중에 뜬 바위
+      ctx.fillStyle = '#a16207'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(sx - 62, isl.y + 22); ctx.lineTo(sx - 26, isl.y + 58); ctx.lineTo(sx, isl.y + 80); ctx.lineTo(sx + 30, isl.y + 54); ctx.lineTo(sx + 62, isl.y + 22); ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Island rock
+      ctx.fillStyle = '#84cc16';
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.ellipse(sx, isl.y + 18, isl.w * 0.52, 22, 0, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+
+      // House body
+      ctx.fillStyle = '#fffbeb';
+      ctx.beginPath();
+      ctx.roundRect(sx - 44, isl.y - 26, 88, 38, 6);
+      ctx.fill(); ctx.stroke();
+
+      // 문과 창문, 나무
+      ctx.fillStyle = '#92400e'; ctx.beginPath(); ctx.roundRect(sx - 9, isl.y - 12, 18, 24, [8, 8, 0, 0]); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#7dd3fc'; for (const q of [-34, 20]) { ctx.beginPath(); ctx.rect(sx + q, isl.y - 14, 14, 13); ctx.fill(); ctx.stroke(); }
+      ctx.fillStyle = '#78350f'; ctx.fillRect(sx - 60, isl.y - 4, 5, 18);
+      ctx.fillStyle = '#22c55e'; ctx.beginPath(); ctx.arc(sx - 58, isl.y - 12, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      if (isl.delivered) { ctx.font = '24px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('💌', sx, isl.y - 70); }
+      // Chimney
+      ctx.fillStyle = '#78350f';
+      ctx.beginPath();
+      ctx.rect(sx - 12, isl.y - 60, 24, 24);
+      ctx.fill(); ctx.stroke();
+
+      // Colored roof
+      ctx.fillStyle = rc.hex;
+      ctx.beginPath();
+      ctx.moveTo(sx - 56, isl.y - 24);
+      ctx.lineTo(sx, isl.y - 54);
+      ctx.lineTo(sx + 56, isl.y - 24);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+      // Dancing villager after delivery
+      if (isl.danceTimer > 0) {
+        const hop = Math.abs(Math.sin(performance.now() * 0.02)) * 14;
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath();
+        ctx.arc(sx + 52, isl.y - 6 - hop, 12, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#0f172a'; for (const q of [-4, 4]) { ctx.beginPath(); ctx.arc(sx + 52 + q, isl.y - 8 - hop, 1.8, 0, Math.PI * 2); ctx.fill(); }
+        ctx.beginPath(); ctx.moveTo(sx + 41, isl.y - 8 - hop); ctx.lineTo(sx + 34, isl.y - 20 - hop); ctx.moveTo(sx + 63, isl.y - 8 - hop); ctx.lineTo(sx + 70, isl.y - 20 - hop); ctx.stroke();
+      }
+    }
+
+    // Woodpeckers
+    for (const w of woodpeckers) {
+      if (!w.active) continue;
+      const sx = w.x - camX;
+      ctx.fillStyle = '#78350f';
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.ellipse(sx, w.y, 18, 13, 0, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath();
+      ctx.arc(sx - 12, w.y - 10, 9, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.moveTo(sx - 20, w.y - 12); ctx.lineTo(sx - 38, w.y - 8); ctx.lineTo(sx - 19, w.y - 5); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(sx - 13, w.y - 12, 3, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#a16207'; ctx.beginPath(); ctx.ellipse(sx + 4, w.y - 4 + Math.sin(performance.now() * 0.03) * 6, 13, 7, -0.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+
+    // Parachute parcels
+    for (const d of activeDrops) {
+      const sx = d.x - camX;
+      const rc = ROOF_COLORS[d.colorIdx];
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(sx, d.y - 26, 20, Math.PI, 0);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = rc.hex;
+      ctx.beginPath();
+      ctx.roundRect(sx - 12, d.y - 8, 24, 22, 5);
+      ctx.fill(); ctx.stroke();
+    }
+
+    // Balloon & penguin
+    const bScreenX = bx - camX;
+    ctx.save();
+    ctx.translate(bScreenX, by);
+
+    // Flame
+    if (holdingFlame && fuel > 0) {
+      ctx.fillStyle = '#f97316';
+      ctx.beginPath();
+      ctx.moveTo(-9, 12); ctx.lineTo(9, 12); ctx.lineTo(0, -12 - Math.random() * 10);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // 풍선: 세로 줄무늬
+    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(-24, -8); ctx.lineTo(-16, 18); ctx.moveTo(24, -8); ctx.lineTo(16, 18); ctx.stroke();
+    ctx.fillStyle = '#fb7185'; ctx.beginPath(); ctx.moveTo(-44, -44); ctx.arc(0, -44, 44, Math.PI, 0); ctx.quadraticCurveTo(40, -14, 18, 0); ctx.lineTo(-18, 0); ctx.quadraticCurveTo(-40, -14, -44, -44); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.moveTo(-9, 0); ctx.quadraticCurveTo(-34, -46, 0, -88); ctx.quadraticCurveTo(34, -46, 9, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.beginPath(); ctx.ellipse(-27, -58, 6, 13, 0.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.roundRect(-13, -52, 26, 18, 3); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-12, -51); ctx.lineTo(0, -41); ctx.lineTo(12, -51); ctx.stroke();
+    // 펭귄
+    ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.ellipse(0, 14, 14, 15, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(0, 17, 10, 10, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#0f172a'; for (const q of [-4, 5]) { ctx.beginPath(); ctx.arc(q, 12, 2, 0, Math.PI * 2); ctx.fill(); }
+    ctx.fillStyle = '#fb923c'; ctx.beginPath(); ctx.moveTo(-3, 15); ctx.lineTo(8, 17); ctx.lineTo(-3, 20); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#2563eb'; ctx.beginPath(); ctx.roundRect(-13, -2, 26, 7, 3); ctx.fill(); ctx.stroke();
+    // 바구니
+    ctx.fillStyle = '#b45309'; ctx.beginPath(); ctx.roundRect(-21, 24, 42, 22, 6); ctx.fill(); ctx.stroke();
+    ctx.lineWidth = 1.5; for (const q of [-10, 0, 10]) { ctx.beginPath(); ctx.moveTo(q, 25); ctx.lineTo(q, 45); ctx.stroke(); }
+    ctx.restore();
+
+    // Next-island arrow & distance indicator
+    const target = findNextIsland();
+    if (target) {
+      const distM = Math.max(0, Math.round((target.x - bx) / 20));
+      const tx = Math.max(46, Math.min(width - 46, target.x - camX));
+      ctx.fillStyle = '#fffbeb';
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.roundRect(tx - 38, 54, 76, 26, 12);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '900 12px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`➤ ${distM}m`, tx + 6, 71);
+      ctx.fillStyle = ROOF_COLORS[target.colorIdx].hex; ctx.beginPath(); ctx.arc(tx - 28, 67, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+  }
+
+  function render() {
+    const camX = bx - width * 0.34;
+    drawSkyAndSea(camX);
+    drawWorld(camX);
+  }
+
+  function loop(ts) {
+    if (!lastTs) lastTs = ts;
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+
+    if (toastTimer > 0) {
+      toastTimer -= dt;
+      if (toastTimer <= 0) toastEl.className = '';
+    }
+
+    if (state === 'playing') {
+      timeLeft -= dt;
+      if (boostTimer > 0) boostTimer -= dt;
+
+      const wind = getWindAt(by);
+      const nearStorm = clouds.some(c => Math.hypot(c.x - bx, c.y - by) < 110);
+      const flamePower = holdingFlame && fuel > 0 ? (nearStorm ? 150 : 250) : 0;
+
+      if (holdingFlame) hover = 0;
+      hover = Math.max(0, hover - dt);
+      if (hover > 0) bvy = Math.sin(hover * 3) * 10; // 처음 누를 때까지 잠깐 떠 있습니다
+      else bvy += (115 - flamePower) * dt;
+      bvy = Math.max(-150, Math.min(150, bvy));
+      by += bvy * dt;
+      by = Math.max(60, by);
+
+      const boostMult = boostTimer > 0 ? 1.55 : 1.0;
+      const targetVx = Math.max(65, wind * 0.55 + 145) * boostMult;
+      bvx += (targetVx - bvx) * Math.min(1, dt * 2.5);
+      bx += bvx * dt;
+
+      fuel = Math.max(0, fuel - (holdingFlame ? 4.2 : 1.1) * dt - holeLeak * dt);
+
+      // Storm cloud & woodpecker moves
+      for (const c of clouds) c.x += c.vx * dt;
+      for (const w of woodpeckers) {
+        w.t += dt;
+        w.y += Math.sin(w.t * 3) * 35 * dt;
+        if (Math.hypot(w.x - bx, w.y - by) < 62 && w.active) {
+          holeLeak = Math.min(5.5, holeLeak + 1.4 * dt);
+          if (Math.random() < dt * 0.7) showToast(T.woodpeck, 'bad');
+        }
+      }
+
+      // Rainbow rings & fuel cans
+      for (const r of rings) {
+        if (!r.used && Math.hypot(r.x - bx, r.y - by) < 58) {
+          r.used = true;
+          boostTimer = 2.6;
+          sfx('ding');
+          showToast(T.boost, 'good');
+        }
+      }
+      for (const fc of fuelCans) {
+        if (!fc.taken && Math.hypot(fc.x - bx, fc.y - by) < 48) {
+          fc.taken = true;
+          fuel = Math.min(100, fuel + 25);
+          sfx('ding');
+          showToast(T.fuelUp, 'good');
+          updateHUD();
+        }
+      }
+
+      // Parachute drops
+      for (let i = activeDrops.length - 1; i >= 0; i--) {
+        const d = activeDrops[i];
+        d.vx += getWindAt(d.y) * 0.35 * dt;
+        d.vy = Math.min(165, d.vy + 140 * dt);
+        d.x += d.vx * dt;
+        d.y += d.vy * dt;
+
+        let resolved = false;
+        for (const isl of islands) {
+          if (Math.abs(d.x - isl.x) < 56 && Math.abs(d.y - (isl.y - 32)) < 28) {
+            resolved = true;
+            if (isl.delivered) { /* 이미 받은 집 */ } else if (d.colorIdx === isl.colorIdx) {
+              const chimney = Math.abs(d.x - isl.x) < 18;
+              streak++;
+              bestStreak = Math.max(bestStreak, streak);
+              mult = Math.min(5, 1 + Math.floor(streak / 2));
+              const pts = (chimney ? 360 : 180) * mult;
+              score += pts;
+              delivered++;
+              fuel = Math.min(100, fuel + 14);
+              isl.delivered = true;
+              isl.danceTimer = 2.4;
+              sfx('ding');
+              showToast(chimney ? T.chimneyHit(pts, mult) : T.islandHit(pts), 'good');
+            } else {
+              streak = 0;
+              mult = 1;
+              score = Math.max(0, score - 80);
+              sfx('miss');
+              showToast(T.missDrop, 'bad');
+            }
+            updateHUD();
+            break;
+          }
+        }
+        if (!resolved && d.y > height * 0.92) {
+          resolved = true;
+          streak = 0;
+          mult = 1;
+          score = Math.max(0, score - 80);
+          sfx('miss');
+          showToast(T.missDrop, 'bad');
+          updateHUD();
+        }
+        if (resolved) activeDrops.splice(i, 1);
+      }
+
+      for (const isl of islands) {
+        if (isl.danceTimer > 0) isl.danceTimer = Math.max(0, isl.danceTimer - dt);
+      }
+
+      updateHUD();
+      if (timeLeft <= 0 || fuel <= 0 || by >= height * 0.88) {
+        endGame();
+      }
+    }
+
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

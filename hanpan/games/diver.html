@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Treasure Diver Octopus · 보물 다이버 문어</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: #0369a1;
+    overflow: hidden;
+    font-family: system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    touch-action: none;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  #wrap {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    max-width: 560px;
+    background: #0c4a6e;
+    overflow: hidden;
+    box-shadow: 0 0 40px rgba(15, 23, 42, 0.45);
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  #hud {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 5px;
+    z-index: 6;
+    pointer-events: none;
+  }
+  .pill {
+    background: #fffbeb;
+    border: 3px solid #0f172a;
+    border-radius: 15px;
+    padding: 5px 9px;
+    font-weight: 900;
+    font-size: 12.5px;
+    color: #0f172a;
+    box-shadow: 0 3px 0 #0f172a;
+    font-variant-numeric: tabular-nums;
+  }
+  .pill .v { color: #0284c7; font-size: 14.5px; }
+  .pill.air .v { color: #0d9488; }
+  .pill.score .v { color: #ea580c; }
+  .pill.danger .v { color: #e11d48; }
+  #ink-btn {
+    position: absolute;
+    right: 14px;
+    bottom: 16px;
+    background: #1e293b;
+    color: #fffbeb;
+    border: 3px solid #0f172a;
+    border-radius: 18px;
+    padding: 12px 16px;
+    font-weight: 900;
+    font-size: 14px;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #0f172a;
+    z-index: 8;
+  }
+  #ink-btn:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+  #carry-pill {
+    position: absolute;
+    left: 14px;
+    bottom: 16px;
+    background: #fef3c7;
+    border: 3px solid #0f172a;
+    border-radius: 16px;
+    padding: 9px 12px;
+    font-weight: 900;
+    font-size: 12.5px;
+    color: #0f172a;
+    box-shadow: 0 4px 0 #0f172a;
+    z-index: 7;
+    pointer-events: none;
+  }
+  #toast {
+    position: absolute;
+    top: 58px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #fffbeb;
+    border: 3px solid #0f172a;
+    border-radius: 999px;
+    padding: 5px 14px;
+    font-size: 12.5px;
+    font-weight: 900;
+    color: #0f172a;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 9;
+    box-shadow: 0 3px 0 #0f172a;
+    transition: opacity 0.14s ease;
+  }
+  #toast.show { opacity: 1; }
+  #toast.good { background: #bbf7d0; }
+  #toast.bad { background: #fecdd3; }
+  .overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(12, 74, 110, 0.88);
+    backdrop-filter: blur(5px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    text-align: center;
+    z-index: 20;
+  }
+  .hidden { display: none !important; }
+  .card {
+    width: 100%;
+    max-width: 370px;
+    background: #fffbeb;
+    border: 3px solid #0f172a;
+    border-radius: 24px;
+    padding: 22px 18px;
+    box-shadow: 0 8px 0 #0f172a;
+  }
+  .badge {
+    display: inline-block;
+    background: #fde047;
+    border: 2.5px solid #0f172a;
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 12px;
+    font-weight: 900;
+    margin-bottom: 10px;
+  }
+  h1 { font-size: 26px; font-weight: 900; margin-bottom: 8px; }
+  .desc { font-size: 13.5px; font-weight: 700; color: #334155; line-height: 1.5; margin-bottom: 14px; }
+  .rules {
+    background: #fef3c7;
+    border: 2.5px solid #0f172a;
+    border-radius: 16px;
+    padding: 12px 14px;
+    text-align: left;
+    font-size: 12.5px;
+    font-weight: 800;
+    line-height: 1.5;
+    margin-bottom: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .upgrade-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .upg-btn {
+    width: 100%;
+    padding: 14px 12px;
+    border: 3px solid #0f172a;
+    border-radius: 16px;
+    background: #fef3c7;
+    font-size: 15px;
+    font-weight: 900;
+    color: #0f172a;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #0f172a;
+  }
+  .upg-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #0f172a; }
+  .btn {
+    width: 100%;
+    padding: 15px;
+    border: 3px solid #0f172a;
+    border-radius: 16px;
+    background: #38bdf8;
+    font-size: 18px;
+    font-weight: 900;
+    color: #0f172a;
+    cursor: pointer;
+    box-shadow: 0 5px 0 #0f172a;
+  }
+  .btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #0f172a; }
+  .final-score { font-size: 52px; font-weight: 900; color: #0284c7; margin: 6px 0 14px; font-variant-numeric: tabular-nums; }
+  .stats { display: flex; gap: 10px; margin-bottom: 18px; }
+  .stat { flex: 1; background: #fef3c7; border: 2.5px solid #0f172a; border-radius: 14px; padding: 10px 6px; }
+  .stat .n { font-size: 20px; font-weight: 900; }
+  .stat .l { font-size: 11px; color: #475569; font-weight: 800; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="hud">
+    <div class="pill">🤿 <span class="v" id="dive-v">1/3</span></div>
+    <div class="pill air" id="air-pill">🫧 <span class="v" id="air-v">100</span></div>
+    <div class="pill">📏 <span class="v" id="depth-v">0m</span></div>
+    <div class="pill score">💎 <span class="v" id="score-v">0</span></div>
+  </div>
+  <div id="carry-pill">🎒 <span id="carry-v">0</span></div>
+  <div id="toast"></div>
+  <canvas id="canvas"></canvas>
+  <button id="ink-btn"></button>
+
+  <div id="start-screen" class="overlay">
+    <div class="card">
+      <div class="badge" id="s-badge"></div>
+      <h1 id="s-title"></h1>
+      <p class="desc" id="s-desc"></p>
+      <div class="rules" id="s-rules"></div>
+      <button class="btn" id="start-btn"></button>
+    </div>
+  </div>
+
+  <div id="upg-screen" class="overlay hidden">
+    <div class="card">
+      <div class="badge" id="u-badge"></div>
+      <h1 id="u-title"></h1>
+      <p class="desc" id="u-desc"></p>
+      <div class="upgrade-list" id="upg-list"></div>
+    </div>
+  </div>
+
+  <div id="end-screen" class="overlay hidden">
+    <div class="card">
+      <div class="badge" id="e-badge"></div>
+      <h1 id="e-title"></h1>
+      <div class="final-score" id="final-score">0</div>
+      <div class="stats">
+        <div class="stat">
+          <div class="n" id="stat-depth">0m</div>
+          <div class="l" id="stat-depth-l"></div>
+        </div>
+        <div class="stat">
+          <div class="n" id="stat-loot">0</div>
+          <div class="l" id="stat-loot-l"></div>
+        </div>
+      </div>
+      <button class="btn" id="restart-btn"></button>
+    </div>
+  </div>
+</div>
+
+<script>
+// 원을 이어 그릴 때 원 사이에 선이 그어지지 않게 합니다.
+{
+  const P = CanvasRenderingContext2D.prototype, arcOf = P.arc, ellipseOf = P.ellipse, full = Math.PI * 2 - 0.001;
+  P.arc = function (x, y, r, a, b, c) { if (Math.abs(b - a) >= full) this.moveTo(x + r * Math.cos(a), y + r * Math.sin(a)); return arcOf.call(this, x, y, r, a, b, c); };
+  P.ellipse = function (x, y, rx, ry, t, a, b, c) { if (Math.abs(b - a) >= full) { const u = rx * Math.cos(a), v = ry * Math.sin(a); this.moveTo(x + u * Math.cos(t) - v * Math.sin(t), y + u * Math.sin(t) + v * Math.cos(t)); } return ellipseOf.call(this, x, y, rx, ry, t, a, b, c); };
+}
+
+(() => {
+  const isKo = (navigator.language || '').toLowerCase().startsWith('ko');
+  document.documentElement.lang = isKo ? 'ko' : 'en';
+
+  const UPGRADES = [
+    { id: 'tank', ko: '🫧 더 큰 숨통 (Air +30)', en: '🫧 Bigger Tank (Air +30)' },
+    { id: 'lamp', ko: '🔦 더 밝은 등 (Light +35%)', en: '🔦 Brighter Lamp (+35%)' },
+    { id: 'fins', ko: '🐙 더 빠른 다리 (Speed +25%)', en: '🐙 Faster Tentacles (+25%)' }
+  ];
+
+  const T = isKo ? {
+    title: '보물 다이버 문어',
+    badge: 'DEEP CAVE · 3회 잠수',
+    desc: '어두운 동굴에서 보물을 모아 배로 돌아오세요! 많이 들수록 느려집니다.',
+    rules: [
+      '• 드래그로 헤엄 · 기포 구멍에서 숨 충전',
+      '• 금화·진주·왕관·상자는 깊을수록 고가',
+      '• 해파리·곰치·상어 주의 · [먹물]로 5초마다 은신',
+      '• 숨이 다하면 보물 손실 · 잠수 3번 후 종료'
+    ],
+    ink: '🖤 먹물',
+    startBtn: '잠수 시작',
+    uBadge: '배 복귀!',
+    uTitle: '강화 카드 선택',
+    uDesc: '보물을 정산했어요. 다음 잠수 장비를 고르세요.',
+    endBadge: '탐사 완료',
+    endTitle: '총 보물 점수',
+    restartBtn: '다시 하기',
+    depthLbl: '최대 깊이',
+    lootLbl: '회수 보물',
+    banked: (n, pts) => `⛵ 보물 ${n}개 정산! +${pts}`,
+    lostAir: '🫧 숨이 다해 보물을 잃었어요!',
+    inkCloud: '🖤 먹물 연막! 은신 중',
+    zap: '⚡ 해파리 감전!',
+    bite: '🐟 곰치/상어 습격!'
+  } : {
+    title: 'Treasure Diver Octopus',
+    badge: 'DEEP CAVE · 3 Dives',
+    desc: 'Dive into dark caves, grab deeper loot & return to the boat!',
+    rules: [
+      '• Drag to swim; refill air at bubble vents',
+      '• Coins, pearls, crowns & chests pay more deeper',
+      '• Ink (5s CD) hides from jellies, morays & sharks',
+      '• Out of air drops loot · 3 dives end the run'
+    ],
+    ink: '🖤 Ink',
+    startBtn: 'Start Dive',
+    uBadge: 'Back on Boat!',
+    uTitle: 'Choose Upgrade',
+    uDesc: 'Loot banked! Pick gear for your next dive.',
+    endBadge: 'Expedition Done',
+    endTitle: 'Total Score',
+    restartBtn: 'Play Again',
+    depthLbl: 'Max Depth',
+    lootLbl: 'Banked Loot',
+    banked: (n, pts) => `⛵ Banked ${n} loot! +${pts}`,
+    lostAir: '🫧 Out of air — loot lost!',
+    inkCloud: '🖤 Ink cloak active!',
+    zap: '⚡ Jellyfish shock!',
+    bite: '🐟 Predator hit!'
+  };
+
+  const wrap = document.getElementById('wrap');
+  const canvas = document.getElementById('canvas');
+  const ctx = canvas.getContext('2d');
+  const diveV = document.getElementById('dive-v');
+  const airPill = document.getElementById('air-pill');
+  const airV = document.getElementById('air-v');
+  const depthV = document.getElementById('depth-v');
+  const scoreV = document.getElementById('score-v');
+  const carryV = document.getElementById('carry-v');
+  const inkBtn = document.getElementById('ink-btn');
+  const toastEl = document.getElementById('toast');
+
+  const startScreen = document.getElementById('start-screen');
+  const upgScreen = document.getElementById('upg-screen');
+  const endScreen = document.getElementById('end-screen');
+  const upgList = document.getElementById('upg-list');
+  const startBtn = document.getElementById('start-btn');
+  const restartBtn = document.getElementById('restart-btn');
+
+  document.title = T.title;
+  document.getElementById('s-badge').textContent = T.badge;
+  document.getElementById('s-title').textContent = T.title;
+  document.getElementById('s-desc').textContent = T.desc;
+  document.getElementById('s-rules').innerHTML = T.rules.map(r => `<div>${r}</div>`).join('');
+  inkBtn.textContent = T.ink;
+  startBtn.textContent = T.startBtn;
+  document.getElementById('u-badge').textContent = T.uBadge;
+  document.getElementById('u-title').textContent = T.uTitle;
+  document.getElementById('u-desc').textContent = T.uDesc;
+  document.getElementById('e-badge').textContent = T.endBadge;
+  document.getElementById('e-title').textContent = T.endTitle;
+  document.getElementById('stat-depth-l').textContent = T.depthLbl;
+  document.getElementById('stat-loot-l').textContent = T.lootLbl;
+  restartBtn.textContent = T.restartBtn;
+
+  let audioCtx = null;
+  function sfx(type) {
+    try {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (!audioCtx) return;
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      if (type === 'loot') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(580, now);
+        osc.frequency.exponentialRampToValueAtTime(1040, now + 0.12);
+        g.gain.setValueAtTime(0.18, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.15);
+      } else {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(210, now);
+        osc.frequency.linearRampToValueAtTime(70, now + 0.2);
+        g.gain.setValueAtTime(0.2, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.23);
+      }
+    } catch (_) {}
+  }
+
+  let width = 360, height = 640, dpr = 1;
+  function resize() {
+    const r = wrap.getBoundingClientRect();
+    width = r.width; height = r.height;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  const WORLD_W = width * 3;
+  const WORLD_H = height * 6;
+  const MAX_DIVES = 3;
+
+  let state = 'start'; // start | diving | upgrade | ended
+  let diveNum = 1;
+  let maxAir = 100;
+  let air = 100;
+  let lampRadius = 175;
+  let speedMult = 1.0;
+
+  let ox = WORLD_W * 0.5;
+  let oy = 150;
+  let pointerTarget = null;
+  let carrying = []; // { kind, value }
+  let totalBankedCount = 0;
+  let maxDepthM = 0;
+  let score = 0;
+  let scoreReported = false;
+
+  let inkCooldown = 0;
+  let inkCloak = 0;
+  let hurtCd = 0, face = 1, swim = 0;
+
+  let treasures = [];
+  let vents = [];
+  let jellies = [];
+  let morays = [];
+  let sharks = [];
+  let toastTimer = 0;
+  let lastTs = 0;
+
+  function showToast(msg, kind) {
+    toastEl.textContent = msg;
+    toastEl.className = `show ${kind}`;
+    toastTimer = 1.4;
+  }
+
+  function populateWorld() {
+    treasures = [];
+    vents = [];
+    jellies = [];
+    morays = [];
+    sharks = [];
+
+    const kinds = [
+      { kind: 'coin',   val: 80,  color: '#facc15' },
+      { kind: 'pearl',  val: 160, color: '#f8fafc' },
+      { kind: 'crown',  val: 300, color: '#fb7185' },
+      { kind: 'chest',  val: 480, color: '#f59e0b' }
+    ];
+
+    for (let i = 0; i < 42; i++) {
+      const ty = 260 + Math.random() * (WORLD_H - 360);
+      const depthRatio = ty / WORLD_H;
+      const kIdx = Math.min(3, Math.floor(depthRatio * 4 * (0.6 + Math.random() * 0.7)));
+      const k = kinds[kIdx];
+      treasures.push({
+        x: 90 + Math.random() * (WORLD_W - 180),
+        y: ty,
+        kind: k.kind,
+        value: Math.round(k.val * (1 + depthRatio * 1.4)),
+        color: k.color,
+        taken: false
+      });
+    }
+
+    for (let i = 0; i < 14; i++) {
+      vents.push({
+        x: 110 + Math.random() * (WORLD_W - 220),
+        y: 280 + Math.random() * (WORLD_H - 380)
+      });
+    }
+
+    for (let i = 0; i < 12; i++) {
+      jellies.push({
+        x: 120 + Math.random() * (WORLD_W - 240),
+        y: 320 + Math.random() * (WORLD_H - 440),
+        phase: Math.random() * 6
+      });
+    }
+
+    for (let i = 0; i < 10; i++) {
+      morays.push({
+        x: 120 + Math.random() * (WORLD_W - 240),
+        y: 520 + Math.random() * (WORLD_H - 640),
+        phase: Math.random() * 6
+      });
+    }
+
+    for (let i = 0; i < 5; i++) {
+      sharks.push({
+        x: 200 + Math.random() * (WORLD_W - 400),
+        y: 650 + Math.random() * (WORLD_H - 800),
+        vx: 0, vy: 0
+      });
+    }
+  }
+
+  function updateHUD() {
+    diveV.textContent = `${diveNum}/${MAX_DIVES}`;
+    airV.textContent = Math.round(air);
+    const dm = Math.max(0, Math.floor((oy - 130) / 14));
+    maxDepthM = Math.max(maxDepthM, dm);
+    depthV.textContent = `${dm}m`;
+    scoreV.textContent = score;
+    carryV.textContent = `${carrying.length} (${carrying.reduce((s, c) => s + c.value, 0)})`;
+    airPill.classList.toggle('danger', air <= 25);
+    if (inkCooldown > 0) {
+      inkBtn.disabled = true;
+      inkBtn.textContent = `🖤 ${inkCooldown.toFixed(1)}s`;
+    } else {
+      inkBtn.disabled = false;
+      inkBtn.textContent = T.ink;
+    }
+  }
+
+  function startGame() {
+    resize();
+    diveNum = 1;
+    maxAir = 100;
+    air = 100;
+    lampRadius = 175;
+    speedMult = 1.0;
+    totalBankedCount = 0;
+    maxDepthM = 0;
+    score = 0;
+    scoreReported = false;
+    carrying = [];
+    ox = WORLD_W * 0.5;
+    oy = 150;
+    pointerTarget = null;
+    inkCooldown = 0;
+    inkCloak = 0;
+    populateWorld();
+    state = 'diving';
+    updateHUD();
+    startScreen.classList.add('hidden');
+    upgScreen.classList.add('hidden');
+    endScreen.classList.add('hidden');
+  }
+
+  function openUpgradeScreen() {
+    state = 'upgrade';
+    upgList.innerHTML = '';
+    UPGRADES.forEach(u => {
+      const btn = document.createElement('button');
+      btn.className = 'upg-btn';
+      btn.textContent = isKo ? u.ko : u.en;
+      btn.addEventListener('click', () => {
+        if (u.id === 'tank') maxAir += 30;
+        else if (u.id === 'lamp') lampRadius *= 1.35;
+        else speedMult *= 1.25;
+        diveNum++;
+        air = maxAir;
+        carrying = [];
+        ox = WORLD_W * 0.5;
+        oy = 150;
+        pointerTarget = null;
+        inkCooldown = 0;
+        inkCloak = 0;
+        state = 'diving';
+        upgScreen.classList.add('hidden');
+        updateHUD();
+      });
+      upgList.appendChild(btn);
+    });
+    upgScreen.classList.remove('hidden');
+  }
+
+  function endGame() {
+    if (state === 'ended') return;
+    state = 'ended';
+    document.getElementById('final-score').textContent = score;
+    document.getElementById('stat-depth').textContent = `${maxDepthM}m`;
+    document.getElementById('stat-loot').textContent = totalBankedCount;
+    endScreen.classList.remove('hidden');
+    if (!scoreReported) {
+      scoreReported = true;
+      try { window.HANPAN?.score(score); } catch (_) {}
+    }
+  }
+
+  startBtn.addEventListener('click', startGame);
+  restartBtn.addEventListener('click', startGame);
+
+  inkBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (state !== 'diving' || inkCooldown > 0) return;
+    inkCooldown = 5.0;
+    inkCloak = 3.2;
+    showToast(T.inkCloud, 'good');
+    updateHUD();
+  });
+
+  canvas.addEventListener('pointerdown', (e) => {
+    if (state !== 'diving') return;
+    const rect = canvas.getBoundingClientRect();
+    pointerTarget = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!pointerTarget || state !== 'diving') return;
+    const rect = canvas.getBoundingClientRect();
+    pointerTarget.x = e.clientX - rect.left;
+    pointerTarget.y = e.clientY - rect.top;
+  });
+  const clearPointer = () => { pointerTarget = null; };
+  canvas.addEventListener('pointerup', clearPointer);
+  canvas.addEventListener('pointercancel', clearPointer);
+
+  function drawOceanAndBoat(camX, camY) {
+    const depthRatio = Math.min(1, camY / (WORLD_H * 0.7));
+    const bg = ctx.createLinearGradient(0, 0, 0, height);
+    bg.addColorStop(0, depthRatio < 0.25 ? '#0284c7' : '#0c4a6e');
+    bg.addColorStop(1, '#020617');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, width, height);
+
+    const now = performance.now() / 1000;
+    // 물 위 하늘과 물결
+    const surf = 108 - camY;
+    if (surf > -20) {
+      ctx.fillStyle = '#7dd3fc'; ctx.fillRect(0, 0, width, Math.max(0, surf));
+      ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(width * 0.84, surf - 62, 20, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#0ea5e9'; ctx.beginPath(); ctx.moveTo(0, surf + 40);
+      for (let x = 0; x <= width + 12; x += 12) ctx.lineTo(x, surf + Math.sin((x + camX) * 0.04 + now * 2) * 4);
+      ctx.lineTo(width + 12, surf + 40); ctx.closePath(); ctx.fill();
+    }
+    // 빛줄기
+    if (camY < height) {
+      ctx.fillStyle = 'rgba(186,230,253,.13)';
+      for (let i = 0; i < 5; i++) { const x = i * 110 - (camX * 0.3) % 110; ctx.beginPath(); ctx.moveTo(x, surf + 6); ctx.lineTo(x + 34, surf + 6); ctx.lineTo(x + 120 + Math.sin(now + i) * 20, surf + 460); ctx.lineTo(x + 30, surf + 460); ctx.closePath(); ctx.fill(); }
+    }
+    // 먼 바위 기둥과 가까운 바위 벽, 해초, 산호
+    for (const [k, c, gap, w] of [[0.5, 'rgba(8,47,73,.55)', 260, 90], [1, '#1e3a5f', 330, 74]]) {
+      const cy = camY * k;
+      for (let i = Math.floor(cy / gap) - 1; i * gap < cy + height + gap; i++) {
+        if (i < 1) continue;
+        for (const side of [0, 1]) {
+          const bw = w + ((i * 37 + side * 53) % 60), y = i * gap - cy + side * 120, x0 = side ? WORLD_W - camX * k - (1 - k) * (WORLD_W - width) : -camX * k, d = side ? -1 : 1;
+          if (x0 < -260 || x0 > width + 260) continue;
+          ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(x0 - d * 10, y - 90); ctx.quadraticCurveTo(x0 + d * bw, y - 60, x0 + d * bw * 0.9, y); ctx.quadraticCurveTo(x0 + d * bw * 1.1, y + 60, x0 - d * 10, y + 110); ctx.closePath(); ctx.fill();
+          if (k === 1) {
+            ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3; ctx.stroke();
+            ctx.strokeStyle = ['#22c55e', '#f472b6', '#fb923c'][(i + side) % 3]; ctx.lineWidth = 7; ctx.lineCap = 'round';
+            for (let q = 0; q < 3; q++) { ctx.beginPath(); ctx.moveTo(x0 + d * (14 + q * 16), y - 62 + q * 6); ctx.quadraticCurveTo(x0 + d * (14 + q * 16) + Math.sin(now * 1.6 + q) * 10, y - 88, x0 + d * (16 + q * 16) + Math.sin(now * 1.6 + q) * 16, y - 108 + q * 8); ctx.stroke(); }
+          }
+        }
+      }
+    }
+    // 바닥: 모래와 난파선
+    const floorY = WORLD_H - 34 - camY;
+    if (floorY < height + 160) {
+      const wx = WORLD_W * 0.62 - camX;
+      ctx.fillStyle = '#78350f'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(wx - 130, floorY - 70); ctx.lineTo(wx + 140, floorY - 96); ctx.lineTo(wx + 100, floorY + 20); ctx.lineTo(wx - 90, floorY + 20); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#0c4a6e'; for (const q of [-60, 0, 60]) { ctx.beginPath(); ctx.arc(wx + q, floorY - 42 - q * 0.1, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+      ctx.lineWidth = 9; ctx.strokeStyle = '#78350f'; ctx.beginPath(); ctx.moveTo(wx + 10, floorY - 80); ctx.lineTo(wx + 40, floorY - 200); ctx.stroke();
+      ctx.fillStyle = '#ca8a04'; ctx.beginPath(); ctx.moveTo(0, height + 200); for (let x = 0; x <= width + 20; x += 20) ctx.lineTo(x, floorY + Math.sin((x + camX) * 0.02) * 9); ctx.lineTo(width + 20, height + 200); ctx.closePath(); ctx.fill();
+    }
+    // 작은 물방울
+    ctx.fillStyle = 'rgba(224,242,254,.35)';
+    for (let i = 0; i < 14; i++) { const y = ((i * 97 - now * (20 + i * 3) - camY) % (height + 40) + height + 40) % (height + 40) - 20; if (y < surf + 10) continue; ctx.beginPath(); ctx.arc((i * 61 + Math.sin(now + i) * 10) % width, y, 2 + i % 3, 0, Math.PI * 2); ctx.fill(); }
+
+    // Surface boat at y = 105
+    const boatScreenY = 92 + Math.sin(now * 1.5) * 3 - camY;
+    if (boatScreenY > -120 && boatScreenY < height + 120) {
+      const bx = WORLD_W * 0.5 - camX;
+      ctx.fillStyle = '#fef3c7';
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(bx - 70, boatScreenY);
+      ctx.lineTo(bx + 70, boatScreenY);
+      ctx.lineTo(bx + 48, boatScreenY + 34);
+      ctx.lineTo(bx - 48, boatScreenY + 34);
+      ctx.closePath();
+      ctx.fillStyle = '#ef4444'; ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.rect(bx - 62, boatScreenY + 7, 124, 7); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(bx - 30, boatScreenY - 28, 40, 28, 5); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#7dd3fc'; ctx.beginPath(); ctx.arc(bx - 10, boatScreenY - 14, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(bx + 34, boatScreenY); ctx.lineTo(bx + 34, boatScreenY - 48); ctx.stroke();
+      ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.moveTo(bx + 34, boatScreenY - 48); ctx.lineTo(bx + 62, boatScreenY - 38); ctx.lineTo(bx + 34, boatScreenY - 28); ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+  }
+
+  function drawEntities(camX, camY) {
+    // Bubble vents
+    for (const v of vents) {
+      const sx = v.x - camX, sy = v.y - camY;
+      if (sy < -60 || sy > height + 60) continue;
+      ctx.fillStyle = '#67e8f9';
+      ctx.beginPath();
+      ctx.arc(sx, sy, 14 + Math.sin(performance.now() * 0.006 + v.x) * 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Treasures
+    for (const t of treasures) {
+      if (t.taken) continue;
+      const sx = t.x - camX, sy = t.y - camY;
+      if (sy < -40 || sy > height + 40) continue;
+      ctx.fillStyle = t.color;
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2.5;
+      const glow = 0.25 + Math.sin(performance.now() * 0.004 + t.x) * 0.12;
+      ctx.fillStyle = `rgba(253,224,71,${glow})`; ctx.beginPath(); ctx.arc(sx, sy, 25, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = t.color;
+      if (t.kind === 'coin') {
+        ctx.beginPath(); ctx.arc(sx, sy, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(sx, sy, 8, 0, Math.PI * 2); ctx.stroke();
+      } else if (t.kind === 'pearl') {
+        ctx.fillStyle = '#f9a8d4'; ctx.beginPath(); ctx.arc(sx, sy + 2, 18, 0, Math.PI); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(sx, sy - 8, 18, 9, 0, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(sx, sy, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      } else if (t.kind === 'crown') {
+        ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.moveTo(sx - 17, sy + 11); ctx.lineTo(sx - 19, sy - 10); ctx.lineTo(sx - 8, sy - 1); ctx.lineTo(sx, sy - 15); ctx.lineTo(sx + 8, sy - 1); ctx.lineTo(sx + 19, sy - 10); ctx.lineTo(sx + 17, sy + 11); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(sx, sy + 4, 3.5, 0, Math.PI * 2); ctx.fill();
+      } else {
+        ctx.fillStyle = '#b45309'; ctx.beginPath(); ctx.roundRect(sx - 20, sy - 14, 40, 28, 6); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fde047'; ctx.fillRect(sx - 20, sy - 3, 40, 5); ctx.beginPath(); ctx.roundRect(sx - 5, sy - 6, 10, 12, 2); ctx.fill(); ctx.stroke();
+      }
+    }
+
+    // Jellyfish
+    for (const j of jellies) {
+      const sx = j.x - camX, sy = j.y - camY + Math.sin(performance.now() * 0.003 + j.phase) * 18;
+      ctx.fillStyle = '#f472b6';
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.lineCap = 'round'; ctx.strokeStyle = '#f9a8d4'; ctx.lineWidth = 3;
+      for (const q of [-11, -4, 4, 11]) { ctx.beginPath(); ctx.moveTo(sx + q, sy); ctx.quadraticCurveTo(sx + q + Math.sin(performance.now() * 0.005 + q) * 8, sy + 14, sx + q, sy + 28); ctx.stroke(); }
+      ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(sx, sy, 19, Math.PI, 0);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#0f172a'; for (const q of [-6, 6]) { ctx.beginPath(); ctx.arc(sx + q, sy - 7, 2.2, 0, Math.PI * 2); ctx.fill(); }
+    }
+
+    // Morays
+    for (const m of morays) {
+      const sx = m.x - camX + Math.sin(performance.now() * 0.004 + m.phase) * 26;
+      const sy = m.y - camY;
+      ctx.fillStyle = '#65a30d';
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.fillStyle = '#334155'; ctx.beginPath(); ctx.ellipse(m.x - camX - 34, sy, 30, 26, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.lineCap = 'round'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 21; ctx.beginPath(); ctx.moveTo(m.x - camX - 34, sy); ctx.lineTo(sx + 8, sy); ctx.stroke();
+      ctx.strokeStyle = '#84cc16'; ctx.lineWidth = 16; ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(sx + 9, sy - 4, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(sx + 10, sy - 4, 2, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(sx + 17, sy + 3); ctx.lineTo(sx + 4, sy + 4); ctx.stroke();
+    }
+
+    // Sharks
+    for (const s of sharks) {
+      const sx = s.x - camX, sy = s.y - camY;
+      ctx.fillStyle = '#64748b';
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 3;
+      ctx.save(); ctx.translate(sx, sy); ctx.scale(s.vx < 0 ? -1.25 : 1.25, 1.25);
+      ctx.beginPath(); ctx.moveTo(-28, 0); ctx.lineTo(-48, -17); ctx.lineTo(-42, 0); ctx.lineTo(-48, 15); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-8, -12); ctx.lineTo(-4, -30); ctx.lineTo(12, -12); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(0, 0, 34, 15, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#e2e8f0'; ctx.beginPath(); ctx.ellipse(4, 7, 24, 6, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(20, -4, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(21, -4, 2, 0, Math.PI * 2); ctx.fill();
+      ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(30, 5); ctx.lineTo(25, 9); ctx.lineTo(21, 5); ctx.lineTo(17, 9); ctx.lineTo(13, 6); ctx.stroke();
+      ctx.restore();
+    }
+
+    // Octopus diver
+    const osx = ox - camX, osy = oy - camY;
+    ctx.save();
+    ctx.translate(osx, osy);
+    if (inkCloak > 0) { ctx.fillStyle = 'rgba(15,23,42,.6)'; for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.arc(Math.cos(i * 1.05 + swim * 0.1) * 30, Math.sin(i * 1.05) * 26, 20, 0, Math.PI * 2); ctx.fill(); } }
+    const skin = inkCloak > 0 ? '#475569' : '#fb7185', nowT = performance.now() / 1000;
+    ctx.lineCap = 'round';
+    for (let i = 0; i < 5; i++) {
+      const lx = (i - 2) * 9, wob = Math.sin(swim + nowT * 2 + i) * 8;
+      for (const [c, w] of [['#0f172a', 13], [skin, 8]]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(lx, 12); ctx.quadraticCurveTo(lx * 1.5 + wob - face * 6, 28, lx * 1.4 - wob * 0.5 - face * 8, 40); ctx.stroke(); }
+    }
+    ctx.fillStyle = skin;
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(0, 0, 22, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fff'; for (const q of [-7, 8]) { ctx.beginPath(); ctx.arc(q + face * 2, 0, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+    ctx.fillStyle = '#0f172a'; for (const q of [-7, 8]) { ctx.beginPath(); ctx.arc(q + face * 4, 0, 3, 0, Math.PI * 2); ctx.fill(); }
+    ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(face * 2, 9, 4, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke(); ctx.lineWidth = 3;
+    // Headlamp
+    ctx.fillStyle = '#fde047';
+    ctx.beginPath();
+    ctx.arc(0, -18, 7, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    ctx.restore();
+
+    // Darkness mask with headlamp cutout
+    const depthDark = Math.min(0.88, Math.max(0, (oy - 180) / (WORLD_H * 0.6)));
+    if (depthDark > 0.08) {
+      ctx.save();
+      const grad = ctx.createRadialGradient(osx, osy, lampRadius * 0.25, osx, osy, lampRadius);
+      grad.addColorStop(0, 'rgba(2, 6, 23, 0)');
+      grad.addColorStop(1, `rgba(2, 6, 23, ${depthDark})`);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, width, height);
+      ctx.restore();
+    }
+  }
+
+  // 배가 화면 밖이면 돌아갈 방향을 알려 줍니다.
+  function drawHome() {
+    if (state !== 'diving' || oy < height * 0.55) return;
+    const a = Math.atan2(105 - oy, WORLD_W * 0.5 - ox), x = width / 2 + Math.cos(a) * 60, y = 118;
+    ctx.save(); ctx.translate(x, y); ctx.fillStyle = '#fde047'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3;
+    ctx.save(); ctx.rotate(a); ctx.beginPath(); ctx.moveTo(26, 0); ctx.lineTo(8, -13); ctx.lineTo(8, 13); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+    ctx.font = '20px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('⛵', 0, 1); ctx.restore(); ctx.textBaseline = 'alphabetic';
+  }
+
+  function render() {
+    const camX = Math.max(0, Math.min(WORLD_W - width, ox - width * 0.5));
+    const camY = Math.max(0, Math.min(WORLD_H - height, oy - height * 0.42));
+    drawOceanAndBoat(camX, camY);
+    drawEntities(camX, camY);
+    drawHome();
+  }
+
+  function loop(ts) {
+    if (!lastTs) lastTs = ts;
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+
+    if (toastTimer > 0) {
+      toastTimer -= dt;
+      if (toastTimer <= 0) toastEl.className = '';
+    }
+
+    if (state === 'diving') {
+      if (inkCooldown > 0) inkCooldown = Math.max(0, inkCooldown - dt);
+      if (inkCloak > 0) inkCloak = Math.max(0, inkCloak - dt);
+      if (hurtCd > 0) hurtCd = Math.max(0, hurtCd - dt);
+
+      const loadSlow = Math.max(0.42, 1 - carrying.length * 0.11);
+      if (pointerTarget) {
+        const camX = Math.max(0, Math.min(WORLD_W - width, ox - width * 0.5));
+        const camY = Math.max(0, Math.min(WORLD_H - height, oy - height * 0.42));
+        const tx = pointerTarget.x + camX;
+        const ty = pointerTarget.y + camY;
+        const dx = tx - ox, dy = ty - oy;
+        const dist = Math.hypot(dx, dy);
+        if (dist > 6) {
+          const spd = 210 * speedMult * loadSlow;
+          face = dx < -4 ? -1 : dx > 4 ? 1 : face; swim += dt * 9;
+          ox += (dx / dist) * spd * dt;
+          oy += (dy / dist) * spd * dt;
+        }
+      }
+
+      ox = Math.max(40, Math.min(WORLD_W - 40, ox));
+      oy = Math.max(105, Math.min(WORLD_H - 40, oy));
+
+      air = Math.max(0, air - (3.8 + carrying.length * 0.45) * dt);
+
+      // Bubble vent refill
+      for (const v of vents) {
+        if (Math.hypot(v.x - ox, v.y - oy) < 42) {
+          air = Math.min(maxAir, air + 26 * dt);
+        }
+      }
+
+      // Treasure pickup
+      for (const t of treasures) {
+        if (!t.taken && Math.hypot(t.x - ox, t.y - oy) < 34) {
+          t.taken = true;
+          carrying.push({ kind: t.kind, value: t.value });
+          sfx('loot');
+        }
+      }
+
+      // Sharks chase if lit & not cloaked
+      for (const s of sharks) {
+        const dist = Math.hypot(ox - s.x, oy - s.y);
+        if (inkCloak <= 0 && dist < lampRadius * 1.45) {
+          s.vx += ((ox - s.x) / Math.max(1, dist)) * 120 * dt;
+          s.vy += ((oy - s.y) / Math.max(1, dist)) * 120 * dt;
+        } else {
+          s.vx = s.vx * 0.98 + Math.sin(performance.now() * 0.0004 + s.y) * 1.2; s.vy *= 0.96;
+        }
+        const sv = Math.hypot(s.vx, s.vy), sm = 135 + diveNum * 12; if (sv > sm) { s.vx *= sm / sv; s.vy *= sm / sv; }
+        s.x += s.vx * dt; s.y = Math.max(420, s.y + s.vy * dt);
+        if (hurtCd <= 0 && dist < 38 && inkCloak <= 0) {
+          hurtCd = 1.2;
+          air = Math.max(0, air - 18);
+          sfx('hurt');
+          showToast(T.bite, 'bad');
+        }
+      }
+
+      // Jellies & morays
+      for (const j of jellies) {
+        if (hurtCd <= 0 && inkCloak <= 0 && Math.hypot(j.x - ox, j.y - oy) < 32) {
+          hurtCd = 1.1; air = Math.max(0, air - 14); sfx('hurt'); showToast(T.zap, 'bad');
+        }
+      }
+      for (const m of morays) {
+        if (hurtCd <= 0 && inkCloak <= 0 && Math.hypot(m.x - ox, m.y - oy) < 34) {
+          hurtCd = 1.1; air = Math.max(0, air - 15); sfx('hurt'); showToast(T.bite, 'bad');
+        }
+      }
+
+      // Return to boat check
+      if (oy <= 122 && Math.abs(ox - WORLD_W * 0.5) < 88) {
+        const sum = carrying.reduce((acc, c) => acc + c.value, 0);
+        const cnt = carrying.length; carrying = [];
+        score += sum;
+        totalBankedCount += cnt;
+        showToast(T.banked(cnt, sum), 'good');
+        if (diveNum >= MAX_DIVES) endGame();
+        else openUpgradeScreen();
+      } else if (air <= 0) {
+        carrying = [];
+        sfx('hurt');
+        showToast(T.lostAir, 'bad');
+        if (diveNum >= MAX_DIVES) endGame();
+        else openUpgradeScreen();
+      }
+
+      updateHUD();
+    }
+
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

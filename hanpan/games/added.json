@@ -2515,5 +2515,185 @@
    "brain",
    "funny"
   ]
+ },
+ {
+  "id": "bathblast",
+  "title": {
+   "ko": "물총 목욕 대작전 3D",
+   "en": "Bath Blaster 3D"
+  },
+  "how": {
+   "ko": "진흙투성이 동물들이 안아 달라고 달려와요! 물총으로 깨끗이 씻겨 주고 물총을 점점 세게 만드세요.",
+   "en": "Muddy animals are running over for a hug! Wash them clean with your water gun and make it stronger every round."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "bunnydash",
+  "title": {
+   "ko": "토끼 배달부 달리기 3D",
+   "en": "Bunny Dash 3D"
+  },
+  "how": {
+   "ko": "세 갈래 길을 쌩쌩! 옆으로, 위로, 아래로 쓱 밀어 장애물을 피하고 당근을 모으세요.",
+   "en": "Race down three lanes! Swipe left, right, up and down to dodge everything and grab the carrots."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "cube3d",
+  "title": {
+   "ko": "빙글빙글 3D 큐브",
+   "en": "3D Cube Quest"
+  },
+  "how": {
+   "ko": "한 번만 돌리면 되는 큐브부터 차근차근! 진짜처럼 돌아가는 입체 큐브로 단계마다 색을 맞추세요.",
+   "en": "Start with a cube that is one turn away and work your way up. A real 3D cube you turn with your finger!"
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "calm"
+  ]
+ },
+ {
+  "id": "hexvillage",
+  "title": {
+   "ko": "육각 섬마을 만들기",
+   "en": "Hex Island Village"
+  },
+  "how": {
+   "ko": "숲은 숲끼리, 마을은 마을끼리! 육각 땅을 이어 붙여 나만의 섬을 키우는 느긋한 퍼즐이에요.",
+   "en": "Forest to forest, village to village! A calm puzzle where you join hexagons and grow your own island."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "calm"
+  ]
+ },
+ {
+  "id": "jellytower",
+  "title": {
+   "ko": "통통 젤리 나선탑 3D",
+   "en": "Jelly Tower Drop 3D"
+  },
+  "how": {
+   "ko": "탑을 빙글 돌려 젤리를 틈으로 떨어뜨리세요. 세 층을 한 번에 지나면 불타는 젤리가 바닥을 부숴요!",
+   "en": "Spin the tower and drop the jelly through the gaps. Fall three floors at once and the jelly smashes right through!"
+  },
+  "thumb": true,
+  "kinds": [
+   "quick"
+  ]
+ },
+ {
+  "id": "kart3d",
+  "title": {
+   "ko": "동물 카트 그랑프리 3D",
+   "en": "Animal Kart GP 3D"
+  },
+  "how": {
+   "ko": "강아지 레이서가 되어 네 나라를 달려요! 물음표 상자를 먹고 당근 미사일과 바나나로 역전하세요.",
+   "en": "Be the puppy racer on four tracks! Grab the mystery boxes and turn the race with carrot rockets and bananas."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "pianotiles",
+  "title": {
+   "ko": "달토끼 피아노 타일",
+   "en": "Moon Bunny Piano"
+  },
+  "how": {
+   "ko": "내려오는 타일을 차례로 누르면 명곡이 연주돼요. 여덟 곡 가운데 골라 끝까지 이어 보세요!",
+   "en": "Tap the falling tiles in order and play a famous tune. Pick one of eight pieces and keep it going!"
+  },
+  "thumb": true,
+  "kinds": [
+   "quick"
+  ]
+ },
+ {
+  "id": "climb",
+  "title": {
+   "ko": "빌딩 타는 청개구리",
+   "en": "Building Tree Frog"
+  },
+  "how": {
+   "ko": "발을 하나씩 끌어 창틀과 화분을 붙잡고, 차오르는 빗물보다 빨리 올라가요.",
+   "en": "Drag one foot at a time to ledges and pots, and climb faster than the rising rain."
+  },
+  "thumb": true,
+  "made": "gemini",
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "diver",
+  "title": {
+   "ko": "보물 다이버 문어",
+   "en": "Treasure Diver Octopus"
+  },
+  "how": {
+   "ko": "숨이 다하기 전에 보물을 안고 배로 돌아와요. 더 내려갈까요, 올라갈까요?",
+   "en": "Grab treasure and get back to the boat before your air runs out. Deeper, or up?"
+  },
+  "thumb": true,
+  "made": "gemini",
+  "kinds": [
+   "brain",
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "domino",
+  "title": {
+   "ko": "도미노 대작전",
+   "en": "Domino Grand Plan"
+  },
+  "how": {
+   "ko": "손가락으로 길을 그어 도미노를 세우고, 한 번 밀어 종과 풍선과 로켓을 모두 건드려요.",
+   "en": "Draw a line of dominoes, give one push and set off every bell, balloon and rocket."
+  },
+  "thumb": true,
+  "made": "gemini",
+  "kinds": [
+   "brain",
+   "funny"
+  ]
+ },
+ {
+  "id": "airmail",
+  "title": {
+   "ko": "열기구 우체부 펭귄",
+   "en": "Balloon Postman Penguin"
+  },
+  "how": {
+   "ko": "불을 뿜어 높이를 바꾸고 바람을 타며, 지붕과 같은 색 소포를 떨어뜨려요.",
+   "en": "Fire the burner, ride the winds and drop the parcel that matches each roof."
+  },
+  "thumb": true,
+  "made": "gemini",
+  "kinds": [
+   "quick",
+   "calm",
+   "funny"
+  ]
  }
 ]

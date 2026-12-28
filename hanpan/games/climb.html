@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Building Tree Frog</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: #0284c7;
+    overflow: hidden;
+    font-family: system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    touch-action: none;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  #wrap {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    max-width: 520px;
+    background: #bae6fd;
+    overflow: hidden;
+    box-shadow: 0 0 40px rgba(15, 23, 42, 0.4);
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  #hud {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    z-index: 6;
+    pointer-events: none;
+  }
+  .pill {
+    background: #fffbeb;
+    border: 3px solid #0f172a;
+    border-radius: 15px;
+    padding: 5px 10px;
+    font-weight: 900;
+    font-size: 13px;
+    color: #0f172a;
+    box-shadow: 0 3px 0 #0f172a;
+    font-variant-numeric: tabular-nums;
+  }
+  .pill .v { color: #16a34a; font-size: 15px; }
+  .pill.score .v { color: #ea580c; }
+  .pill.stamina .v { color: #0284c7; }
+  #toast {
+    position: absolute;
+    top: 58px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #fffbeb;
+    border: 3px solid #0f172a;
+    border-radius: 999px;
+    padding: 5px 14px;
+    font-size: 12.5px;
+    font-weight: 900;
+    color: #0f172a;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 8;
+    box-shadow: 0 3px 0 #0f172a;
+    transition: opacity 0.14s ease;
+  }
+  #toast.show { opacity: 1; }
+  #toast.bad { background: #fecdd3; }
+  #toast.good { background: #bbf7d0; }
+  .overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.72);
+    backdrop-filter: blur(5px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 22px;
+    text-align: center;
+    z-index: 20;
+  }
+  .hidden { display: none !important; }
+  .card {
+    width: 100%;
+    max-width: 360px;
+    background: #fffbeb;
+    border: 3px solid #0f172a;
+    border-radius: 24px;
+    padding: 24px 20px;
+    box-shadow: 0 8px 0 #0f172a;
+  }
+  .badge {
+    display: inline-block;
+    background: #fde047;
+    border: 2.5px solid #0f172a;
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 12px;
+    font-weight: 900;
+    margin-bottom: 10px;
+  }
+  h1 { font-size: 28px; font-weight: 900; margin-bottom: 8px; }
+  .desc { font-size: 13.5px; font-weight: 700; color: #334155; line-height: 1.5; margin-bottom: 14px; }
+  .rules {
+    background: #fef3c7;
+    border: 2.5px solid #0f172a;
+    border-radius: 16px;
+    padding: 12px 14px;
+    text-align: left;
+    font-size: 12.5px;
+    font-weight: 800;
+    line-height: 1.5;
+    margin-bottom: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .btn {
+    width: 100%;
+    padding: 15px;
+    border: 3px solid #0f172a;
+    border-radius: 16px;
+    background: #4ade80;
+    font-size: 18px;
+    font-weight: 900;
+    color: #0f172a;
+    cursor: pointer;
+    box-shadow: 0 5px 0 #0f172a;
+  }
+  .btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #0f172a; }
+  .final-score { font-size: 52px; font-weight: 900; color: #16a34a; margin: 6px 0 14px; font-variant-numeric: tabular-nums; }
+  .stats { display: flex; gap: 10px; margin-bottom: 18px; }
+  .stat { flex: 1; background: #fef3c7; border: 2.5px solid #0f172a; border-radius: 14px; padding: 10px 6px; }
+  .stat .n { font-size: 20px; font-weight: 900; }
+  .stat .l { font-size: 11px; color: #475569; font-weight: 800; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="hud">
+    <div class="pill">📏 <span class="v" id="alt-v">0m</span></div>
+    <div class="pill stamina">⚡ <span class="v" id="stam-v">100</span></div>
+    <div class="pill">🪰 <span class="v" id="fly-v">0</span></div>
+    <div class="pill score">⭐ <span class="v" id="score-v">0</span></div>
+  </div>
+  <div id="toast"></div>
+  <canvas id="canvas"></canvas>
+
+  <div id="start-screen" class="overlay">
+    <div class="card">
+      <div class="badge" id="s-badge"></div>
+      <h1 id="s-title"></h1>
+      <p class="desc" id="s-desc"></p>
+      <div class="rules" id="s-rules"></div>
+      <button class="btn" id="start-btn"></button>
+    </div>
+  </div>
+
+  <div id="end-screen" class="overlay hidden">
+    <div class="card">
+      <div class="badge" id="e-badge"></div>
+      <h1 id="e-title"></h1>
+      <div class="final-score" id="final-score">0</div>
+      <div class="stats">
+        <div class="stat">
+          <div class="n" id="stat-alt">0m</div>
+          <div class="l" id="stat-alt-l"></div>
+        </div>
+        <div class="stat">
+          <div class="n" id="stat-flies">0</div>
+          <div class="l" id="stat-flies-l"></div>
+        </div>
+      </div>
+      <button class="btn" id="restart-btn"></button>
+    </div>
+  </div>
+</div>
+
+<script>
+// 원을 이어 그릴 때 원 사이에 선이 그어지지 않게 합니다.
+{
+  const P = CanvasRenderingContext2D.prototype, arcOf = P.arc, ellipseOf = P.ellipse, full = Math.PI * 2 - 0.001;
+  P.arc = function (x, y, r, a, b, c) { if (Math.abs(b - a) >= full) this.moveTo(x + r * Math.cos(a), y + r * Math.sin(a)); return arcOf.call(this, x, y, r, a, b, c); };
+  P.ellipse = function (x, y, rx, ry, t, a, b, c) { if (Math.abs(b - a) >= full) { const u = rx * Math.cos(a), v = ry * Math.sin(a); this.moveTo(x + u * Math.cos(t) - v * Math.sin(t), y + u * Math.sin(t) + v * Math.cos(t)); } return ellipseOf.call(this, x, y, rx, ry, t, a, b, c); };
+}
+
+(() => {
+  const isKo = (navigator.language || '').toLowerCase().startsWith('ko');
+  document.documentElement.lang = isKo ? 'ko' : 'en';
+
+  const T = isKo ? {
+    title: '빌딩 타는 청개구리',
+    badge: 'RAINY CLIMB · 빗속 등반',
+    desc: '발을 끌어 창틀·간판·화분·에어컨에 붙이며 빗물을 피해 올라가세요!',
+    rules: [
+      '• 발 4개 중 하나를 끌어 주변 손잡이에 착!',
+      '• 네온 깜빡임 전기⚡ · 젖은 창틀 미끄럼 · 화분 낙하',
+      '• 고양이·할머니 방해 피하고 파리🪰를 혀로 톡!',
+      '• 2개 이상 붙어야 안전, 팔 과신장 시 추락'
+    ],
+    startBtn: '등반 시작',
+    endBadge: '빗물 잠김',
+    endTitle: '최종 점수',
+    restartBtn: '다시 하기',
+    altLbl: '최고 높이',
+    fliesLbl: '잡은 파리',
+    shock: '⚡ 네온 전기 충격!',
+    potFall: '🪴 화분 추락!',
+    tired: '😵 힘이 다 빠졌어요!',
+    slip: '💧 미끄러운 창틀!',
+    flyEat: '👅 파리 냠! +120',
+    catHit: '🐱 고양이 냥펀치!',
+    granHit: '👵 이불 털기!'
+  } : {
+    title: 'Building Tree Frog',
+    badge: 'RAINY CLIMB · 빗속 등반',
+    desc: 'Drag frog limbs to ledges, signs, pots & AC units to outrun rising rain!',
+    rules: [
+      '• Drag a limb to nearby holds; keep 2+ anchored',
+      '• Neon shocks when lit⚡ · Wet sills slip · Pots fall',
+      '• Dodge cats & grandmas; tap flies🪰 for stamina',
+      '• Day → Sunset → Night sky as you climb'
+    ],
+    startBtn: 'Start Climb',
+    endBadge: 'Flooded',
+    endTitle: 'Final Score',
+    restartBtn: 'Play Again',
+    altLbl: 'Max Height',
+    fliesLbl: 'Flies Eaten',
+    shock: '⚡ Neon shock!',
+    potFall: '🪴 Pot fell!',
+    tired: '😵 Out of energy!',
+    slip: '💧 Slippery sill!',
+    flyEat: '👅 Fly snack! +120',
+    catHit: '🐱 Cat swipe!',
+    granHit: '👵 Blanket dust!'
+  };
+
+  const wrap = document.getElementById('wrap');
+  const canvas = document.getElementById('canvas');
+  const ctx = canvas.getContext('2d');
+  const altV = document.getElementById('alt-v');
+  const stamV = document.getElementById('stam-v');
+  const flyV = document.getElementById('fly-v');
+  const scoreV = document.getElementById('score-v');
+  const toastEl = document.getElementById('toast');
+
+  const startScreen = document.getElementById('start-screen');
+  const endScreen = document.getElementById('end-screen');
+  const startBtn = document.getElementById('start-btn');
+  const restartBtn = document.getElementById('restart-btn');
+
+  document.title = T.title;
+  document.getElementById('s-badge').textContent = T.badge;
+  document.getElementById('s-title').textContent = T.title;
+  document.getElementById('s-desc').textContent = T.desc;
+  document.getElementById('s-rules').innerHTML = T.rules.map(r => `<div>${r}</div>`).join('');
+  startBtn.textContent = T.startBtn;
+  document.getElementById('e-badge').textContent = T.endBadge;
+  document.getElementById('e-title').textContent = T.endTitle;
+  document.getElementById('stat-alt-l').textContent = T.altLbl;
+  document.getElementById('stat-flies-l').textContent = T.fliesLbl;
+  restartBtn.textContent = T.restartBtn;
+
+  let audioCtx = null;
+  function sfx(type) {
+    try {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (!audioCtx) return;
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      if (type === 'grab') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(380, now);
+        osc.frequency.exponentialRampToValueAtTime(640, now + 0.08);
+        g.gain.setValueAtTime(0.18, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.1);
+      } else if (type === 'eat') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(980, now + 0.12);
+        g.gain.setValueAtTime(0.22, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.15);
+      } else {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(200, now);
+        osc.frequency.linearRampToValueAtTime(75, now + 0.18);
+        g.gain.setValueAtTime(0.2, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.21);
+      }
+    } catch (_) {}
+  }
+
+  let width = 360, height = 640, dpr = 1;
+  function resize() {
+    const r = wrap.getBoundingClientRect();
+    width = r.width; height = r.height;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  const HOLD_TYPES = ['sill', 'neon', 'pot', 'ac'];
+  let state = 'start';
+  let climbY = 0;       // positive = higher up building (in world px)
+  let maxClimbY = 0;
+  let bodyX = 180;      // 몸은 붙은 발들의 가운데로 끌려갑니다
+  let slipT = 0;        // 힘이 다 빠져 미끄러지는 시간
+  let falling = 0;
+  let waterY = -120;    // world height of rising rainwater
+  let elapsed = 0;
+  let stamina = 100;
+  let fliesEaten = 0;
+  let score = 0;
+  let scoreReported = false;
+
+  // Holds in world coords (y increases upward)
+  let holds = [];
+  let highestHoldY = 0;
+  // Hazards (cats & grandmas)
+  let hazards = [];
+  // Flies
+  let flies = [];
+  // Tongue animation
+  let tongue = null; // { tx, ty, t }
+  // Raindrops
+  let rain = Array.from({ length: 48 }, () => ({
+    x: Math.random() * 520,
+    y: Math.random() * 700,
+    spd: 520 + Math.random() * 240
+  }));
+
+  // 4 frog limbs: 0=FL, 1=FR, 2=BL, 3=BR
+  let limbs = [];
+  let activeDragLimb = -1;
+  let toastTimer = 0;
+  let lastTs = 0;
+
+  function showToast(msg, kind) {
+    toastEl.textContent = msg;
+    toastEl.className = `show ${kind}`;
+    toastTimer = 1.05;
+  }
+
+  function spawnRow(worldY) {
+    const wallLeft = width * 0.14;
+    const wallRight = width * 0.86;
+    const cols = 4;
+    const count = 3 + (Math.random() < 0.4 ? 1 : 0);
+    const chosen = [0, 1, 2, 3].sort(() => Math.random() - 0.5).slice(0, count);
+    for (const c of chosen) {
+      const x = wallLeft + ((c + 0.5) / cols) * (wallRight - wallLeft) + (Math.random() - 0.5) * 26;
+      const type = HOLD_TYPES[Math.floor(Math.random() * HOLD_TYPES.length)];
+      holds.push({
+        x,
+        y: worldY + (Math.random() - 0.5) * 26,
+        type,
+        grabTime: 0,
+        broken: false,
+        fallVy: 0
+      });
+    }
+    if (worldY > 330 && Math.random() < Math.min(0.5, 0.2 + worldY / 12000)) {
+      hazards.push({
+        kind: Math.random() < 0.55 ? 'cat' : 'grandma',
+        x: wallLeft + 26 + Math.random() * (wallRight - wallLeft - 52),
+        y: worldY + 35,
+        phase: Math.random() * Math.PI * 2,
+        hitCd: 0
+      });
+    }
+    if (Math.random() < 0.72) {
+      flies.push({
+        x: wallLeft + 30 + Math.random() * (wallRight - wallLeft - 60),
+        y: worldY + 25,
+        baseX: 0,
+        phase: Math.random() * 6,
+        eaten: false
+      });
+      flies[flies.length - 1].baseX = flies[flies.length - 1].x;
+    }
+    highestHoldY = Math.max(highestHoldY, worldY);
+  }
+
+  function initWorld() {
+    holds = [];
+    hazards = [];
+    flies = [];
+    highestHoldY = 0;
+    for (let y = -120; y <= 1400; y += 118) {
+      spawnRow(y);
+    }
+    const cx = width * 0.5;
+    limbs = [
+      { x: cx - 44, y: 110, anchored: true, hold: null },
+      { x: cx + 44, y: 110, anchored: true, hold: null },
+      { x: cx - 40, y: 35,  anchored: true, hold: null },
+      { x: cx + 40, y: 35,  anchored: true, hold: null }
+    ];
+    // Snap initial limbs to nearest holds so frog starts solidly anchored
+    for (const l of limbs) {
+      let best = null, bd = 999;
+      for (const h of holds) {
+        const d = Math.hypot(h.x - l.x, h.y - l.y);
+        if (d < bd) { bd = d; best = h; }
+      }
+      if (best) { l.x = best.x; l.y = best.y; l.hold = best; }
+    }
+    climbY = 75; bodyX = cx; slipT = 0; falling = 0;
+    maxClimbY = 75;
+    waterY = -170; // 가만히 있으면 15초쯤에 잠깁니다
+    elapsed = 0;
+    stamina = 100;
+    fliesEaten = 0;
+    score = 0;
+    scoreReported = false;
+    activeDragLimb = -1;
+    tongue = null;
+  }
+
+  function updateHUD() {
+    altV.textContent = `${Math.max(0, Math.floor(maxClimbY / 18))}m`;
+    stamV.textContent = Math.round(stamina);
+    flyV.textContent = fliesEaten;
+    scoreV.textContent = score;
+  }
+
+  function startGame() {
+    resize();
+    state = 'playing';
+    initWorld();
+    updateHUD();
+    startScreen.classList.add('hidden');
+    endScreen.classList.add('hidden');
+  }
+
+  function endGame() {
+    if (state === 'ended') return;
+    state = 'ended';
+    activeDragLimb = -1;
+    score = Math.round(score);
+    document.getElementById('final-score').textContent = score;
+    document.getElementById('stat-alt').textContent = `${Math.max(0, Math.floor(maxClimbY / 18))}m`;
+    document.getElementById('stat-flies').textContent = fliesEaten;
+    endScreen.classList.remove('hidden');
+    if (!scoreReported) {
+      scoreReported = true;
+      try { window.HANPAN?.score(score); } catch (_) {}
+    }
+  }
+
+  startBtn.addEventListener('click', startGame);
+  restartBtn.addEventListener('click', startGame);
+
+  function screenToWorld(px, py) {
+    const camBottom = climbY - height * 0.56;
+    return { wx: px, wy: camBottom + (height - py) };
+  }
+  function worldToScreen(wx, wy) {
+    const camBottom = climbY - height * 0.56;
+    return { sx: wx, sy: height - (wy - camBottom) };
+  }
+
+  canvas.addEventListener('pointerdown', (e) => {
+    if (state !== 'playing') return;
+    const rect = canvas.getBoundingClientRect();
+    const px = e.clientX - rect.left;
+    const py = e.clientY - rect.top;
+    const { wx, wy } = screenToWorld(px, py);
+
+    // Check flies first for tongue tap
+    for (const f of flies) {
+      if (f.eaten) continue;
+      if (Math.hypot(f.x - wx, f.y - wy) < 34) {
+        f.eaten = true;
+        fliesEaten++;
+        stamina = Math.min(100, stamina + 28);
+        score += 120;
+        tongue = { tx: f.x, ty: f.y, t: 0.22 };
+        sfx('eat');
+        showToast(T.flyEat, 'good');
+        updateHUD();
+        return;
+      }
+    }
+
+    // Grab nearest limb
+    let bestIdx = -1, bestD = 54;
+    for (let i = 0; i < limbs.length; i++) {
+      const d = Math.hypot(limbs[i].x - wx, limbs[i].y - wy);
+      if (d < bestD) { bestD = d; bestIdx = i; }
+    }
+    if (bestIdx >= 0) {
+      activeDragLimb = bestIdx;
+      limbs[bestIdx].anchored = false;
+      limbs[bestIdx].hold = null;
+    }
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    if (state !== 'playing' || activeDragLimb < 0) return;
+    const rect = canvas.getBoundingClientRect();
+    const { wx, wy } = screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
+    const l = limbs[activeDragLimb];
+    // Keep within comfortable reach of frog body
+    const dx = wx - bodyX;
+    const dy = wy - climbY;
+    const dist = Math.hypot(dx, dy);
+    const maxReach = 168;
+    if (dist > maxReach) {
+      l.x = bodyX + (dx / dist) * maxReach;
+      l.y = climbY + (dy / dist) * maxReach;
+    } else {
+      l.x = wx;
+      l.y = wy;
+    }
+  });
+
+  function releaseLimb() {
+    if (activeDragLimb < 0) return;
+    const l = limbs[activeDragLimb];
+    // Snap to nearest valid hold within reach
+    let best = null, bd = 46;
+    for (const h of holds) {
+      if (h.broken || Math.hypot(h.x - bodyX, h.y - climbY) > 190) continue;
+      const d = Math.hypot(h.x - l.x, h.y - l.y);
+      if (d < bd) { bd = d; best = h; }
+    }
+    if (best) {
+      l.x = best.x;
+      l.y = best.y;
+      l.hold = best;
+      l.anchored = true;
+      best.grabTime = 0;
+      sfx('grab');
+    }
+    activeDragLimb = -1;
+  }
+  canvas.addEventListener('pointerup', releaseLimb);
+  canvas.addEventListener('pointercancel', releaseLimb);
+
+  function drawSkyAndBuilding() {
+    const meters = Math.max(0, climbY / 18);
+    const tCycle = (meters % 120) / 120;
+    const grad = ctx.createLinearGradient(0, 0, 0, height);
+    if (tCycle < 0.45) {
+      grad.addColorStop(0, '#38bdf8'); grad.addColorStop(1, '#bae6fd');
+    } else if (tCycle < 0.75) {
+      grad.addColorStop(0, '#fb923c'); grad.addColorStop(1, '#fde68a');
+    } else {
+      grad.addColorStop(0, '#1e1b4b'); grad.addColorStop(1, '#4338ca');
+    }
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, width, height);
+
+    // Building facade
+    const wallLeft = width * 0.14;
+    const wallW = width * 0.72;
+    ctx.fillStyle = tCycle >= 0.75 ? '#57534e' : '#d6a57a';
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.rect(wallLeft, 0, wallW, height);
+    ctx.fill(); ctx.stroke();
+
+    // 창문: 벽과 똑같이 움직이고, 밤이면 불이 켜집니다.
+    const night = tCycle >= 0.75, camB = climbY - height * 0.56;
+    ctx.fillStyle = 'rgba(15,23,42,.16)';
+    for (let k = Math.floor(camB / 24); k * 24 < camB + height + 24; k++) ctx.fillRect(wallLeft, height - (k * 24 - camB), wallW, 2);
+    for (let k = Math.floor(camB / 118) - 1; k * 118 < camB + height + 118; k++) {
+      const y = height - (k * 118 + 86 - camB);
+      for (let c = 0; c < 3; c++) {
+        const ww = (wallW - 76) / 3, wx = wallLeft + 20 + c * (ww + 18), on = ((k * 7 + c * 5) % 4 + 4) % 4;
+        ctx.fillStyle = night ? (on < 2 ? '#fde68a' : '#1e293b') : (on === 0 ? '#bae6fd' : '#7dd3fc');
+        ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.roundRect(wx, y, ww, 54, 6); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = 'rgba(255,255,255,.4)';
+        ctx.beginPath(); ctx.moveTo(wx + 8, y + 6); ctx.lineTo(wx + 20, y + 6); ctx.lineTo(wx + 8, y + 32); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = 'rgba(15,23,42,.55)'; ctx.fillRect(wx + ww / 2 - 1.5, y, 3, 54);
+        if (on === 1) { ctx.fillStyle = '#f472b6'; ctx.beginPath(); ctx.moveTo(wx + 2, y + 2); ctx.lineTo(wx + ww * 0.42, y + 2); ctx.lineTo(wx + 2, y + 44); ctx.closePath(); ctx.fill(); }
+      }
+    }
+    // 옆 건물 그림자
+    ctx.fillStyle = 'rgba(30,41,59,.35)';
+    for (let i = -1; i < 9; i++) { const y = i * 120 + (climbY * 0.3) % 120; ctx.fillRect(0, y, wallLeft - 14, 84); ctx.fillRect(width - wallLeft + 14, y + 40, wallLeft, 84); }
+  }
+
+  function drawHolds() {
+    for (const h of holds) {
+      const { sx, sy } = worldToScreen(h.x, h.y);
+      if (sy < -60 || sy > height + 80) continue;
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2.8;
+
+      if (h.type === 'neon') {
+        const lit = Math.sin(elapsed * 7 + h.x) > 0.35;
+        ctx.fillStyle = lit ? '#f472b6' : '#831843';
+        ctx.beginPath();
+        ctx.roundRect(-24, -10, 48, 20, 6);
+        ctx.fill(); ctx.stroke();
+      } else if (h.type === 'pot') {
+        ctx.fillStyle = '#ea580c';
+        ctx.beginPath();
+        ctx.moveTo(-14, -8); ctx.lineTo(14, -8); ctx.lineTo(10, 12); ctx.lineTo(-10, 12);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#22c55e';
+        ctx.beginPath();
+        ctx.arc(0, -13, 10, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (h.type === 'ac') {
+        ctx.fillStyle = '#e2e8f0';
+        ctx.beginPath();
+        ctx.roundRect(-26, -12, 52, 24, 5);
+        ctx.fill(); ctx.stroke();
+      } else {
+        // Wet sill
+        ctx.fillStyle = '#94a3b8';
+        ctx.beginPath();
+        ctx.roundRect(-25, -8, 50, 16, 5);
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillRect(-22, -8, 44, 5);
+      }
+      ctx.restore();
+    }
+  }
+
+  function drawHazardsAndFlies() {
+    for (const hz of hazards) {
+      const { sx, sy } = worldToScreen(hz.x, hz.y);
+      if (sy < -60 || sy > height + 80) continue;
+      const poke = Math.sin(elapsed * 4 + hz.phase) * 18;
+      ctx.save();
+      ctx.translate(sx + poke, sy);
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2.5;
+      if (hz.kind === 'cat') {
+        ctx.fillStyle = '#fb923c';
+        for (const d of [-1, 1]) { ctx.beginPath(); ctx.moveTo(d * 18, -4); ctx.lineTo(d * 17, -27); ctx.lineTo(d * 4, -16); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+        const dx = Math.cos(elapsed * 4 + hz.phase) > 0 ? 1 : -1;
+        ctx.beginPath(); ctx.roundRect(dx > 0 ? 8 : -36, 8, 28, 13, 6); ctx.fill(); ctx.stroke();
+      } else {
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.roundRect(-34, 14, 68, 26, 8); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fda4af'; for (let i = -1; i < 2; i++) { ctx.beginPath(); ctx.arc(i * 20, 27, 5, 0, Math.PI * 2); ctx.fill(); }
+        ctx.fillStyle = '#e2e8f0'; ctx.beginPath(); ctx.arc(0, -20, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, -3, 20, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+      ctx.fillStyle = hz.kind === 'cat' ? '#fb923c' : '#fecdd3';
+      ctx.beginPath();
+      ctx.arc(0, 0, 17, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, 5, 5, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke();
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(-5, -3, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(5, -3, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    for (const f of flies) {
+      if (f.eaten) continue;
+      const { sx, sy } = worldToScreen(f.x, f.y);
+      if (sy < -40 || sy > height + 40) continue;
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(sx, sy, 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.ellipse(sx - 6, sy - 4, 5, 3, -0.4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(sx + 6, sy - 4, 5, 3, 0.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function drawFrog() {
+    const bodyScreen = worldToScreen(bodyX, climbY);
+    const overStretch = limbs.some(l => Math.hypot(l.x - bodyX, l.y - climbY) > 150);
+    const shake = overStretch ? Math.sin(performance.now() * 0.08) * 5 : 0;
+
+    // Limbs & arms
+    for (let i = 0; i < limbs.length; i++) {
+      const l = limbs[i];
+      const ls = worldToScreen(l.x, l.y);
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 15;
+      ctx.beginPath(); ctx.moveTo(bodyScreen.sx + shake, bodyScreen.sy); ctx.lineTo(ls.sx, ls.sy); ctx.stroke();
+      ctx.strokeStyle = '#22c55e';
+      ctx.lineWidth = 9;
+      ctx.beginPath();
+      ctx.moveTo(bodyScreen.sx + shake, bodyScreen.sy);
+      ctx.lineTo(ls.sx, ls.sy);
+      ctx.stroke();
+
+      ctx.fillStyle = activeDragLimb === i ? '#fde047' : '#4ade80';
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2.5;
+      if (l.anchored || activeDragLimb === i) {} else ctx.fillStyle = '#fca5a5';
+      for (const t of [-1, 0, 1]) { ctx.beginPath(); ctx.arc(ls.sx + t * 9, ls.sy - (t ? 7 : 12), 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+      ctx.beginPath();
+      ctx.arc(ls.sx, ls.sy, 10, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+    }
+
+    // Layered cute tree frog body
+    ctx.save();
+    ctx.translate(bodyScreen.sx + shake, bodyScreen.sy);
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 3;
+    ctx.fillStyle = '#4ade80';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 26, 22, 0, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+
+    ctx.fillStyle = '#bbf7d0';
+    ctx.beginPath();
+    ctx.ellipse(0, 6, 15, 11, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.beginPath(); ctx.arc(0, -4, 9, 0.12 * Math.PI, 0.88 * Math.PI); ctx.stroke();
+    ctx.fillStyle = '#fb7185';
+    for (const d of [-1, 1]) { ctx.beginPath(); ctx.arc(d * 18, -1, 4, 0, Math.PI * 2); ctx.fill(); }
+    // Eyes
+    for (const ex of [-12, 12]) {
+      ctx.fillStyle = '#4ade80';
+      ctx.beginPath();
+      ctx.arc(ex, -18, 9, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(ex, -19, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(ex + 1.6, -21, 1.8, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+
+    // Tongue
+    if (tongue) {
+      const ts = worldToScreen(tongue.tx, tongue.ty);
+      ctx.strokeStyle = '#fb7185';
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(bodyScreen.sx, bodyScreen.sy - 6);
+      ctx.lineTo(ts.sx, ts.sy);
+      ctx.stroke();
+    }
+  }
+
+  function drawRainAndFlood() {
+    ctx.strokeStyle = 'rgba(224, 242, 254, 0.72)';
+    ctx.lineWidth = 2;
+    for (const r of rain) {
+      ctx.beginPath();
+      ctx.moveTo(r.x, r.y);
+      ctx.lineTo(r.x - 4, r.y + 16);
+      ctx.stroke();
+    }
+
+    const ws = worldToScreen(width * 0.5, waterY);
+    if (ws.sy < height + 40) {
+      ctx.fillStyle = 'rgba(2, 132, 199, 0.78)';
+      ctx.beginPath();
+      ctx.moveTo(0, height + 40);
+      for (let x = 0; x <= width + 12; x += 12) ctx.lineTo(x, ws.sy + Math.sin(x * 0.04 + performance.now() * 0.004) * 5);
+      ctx.lineTo(width + 12, height + 40); ctx.closePath();
+      ctx.fill(); ctx.strokeStyle = '#e0f2fe'; ctx.lineWidth = 3; ctx.stroke();
+    }
+  }
+
+  function render() {
+    drawSkyAndBuilding();
+    drawHolds();
+    drawHazardsAndFlies();
+    drawFrog();
+    drawRainAndFlood();
+  }
+
+  function loop(ts) {
+    if (!lastTs) lastTs = ts;
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+
+    for (const r of rain) {
+      r.y += r.spd * dt;
+      if (r.y > height) { r.y = -20; r.x = Math.random() * width; }
+    }
+
+    if (toastTimer > 0) {
+      toastTimer -= dt;
+      if (toastTimer <= 0) toastEl.className = '';
+    }
+    if (tongue) {
+      tongue.t -= dt;
+      if (tongue.t <= 0) tongue = null;
+    }
+
+    if (state === 'playing') {
+      elapsed += dt;
+      // Rising rainwater accelerates over ~2 minutes
+      const floodSpeed = 13 + Math.min(52, elapsed * 0.36);
+      waterY = Math.max(waterY, climbY - 460);
+      waterY += floodSpeed * dt;
+
+      // Update anchored limbs & hold effects
+      let anchoredCount = 0;
+      let sumY = 0, sumX = 0;
+      for (const l of limbs) {
+        if (l.anchored && l.hold && !l.hold.broken) {
+          anchoredCount++;
+          sumY += l.hold.y; sumX += l.hold.x;
+          l.hold.grabTime += dt;
+          if (l.hold.type === 'sill') {
+            l.hold.y -= 18 * dt;
+            l.y = l.hold.y;
+          } else if (l.hold.type === 'neon') {
+            const lit = Math.sin(elapsed * 7 + l.hold.x) > 0.35;
+            if (lit) {
+              stamina = Math.max(0, stamina - 14 * dt);
+              if (Math.random() < dt * 0.9) { sfx('hit'); showToast(T.shock, 'bad'); }
+            }
+          } else if (l.hold.type === 'pot' && l.hold.grabTime > 4) {
+            l.hold.broken = true;
+            l.anchored = false;
+            l.hold = null;
+            sfx('hit');
+            showToast(T.potFall, 'bad');
+          }
+        }
+      }
+
+      if (anchoredCount >= 2) {
+        const targetY = sumY / anchoredCount;
+        climbY += (targetY - climbY) * Math.min(1, dt * 7);
+        bodyX += (sumX / anchoredCount - bodyX) * Math.min(1, dt * 7);
+        stamina = Math.min(100, stamina + 4 * dt);
+        falling = 0;
+      } else {
+        climbY -= 170 * dt;
+        falling += dt;
+        stamina = Math.max(0, stamina - 12 * dt);
+      }
+      // 힘이 다 빠지면 발이 모두 떨어져 잠깐 미끄러집니다.
+      if (slipT > 0) { slipT -= dt; if (slipT <= 0) stamina = 45; }
+      else if (stamina <= 1) {
+        slipT = 0.7; sfx('hit'); showToast(T.tired, 'bad');
+        activeDragLimb = -1;
+        for (const l of limbs) { l.anchored = false; l.hold = null; }
+      }
+      // 떨어진 발은 몸 옆으로 돌아오고, 떨어지는 중에는 가까운 곳을 스스로 잡습니다.
+      limbs.forEach((l, i) => {
+        if (l.anchored) {
+          if (Math.hypot(l.x - bodyX, l.y - climbY) > 200) { l.anchored = false; l.hold = null; }
+          return;
+        }
+        if (i === activeDragLimb) return;
+        const rx = bodyX + (i % 2 ? 42 : -42), ry = climbY + (i < 2 ? 34 : -34);
+        l.x += (rx - l.x) * Math.min(1, dt * 12);
+        l.y += (ry - l.y) * Math.min(1, dt * 12);
+        if (falling > 0.35 && slipT <= 0) {
+          const h = holds.find(q => !q.broken && Math.hypot(q.x - l.x, q.y - l.y) < 34 && !limbs.some(o => o.hold === q));
+          if (h) { l.hold = h; l.anchored = true; l.x = h.x; l.y = h.y; h.grabTime = 0; }
+        }
+      });
+      holds = holds.filter(h => h.y > waterY - 60);
+      flies = flies.filter(f => !f.eaten && f.y > waterY - 60);
+      hazards = hazards.filter(h => h.y > waterY - 60);
+      for (const f of flies) f.x = f.baseX + Math.sin(elapsed * 2.2 + f.phase) * 22;
+
+      // Check hazard knockoffs
+      for (const hz of hazards) {
+        if (hz.hitCd > 0) hz.hitCd -= dt;
+        const pokeX = hz.x + Math.sin(elapsed * 4 + hz.phase) * 18;
+        if (hz.hitCd <= 0 && Math.abs(hz.y - climbY) < 28 && Math.abs(pokeX - bodyX) < 34) {
+          hz.hitCd = 1.6;
+          stamina = Math.max(0, stamina - 16);
+          climbY -= 26;
+          sfx('hit');
+          showToast(hz.kind === 'cat' ? T.catHit : T.granHit, 'bad');
+        }
+      }
+
+      // Spawn infinite holds ahead
+      while (highestHoldY < climbY + 900) {
+        spawnRow(highestHoldY + 118);
+      }
+
+      if (climbY > maxClimbY) {
+        score += Math.floor((climbY - maxClimbY) * 0.6);
+        maxClimbY = climbY;
+      }
+
+      updateHUD();
+      if (climbY <= waterY + 12) {
+        endGame();
+      }
+    }
+
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
