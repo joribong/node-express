@@ -2401,5 +2401,37 @@
   "kinds": [
    "brain"
   ]
+ },
+ {
+  "id": "puprun",
+  "title": {
+   "ko": "강아지 콩이의 폴짝 모험",
+   "en": "Kong the Pup’s Hop Quest"
+  },
+  "how": {
+   "ko": "달리고 뛰고 밟고! 뼈다귀를 모으며 깃발까지 가요. 갈 때마다 길이 달라져요.",
+   "en": "Run, hop and stomp! Grab bones on the way to the flag. The path is different every time."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "spacecat",
+  "title": {
+   "ko": "우주 고양이 별똥별 작전",
+   "en": "Space Cat Patrol"
+  },
+  "how": {
+   "ko": "끌어서 피하고, 총은 저절로! 힘을 키워 대장 외계인들을 차례로 물리치세요.",
+   "en": "Drag to dodge while you fire by yourself! Power up and take down one alien boss after another."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny"
+  ]
  }
 ]

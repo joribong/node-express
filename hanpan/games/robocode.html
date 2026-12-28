@@ -48,7 +48,7 @@ function run(D){
  const loop=n=>{requestAnimationFrame(loop);const dt=Math.min(.05,(n-last)/1000||0);last=n;if(!g.manual){g.step(dt);g.paint()}};screen();requestAnimationFrame(loop);self.GAME=g;g.start=start;g.D=D;return g}
 return{run}})();
 
-const META={"slug": "robocode", "title": {"ko": "꼬마 로봇 코딩 심부름", "en": "Robot Errands"}, "medals": [300, 1000, 2000]};
+const META={"slug": "robocode", "title": {"ko": "꼬마 로봇 코딩 심부름", "en": "Robot Errands"}, "medals": [300, 1200, 2500]};
 /*META {"title": {"ko": "꼬마 로봇 코딩 심부름", "en": "Robot Errands"}, "description": {"ko": "앞으로, 돌기, 반복! 명령 카드를 줄 세워 로봇에게 별을 모두 줍게 하세요. 놀다 보면 코딩이 늘어요.", "en": "Forward, turn, repeat! Line up command cards so the robot picks up every star. You learn to code while you play."}, "tags": ["puzzle", "logic", "numbers"]} */
 {const K='#2b3150',V=[[0,-1],[1,0],[0,1],[-1,0]],
 /* maps: # wall, . floor, * star, ^>v< robot. m main slots, f function slots, c allowed cards */
