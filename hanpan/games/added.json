@@ -859,5 +859,184 @@
    "quick",
    "funny"
   ]
+ },
+ {
+  "id": "chicken",
+  "title": {
+   "ko": "치킨집 사장님",
+   "en": "Chicken Shop Boss"
+  },
+  "how": {
+   "ko": "왼쪽? 오른쪽? 선택 하나로 가게가 흥하거나 망해요. 며칠이나 버틸 수 있을까요?",
+   "en": "Swipe left or right on every crisis. How many days before your chicken shop goes under?"
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "calm",
+   "funny"
+  ]
+ },
+ {
+  "id": "drift",
+  "title": {
+   "ko": "꼬불길 드라이브",
+   "en": "Noodle Road"
+  },
+  "how": {
+   "ko": "꼬불꼬불 시골길을 미끄러지며 달려요. 소는 비켜 주지 않아요!",
+   "en": "Slide down a road as twisty as noodles. The cows will not move for you."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "fishbread",
+  "title": {
+   "ko": "붕어빵 장사",
+   "en": "Fish Bread Stand"
+  },
+  "how": {
+   "ko": "굽고, 뒤집고, 꺼내고, 팔고! 태우지 않으면서 줄 선 손님을 다 챙길 수 있을까요?",
+   "en": "Pour, flip, serve! Keep six moulds going without burning a single fish while the queue gets hungrier."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "onion",
+  "title": {
+   "ko": "마을을 지키는 양파",
+   "en": "Onion Defenders"
+  },
+  "how": {
+   "ko": "화분에 양파, 완두콩, 호박을 심어 당근 밭으로 오는 벌레를 막아요. 물방울을 눌러 모으는 것도 잊지 마세요.",
+   "en": "Plant onions, peas and pumpkins to keep the bugs off your carrots. Tap the water drops to grow more."
+  },
+  "thumb": true,
+  "made": "gemini",
+  "kinds": [
+   "brain",
+   "funny"
+  ]
+ },
+ {
+  "id": "sled",
+  "title": {
+   "ko": "펭귄 택배 썰매",
+   "en": "Penguin Gift Sled"
+  },
+  "how": {
+   "ko": "선물 상자를 높이 쌓아 달려요. 엎드리면 빨라지고, 손을 떼면 뛰어올라 바위를 넘어요.",
+   "en": "Pile up the gifts and ride. Hold to go faster, let go to jump the rocks before the avalanche gets you."
+  },
+  "thumb": true,
+  "made": "gemini",
+  "kinds": [
+   "quick"
+  ]
+ },
+ {
+  "id": "catchoir",
+  "title": {
+   "ko": "고양이 합창단",
+   "en": "Cat Choir"
+  },
+  "how": {
+   "ko": "생선 음표가 내려오면 고양이를 톡! 박자를 맞추면 고양이들이 진짜 노래를 불러요.",
+   "en": "Tap a cat when its fish note lands. Stay on the beat and the cats sing a real tune."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "crowd",
+  "title": {
+   "ko": "저 사람 찾아라",
+   "en": "Find That Face"
+  },
+  "how": {
+   "ko": "북적이는 사람들 속에서 전단지 속 얼굴을 찾아 톡! 갈수록 닮은 사람이 늘어나요.",
+   "en": "Spot the face on the poster in a busy crowd. The lookalikes keep getting closer."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "cups",
+  "title": {
+   "ko": "야바위 너구리",
+   "en": "Shell Game Raccoon"
+  },
+  "how": {
+   "ko": "너구리가 컵을 휙휙 섞어요. 도토리가 든 컵에서 눈을 떼지 마세요!",
+   "en": "A sly raccoon shuffles the cups. Never take your eyes off the acorn."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "pinball",
+  "title": {
+   "ko": "분식집 핀볼",
+   "en": "Street Food Pinball"
+  },
+  "how": {
+   "ko": "왼쪽, 오른쪽 주걱으로 공을 쳐 올리세요. 네 가지 메뉴에 모두 불을 켜면 점수가 배로 커져요!",
+   "en": "Flip the ball with two rice paddles. Light up all four dishes to raise the multiplier."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick"
+  ]
+ },
+ {
+  "id": "bowling",
+  "title": {
+   "ko": "핀팡 볼링",
+   "en": "Pin Pang Bowling"
+  },
+  "how": {
+   "ko": "공을 위로 튕겨 굴려요. 살짝 휘게 튕기면 스트라이크가 잘 나와요.",
+   "en": "Flick the ball down the lane. A little curve makes strikes much easier."
+  },
+  "thumb": true,
+  "made": "chatgpt",
+  "kinds": [
+   "funny"
+  ]
+ },
+ {
+  "id": "ghosts",
+  "title": {
+   "ko": "유령 하숙집 방 배정",
+   "en": "Haunted Boarding House"
+  },
+  "how": {
+   "ko": "유령 손님을 마음에 드는 방에 넣어 줘요. 친한 이웃은 붙이고, 사이 나쁜 이웃은 떼어 놓으세요.",
+   "en": "Give each spooky guest a room they like. Keep friends together and enemies apart."
+  },
+  "thumb": true,
+  "made": "gemini",
+  "kinds": [
+   "brain"
+  ]
  }
 ]

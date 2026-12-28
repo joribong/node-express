@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Haunted Boarding House</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: #38bdf8;
+    overflow: hidden;
+    font-family: system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    touch-action: none;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  #wrap {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    max-width: 520px;
+    background: #fef3c7;
+    overflow: hidden;
+    box-shadow: 0 0 40px rgba(15, 23, 42, 0.35);
+    display: flex;
+    flex-direction: column;
+  }
+  #hud {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 12px 6px;
+    z-index: 6;
+  }
+  .pill {
+    background: #fffbeb;
+    border: 3px solid #0f172a;
+    border-radius: 15px;
+    padding: 5px 10px;
+    font-weight: 900;
+    font-size: 13px;
+    color: #0f172a;
+    box-shadow: 0 3px 0 #0f172a;
+    font-variant-numeric: tabular-nums;
+  }
+  .pill .v { color: #7c3aed; font-size: 15px; }
+  .pill.score .v { color: #ea580c; }
+  .pill.danger .v { color: #e11d48; }
+  #stage {
+    flex: 1 1 auto;
+    width: 100%;
+    min-height: 360px;
+    display: block;
+  }
+  #legend {
+    background: #fde68a;
+    border-top: 3px solid #0f172a;
+    padding: 7px 10px 10px;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 900;
+    color: #0f172a;
+    z-index: 6;
+  }
+  .lg {
+    background: #fffbeb;
+    border: 2px solid #0f172a;
+    border-radius: 10px;
+    padding: 3px 6px;
+    white-space: nowrap;
+  }
+  .overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(30, 27, 75, 0.85);
+    backdrop-filter: blur(5px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 22px;
+    text-align: center;
+    z-index: 20;
+  }
+  .hidden { display: none !important; }
+  .card {
+    width: 100%;
+    max-width: 360px;
+    background: #fffbeb;
+    border: 3px solid #0f172a;
+    border-radius: 24px;
+    padding: 24px 20px;
+    box-shadow: 0 8px 0 #0f172a;
+  }
+  .badge {
+    display: inline-block;
+    background: #fde047;
+    border: 2.5px solid #0f172a;
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 12px;
+    font-weight: 900;
+    margin-bottom: 10px;
+  }
+  h1 { font-size: 28px; font-weight: 900; margin-bottom: 8px; }
+  .desc { font-size: 13.5px; font-weight: 700; color: #334155; line-height: 1.5; margin-bottom: 14px; }
+  .rules {
+    background: #fef3c7;
+    border: 2.5px solid #0f172a;
+    border-radius: 16px;
+    padding: 12px 14px;
+    text-align: left;
+    font-size: 12.5px;
+    font-weight: 800;
+    line-height: 1.5;
+    margin-bottom: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .btn {
+    width: 100%;
+    padding: 15px;
+    border: 3px solid #0f172a;
+    border-radius: 16px;
+    background: #c084fc;
+    font-size: 18px;
+    font-weight: 900;
+    color: #0f172a;
+    cursor: pointer;
+    box-shadow: 0 5px 0 #0f172a;
+  }
+  .btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #0f172a; }
+  .final-score { font-size: 52px; font-weight: 900; color: #7c3aed; margin: 6px 0 14px; font-variant-numeric: tabular-nums; }
+  .stats { display: flex; gap: 10px; margin-bottom: 18px; }
+  .stat { flex: 1; background: #fef3c7; border: 2.5px solid #0f172a; border-radius: 14px; padding: 10px 6px; }
+  .stat .n { font-size: 20px; font-weight: 900; }
+  .stat .l { font-size: 11px; color: #475569; font-weight: 800; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="hud">
+    <div class="pill" id="timer-pill">⏳ <span class="v" id="timer-v">12.0</span></div>
+    <div class="pill">🛏️ <span class="v" id="rooms-v">0/12</span></div>
+    <div class="pill score">💖 <span class="v" id="score-v">0</span></div>
+  </div>
+  <canvas id="stage"></canvas>
+  <div id="legend"></div>
+  <div id="start-screen" class="overlay">
+    <div class="card">
+      <div class="badge" id="s-badge"></div>
+      <h1 id="s-title"></h1>
+      <p class="desc" id="s-desc"></p>
+      <div class="rules" id="s-rules"></div>
+      <button class="btn" id="start-btn"></button>
+    </div>
+  </div>
+
+  <div id="end-screen" class="overlay hidden">
+    <div class="card">
+      <div class="badge" id="e-badge"></div>
+      <h1 id="e-title"></h1>
+      <div class="final-score" id="final-score">0</div>
+      <div class="stats">
+        <div class="stat">
+          <div class="n" id="stat-hearts">0</div>
+          <div class="l" id="stat-hearts-l"></div>
+        </div>
+        <div class="stat">
+          <div class="n" id="stat-happy">0/12</div>
+          <div class="l" id="stat-happy-l"></div>
+        </div>
+      </div>
+      <button class="btn" id="restart-btn"></button>
+    </div>
+  </div>
+</div>
+
+<script>
+// 원을 이어 그릴 때 원 사이에 선이 그어지지 않게 합니다.
+{
+  const P = CanvasRenderingContext2D.prototype, arcOf = P.arc, ellipseOf = P.ellipse, full = Math.PI * 2 - 0.001;
+  P.arc = function (x, y, r, a, b, c) { if (Math.abs(b - a) >= full) this.moveTo(x + r * Math.cos(a), y + r * Math.sin(a)); return arcOf.call(this, x, y, r, a, b, c); };
+  P.ellipse = function (x, y, rx, ry, t, a, b, c) { if (Math.abs(b - a) >= full) { const u = rx * Math.cos(a), v = ry * Math.sin(a); this.moveTo(x + u * Math.cos(t) - v * Math.sin(t), y + u * Math.sin(t) + v * Math.cos(t)); } return ellipseOf.call(this, x, y, rx, ry, t, a, b, c); };
+}
+
+(() => {
+  const isKo = (navigator.language || '').toLowerCase().startsWith('ko');
+  document.documentElement.lang = isKo ? 'ko' : 'en';
+
+  const T = isKo ? {
+    title: '유령 하숙집 방 배정',
+    badge: '3×4 하숙집 퍼즐',
+    desc: '손님을 끌어서 마음에 드는 방에 넣어 주세요.',
+    rules: [
+      '• 🪟 창문은 양쪽 끝, 🤫 조용한 곳은 맨 위층',
+      '• 🍳 부엌은 맨 아래층, 🚫💀 해골 옆은 싫어요',
+      '• 아래 그림대로 친한 이웃은 💖, 사이 나쁜 이웃은 💢',
+      '• 12칸이 다 차면 20초 동안 자리를 바꿀 수 있어요'
+    ],
+    startBtn: '영업 시작',
+    endBadge: '밤의 정산',
+    endTitle: '하트 점수',
+    restartBtn: '다시 하기',
+    heartsLbl: '총 하트',
+    happyLbl: '행복 손님',
+    wishWin: '🪟',
+    wishQuiet: '🤫',
+    wishKitchen: '🍳',
+    wishNoSkull: '🚫💀',
+    nightParty: '🎉 전원 행복! 춤 파티!',
+    swap: '자리를 바꿔요',
+    done: '불 끄기 🌙'
+  } : {
+    title: 'Haunted Boarding House',
+    badge: '3×4 Room Puzzle',
+    desc: 'Drag each guest into a room they will love.',
+    rules: [
+      '• 🪟 window rooms are at both ends, 🤫 quiet is the top floor',
+      '• 🍳 the kitchen is on the bottom floor, 🚫💀 means no skeleton next door',
+      '• The pictures below show who gets along 💖 and who does not 💢',
+      '• Once all 12 rooms are full you get 20 seconds to swap'
+    ],
+    startBtn: 'Open Inn',
+    endBadge: 'Night Tally',
+    endTitle: 'Heart Score',
+    restartBtn: 'Play Again',
+    heartsLbl: 'Total Hearts',
+    happyLbl: 'Happy Guests',
+    wishWin: '🪟',
+    wishQuiet: '🤫',
+    wishKitchen: '🍳',
+    wishNoSkull: '🚫💀',
+    nightParty: '🎉 All Happy! Dance Party!',
+    swap: 'Swap rooms now',
+    done: 'Lights out 🌙'
+  };
+
+  const TYPES = ['ghost', 'vampire', 'mummy', 'werewolf', 'witch', 'skeleton'];
+  const WISHES = ['window', 'quiet', 'kitchen', 'no_skull'];
+
+  // Neighbor affinity: +1 like, -1 dislike
+  const AFFINITY = {
+    ghost:    { witch: 1, skeleton: -1 },
+    vampire:  { witch: 1, werewolf: -1 },
+    mummy:    { skeleton: 1 },
+    werewolf: { vampire: -1 },
+    witch:    { ghost: 1, vampire: 1 },
+    skeleton: { mummy: 1, ghost: -1 }
+  };
+
+  const wrap = document.getElementById('wrap');
+  const stage = document.getElementById('stage');
+  const ctx = stage.getContext('2d');
+  const timerPill = document.getElementById('timer-pill');
+  const timerV = document.getElementById('timer-v');
+  const roomsV = document.getElementById('rooms-v');
+  const scoreV = document.getElementById('score-v');
+
+  const startScreen = document.getElementById('start-screen');
+  const endScreen = document.getElementById('end-screen');
+  const startBtn = document.getElementById('start-btn');
+  const restartBtn = document.getElementById('restart-btn');
+
+  document.title = T.title;
+  document.getElementById('s-badge').textContent = T.badge;
+  document.getElementById('s-title').textContent = T.title;
+  document.getElementById('s-desc').textContent = T.desc;
+  document.getElementById('s-rules').innerHTML = T.rules.map(r => `<div>${r}</div>`).join('');
+  startBtn.textContent = T.startBtn;
+  document.getElementById('e-badge').textContent = T.endBadge;
+  document.getElementById('e-title').textContent = T.endTitle;
+  document.getElementById('stat-hearts-l').textContent = T.heartsLbl;
+  document.getElementById('stat-happy-l').textContent = T.happyLbl;
+  restartBtn.textContent = T.restartBtn;
+  const F = { ghost: '👻', vampire: '🧛', mummy: '🤕', werewolf: '🐺', witch: '🧙', skeleton: '💀' };
+  document.getElementById('legend').innerHTML = [['ghost', 'witch', 1], ['vampire', 'witch', 1], ['mummy', 'skeleton', 1], ['vampire', 'werewolf', 0], ['ghost', 'skeleton', 0]].map(([a, b, ok]) => `<div class="lg" style="background:${ok ? '#fce7f3' : '#e2e8f0'}">${F[a]}${ok ? '💖' : '💢'}${F[b]}</div>`).join('');
+
+  let audioCtx = null;
+  function sfx(type) {
+    try {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (!audioCtx) return;
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      if (type === 'heart') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(880, now + 0.12);
+        g.gain.setValueAtTime(0.2, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.19);
+      } else {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(190, now);
+        osc.frequency.linearRampToValueAtTime(95, now + 0.15);
+        g.gain.setValueAtTime(0.18, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.17);
+      }
+    } catch (_) {}
+  }
+
+  let width = 360, height = 560, dpr = 1;
+  function resize() {
+    const r = stage.getBoundingClientRect();
+    width = Math.max(260, r.width);
+    height = Math.max(360, r.height);
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    stage.width = Math.round(width * dpr);
+    stage.height = Math.round(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  const ROWS = 3, COLS = 4;
+  let bag = [];
+  function nextType() {
+    if (!bag.length) bag = TYPES.slice().sort(() => Math.random() - 0.5);
+    return bag.pop();
+  }
+  function makeGuest() {
+    return {
+      type: nextType(),
+      wish: WISHES[Math.floor(Math.random() * WISHES.length)]
+    };
+  }
+
+  // Pre-populate arrays so rendering works safely even before start
+  let rooms = Array.from({ length: ROWS * COLS }, () => null);
+  let reactions = Array.from({ length: ROWS * COLS }, () => ({ icon: '', timer: 0 }));
+  let queueGuest = makeGuest();
+  let state = 'start'; // start | playing | night | ended
+  let guestTimer = 12.0;
+  let nightTimer = 0;
+  let totalHearts = 0;
+  let happyCount = 0;
+  let score = 0;
+  let scoreReported = false;
+  let swapping = false;
+  let dragging = null; // { guest, fromRoom, x, y }
+  let lastTs = 0;
+
+  function roomRect(idx) {
+    const padX = 14;
+    const topY = 26;
+    const gridH = height * 0.62;
+    const gapX = 8;
+    const gapY = 10;
+    const rw = (width - padX * 2 - gapX * (COLS - 1)) / COLS;
+    const rh = (gridH - gapY * (ROWS - 1)) / ROWS;
+    const r = Math.floor(idx / COLS);
+    const c = idx % COLS;
+    return { x: padX + c * (rw + gapX), y: topY + r * (rh + gapY), w: rw, h: rh, r, c };
+  }
+
+  function queueRect() {
+    return { x: width * 0.5 - 85, y: height * 0.72, w: 170, h: height * 0.24 };
+  }
+
+  function evalRoomHearts(idx) {
+    const g = rooms[idx];
+    if (!g) return 0;
+    const r = Math.floor(idx / COLS);
+    const c = idx % COLS;
+    let pts = 0;
+
+    // Wish check
+    if (g.wish === 'window' && (c === 0 || c === COLS - 1)) pts += 1;
+    if (g.wish === 'quiet' && r === 0) pts += 1;
+    if (g.wish === 'kitchen' && r === ROWS - 1) pts += 1;
+
+    // Neighbors (4-directional)
+    const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+    let sawSkull = false;
+    for (const [dr, dc] of dirs) {
+      const nr = r + dr, nc = c + dc;
+      if (nr < 0 || nr >= ROWS || nc < 0 || nc >= COLS) continue;
+      const nb = rooms[nr * COLS + nc];
+      if (!nb) continue;
+      if (nb.type === 'skeleton') sawSkull = true;
+      const aff = (AFFINITY[g.type] && AFFINITY[g.type][nb.type]) || 0;
+      pts += aff;
+    }
+    if (g.wish === 'no_skull') pts += sawSkull ? -1 : 1;
+    return pts;
+  }
+
+  function triggerChainReactions(placedIdx) {
+    const r = Math.floor(placedIdx / COLS);
+    const c = placedIdx % COLS;
+    const affected = [placedIdx];
+    const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+    for (const [dr, dc] of dirs) {
+      const nr = r + dr, nc = c + dc;
+      if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS) affected.push(nr * COLS + nc);
+    }
+    let anyBad = false;
+    for (const idx of affected) {
+      if (!rooms[idx]) continue;
+      const val = evalRoomHearts(idx);
+      reactions[idx] = { icon: val >= 1 ? '💖' : '💢', timer: 1.35 };
+      if (val < 1) anyBad = true;
+    }
+    sfx(anyBad ? 'bad' : 'heart');
+  }
+
+  function tallyNight() {
+    state = 'night';
+    nightTimer = 3.2;
+    let sum = 0;
+    let happy = 0;
+    for (let i = 0; i < rooms.length; i++) {
+      const val = evalRoomHearts(i);
+      sum += val;
+      if (val >= 1) happy++;
+      reactions[i] = { icon: val >= 1 ? '💖' : '💢', timer: 3.2 };
+    }
+    totalHearts = sum;
+    happyCount = happy;
+    score = Math.max(0, sum * 100 + (happy === 12 ? 500 : 0));
+    sfx(happy === 12 ? 'heart' : 'bad');
+    updateHUD();
+  }
+
+  function updateHUD() {
+    timerV.textContent = Math.max(0, guestTimer).toFixed(1);
+    const filled = rooms.filter(Boolean).length;
+    roomsV.textContent = `${filled}/12`;
+    scoreV.textContent = score;
+    timerPill.classList.toggle('danger', guestTimer <= 4);
+  }
+
+  function startGame() {
+    resize();
+    state = 'playing';
+    rooms = Array.from({ length: ROWS * COLS }, () => null);
+    reactions = Array.from({ length: ROWS * COLS }, () => ({ icon: '', timer: 0 }));
+    queueGuest = makeGuest();
+    guestTimer = 12.0;
+    nightTimer = 0;
+    swapping = false;
+    totalHearts = 0;
+    happyCount = 0;
+    score = 0;
+    scoreReported = false;
+    dragging = null;
+    updateHUD();
+    startScreen.classList.add('hidden');
+    endScreen.classList.add('hidden');
+  }
+
+  function finishGame() {
+    if (state === 'ended') return;
+    state = 'ended';
+    document.getElementById('final-score').textContent = score;
+    document.getElementById('stat-hearts').textContent = totalHearts;
+    document.getElementById('stat-happy').textContent = `${happyCount}/12`;
+    endScreen.classList.remove('hidden');
+    if (!scoreReported) {
+      scoreReported = true;
+      try { window.HANPAN?.score(score); } catch (_) {}
+    }
+  }
+
+  startBtn.addEventListener('click', startGame);
+  restartBtn.addEventListener('click', startGame);
+
+  stage.addEventListener('pointerdown', (e) => {
+    if (state !== 'playing') return;
+    const rect = stage.getBoundingClientRect();
+    const px = e.clientX - rect.left;
+    const py = e.clientY - rect.top;
+
+    // Check placed room guests first (allow re-dragging)
+    for (let i = 0; i < rooms.length; i++) {
+      if (!rooms[i]) continue;
+      const rr = roomRect(i);
+      if (px >= rr.x && px <= rr.x + rr.w && py >= rr.y && py <= rr.y + rr.h) {
+        const g = rooms[i];
+        rooms[i] = null;
+        dragging = { guest: g, fromRoom: i, x: px, y: py };
+        updateHUD();
+        return;
+      }
+    }
+
+    const qr = queueRect();
+    if (swapping) {
+      if (px >= qr.x && px <= qr.x + qr.w && py >= qr.y && py <= qr.y + qr.h) tallyNight();
+      return;
+    }
+    if (px >= qr.x && px <= qr.x + qr.w && py >= qr.y && py <= qr.y + qr.h) {
+      dragging = { guest: queueGuest, fromRoom: -1, x: px, y: py };
+    }
+  });
+
+  stage.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const rect = stage.getBoundingClientRect();
+    dragging.x = e.clientX - rect.left;
+    dragging.y = e.clientY - rect.top;
+  });
+
+  function checkFull() {
+    if (state === 'playing' && !swapping && rooms.every(Boolean)) { swapping = true; queueGuest = null; guestTimer = 20; }
+    liveScore();
+  }
+  function liveScore() {
+    let n = 0;
+    for (let i = 0; i < rooms.length; i++) n += evalRoomHearts(i);
+    score = Math.max(0, n * 100);
+    updateHUD();
+  }
+
+  function dropDrag() {
+    if (!dragging) return;
+    let targetRoom = -1;
+    for (let i = 0; i < rooms.length; i++) {
+      const rr = roomRect(i);
+      if (dragging.x >= rr.x && dragging.x <= rr.x + rr.w && dragging.y >= rr.y && dragging.y <= rr.y + rr.h) {
+        targetRoom = i;
+        break;
+      }
+    }
+
+    if (targetRoom >= 0) {
+      const displaced = rooms[targetRoom];
+      rooms[targetRoom] = dragging.guest;
+      if (dragging.fromRoom >= 0) {
+        rooms[dragging.fromRoom] = displaced;
+      } else {
+        queueGuest = displaced || makeGuest();
+        guestTimer = 12.0;
+      }
+      triggerChainReactions(targetRoom);
+    } else if (dragging.fromRoom >= 0) {
+      rooms[dragging.fromRoom] = dragging.guest;
+    }
+
+    dragging = null;
+    updateHUD();
+
+    checkFull();
+  }
+
+  stage.addEventListener('pointerup', dropDrag);
+  stage.addEventListener('pointercancel', dropDrag);
+
+  function wishEmoji(w) {
+    return w === 'window' ? T.wishWin : w === 'quiet' ? T.wishQuiet : w === 'kitchen' ? T.wishKitchen : T.wishNoSkull;
+  }
+
+  function drawGuestSprite(guest, cx, cy, scale = 1, dance = false) {
+    const hop = dance ? Math.abs(Math.sin(performance.now() * 0.016)) * 10 : 0;
+    ctx.save();
+    ctx.translate(cx, cy - hop);
+    ctx.scale(scale, scale);
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 3;
+
+    const c = ctx, ink = '#0f172a', t = performance.now() * 0.004 + cx;
+    const P2 = (fill, f, stroke = true) => { c.beginPath(); f(); c.fillStyle = fill; c.fill(); if (stroke) c.stroke(); };
+    const eyes = (y, col = ink, r = 3) => { for (const x of [-7, 7]) P2(col, () => c.arc(x, y, r, 0, Math.PI * 2), false); };
+    const mouth = (y, r = 5) => { c.beginPath(); c.arc(0, y, r, 0.12 * Math.PI, 0.88 * Math.PI); c.stroke(); };
+    if (guest.type === 'ghost') {
+      P2('#ffffff', () => { c.moveTo(-20, 22); c.lineTo(-20, -2); c.arc(0, -2, 20, Math.PI, 0); c.lineTo(20, 22); for (let i = 0; i < 4; i++) c.quadraticCurveTo(15 - i * 10, 14 + Math.sin(t + i) * 3, 10 - i * 10, 22); });
+      eyes(-3, ink, 3.6); P2('#fb7185', () => c.ellipse(0, 7, 4, 5, 0, 0, Math.PI * 2)); P2('#fecdd3', () => { c.arc(-13, 4, 3, 0, Math.PI * 2); c.moveTo(16, 4); c.arc(13, 4, 3, 0, Math.PI * 2); }, false);
+    } else if (guest.type === 'vampire') {
+      P2('#dc2626', () => { c.moveTo(-24, 23); c.lineTo(-20, 2); c.lineTo(0, 14); c.lineTo(20, 2); c.lineTo(24, 23); c.closePath(); });
+      P2('#e9d5ff', () => c.arc(0, 0, 18, 0, Math.PI * 2));
+      P2('#1e1b4b', () => { c.moveTo(-18, -1); c.arc(0, 0, 18, Math.PI, 0); c.lineTo(9, -8); c.lineTo(0, -1); c.lineTo(-9, -8); c.closePath(); });
+      eyes(1, '#be123c'); mouth(6);
+      P2('#ffffff', () => { c.moveTo(-5, 10); c.lineTo(-3, 15); c.lineTo(-1, 11); c.moveTo(1, 11); c.lineTo(3, 15); c.lineTo(5, 10); }, false);
+    } else if (guest.type === 'mummy') {
+      P2('#fef3c7', () => c.roundRect(-18, -20, 36, 42, 15));
+      c.lineWidth = 1.8; for (const y of [-12, 6, 13]) { c.beginPath(); c.moveTo(-17, y); c.quadraticCurveTo(0, y + 5, 17, y - 2); c.stroke(); } c.lineWidth = 3;
+      P2(ink, () => c.roundRect(-14, -7, 28, 10, 4), false); eyes(-2, '#fde047', 3);
+    } else if (guest.type === 'werewolf') {
+      P2('#92400e', () => { c.moveTo(-19, -4); c.lineTo(-17, -24); c.lineTo(-6, -16); c.lineTo(6, -16); c.lineTo(17, -24); c.lineTo(19, -4); c.lineTo(23, 6); c.lineTo(16, 10); c.lineTo(12, 20); c.lineTo(0, 22); c.lineTo(-12, 20); c.lineTo(-16, 10); c.lineTo(-23, 6); c.closePath(); });
+      P2('#fcd9b0', () => c.ellipse(0, 10, 10, 8, 0, 0, Math.PI * 2)); eyes(-2, '#fde047', 3.4); eyes(-2, ink, 1.6); P2(ink, () => c.ellipse(0, 6, 4, 3, 0, 0, Math.PI * 2), false); mouth(9, 4);
+    } else if (guest.type === 'witch') {
+      P2('#f97316', () => c.roundRect(-20, -6, 40, 26, 10));
+      P2('#bbf7d0', () => c.arc(0, 4, 15, 0, Math.PI * 2)); eyes(4); mouth(8);
+      P2('#7c3aed', () => { c.moveTo(-26, -5); c.quadraticCurveTo(0, -13, 26, -5); c.lineTo(12, -11); c.lineTo(5, -25); c.lineTo(-12, -11); c.closePath(); });
+    } else {
+      P2('#f8fafc', () => { c.arc(0, -2, 19, Math.PI * 0.82, Math.PI * 0.18); c.lineTo(10, 20); c.lineTo(-10, 20); c.closePath(); });
+      eyes(0, ink, 5.2); P2(ink, () => { c.moveTo(0, 6); c.lineTo(-3, 11); c.lineTo(3, 11); }, false);
+      c.lineWidth = 2; for (const x of [-4, 0, 4]) { c.beginPath(); c.moveTo(x, 14); c.lineTo(x, 20); c.stroke(); } c.lineWidth = 3;
+    }
+
+    // Speech bubble with wish
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.roundRect(-22, -50, 44, 21, 9);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#0f172a';
+    ctx.font = '900 12px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(wishEmoji(guest.wish), 0, -35);
+
+    ctx.restore();
+  }
+
+  function render() {
+    const isNight = state === 'night' || state === 'ended';
+    const bg = ctx.createLinearGradient(0, 0, 0, height);
+    if (isNight) {
+      bg.addColorStop(0, '#1e1b4b');
+      bg.addColorStop(1, '#312e81');
+    } else {
+      bg.addColorStop(0, '#bae6fd');
+      bg.addColorStop(1, '#fef3c7');
+    }
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, width, height);
+
+    // 3x4 rooms
+    for (let i = 0; i < rooms.length; i++) {
+      const rr = roomRect(i);
+      const g = rooms[i];
+      ctx.fillStyle = g ? (isNight ? '#fef08a' : '#fffbeb') : (isNight ? '#334155' : '#e2e8f0');
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(rr.x, rr.y, rr.w, rr.h, 14);
+      ctx.fill(); ctx.stroke();
+
+      // Window on outer columns
+      if (rr.c === 0 || rr.c === COLS - 1) {
+        ctx.fillStyle = isNight ? '#fde047' : '#7dd3fc';
+        ctx.beginPath();
+        ctx.roundRect(rr.x + 6, rr.y + 8, 12, 18, 4);
+        ctx.fill(); ctx.stroke();
+      }
+
+      if (!g) {
+        ctx.globalAlpha = 0.55; ctx.textAlign = 'center'; ctx.font = '20px system-ui, sans-serif'; ctx.fillStyle = '#0f172a';
+        if (rr.r === 0) ctx.fillText('🤫', rr.x + rr.w * 0.5, rr.y + rr.h * 0.6);
+        if (rr.r === ROWS - 1) ctx.fillText('🍳', rr.x + rr.w * 0.5, rr.y + rr.h * 0.6);
+        ctx.globalAlpha = 1;
+      }
+      if (g) {
+        drawGuestSprite(g, rr.x + rr.w * 0.5, rr.y + rr.h * 0.66, 0.88, isNight && happyCount === 12);
+      }
+
+      // Live heart/anger reaction
+      const rx = reactions[i];
+      if (rx && rx.timer > 0) {
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '900 20px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(rx.icon, rr.x + rr.w - 14, rr.y + 22);
+      }
+    }
+
+    // Lobby / queue area
+    const qr = queueRect();
+    ctx.fillStyle = '#fffbeb';
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(qr.x, qr.y, qr.w, qr.h, 18);
+    ctx.fill(); ctx.stroke();
+
+    if (state === 'night' && happyCount === 12) {
+      ctx.fillStyle = '#7c3aed';
+      ctx.font = '900 15px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(T.nightParty, qr.x + qr.w * 0.5, qr.y + qr.h * 0.52);
+    } else if (swapping && state === 'playing') {
+      ctx.fillStyle = '#4c1d95';
+      ctx.beginPath();
+      ctx.roundRect(qr.x + 14, qr.y + qr.h * 0.42, qr.w - 28, qr.h * 0.42, 14);
+      ctx.fill(); ctx.stroke();
+      ctx.textAlign = 'center';
+      ctx.font = '900 17px system-ui, sans-serif';
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(T.done, qr.x + qr.w * 0.5, qr.y + qr.h * 0.63 + 6);
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '900 14px system-ui, sans-serif';
+      ctx.fillText(T.swap, qr.x + qr.w * 0.5, qr.y + qr.h * 0.27);
+    } else if (queueGuest && !(dragging && dragging.fromRoom < 0)) {
+      drawGuestSprite(queueGuest, qr.x + qr.w * 0.5, qr.y + qr.h * 0.62, 1.05, false);
+    }
+
+    // Dragged guest
+    if (dragging) {
+      drawGuestSprite(dragging.guest, dragging.x, dragging.y, 1.05, false);
+    }
+  }
+
+  function loop(ts) {
+    if (!lastTs) lastTs = ts;
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+
+    for (let i = 0; i < reactions.length; i++) {
+      if (reactions[i].timer > 0) reactions[i].timer = Math.max(0, reactions[i].timer - dt);
+    }
+
+    if (state === 'playing') {
+      guestTimer -= dt;
+      if (guestTimer <= 0) {
+        if (swapping) {
+          if (dragging) dropDrag();
+          tallyNight();
+        } else {
+          if (dragging) { dragging.x = -99; dropDrag(); }
+          const emptyIdx = rooms.findIndex(r => r === null);
+          if (emptyIdx >= 0) { rooms[emptyIdx] = queueGuest; triggerChainReactions(emptyIdx); }
+          queueGuest = makeGuest();
+          guestTimer = 12.0;
+          checkFull();
+        }
+      }
+      updateHUD();
+    } else if (state === 'night') {
+      nightTimer -= dt;
+      if (nightTimer <= 0) {
+        finishGame();
+      }
+    }
+
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

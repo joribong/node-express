@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>치킨집 사장님</title></head><body>
+<script>
+/* Shared frame for every small game: 360x600 stage, start and end screens, two languages, sound, score. */
+const KIT=(()=>{
+const ko=(navigator.language||'').startsWith('ko');let lang=ko?'ko':'en';
+const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+const T=o=>o==null?'':typeof o==='object'?o[lang]:String(o);
+const UI={start:{ko:'시작',en:'Play'},again:{ko:'한 판 더',en:'Play again'},best:{ko:'최고 ',en:'Best '},score:{ko:'점',en:' pts'},copy:{ko:'점수 자랑하기',en:'Copy my score'},copied:{ko:'복사했어요',en:'Copied'},nocopy:{ko:'복사가 막혔어요',en:'Copy is blocked'},newbest:{ko:'새 기록!',en:'New best!'},on:{ko:'소리 켬',en:'Sound on'},off:{ko:'소리 끔',en:'Sound off'}};
+let ac,snd=true;
+const tone=(f,d=.12,type='sine',v=.12,to)=>{if(!snd||!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)};
+const S={good:()=>{tone(660,.1);setTimeout(()=>tone(990,.14),70)},bad:()=>tone(200,.3,'sawtooth',.07,80),tick:()=>tone(520,.04,'square',.04),pop:()=>tone(420,.09,'triangle',.14,760),win:()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.18),i*90))};
+const W=360,H=600;
+function run(D){
+ document.title=T(D.title);document.documentElement.lang=lang;
+ document.head.insertAdjacentHTML('beforeend',`<style>*{box-sizing:border-box}html,body{height:100%;margin:0}body{background:${D.bg};color:${D.ink||'#1b1b2b'};font:16px/1.45 system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow:hidden;word-break:keep-all;user-select:none;-webkit-user-select:none}
+ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}#hud{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;gap:12px;padding:10px 14px;font-weight:800;font-size:20px;pointer-events:none}
+ #ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:12px;padding:20px 22px max(28px,6vh);text-align:center;background:linear-gradient(transparent 20%,${D.bg} 62%)}#ov[hidden]{display:none}
+ h1{font-size:34px;line-height:1.1;margin:0;font-weight:900}#ov p{margin:0;max-width:22em;font-size:17px}#big{font-size:52px;font-weight:900;line-height:1}
+ button{font-family:inherit;font-weight:800;font-size:20px;line-height:1.2;min-height:50px;border:0;border-radius:14px;padding:10px 26px;background:${D.ink||'#1b1b2b'};color:${D.bg};cursor:pointer}button.s{background:transparent;color:inherit;font-size:16px;min-height:44px;padding:6px 14px;text-decoration:underline;text-underline-offset:4px}button:focus-visible{outline:3px solid currentColor;outline-offset:3px}.r{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}</style>`);
+ document.body.innerHTML='<canvas></canvas><div id="hud"><span id="h1"></span><span id="h2"></span></div><div id="ov"></div>';
+ const c=document.querySelector('canvas'),x=c.getContext('2d'),$=i=>document.getElementById(i),ov=$('ov');
+ const g={W,H,state:'title',score:0,time:0,T,S,tone,lang:()=>lang,rnd:(a,b)=>a+Math.random()*(b-a),pick:a=>a[Math.random()*a.length|0],
+  over(msg){if(g.state!=='play')return;g.state='over';g.score=Math.round(g.score);const old=+store.get('best-'+D.slug)||0,nb=g.score>old;if(nb)store.set('best-'+D.slug,g.score);nb?S.win():S.bad();try{self.HANPAN?.score(g.score)}catch{}
+   setTimeout(()=>screen(msg,nb),650)},fx:[],burst(X,Y,col,n=10){for(let i=0;i<n;i++){const a=Math.random()*6.3,s=g.rnd(40,170);g.fx.push({x:X,y:Y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:.6,col})}},say(t,X,Y,col){g.fx.push({x:X,y:Y,vx:0,vy:-45,t:.9,text:T(t),col})},
+  text(t,X,Y,size=20,col=D.ink||'#1b1b2b',al='center'){x.font=`800 ${size}px system-ui,"Apple SD Gothic Neo","Noto Sans KR",sans-serif`;x.textAlign=al;x.textBaseline='middle';x.fillStyle=col;x.fillText(T(t),X,Y)},
+  rr(X,Y,w,h,r,f,s,lw=3){x.beginPath();x.roundRect(X,Y,w,h,r);if(f){x.fillStyle=f;x.fill()}if(s){x.strokeStyle=s;x.lineWidth=lw;x.stroke()}},circ(X,Y,r,f,s,lw=3){x.beginPath();x.arc(X,Y,Math.max(0,r),0,7);if(f){x.fillStyle=f;x.fill()}if(s){x.strokeStyle=s;x.lineWidth=lw;x.stroke()}}};
+ let k=1,ox=0,oy=0,dpr=1;const size=()=>{const w=innerWidth,h=innerHeight;dpr=Math.min(3,devicePixelRatio||1);c.width=w*dpr;c.height=h*dpr;k=Math.min(w/W,h/H);ox=(w-W*k)/2;oy=(h-H*k)/2;g.view={l:-ox/k,t:-oy/k,r:W+ox/k,b:H+oy/k}};size();addEventListener('resize',size);
+ function start(){try{ac??=new(self.AudioContext||self.webkitAudioContext)}catch{}ac?.resume();g.score=0;g.time=0;g.fx=[];ov.hidden=true;D.init(g);g.state='play'}
+ function screen(msg,nb){ov.textContent='';ov.hidden=false;const el=(t,s,p={})=>{const e=document.createElement(t);e.textContent=s;Object.assign(e,p);return e},over=g.state==='over',best=store.get('best-'+D.slug);
+  if(over){ov.append(el('div',g.score+T(UI.score),{id:'big'}));if(nb)ov.append(el('p',T(UI.newbest)));ov.append(el('p',T(msg)))}else ov.append(el('h1',T(D.title)),el('p',T(D.how)));
+  if(best&&!nb)ov.append(el('p',T(UI.best)+best+T(UI.score)));ov.append(el('button',T(over?UI.again:UI.start),{id:'play',onclick:start}));
+  const r=el('div','',{className:'r'});if(over)r.append(el('button',T(UI.copy),{className:'s',onclick:e=>{const b=e.target;Promise.resolve().then(()=>navigator.clipboard.writeText(T(D.title)+' '+g.score+T(UI.score))).then(()=>b.textContent=T(UI.copied),()=>b.textContent=T(UI.nocopy))}}));
+  r.append(el('button',T(snd?UI.on:UI.off),{className:'s',onclick:e=>{snd=!snd;e.target.textContent=T(snd?UI.on:UI.off)}}));if(!over)r.append(el('button',lang==='ko'?'English':'한국어',{className:'s',onclick:()=>{lang=lang==='ko'?'en':'ko';document.title=T(D.title);document.documentElement.lang=lang;screen()}}));ov.append(r)}
+ const P=e=>({x:(e.clientX-ox)/k,y:(e.clientY-oy)/k,id:e.pointerId});
+ c.addEventListener('pointerdown',e=>{try{c.setPointerCapture(e.pointerId)}catch{}g.held=P(e);if(g.state==='play')D.down?.(g,g.held)});
+ c.addEventListener('pointermove',e=>{const p=P(e);if(g.held?.id===p.id)g.held=p;if(g.state==='play')D.move?.(g,p)});
+ for(const n of['pointerup','pointercancel'])c.addEventListener(n,e=>{if(g.held?.id===e.pointerId)g.held=null;if(g.state==='play')D.up?.(g,P(e))});
+ addEventListener('keydown',e=>{if(e.repeat)return;if((e.key===' '||e.key==='Enter')&&!ov.hidden&&document.activeElement?.tagName!=='BUTTON'){e.preventDefault();$('play')?.click();return}if(g.state==='play'){D.key?.(g,e.key,true);if(/^Arrow| /.test(e.key))e.preventDefault()}});
+ addEventListener('keyup',e=>{if(g.state==='play')D.key?.(g,e.key,false)});
+ D.init(g);let last=0;
+ g.step=dt=>{if(g.state==='play'){g.time+=dt;D.tick(g,dt)}else D.idle?.(g,dt);g.fx=g.fx.filter(f=>(f.t-=dt)>0);for(const f of g.fx){f.x+=f.vx*dt;f.y+=f.vy*dt;if(!f.text)f.vy+=300*dt}};
+ g.paint=()=>{x.setTransform(dpr,0,0,dpr,0,0);x.fillStyle=D.bg;x.fillRect(0,0,innerWidth,innerHeight);x.translate(ox,oy);x.scale(k,k);x.lineCap=x.lineJoin='round';D.draw(g,x);for(const f of g.fx){x.globalAlpha=Math.min(1,f.t*2);f.text?g.text(f.text,f.x,f.y,20,f.col):g.circ(f.x,f.y,4,f.col)}x.globalAlpha=1;const h=g.state==='title'?['','']:D.hud(g);$('h1').textContent=T(typeof h[0]==='number'?Math.floor(h[0]):h[0]);$('h2').textContent=T(h[1])};
+ const loop=n=>{requestAnimationFrame(loop);const dt=Math.min(.05,(n-last)/1000||0);last=n;if(!g.manual){g.step(dt);g.paint()}};screen();requestAnimationFrame(loop);self.GAME=g;g.start=start;g.D=D;return g}
+return{run}})();
+
+const META={"slug": "chicken", "title": {"ko": "치킨집 사장님", "en": "Chicken Shop Boss"}};
+/*META {"title":{"ko":"치킨집 사장님","en":"Chicken Shop Boss"},"description":{"ko":"왼쪽? 오른쪽? 선택 하나로 가게가 흥하거나 망해요. 며칠이나 버틸 수 있을까요?","en":"Swipe left or right on every crisis. How many days before your chicken shop goes under?"},"tags":["funny","logic","calm"]} */
+{const K='#3a2333';
+/* who, ko text, en text, [left ko,en], [right ko,en], effect left, effect right: money, customers, staff, health */
+const D=[
+['w','사장님, 튀김기에서 이상한 소리가 나요. "살려 줘"래요.','Boss, the fryer is making a noise. It said "help me".',['새로 사자','Buy a new one'],['못 들은 척','I heard nothing'],[-18,4,12,0],[4,-10,-12,0]],
+['c','손님: "양념 반, 후라이드 반, 간장 반 주세요."','Customer: "Half spicy, half plain, half soy, please."',['수학을 가르친다','Teach them maths'],['그냥 해 준다','Just make it'],[4,-15,6,0],[-7,14,-8,0]],
+['m','엄마: "밥은 먹고 다니니? 치킨 말고 밥."','Mum: "Are you eating? Real food, not chicken."',['치킨도 밥이에요','Chicken is food'],['집밥 먹으러 간다','Go home for dinner'],[6,0,0,-14],[-6,-5,0,20]],
+['l','건물주: "월세를 조금만 올릴게요. 두 배로."','Landlord: "I am raising the rent a little. Double."',['눈물로 호소','Cry'],['낸다','Pay up'],[-7,0,0,-14],[-22,0,0,5]],
+['k','길고양이가 매일 가게 앞에 출근해요.','A stray cat clocks in outside the shop every day.',['직원으로 채용','Hire the cat'],['간식만 준다','Just give snacks'],[-8,16,12,3],[-4,8,3,5]],
+['r','배달 기사: "7층인데 엘리베이터가 고장이래요."','Rider: "Seventh floor. The lift is broken."',['내가 뛴다','I will run up'],['보너스를 준다','Pay a bonus'],[0,8,10,-20],[-12,8,13,0]],
+['c','별점 1점: "너무 맛있어서 살쪘어요."','One star: "So good I gained weight."',['감사 답글','Thank them'],['반성문을 쓴다','Write an apology'],[0,12,4,0],[0,6,0,-10]],
+['w','알바생이 치킨 무로 탑을 쌓고 있어요. 꽤 높아요.','Your part-timer is stacking pickled radish. It is quite tall.',['같이 쌓는다','Join in'],['일하라고 한다','Back to work'],[-7,7,18,5],[8,0,-14,0]],
+['h','옆 가게가 "우리 닭은 웃으면서 튀겨진다"고 광고해요.','The rival shop claims their chickens "smile as they fry".',['우리는 노래한다','Ours sing'],['무시한다','Ignore it'],[-8,17,-7,0],[0,-10,5,3]],
+['c','단체 손님 40명! 근데 물만 시켰어요.','A party of 40! They ordered water.',['물값을 받는다','Charge for water'],['서비스로 웃어 준다','Smile politely'],[10,-16,0,0],[-6,12,-9,0]],
+['w','알바생: "사장님, 저 내일부터 우주 가요."','Part-timer: "Boss, I am going to space tomorrow."',['월급 올려 줄게','I will pay more'],['잘 다녀와','Have a nice trip'],[-16,0,17,0],[6,0,-17,-6]],
+['m','엄마가 김치 50포기를 보냈어요.','Mum sent fifty heads of kimchi.',['김치 치킨 출시!','Launch kimchi chicken!'],['냉장고를 비운다','Clear the fridge'],[8,15,-6,0],[-9,0,0,10]],
+['t','방송국에서 전화가 왔어요. "맛집이라면서요?"','A TV crew calls. "We hear you are famous?"',['출연한다','Go on air'],['낯을 가린다','Too shy'],[13,22,-12,-9],[0,-8,5,8]],
+['k','고양이가 손님 무릎에서 안 내려와요.','The cat will not leave a customer\'s lap.',['무릎 요금 신설','Add a lap fee'],['그냥 둔다','Let it be'],[12,-9,0,0],[-3,13,6,3]],
+['c','손님: "닭 다리가 세 개인데요?"','Customer: "Why are there three drumsticks?"',['행운의 닭입니다','It is a lucky one'],['사과한다','Apologise'],[3,14,0,-3],[-8,5,0,-4]],
+['l','건물주가 치킨을 먹으러 왔어요. 지갑은 두고 왔대요.','The landlord came for chicken. Forgot the wallet, of course.',['외상 장부에 적기','Put it on a tab'],['오늘은 제가 쏩니다','It is on me'],[5,-5,0,-7],[-10,0,0,9]],
+['r','비가 와요. 배달 주문이 폭발했어요!','It is raining. Delivery orders are exploding!',['전부 받는다','Take them all'],['반만 받는다','Take half'],[20,8,-17,-12],[9,-6,5,0]],
+['w','직원들이 회식을 하고 싶대요. 치킨은 빼고요.','The team wants a dinner out. Anything but chicken.',['소고기 가자!','Steak night!'],['치킨 먹자','Chicken it is'],[-20,0,22,6],[-3,0,-15,0]],
+['h','경쟁 가게 사장이 몰래 우리 치킨을 먹고 울고 있어요.','The rival boss is secretly eating our chicken. And crying.',['비법을 알려 준다','Share the recipe'],['사진을 찍는다','Take a photo'],[-9,-7,5,16],[5,14,0,-7]],
+['b','닭 모양 구름이 떴어요. 좋은 징조일까요?','A chicken-shaped cloud appears. A good omen?',['복권을 산다','Buy a lottery ticket'],['낮잠을 잔다','Take a nap'],[-8,0,0,4],[-4,-5,3,17]],
+['c','손님: "맵기 조절 되나요? 지옥 아래로요."','Customer: "Can you go spicier? Below hell."',['만들어 준다','Make it'],['건강을 걱정한다','Worry about them'],[8,12,0,-8],[0,-7,0,7]],
+['w','알바생이 튀김옷을 진짜 옷인 줄 알고 입었어요.','Your part-timer wore the batter. As a coat.',['유니폼으로 채택','Make it the uniform'],['씻고 오라 한다','Go and wash'],[-5,17,-5,0],[-4,-3,8,0]],
+['t','유명 먹방 유튜버: "공짜로 100마리 주시면 홍보해요."','A food streamer: "100 free chickens and I will promote you."',['준다','Deal'],['한 조각만 준다','Offer one wing'],[-21,24,-8,0],[-2,-6,8,3]],
+['b','꿈에 닭이 나와서 말했어요. "이제 그만."','A chicken spoke in your dream. "Please stop."',['버섯 치킨 출시','Launch mushroom chicken'],['베개를 바꾼다','Buy a new pillow'],[-7,11,-5,7],[-6,0,0,14]],
+['m','엄마가 가게에 와서 손님들에게 내 어릴 때 사진을 보여 줘요.','Mum is here, showing customers your baby photos.',['액자로 건다','Frame them'],['도망간다','Run away'],[4,17,6,-6],[0,-5,4,-9]],
+['l','건물에 물이 새요. 하필 튀김기 위로요.','The roof leaks. Right above the fryer.',['당장 고친다','Fix it now'],['우산을 세운다','Put up an umbrella'],[-19,5,9,0],[0,-9,-13,-4]],
+['r','배달 기사가 길을 잃고 바다에 도착했어요.','The rider got lost and reached the sea.',['회도 떠 와!','Bring back some fish!'],['휴가로 쳐 준다','Call it a holiday'],[7,6,-12,0],[-9,-6,18,0]],
+['c','프러포즈하는 손님이 반지를 치킨 속에 숨겨 달래요.','A customer wants a ring hidden in the chicken for a proposal.',['숨긴다','Hide it'],['상자에 붙인다','Tape it to the box'],[5,17,0,-8],[4,5,3,0]],
+['w','직원: "사장님은 언제 쉬세요?"','Staff: "Boss, when do you rest?"',['오늘은 문 닫자','Close today'],['사장은 안 쉰다','Bosses never rest'],[-14,-9,14,21],[10,4,-6,-20]],
+['h','경쟁 가게가 가격을 100원으로 내렸어요.','The rival cut their price to almost nothing.',['우리는 50원!','We go lower!'],['맛으로 승부','Win on taste'],[-22,20,-5,0],[-3,-9,9,-3]],
+['b','뉴스: "내일은 치킨 먹기 좋은 날."','News: "Perfect weather for chicken tomorrow."',['닭 두 배 주문','Order double'],['평소대로','Business as usual'],[14,12,-11,-6],[4,2,2,2]],
+['k','고양이가 새끼를 낳았어요. 여섯 마리!','The cat had kittens. Six of them!',['고양이 카페 겸업','Become a cat café'],['입양을 돕는다','Help find homes'],[-13,21,5,-5],[-3,9,8,8]]];
+const ME=[['💰',0],['🙂',0],['🧑‍🍳',0],['❤️',0]],END=[[{ko:'돈이 바닥났어요. 간판은 떡볶이집이 가져갔어요.',en:'Out of money. A noodle shop took your sign.'},{ko:'돈이 너무 많아져서 섬으로 은퇴했어요.',en:'Too rich. You retired to an island.'}],[{ko:'손님이 한 명도 없어요. 고양이도 안 와요.',en:'No customers left. Not even the cat.'},{ko:'손님이 너무 많아 가게가 터졌어요. 진짜로요.',en:'So many customers the shop burst. Literally.'}],[{ko:'직원이 모두 우주로 떠났어요.',en:'The whole team left for space.'},{ko:'직원들이 너무 행복해서 가게를 인수했어요.',en:'The staff got so happy they bought the shop.'}],[{ko:'병원에서 치킨 금지령을 받았어요.',en:'The doctor banned you from chicken.'},{ko:'너무 건강해져서 마라톤 선수가 됐어요.',en:'You got so healthy you became a marathon runner.'}]];
+const WH={w:['#ffd9b8','#4b3024','#ff7a4d'],c:['#f0b98d','#6a3f8f','#5b8dff'],m:['#ffd9b8','#7a6a78','#ff8fb0'],l:['#e8b088','#9aa0ad','#3b3f58'],r:['#c98a5e','#2c2638','#3fae6a'],h:['#ffd9b8','#c2452e','#ffd23f'],t:['#f7c9a0','#2f6fd0','#8a5cd6'],b:0,k:0};
+KIT.run({...META,bg:'#ffd98f',ink:'#3a2333',thumb:[60,190,240],
+how:{ko:'카드를 왼쪽이나 오른쪽으로 밀어 결정하세요. 돈, 손님, 직원, 건강 중 하나라도 바닥나거나 꽉 차면 끝나요. 균형이 비결!',en:'Slide the card left or right to decide. If money, customers, staff or health runs out or fills up, it is over. Balance is everything!'},
+init(g){g.v=[50,50,50,50];g.sh=[50,50,50,50];g.day=1;g.dk=[];g.dx=0;g.fl=0;g.dl=[0,0,0,0];this.next(g)},
+next(g){if(!g.dk.length)g.dk=[...D].map(d=>[Math.random(),d]).sort((a,b)=>a[0]-b[0]).map(d=>d[1]);g.c=g.dk.pop();g.dx=0;g.fl=0;g.in=1;g.o=null},
+eff(g,s){const m=1+Math.min(.9,g.day*.018);return g.c[s<0?5:6].map(v=>Math.round(v*m))},
+go(g,s){if(g.fl)return;const e=this.eff(g,s);g.v=g.v.map((v,i)=>Math.max(0,Math.min(100,v+e[i])));g.dl=e;g.dt=1.2;g.fl=s;g.S.pop()},
+down(g,p){if(!g.fl)g.o=p.x-g.dx},move(g,p){if(g.o!=null&&g.held&&!g.fl)g.dx=Math.max(-150,Math.min(150,p.x-g.o))},up(g,p){if(g.fl||g.o==null)return;g.o=null;if(Math.abs(g.dx)>55)this.go(g,Math.sign(g.dx));else if(Math.abs(g.dx)<6&&p.y>488)this.go(g,p.x<180?-1:1)},key(g,k,on){if(!on||g.fl)return;const s={ArrowLeft:-1,ArrowRight:1}[k];if(s){if(Math.sign(g.dx)===s&&Math.abs(g.dx)>50)this.go(g,s);else{g.dx=s*70;g.o=null;g.kh=1}}},
+hud:g=>[g.score,{ko:g.day+'일째',en:'Day '+g.day}],
+tick(g,dt){g.in=Math.max(0,g.in-dt*5);g.dt=Math.max(0,(g.dt||0)-dt);g.sh=g.sh.map((v,i)=>v+(g.v[i]-v)*Math.min(1,dt*7));if(g.fl){g.dx+=g.fl*1100*dt;if(Math.abs(g.dx)>460){const i=g.v.findIndex(v=>v<=0||v>=100);g.score=g.day*10;if(i>=0){const e=END[i][g.v[i]>=100?1:0];g.S.bad();return g.over({ko:g.day+'일 버텼어요. '+e.ko,en:g.day+(g.day===1?' day. ':' days. ')+e.en})}g.day++;this.next(g)}}else if(!g.held&&!g.kh)g.dx+=(0-g.dx)*Math.min(1,dt*12);if(g.held)g.kh=0},
+wrap(x,s,w){const L=[];let l='';for(const q of s.split(' ')){const t=l?l+' '+q:q;if(l&&x.measureText(t).width>w){L.push(l);l=q}else l=t}L.push(l);return L},
+who(g,x,k,s=1){x.save();x.scale(s,s);x.strokeStyle=K;x.lineWidth=4;if(k==='k'){for(const q of[-1,1]){x.fillStyle='#ffb04d';x.beginPath();x.moveTo(q*16,-34);x.lineTo(q*46,-62);x.lineTo(q*48,-10);x.closePath();x.fill();x.stroke()}x.beginPath();x.ellipse(0,0,54,45,0,0,7);x.fillStyle='#ffb04d';x.fill();x.stroke();for(const q of[-1,1]){g.circ(q*21,-4,10,'#fff',K,3);x.fillStyle=K;x.beginPath();x.ellipse(q*21,-4,3.5,7,0,0,7);x.fill()}g.circ(0,11,4,'#ff6b8b');x.lineWidth=3;x.beginPath();x.arc(-6,16,6,0,3);x.moveTo(12,16);x.arc(6,16,6,0,3);x.stroke();x.restore();return}if(k==='b'){x.fillStyle='#ff5a4d';for(const q of[-14,0,14])g.circ(q,-46+Math.abs(q)*.3,11,'#ff5a4d',K,4);g.circ(0,0,48,'#fff',K,4);for(const q of[-1,1])g.circ(q*17,-8,5,K);x.fillStyle='#ffb02e';x.beginPath();x.moveTo(-12,4);x.lineTo(12,4);x.lineTo(0,20);x.closePath();x.fill();x.stroke();x.fillStyle='#ff5a4d';x.beginPath();x.ellipse(0,29,6,9,0,0,7);x.fill();x.stroke();x.restore();return}const[s0,h,c]=WH[k];g.rr(-54,42,108,60,26,c,K,4);g.circ(0,0,45,s0,K,4);x.fillStyle=h;x.beginPath();x.arc(0,-4,45,Math.PI*1.03,Math.PI*1.97);x.quadraticCurveTo(0,-26,-44,-8);x.fill();x.stroke();for(const q of[-1,1])g.circ(q*16,4,4.5,K);x.lineWidth=3.5;x.beginPath();k==='l'?(x.moveTo(-10,24),x.lineTo(10,24)):x.arc(0,14,11,.3,2.84);x.stroke();if(k==='w'){g.rr(-34,-58,68,20,8,'#fff',K,4);g.circ(-18,-62,15,'#fff',K,4);g.circ(18,-62,15,'#fff',K,4);g.circ(0,-68,17,'#fff',K,4);x.fillStyle='#fff';x.fillRect(-30,-60,60,14)}if(k==='m'){g.circ(0,-50,17,h,K,4);for(const q of[-1,1])g.circ(q*16,4,12,null,K,3)}if(k==='l'){x.fillStyle=h;x.beginPath();x.moveTo(0,14);x.quadraticCurveTo(-24,8,-28,18);x.quadraticCurveTo(0,24,28,18);x.quadraticCurveTo(24,8,0,14);x.fill();x.stroke()}if(k==='r'){x.fillStyle='#3fae6a';x.beginPath();x.arc(0,-6,48,Math.PI,0);x.closePath();x.fill();x.stroke();g.rr(-40,-16,80,12,5,'#dff4ff',K,3)}if(k==='h'){x.fillStyle='#ff5a4d';x.beginPath();x.moveTo(-22,-42);x.lineTo(-18,-68);x.lineTo(-6,-52);x.lineTo(2,-74);x.lineTo(10,-52);x.lineTo(22,-66);x.lineTo(22,-42);x.fill();x.stroke()}if(k==='t'){g.rr(-20,46,40,16,4,'#fff',K,3);g.text('TV',0,55,12,K)}x.restore()},
+draw(g,x){const v=g.view,l=g.lang()==='ko'?0:1;x.fillStyle='#ffe6b3';for(let i=0;i<10;i++)x.fillRect(v.l+i*48,v.t,24,v.b-v.t);const s=g.fl||(Math.abs(g.dx)>18?Math.sign(g.dx):0),e=g.c?this.eff(g,s||1):[0,0,0,0];if(!g.cov)ME.forEach((m,i)=>{const X=57+i*82,val=g.sh[i],w=val<22||val>78;g.rr(X-26,54,52,58,12,'#fff',K,3.5);x.save();x.beginPath();x.rect(X-24,110-54*val/100,48,54*val/100);x.clip();g.rr(X-24.2,56,48.4,54,10,w?'#ff8a7a':['#ffd75e','#8fc3ff','#ffb27a','#9be0ab'][i]);x.restore();x.save();x.font='26px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle=K;x.fillText(m[0],X,84);x.restore();if(s&&!g.fl){const r=Math.abs(e[i]);if(r)g.circ(X,124,r>13?6.5:4,K)}if(g.dt>0&&g.dl[i])g.text((g.dl[i]>0?'▲':'▼'),X,126,16,g.dl[i]>0?'#1f8a4c':'#c22f2f')});
+ if(!g.c)return;const Y=g.cov?310:252;x.save();x.translate(180+(g.cov?0:g.dx),Y+(g.in||0)*30);x.rotate(g.cov?-.05:g.dx*.0011);if(g.in)x.scale(1-g.in*.1,1-g.in*.1);if(!g.cov){g.rr(-118,-108,236,214,24,'#fff6e2',K,5);g.rr(-106,-96,212,190,16,{w:'#ffe0a8',c:'#cfe3ff',m:'#ffd6e2',l:'#d9dbe8',r:'#cdeed7',h:'#ffe9a0',t:'#e6d8fb',b:'#cfeefb',k:'#d8f0d0'}[g.c[0]])}x.save();if(!g.cov){x.beginPath();x.rect(-106,-96,212,190);x.clip()}this.who(g,x,g.c[0],g.cov?1.55:1.12);x.restore();if(s&&!g.cov){const t=g.c[s<0?3:4][l];x.font='800 19px system-ui,sans-serif';const w=Math.min(220,x.measureText(t).width+34);g.rr(-w/2,-104,w,38,14,s<0?'#5b8dff':'#ff6a4d',K,3.5);g.text(t,0,-84,t.length>20?15:19,'#fff')}x.restore();if(g.cov)return;
+ x.font='700 20px system-ui,sans-serif';const L=this.wrap(x,g.c[1+l],306);L.forEach((t,i)=>g.text(t,180,414-(L.length-1)*13+i*27,20,K));for(const q of[-1,1]){const t=g.c[q<0?3:4][l],on=s===q;x.font='800 17px system-ui,sans-serif';const W=this.wrap(x,t,128);g.rr(q<0?14:186,494,160,72,16,q<0?(on?'#5b8dff':'#cfdefa'):(on?'#ff6a4d':'#ffd3c4'),K,3.5);W.forEach((r,i)=>g.text(r,q<0?94:266,531-(W.length-1)*11+i*22,17,on?'#fff':K))}},
+pose(g){g.state='title';g.cov=1;g.c=D.find(d=>d[0]==='w');g.in=0;g.dx=0},
+bot(g,dt){g.cov=0;if(g.fl||g.in)return;g.bt=(g.bt||0)-dt;if(g.bt>0)return;g.bt=.5;const f=s=>Math.max(...g.v.map((v,i)=>Math.abs(v+this.eff(g,s)[i]-50)));this.go(g,f(-1)<f(1)?-1:1)}})}
+
+</script></body></html>

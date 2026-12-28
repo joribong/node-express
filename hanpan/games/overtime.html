@@ -47,26 +47,30 @@ return{run}})();
 const META={"slug": "overtime", "title": {"ko": "몰래 퇴근하기", "en": "Sneak Out of Work"}};
 /*META {"title": {"ko": "몰래 퇴근하기", "en": "Sneak Out of Work"}, "description": {"ko": "상사가 돌아보면 얼음! 화면을 눌러 살금살금 문까지 가세요.", "en": "Tiptoe to the door while the boss is not looking. Freeze the moment they turn around."}, "tags": ["reaction", "one-tap", "funny"]} */
 KIT.run({...META,bg:'#ffd9c2',ink:'#3a2340',
-how:{ko:'누르고 있으면 걸어요. 상사가 돌아보면 바로 손을 떼세요. 문에 닿을 때마다 다음 날, 상사는 더 예민해져요.',en:'Hold to walk. Let go before the boss turns around. Every escape leads to the next day, and the boss gets jumpier.'},
-init(g){g.day=1;this.day(g)},day(g){g.px=36;g.walk=false;g.boss="work";g.bt=g.rnd(.7,1.7);g.lt=0;g.warn=0;g.turn=0;g.run=0;g.coins=[120,185,250].map(x=>({x,ok:1}))},
+how:{ko:'누르고 있으면 걸어요. 상사가 돌아보면 바로 손을 떼세요. 문에 닿을 때마다 다음 날, 상사는 더 예민해져요. CCTV 불빛도 조심!',en:'Hold to walk. Let go before the boss turns around. Every escape leads to the next day, and the boss gets jumpier. Watch for the camera light too!'},
+init(g){g.day=1;this.day(g)},day(g){g.px=36;g.walk=false;g.pd=0;g.boss="work";g.bt=g.rnd(.7,1.7);g.lt=0;g.warn=0;g.turn=0;g.run=0;g.cam=g.day>2&&g.day%2?{x:330,s:-1}:0;g.coins=[120,185,250].map(x=>({x,ok:1}))},
 down(g){if(g.state==='play')g.walk=true},up(g){g.walk=false},key(g,k,on){if(k===' '||k==='ArrowRight')g.walk=on},
 hud:g=>[g.score,{ko:g.day+'일째',en:'Day '+g.day}],
 tick(g,dt){const sp=92+Math.min(g.day,10)*5;g.bt-=dt;g.run+=g.walk?dt*12:0;
- if(g.boss==='work'&&g.bt<0){if(Math.random()<Math.min(.3,.08*g.day)&&g.day>1){g.boss='fake';g.bt=.45}else{g.boss='warn';g.bt=Math.max(.12,.72-g.day*.045)}g.S.tick()}
+ if(g.boss==='phone'&&g.bt<0){g.boss='work';g.bt=.25}
+ if(g.boss==='work'&&g.bt<0){if(g.day>1&&!g.pd&&Math.random()<.22){g.pd=1;g.boss='phone';g.bt=1.7;g.tone(880,.12,'square',.05);setTimeout(()=>g.tone(1100,.12,'square',.05),130)}else if(Math.random()<Math.min(.3,.08*g.day)&&g.day>1){g.boss='fake';g.bt=.45}else{g.boss='warn';g.bt=Math.max(.12,.72-g.day*.045)}g.S.tick()}
  else if(g.boss==='fake'&&g.bt<0){g.boss='work';g.bt=g.rnd(.5,1.4)}
  else if(g.boss==='warn'&&g.bt<0){g.boss='look';g.bt=g.rnd(.7,1.5);g.tone(330,.1,'square',.06)}
  else if(g.boss==='look'){g.lt=(g.lt||0)+dt;if(g.walk&&g.lt>.13){g.caught=1;g.say({ko:'어디 가나?',en:'Going somewhere?'},200,170,'#c4213c');return g.over(g.day>=6?{ko:'그래도 '+(g.day-1)+'번이나 칼퇴했어요!',en:'Still, you escaped '+(g.day-1)+' times!'}:{ko:'딱 걸렸어요. 의자가 삐걱하면 손을 떼세요.',en:'Busted. Let go as soon as the chair creaks.'})}if(g.bt<0){g.boss='work';g.lt=0;g.bt=g.rnd(Math.max(.6,1.3-g.day*.08),Math.max(1.3,2.8-g.day*.14))}}
+ if(g.cam){const c=g.cam;c.x+=c.s*(62+g.day*3)*dt;if(c.x<70)c.s=1;if(c.x>340)c.s=-1;const in_=Math.abs(g.px-c.x)<30&&g.px>55&&g.px<295;if(in_&&g.walk){c.t=(c.t||0)+dt;if(c.t>.17){g.caught=1;g.say({ko:'CCTV에 찍혔다!',en:'Caught on camera!'},180,180,'#c4213c');return g.over({ko:'불빛이 지나갈 때도 멈춰야 해요. '+(g.day-1)+'번 퇴근했어요.',en:'Freeze while the light passes too. You escaped '+(g.day-1)+' times.'})}}else c.t=0}
  if(g.walk){g.px+=sp*dt;g.score+=dt*10}
  for(const c of g.coins)if(c.ok&&Math.abs(g.px-c.x)<14){c.ok=0;g.score+=15;g.say('+15',c.x,410,'#3a2340');g.S.pop()}
  if(g.px>318){g.score+=50+g.day*10;g.S.win();g.say({ko:'퇴근 성공!',en:'Free!'},180,330,'#3a2340');g.day++;g.caught=0;this.day(g)}},
 draw(g,x){const v=g.view,I='#3a2340';g.caught&&=g.state!=='title'&&g.state!=='play'||g.caught;x.fillStyle='#ffc6a5';x.fillRect(v.l,470,v.r-v.l,v.b-470);x.fillStyle=I;x.fillRect(v.l,468,v.r-v.l,4);
- g.rr(24,70,120,84,8,'#5b6fc9',I);g.circ(118,94,11,'#ffe9a8');for(const[a,h]of[[34,30],[58,46],[84,24]])g.rr(a,154-h,20,h-2,0,'#36428a');g.rr(162,80,44,44,22,'#fff',I);x.strokeStyle=I;x.lineWidth=3;x.beginPath();x.moveTo(184,102);x.lineTo(184,88);x.moveTo(184,102);x.lineTo(184+9*Math.cos(g.day),102+9*Math.sin(g.day));x.stroke();
+ {const n=g.state==='title'?0:(g.day-1)%4;g.rr(24,70,120,84,8,['#5b6fc9','#ff9e6b','#7a4a9c','#1d2150'][n],I);g.circ(118,94,11,'#ffe9a8');if(n===3)for(const[a,b]of[[36,84],[56,96],[78,80],[96,108]])g.circ(a,b,1.6,'#fff')}for(const[a,h]of[[34,30],[58,46],[84,24]])g.rr(a,154-h,20,h-2,0,'#36428a');g.rr(162,80,44,44,22,'#fff',I);x.strokeStyle=I;x.lineWidth=3;x.beginPath();x.moveTo(184,102);x.lineTo(184,88);x.moveTo(184,102);x.lineTo(184+9*Math.cos(g.day),102+9*Math.sin(g.day));x.stroke();
  g.rr(306,342,50,128,6,'#3fae7a',I,4);g.rr(312,350,38,40,4,'#d8fff0',I,2);g.circ(314,412,4,'#ffd23f',I,2);g.rr(306,318,50,20,5,'#3fae7a',I,2);g.text({ko:'퇴근',en:'EXIT'},331,328,12,'#fff');
+ if(g.cam&&g.state!=='title'){const c=g.cam;x.fillStyle='#ffef8a88';x.beginPath();x.moveTo(180,60);x.lineTo(c.x-34,470);x.lineTo(c.x+34,470);x.fill();x.beginPath();x.ellipse(c.x,472,34,8,0,0,7);x.fill();x.save();x.translate(180,54);x.rotate(Math.atan2(c.x-180,416)*-1);g.rr(-9,-12,18,26,5,'#fff',I);g.circ(0,14,6,I);x.restore()}
  const look=g.boss==='look'||g.caught&&g.state==='over',w=g.boss==='warn'||g.boss==='fake';x.save();x.translate(232,236);g.rr(-70,34,140,14,4,'#a8673f',I);g.rr(-60,48,12,46,2,'#a8673f',I);g.rr(48,48,12,46,2,'#a8673f',I);if(w)x.rotate(Math.sin(g.time*50)*.05);g.rr(-30,-20,60,56,18,look?'#c4213c':'#4b4f73',I);
  g.circ(0,-42,27,look?'#ffc9a8':'#5a3a2a',I);if(look){g.circ(-10,-44,7,'#fff',I,2);g.circ(10,-44,7,'#fff',I,2);g.circ(-10,-42,3,I);g.circ(10,-42,3,I);x.strokeStyle=I;x.lineWidth=4;x.beginPath();x.moveTo(-19,-57);x.lineTo(-4,-52);x.moveTo(19,-57);x.lineTo(4,-52);x.moveTo(-8,-27);x.quadraticCurveTo(0,-33,8,-27);x.stroke()}else{g.circ(0,-34,19,'#6b4634');g.rr(-46,6,26,26,3,'#dfe6ff',I)}x.restore();if(w)g.text('!',274,168,40,'#c4213c');
+ if(g.boss==='phone'){g.rr(262,176,12,34,5,'#2d2d3a',I);g.rr(130,108,92,38,14,'#fff',I);g.text({ko:'여보세요~',en:'Hello~'},176,128,16,I)}
  for(const c of g.coins)if(c.ok){g.rr(c.x-9,436+Math.sin(g.time*4+c.x)*3,18,16,3,'#fff',I,2.5);x.strokeStyle=I;x.lineWidth=2.5;x.beginPath();x.arc(c.x+11,444+Math.sin(g.time*4+c.x)*3,5,-1.4,1.4);x.stroke()}
  x.save();x.translate(g.px,470);const s=Math.sin(g.run)*9,b=g.walk?Math.abs(Math.sin(g.run))*4:0;x.strokeStyle=I;x.lineWidth=7;x.beginPath();x.moveTo(-3,-24);x.lineTo(-3-s,-3);x.moveTo(5,-24);x.lineTo(5+s,-3);x.stroke();x.translate(0,-b);g.rr(-15,-64,32,42,12,'#ffb020',I);g.rr(-26,-58,14,26,5,'#5b6fc9',I);g.circ(3,-80,18,'#ffdfc4',I);x.fillStyle=I;x.beginPath();x.arc(3,-84,19,3.1,6.3);x.fill();g.circ(10,-79,2.6,I);if(look&&!g.walk)g.text('…',34,-98,24,I);x.restore();x.lineWidth=1},
 thumb:[70,140,290],pose(g){g.boss='look';g.lt=0;g.bt=1;g.walk=false;g.px=130},
-bot(g){g.walk=g.boss==='work'||g.boss==='fake'}});
+bot(g){const c=g.cam;g.walk=(g.boss!=='look'&&g.boss!=='warn')&&!(c&&Math.abs(g.px-c.x)<34)}});
 
 </script></body></html>

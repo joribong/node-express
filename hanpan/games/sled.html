@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Penguin Gift Sled</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: #38bdf8;
+    overflow: hidden;
+    font-family: system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    touch-action: none;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  #wrap {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    max-width: 520px;
+    background: #e0f2fe;
+    overflow: hidden;
+    box-shadow: 0 0 40px rgba(15, 23, 42, 0.35);
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  #hud {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    z-index: 6;
+    pointer-events: none;
+  }
+  .pill {
+    background: #fffbeb;
+    border: 3px solid #0f172a;
+    border-radius: 15px;
+    padding: 6px 10px;
+    font-weight: 900;
+    font-size: 13px;
+    color: #0f172a;
+    box-shadow: 0 3px 0 #0f172a;
+    font-variant-numeric: tabular-nums;
+  }
+  .pill .v { color: #0284c7; font-size: 15px; }
+  .pill.score .v { color: #ea580c; }
+  .pill.warn .v { color: #e11d48; }
+  .overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(14, 116, 144, 0.86);
+    backdrop-filter: blur(5px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 22px;
+    text-align: center;
+    z-index: 20;
+  }
+  .hidden { display: none !important; }
+  .card {
+    width: 100%;
+    max-width: 360px;
+    background: #fffbeb;
+    border: 3px solid #0f172a;
+    border-radius: 24px;
+    padding: 24px 20px;
+    box-shadow: 0 8px 0 #0f172a;
+  }
+  .badge {
+    display: inline-block;
+    background: #fde047;
+    border: 2.5px solid #0f172a;
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 12px;
+    font-weight: 900;
+    margin-bottom: 10px;
+  }
+  h1 { font-size: 28px; font-weight: 900; margin-bottom: 8px; }
+  .desc { font-size: 13.5px; font-weight: 700; color: #334155; line-height: 1.5; margin-bottom: 14px; }
+  .rules {
+    background: #fef3c7;
+    border: 2.5px solid #0f172a;
+    border-radius: 16px;
+    padding: 12px 14px;
+    text-align: left;
+    font-size: 12.5px;
+    font-weight: 800;
+    line-height: 1.5;
+    margin-bottom: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .btn {
+    width: 100%;
+    padding: 15px;
+    border: 3px solid #0f172a;
+    border-radius: 16px;
+    background: #38bdf8;
+    font-size: 18px;
+    font-weight: 900;
+    color: #0f172a;
+    cursor: pointer;
+    box-shadow: 0 5px 0 #0f172a;
+  }
+  .btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #0f172a; }
+  .final-score { font-size: 52px; font-weight: 900; color: #ea580c; margin: 6px 0 14px; font-variant-numeric: tabular-nums; }
+  .stats { display: flex; gap: 10px; margin-bottom: 18px; }
+  .stat { flex: 1; background: #fef3c7; border: 2.5px solid #0f172a; border-radius: 14px; padding: 10px 6px; }
+  .stat .n { font-size: 20px; font-weight: 900; }
+  .stat .l { font-size: 11px; color: #475569; font-weight: 800; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="hud">
+    <div class="pill" id="time-pill">⏱ <span class="v" id="time-v">60.0</span></div>
+    <div class="pill">🎁 <span class="v" id="stack-v">0</span></div>
+    <div class="pill score">⭐ <span class="v" id="score-v">0</span></div>
+  </div>
+  <canvas id="canvas"></canvas>
+
+  <div id="start-screen" class="overlay">
+    <div class="card">
+      <div class="badge" id="s-badge"></div>
+      <h1 id="s-title"></h1>
+      <p class="desc" id="s-desc"></p>
+      <div class="rules" id="s-rules"></div>
+      <button class="btn" id="start-btn"></button>
+    </div>
+  </div>
+
+  <div id="end-screen" class="overlay hidden">
+    <div class="card">
+      <div class="badge" id="e-badge"></div>
+      <h1 id="e-title"></h1>
+      <div class="final-score" id="final-score">0</div>
+      <div class="stats">
+        <div class="stat">
+          <div class="n" id="stat-boxes">0</div>
+          <div class="l" id="stat-boxes-l"></div>
+        </div>
+        <div class="stat">
+          <div class="n" id="stat-mail">0</div>
+          <div class="l" id="stat-mail-l"></div>
+        </div>
+      </div>
+      <button class="btn" id="restart-btn"></button>
+    </div>
+  </div>
+</div>
+
+<script>
+// 원을 이어 그릴 때 원 사이에 선이 그어지지 않게 합니다.
+{
+  const P = CanvasRenderingContext2D.prototype, arcOf = P.arc, ellipseOf = P.ellipse, full = Math.PI * 2 - 0.001;
+  P.arc = function (x, y, r, a, b, c) { if (Math.abs(b - a) >= full) this.moveTo(x + r * Math.cos(a), y + r * Math.sin(a)); return arcOf.call(this, x, y, r, a, b, c); };
+  P.ellipse = function (x, y, rx, ry, t, a, b, c) { if (Math.abs(b - a) >= full) { const u = rx * Math.cos(a), v = ry * Math.sin(a); this.moveTo(x + u * Math.cos(t) - v * Math.sin(t), y + u * Math.sin(t) + v * Math.cos(t)); } return ellipseOf.call(this, x, y, rx, ry, t, a, b, c); };
+}
+
+(() => {
+  const isKo = (navigator.language || '').toLowerCase().startsWith('ko');
+  document.documentElement.lang = isKo ? 'ko' : 'en';
+
+  const T = isKo ? {
+    title: '펭귄 택배 썰매',
+    badge: '60초 눈썰매 배달',
+    desc: '선물 상자를 높이 쌓아 눈사태보다 먼저 배달하세요!',
+    rules: [
+      '• 누르면 엎드려서 빨라져요',
+      '• 손을 떼면 점프! 바위를 뛰어넘어요',
+      '• 내리막에 내려앉으면 부드러운 착지 보너스',
+      '• 우체통에서는 쌓은 상자가 많을수록 점수가 커요'
+    ],
+    startBtn: '출발하기',
+    endBadge: '배달 끝',
+    endTitle: '배달 점수',
+    restartBtn: '다시 하기',
+    boxesLbl: '배달 상자',
+    mailLbl: '우체통',
+    delivered: (n, pts) => `📮 배달! +${pts} (${n}개 남음)`,
+    dropped: '📦 상자가 떨어졌어요!',
+    picked: '🎁 상자 획득!',
+    soft: '부드러운 착지! +20',
+    rock: '🪨 쿵! 상자가 떨어졌어요'
+  } : {
+    title: 'Penguin Gift Sled',
+    badge: '60s Sled Run',
+    desc: 'Keep gifts stacked, outrun the avalanche, and score at mailboxes!',
+    rules: [
+      '• Hold to lie flat and speed up',
+      '• Let go to jump over the rocks',
+      '• Land on a downhill for a soft landing bonus',
+      '• The taller your stack, the more each mailbox pays'
+    ],
+    startBtn: 'Start Run',
+    endBadge: 'Run over',
+    endTitle: 'Final Score',
+    restartBtn: 'Play Again',
+    boxesLbl: 'Delivered',
+    mailLbl: 'Mailboxes',
+    delivered: (n, pts) => `📮 Delivered! +${pts} (${n} left)`,
+    dropped: '📦 A gift tumbled off!',
+    picked: '🎁 Gift stacked!',
+    soft: 'Soft landing! +20',
+    rock: '🪨 Bump! A gift fell off'
+  };
+
+  const wrap = document.getElementById('wrap');
+  const canvas = document.getElementById('canvas');
+  const ctx = canvas.getContext('2d');
+  const timePill = document.getElementById('time-pill');
+  const timeV = document.getElementById('time-v');
+  const stackV = document.getElementById('stack-v');
+  const scoreV = document.getElementById('score-v');
+
+  const startScreen = document.getElementById('start-screen');
+  const endScreen = document.getElementById('end-screen');
+  const startBtn = document.getElementById('start-btn');
+  const restartBtn = document.getElementById('restart-btn');
+
+  document.title = T.title;
+  document.getElementById('s-badge').textContent = T.badge;
+  document.getElementById('s-title').textContent = T.title;
+  document.getElementById('s-desc').textContent = T.desc;
+  document.getElementById('s-rules').innerHTML = T.rules.map(r => `<div>${r}</div>`).join('');
+  startBtn.textContent = T.startBtn;
+  document.getElementById('e-badge').textContent = T.endBadge;
+  document.getElementById('e-title').textContent = T.endTitle;
+  document.getElementById('stat-boxes-l').textContent = T.boxesLbl;
+  document.getElementById('stat-mail-l').textContent = T.mailLbl;
+  restartBtn.textContent = T.restartBtn;
+
+  let audioCtx = null;
+  function sfx(type) {
+    try {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (!audioCtx) return;
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      if (type === 'mail') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(580, now);
+        osc.frequency.exponentialRampToValueAtTime(1040, now + 0.14);
+        g.gain.setValueAtTime(0.24, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.23);
+      } else if (type === 'pick') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(440, now);
+        osc.frequency.exponentialRampToValueAtTime(660, now + 0.08);
+        g.gain.setValueAtTime(0.18, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.11);
+      } else {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(210, now);
+        osc.frequency.linearRampToValueAtTime(85, now + 0.16);
+        g.gain.setValueAtTime(0.18, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.19);
+      }
+    } catch (_) {}
+  }
+
+  let width = 360, height = 640, dpr = 1;
+  function resize() {
+    const r = wrap.getBoundingClientRect();
+    width = r.width; height = r.height;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  // Smooth endless hill height function
+  function hillY(worldX) {
+    const base = height * 0.68;
+    const h1 = Math.sin(worldX * 0.0046) * 58;
+    const h2 = Math.sin(worldX * 0.011 + 1.4) * 26;
+    const h3 = Math.cos(worldX * 0.0021) * 34;
+    return base + h1 + h2 + h3;
+  }
+  function hillSlope(worldX) {
+    const eps = 4;
+    return (hillY(worldX + eps) - hillY(worldX - eps)) / (eps * 2);
+  }
+
+  const RUN_DURATION = 60.0;
+  let state = 'start';
+  let elapsed = 0;
+  let worldX = 0;
+  let speed = 220;
+  let sledY = 0;
+  let sledVy = 0;
+  let grounded = true;
+  let wasTucking = false;
+  let shake = 0;
+  let holding = false;
+
+  let score = 0;
+  let deliveredCount = 0;
+  let mailCount = 0;
+  let avalancheGap = 240; // distance from avalanche to sled; <= 0 means caught
+  let scoreReported = false;
+
+  // Stacked gift boxes: { color, ribbon, angle, angVel, sway }
+  let stack = [];
+  // Loose falling boxes
+  let looseBoxes = [];
+  // Pickups & mailboxes along worldX
+  let entities = []; // { x, type: 'gift'|'mail', used: false }
+  let nextEntityX = 520, made = 0;
+  let popup = '';
+  let popupTimer = 0;
+  let lastTs = 0;
+
+  const GIFT_COLORS = ['#ef4444', '#22c55e', '#f59e0b', '#a855f7', '#ec4899'];
+
+  function showPopup(msg) {
+    popup = msg;
+    popupTimer = 1.15;
+  }
+
+  function updateHUD() {
+    const rem = Math.max(0, RUN_DURATION - elapsed);
+    timeV.textContent = rem.toFixed(1);
+    stackV.textContent = stack.length;
+    scoreV.textContent = score;
+    timePill.classList.toggle('warn', avalancheGap < 95);
+  }
+
+  function makeGift(i) {
+    return {
+      color: GIFT_COLORS[i % GIFT_COLORS.length],
+      ribbon: '#fde047',
+      angle: 0,
+      angVel: 0,
+      sway: (Math.random() - 0.5) * 0.08
+    };
+  }
+
+  function startGame() {
+    state = 'playing';
+    elapsed = 0;
+    worldX = 0;
+    speed = 235;
+    sledY = hillY(0);
+    sledVy = 0;
+    grounded = true;
+    holding = false;
+    wasTucking = false;
+    score = 0;
+    deliveredCount = 0;
+    mailCount = 0;
+    avalancheGap = 300;
+    scoreReported = false;
+    stack = [makeGift(0), makeGift(1), makeGift(2)];
+    looseBoxes = [];
+    entities = [];
+    nextEntityX = 540; made = 0; shake = 0;
+    while (nextEntityX < 2800) {
+      const kind = ['gift', 'gift', 'rock', 'gift', 'mail', 'rock', 'gift', 'mail', 'rock'][made++ % 9], isMail = kind === 'mail';
+      entities.push({ x: nextEntityX, type: kind, used: false });
+      nextEntityX += 300 + Math.random() * 150;
+    }
+    popup = '';
+    popupTimer = 0;
+    lastTs = performance.now();
+    updateHUD();
+    startScreen.classList.add('hidden');
+    endScreen.classList.add('hidden');
+  }
+
+  function endGame() {
+    if (state === 'ended') return;
+    state = 'ended';
+    holding = false;
+    document.getElementById('final-score').textContent = score;
+    document.getElementById('stat-boxes').textContent = deliveredCount;
+    document.getElementById('stat-mail').textContent = mailCount;
+    endScreen.classList.remove('hidden');
+    if (!scoreReported) {
+      scoreReported = true;
+      try { window.HANPAN?.score(score); } catch (_) {}
+    }
+  }
+
+  startBtn.addEventListener('click', startGame);
+  restartBtn.addEventListener('click', startGame);
+
+  function setHold(v) {
+    if (state !== 'playing') return;
+    const prev = holding;
+    holding = v;
+    // 엎드렸다가 손을 떼면 뛰어오릅니다. 빠를수록 높이 뜁니다.
+    if (prev && !holding && grounded) {
+      sledVy = Math.min(0, hillSlope(worldX) * speed * 0.5) - 215 - Math.max(0, speed - 200) * 0.45;
+      grounded = false;
+    }
+  }
+
+  canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); setHold(true); });
+  canvas.addEventListener('pointerup', (e) => { e.preventDefault(); setHold(false); });
+  canvas.addEventListener('pointercancel', () => setHold(false));
+
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'Space' || e.key === 'ArrowDown') { e.preventDefault(); setHold(true); }
+  });
+  window.addEventListener('keyup', (e) => {
+    if (e.code === 'Space' || e.key === 'ArrowDown') { e.preventDefault(); setHold(false); }
+  });
+
+  function dropTopBox(sledScreenX, sledScreenY) {
+    if (stack.length === 0) return;
+    const b = stack.pop();
+    looseBoxes.push({
+      x: sledScreenX + (Math.random() - 0.5) * 16,
+      y: sledScreenY - 34 - stack.length * 22,
+      vx: -speed * 0.35 - 70,
+      vy: -150,
+      angle: b.angle,
+      va: (Math.random() - 0.5) * 9,
+      color: b.color
+    });
+    sfx('drop');
+    showPopup(T.dropped);
+  }
+
+  function drawBackground() {
+    const sky = ctx.createLinearGradient(0, 0, 0, height * 0.65);
+    sky.addColorStop(0, '#38bdf8');
+    sky.addColorStop(1, '#e0f2fe');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, width, height);
+
+    // Bright winter sun
+    ctx.fillStyle = '#fde047';
+    ctx.beginPath();
+    ctx.arc(width * 0.85, 84, 34, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Distant snow mountains
+    const mOffset = -(worldX * 0.08) % 240;
+    ctx.fillStyle = '#cbd5e1';
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 2.5;
+    for (let x = mOffset - 240; x < width + 240; x += 240) {
+      ctx.beginPath();
+      ctx.moveTo(x, height * 0.62);
+      ctx.lineTo(x + 120, height * 0.34);
+      ctx.lineTo(x + 240, height * 0.62);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+    }
+
+    // Cozy village cottages on mid-slope
+    const vOffset = -(worldX * 0.25) % 320;
+    for (let x = vOffset - 160; x < width + 320; x += 320) {
+      const vy = hillY(worldX + x - width * 0.36) - 52;
+      ctx.fillStyle = '#fef3c7';
+      ctx.beginPath();
+      ctx.roundRect(x, vy, 44, 30, 5);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath();
+      ctx.moveTo(x - 5, vy); ctx.lineTo(x + 22, vy - 20); ctx.lineTo(x + 49, vy);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+    }
+
+    // Cheering seals on snowbanks
+    const sOffset = -(worldX * 0.55) % 420;
+    for (let i = 0; i < 2; i++) {
+      const sx = ((sOffset + i * 260) % (width + 200)) - 60;
+      const sy = hillY(worldX + sx - width * 0.36) - 10;
+      const hop = Math.abs(Math.sin(elapsed * 6 + i * 2)) * 8;
+      ctx.fillStyle = '#94a3b8';
+      ctx.beginPath();
+      ctx.ellipse(sx, sy - hop, 18, 11, -0.2, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(sx + 9, sy - hop - 3, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function drawHill() {
+    ctx.beginPath();
+    ctx.moveTo(0, height);
+    for (let sx = 0; sx <= width + 12; sx += 12) {
+      ctx.lineTo(sx, hillY(worldX + sx - width * 0.36));
+    }
+    ctx.lineTo(width, height);
+    ctx.closePath();
+    ctx.fillStyle = '#f8fafc';
+    ctx.fill();
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    for (let sx = 0; sx <= width + 12; sx += 12) {
+      const py = hillY(worldX + sx - width * 0.36);
+      if (sx === 0) ctx.moveTo(sx, py);
+      else ctx.lineTo(sx, py);
+    }
+    ctx.stroke();
+  }
+
+  function drawEntities() {
+    const sledScreenX = width * 0.36;
+    for (const ent of entities) {
+      if (ent.used) continue;
+      const sx = sledScreenX + (ent.x - worldX);
+      if (sx < -60 || sx > width + 80) continue;
+      const sy = hillY(ent.x);
+
+      if (ent.type === 'rock') {
+        ctx.fillStyle = '#64748b'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(sx - 24, sy + 4); ctx.lineTo(sx - 15, sy - 20); ctx.lineTo(sx + 5, sy - 27); ctx.lineTo(sx + 21, sy - 11); ctx.lineTo(sx + 25, sy + 4); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.moveTo(sx - 15, sy - 20); ctx.lineTo(sx + 5, sy - 27); ctx.lineTo(sx + 13, sy - 18); ctx.lineTo(sx - 4, sy - 14); ctx.closePath(); ctx.fill();
+      } else if (ent.type === 'gift') {
+        ctx.fillStyle = '#ef4444';
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.roundRect(sx - 16, sy - 30, 32, 28, 6);
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fde047';
+        ctx.fillRect(sx - 4, sy - 30, 8, 28);
+      } else {
+        // Mailbox
+        ctx.fillStyle = '#78350f';
+        ctx.fillRect(sx - 4, sy - 42, 8, 42);
+        ctx.fillStyle = '#2563eb';
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.roundRect(sx - 20, sy - 64, 40, 26, 10);
+        ctx.fill(); ctx.stroke();
+      }
+    }
+  }
+
+  function drawAvalanche() {
+    const sledScreenX = width * 0.36;
+    const wallX = sledScreenX - avalancheGap;
+    if (wallX < -180) return;
+
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.moveTo(-80, height);
+    for (let y = height; y >= 0; y -= 34) {
+      const puff = Math.sin(y * 0.04 + elapsed * 14) * 18;
+      ctx.lineTo(Math.max(-60, wallX + puff), y);
+    }
+    ctx.lineTo(-80, 0);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+  }
+
+  function drawPenguinAndStack() {
+    const sledScreenX = width * 0.36;
+    const slope = hillSlope(worldX);
+    const angle = grounded ? Math.atan(slope) : sledVy * 0.0014;
+
+    ctx.save();
+    ctx.translate(sledScreenX, sledY);
+    ctx.rotate(angle);
+
+    // Sled runner
+    ctx.strokeStyle = '#92400e';
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.moveTo(-34, -4); ctx.lineTo(36, -4);
+    ctx.stroke();
+
+    // Stacked gift boxes with physics sway
+    let curAngle = 0;
+    for (let i = 0; i < stack.length; i++) {
+      const b = stack[i];
+      curAngle = curAngle * 0.7 + b.angle;
+      ctx.save();
+      ctx.translate(-6, -24 - i * 21);
+      ctx.rotate(curAngle);
+      ctx.fillStyle = b.color;
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      ctx.roundRect(-17, -18, 34, 20, 5);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = b.ribbon;
+      ctx.fillRect(-3, -18, 6, 20);
+      ctx.restore();
+    }
+
+    // Penguin body (tucks when holding)
+    const tuck = holding ? 0.55 : 0;
+    ctx.save();
+    ctx.translate(6, -16 + tuck * 8);
+    ctx.rotate(tuck * 0.55);
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 17, 21, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.ellipse(4, 2, 11, 15, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Expression based on speed & tilt
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath();
+    ctx.arc(10, -8, 2.8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#f97316';
+    ctx.beginPath();
+    ctx.moveTo(15, -6); ctx.lineTo(25, -3); ctx.lineTo(15, 1);
+    ctx.closePath();
+    ctx.fill();
+    if (speed > 340 || !grounded) {
+      ctx.fillStyle = '#e11d48';
+      ctx.beginPath();
+      ctx.arc(16, 4, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+    ctx.restore();
+
+    // Loose tumbling boxes
+    for (const b of looseBoxes) {
+      ctx.save();
+      ctx.translate(b.x, b.y);
+      ctx.rotate(b.angle);
+      ctx.fillStyle = b.color;
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.roundRect(-14, -14, 28, 18, 5);
+      ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+
+    // Floating popup
+    if (popupTimer > 0 && popup) {
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '900 15px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(popup, sledScreenX, sledY - 66 - stack.length * 21);
+    }
+  }
+
+  function render() {
+    drawBackground();
+    drawHill();
+    drawEntities();
+    drawAvalanche();
+    drawPenguinAndStack();
+  }
+
+  function loop(ts) {
+    if (!lastTs) lastTs = ts;
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+
+    if (popupTimer > 0) popupTimer -= dt;
+
+    if (state === 'playing') {
+      elapsed += dt;
+      const slope = hillSlope(worldX);
+
+      // Speed physics: tuck accelerates, upright brakes
+      const targetAccel = holding ? (210 + slope * 420) : (-160 + slope * 260);
+      speed = Math.max(170, Math.min(430, speed + targetAccel * dt));
+      worldX += speed * dt;
+
+      // Vertical sled physics
+      const groundY = hillY(worldX);
+      if (grounded) {
+        sledY = groundY;
+        shake = slope > 0.3 && speed > 330 ? shake + dt : Math.max(0, shake - dt);
+        if (shake > 0.55 && stack.length > 0) {
+          shake = 0;
+          dropTopBox(width * 0.36, sledY);
+        }
+      } else {
+        sledVy += (holding ? 1150 : 680) * dt;
+        sledY += sledVy * dt;
+        if (sledY >= groundY) {
+          const impact = sledVy - slope * speed;
+          sledY = groundY;
+          sledVy = 0;
+          grounded = true;
+          if (impact > 500 && stack.length > 0) {
+            dropTopBox(width * 0.36, sledY);
+          } else if (impact < 280) {
+            score += 20; speed = Math.min(430, speed + 40);
+            showPopup(T.soft);
+          }
+        }
+      }
+
+      // Stack sway physics
+      for (let i = 0; i < stack.length; i++) {
+        const b = stack[i];
+        const targetAng = slope * 0.32 + (holding ? -0.1 : 0.08) * (i + 1) * 0.14;
+        b.angVel += (targetAng - b.angle) * 28 * dt;
+        b.angVel *= 0.86;
+        b.angle += b.angVel * dt;
+        if (Math.abs(b.angle) > 0.75 && i === stack.length - 1) {
+          dropTopBox(width * 0.36, sledY);
+          break;
+        }
+      }
+
+      // Loose boxes
+      for (let i = looseBoxes.length - 1; i >= 0; i--) {
+        const b = looseBoxes[i];
+        b.vy += 650 * dt;
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
+        b.angle += b.va * dt;
+        if (b.y > height + 60) looseBoxes.splice(i, 1);
+      }
+
+      // Entities collision
+      for (const ent of entities) {
+        if (ent.used) continue;
+        if (ent.type === 'rock') {
+          if (Math.abs(ent.x - worldX) < 24 && sledY > hillY(ent.x) - 22) {
+            ent.used = true; speed *= 0.55; dropTopBox(width * 0.36, sledY); if (stack.length > 2) dropTopBox(width * 0.36, sledY); showPopup(T.rock); sfx('drop'); updateHUD();
+          }
+          continue;
+        }
+        if (Math.abs(ent.x - worldX) < 36) {
+          ent.used = true;
+          if (ent.type === 'gift') {
+            if (stack.length < 8) stack.push(makeGift(stack.length));
+            sfx('pick');
+            showPopup(T.picked);
+          } else {
+            mailCount++;
+            if (stack.length > 0) {
+              const pts = stack.length * stack.length * 10;
+              score += pts;
+              deliveredCount++;
+              stack.pop();
+              sfx('mail');
+              showPopup(T.delivered(stack.length, pts));
+            }
+          }
+          updateHUD();
+        }
+      }
+
+      // Generate ahead
+      while (nextEntityX < worldX + 1800) {
+        const kind = ['gift', 'gift', 'rock', 'gift', 'mail', 'rock', 'gift', 'mail', 'rock'][made++ % 9], isMail = kind === 'mail';
+        entities.push({ x: nextEntityX, type: kind, used: false });
+        nextEntityX += 300 + Math.random() * 150;
+      }
+
+      // Avalanche chase
+      const avaSpeed = 205 + Math.min(130, elapsed * 2.6);
+      avalancheGap += (speed - avaSpeed) * dt;
+      avalancheGap = Math.min(300, avalancheGap);
+
+      updateHUD();
+      if (avalancheGap <= 0 || elapsed >= RUN_DURATION) {
+        endGame();
+      }
+    }
+
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
