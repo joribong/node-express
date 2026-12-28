@@ -47,3 +47,5 @@ form .btn{margin-top:14px}dialog form .btn{width:100%}.quote{font-size:18px;marg
 #toast{position:fixed;left:50%;top:66px;transform:translate(-50%,-160px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:6px;z-index:9;width:max-content;max-width:calc(100vw - 32px);box-shadow:0 0 0 3px #fff;transition:transform .2s;visibility:hidden}#toast.on{transform:translate(-50%,0);visibility:visible}
 @media(min-width:760px){.today{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center;text-align:left;padding:26px max(24px,calc(50vw - 500px)) 50px;gap:44px}.today .big{width:min(100%,380px)}.today .row{justify-content:flex-start}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+[hidden]{display:none!important}
+.pic img{display:block;width:100%;height:auto;aspect-ratio:1;box-shadow:4px 5px 0 #1c1a2b2b}.card .who{color:#5b566e}.card small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}

@@ -15,7 +15,7 @@ const person = async id => (await q('select id, name from people where id = $1',
 const newPerson = async () => (await q('insert into people (id) values ($1) returning id, name', [crypto.randomUUID()]))[0];
 const nameOf = p => p.name || '';
 
-const CARD = `g.id, g.kind, g.title, g.how, g.made_with as made, g.status, g.created_at as at, coalesce(p.name, '') as by,
+const CARD = `g.id, g.kind, g.thumb, g.title, g.how, g.made_with as made, g.status, g.created_at as at, coalesce(p.name, '') as by,
   (select count(*)::int from plays x where x.game = g.id) as players, (select count(*)::int from plays x where x.game = g.id and x.liked) as likes`;
 
 async function dailyId() {
@@ -101,7 +101,7 @@ async function duel(id, me, name) {
   return { id: key };
 }
 async function readDuel(id) {
-  const [d] = await q(`select d.game, d.name, d.score, g.title from duels d join games g on g.id = d.game where d.id = $1 and g.status in ('live','waiting')`, [String(id)]);
+  const [d] = await q(`select d.game, d.name, d.score, g.title, g.thumb from duels d join games g on g.id = d.game where d.id = $1 and g.status in ('live','waiting')`, [String(id)]);
   if (!d) throw fail(404, 'gone');
   return d;
 }

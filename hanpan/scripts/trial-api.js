@@ -32,6 +32,7 @@
       save(); return {};
     },
     load: (frame, id) => { frame.srcdoc = WRAP.wrap(find(id).code); },
+    thumb: id => find(id).pic,
     path: () => '/' + location.hash.slice(1).replace('-', '/'),
     href: path => '#' + path.slice(1).replace('/', '-'),
     go(path) { const to = A.href(path); if (location.hash === to || (to === '#' && !location.hash)) dispatchEvent(new Event('popstate')); else if (to === '#') location.hash = 'home'; else location.hash = to; }

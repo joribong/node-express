@@ -9,6 +9,7 @@ window.API = {
     return out;
   },
   load: (frame, id) => { frame.src = '/raw/' + encodeURIComponent(id) + '?t=' + Date.now(); },
+  thumb: id => '/thumb/' + encodeURIComponent(id) + '.jpg',
   path: () => location.pathname,
   go(path, replace) { history[replace ? 'replaceState' : 'pushState']({}, '', path); dispatchEvent(new Event('popstate')); },
   href: path => path

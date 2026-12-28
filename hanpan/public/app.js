@@ -16,14 +16,16 @@
   const copy = (s, ok) => navigator.clipboard.writeText(s).then(() => toast(ok), () => toast(w.fail));
   let token = 0, leave = () => {}, made = { idea: '', code: '', title: '', how: '', made: '' };
 
+  const cover = g => (g.thumb ? h('span', { class: 'art pic' }, h('img', { src: A.thumb(g.id), alt: '', loading: 'lazy', width: 400, height: 400 })) : h('span', { class: 'art', html: ddakji(g.id, t(g.title)) }));
+  const maker = g => (g.kind === 'user' ? w.by(g.by || w.noName) : w.ours);
   // ---------- 처음 화면 ----------
-  const card = g => link('/g/' + g.id, { class: 'card' }, h('span', { class: 'art', html: ddakji(g.id, t(g.title)) }), h('b', {}, t(g.title)), h('small', {}, g.players ? w.players(g.players) : t(g.how)));
+  const card = g => link('/g/' + g.id, { class: 'card' }, cover(g), h('b', {}, t(g.title)), h('small', {}, t(g.how)), h('small', { class: 'who' }, maker(g) + (g.players ? ' · ' + w.players(g.players) : '')));
   async function home(mine) {
     const d = await A.call('GET', '/home'); if (mine !== token) return;
     const day = d.games.find(g => g.id === d.daily), fresh = d.games.filter(g => g.kind === 'user' && g.players < d.firstPlayers);
     const any = async () => { try { A.go('/g/' + (await A.call('GET', '/next?not=')).id); } catch (e) { wrong(e); } };
     put(h('header', { class: 'top' }, link('/', { class: 'logo' }, w.name), link('/new', { class: 'btn dark' }, w.make)),
-      h('section', { class: 'today' }, day && link('/g/' + day.id, { class: 'big', tabindex: -1, 'aria-hidden': 'true' }, h('span', { class: 'art', html: ddakji(day.id, t(day.title)) })),
+      h('section', { class: 'today' }, day && link('/g/' + day.id, { class: 'big', tabindex: -1, 'aria-hidden': 'true' }, cover(day)),
         h('div', {}, h('p', {}, w.dailyT), h('h1', {}, t(day.title)), h('p', { class: 'sub' }, w.dailyS), h('div', { class: 'row' }, link('/g/' + day.id, { class: 'btn yellow', id: 'daily' }, w.go), btn(w.any, any, 'btn line', { id: 'any' })))),
       h('main', {}, d.mine.length ? [h('h2', {}, w.mineT), h('ul', { class: 'mine' }, d.mine.map(g => h('li', {}, link('/g/' + g.id, {}, t(g.title)), h('span', { class: 'tag ' + g.status }, w[g.status]), h('small', {}, w.players(g.players)),
         btn(w.del, async e => { const b = e.currentTarget; if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = w.delSure; return; } try { await A.call('DELETE', '/game/' + g.id); route(); } catch (x) { wrong(x); } }, 'text'))))] : null,
@@ -73,7 +75,7 @@
         } catch (x) { wrong(x); }
       } }, h('h3', {}, w.sendT), h('p', { class: 'quote' }, w.duelText(title, w.num(board.best))), h('label', { for: 'name' }, w.nameL), name, h('button', { class: 'btn yellow' }, A.trial ? A.trial.send : w.sendGo)));
     }
-    const menu = () => { const s = sheet(w.more, ranks(board), h('p', { class: 'lead' }, g.kind === 'user' ? w.by(g.by || w.noName) + (w.made[g.made] ? ' · ' + w.made[g.made] : '') : w.by(w.name)), g.mine || g.kind !== 'user' ? null : btn(w.report, () => { s.close(); const r = sheet(w.report, h('h3', {}, w.reportT), Object.entries(w.why).map(([k, v]) => btn(v, async () => { try { await A.call('POST', `/game/${id}/report`, { why: k }); r.close(); toast(w.thanks); } catch (e) { wrong(e); } }, 'choice'))); }, 'text red')); };
+    const menu = () => { const s = sheet(w.more, ranks(board), h('p', { class: 'lead' }, maker(g) + (w.made[g.made] ? ' · ' + w.made[g.made] : '')), g.mine || g.kind !== 'user' ? null : btn(w.report, () => { s.close(); const r = sheet(w.report, h('h3', {}, w.reportT), Object.entries(w.why).map(([k, v]) => btn(v, async () => { try { await A.call('POST', `/game/${id}/report`, { why: k }); r.close(); toast(w.thanks); } catch (e) { wrong(e); } }, 'choice'))); }, 'text red')); };
     put(h('div', { class: 'play' }, h('header', { class: 'bar' }, link('/', { class: 'icon', 'aria-label': w.back }, '←'), h('h1', {}, foe ? w.duelBar(foe.name || w.friend, w.num(foe.score)) : title), btn('⋯', menu, 'icon', { 'aria-label': w.more, id: 'more' })), st.frame, under));
     if (foe) root.firstChild.classList.add('foe');
     document.title = title + ' · ' + w.name; leave = () => { clearTimeout(timer); st.stop(); };
@@ -107,7 +109,7 @@
   }
   async function done(id, mine) {
     const { game: g } = await A.call('GET', '/game/' + encodeURIComponent(id)); if (mine !== token) return;
-    put(h('div', { class: 'msg' }, h('span', { class: 'art', html: ddakji(g.id, t(g.title)) }), h('h1', {}, w.doneT), h('p', {}, w.doneS), link('/g/' + id, { class: 'btn yellow' }, w.playIt), link('/', { class: 'text' }, w.home)));
+    put(h('div', { class: 'msg' }, cover(g), h('h1', {}, w.doneT), h('p', {}, w.doneS), link('/g/' + id, { class: 'btn yellow' }, w.playIt), link('/', { class: 'text' }, w.home)));
   }
   function rules() {
     const c = root.dataset.contact;

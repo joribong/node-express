@@ -12,7 +12,7 @@
   const svgText = s => s.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
   window.ddakji = (id, title) => {
     let h = 7; for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-    const own = Object.hasOwn(ICON, id) && ICON[id], [a, b] = own || PAIRS[h % PAIRS.length], first = [...title.trim()][0] || '?';
+    const own = Object.hasOwn(ICON, id) && ICON[id], [a, b] = own || PAIRS[h % PAIRS.length], first = (/[\p{L}\p{N}]/u.exec(title) || ['?'])[0];
     // 네 날개가 서로 물린 딱지 접기. 빛은 왼쪽 위에서 옵니다.
     const wing = (r, c, shade) => `<g transform="rotate(${r} 50 50)"><path d="M3 3H97L66 34H34z" fill="${c}"/><path d="M3 3H97L66 34H34z" fill="#000" opacity="${shade}"/></g>`;
     return `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M7 8h93v92H7z" fill="#000" opacity=".16"/><path d="M3 3h94v94H3z" fill="${a}"/>${wing(0, a, 0)}${wing(90, b, .1)}${wing(180, a, .2)}${wing(270, b, 0)}<path d="M3 3 97 97M97 3 3 97" stroke="#000" stroke-opacity=".18" stroke-width="1"/>` +

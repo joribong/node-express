@@ -87,20 +87,20 @@ const page = fs.readFileSync(path.join(PUBLIC, 'index.html'), 'utf8');
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const langOf = req => (/^\s*ko/i.test(req.headers['accept-language'] || '') ? 'ko' : 'en');
 const pick = (t, l) => t[l] || t.any || t.en;
-const show = (req, res, title, about, status = 200) => {
+const show = (req, res, title, about, status = 200, thumb = null) => {
   const l = langOf(req);
-  res.status(status).set({ 'Cache-Control': 'no-cache', Vary: 'Accept-Language' }).type('html').send(page.replace(/\{\{(\w+)\}\}/g, (_, k) => esc({ lang: l, title, about, url: cfg.siteUrl + req.path, contact: cfg.contact }[k] ?? '')));
+  res.status(status).set({ 'Cache-Control': 'no-cache', Vary: 'Accept-Language' }).type('html').send(page.replace(/\{\{(\w+)\}\}/g, (_, k) => esc({ lang: l, title, about, url: cfg.siteUrl + req.path, image: cfg.siteUrl + (thumb ? `/thumb/${thumb}.jpg` : '/card.jpg'), contact: cfg.contact }[k] ?? '')));
 };
 const plain = (req, res) => { const w = WORDS[langOf(req)]; show(req, res, w.name + ' · ' + w.slogan, w.about); };
 app.get(['/', '/new', '/rules'], plain);
 app.get('/g/:id', wrap(async (req, res) => {
   const l = langOf(req), w = WORDS[l];
-  try { const { game: g } = await S.game(req.params.id, await known(req) || { id: '00000000-0000-0000-0000-000000000000' }); show(req, res, pick(g.title, l) + ' · ' + w.name, pick(g.how, l) || w.about); }
+  try { const { game: g } = await S.game(req.params.id, await known(req) || { id: '00000000-0000-0000-0000-000000000000' }); show(req, res, pick(g.title, l) + ' · ' + w.name, pick(g.how, l) || w.about, 200, g.thumb && g.id); }
   catch (e) { if (e.status !== 404) throw e; show(req, res, w.gone, w.about, 404); }
 }));
 app.get('/c/:id', wrap(async (req, res) => {
   const l = langOf(req), w = WORDS[l];
-  try { const d = await S.readDuel(req.params.id); show(req, res, w.duelTitle(d.name || w.friend, w.num(d.score)), pick(d.title, l) + ' · ' + w.name); }
+  try { const d = await S.readDuel(req.params.id); show(req, res, w.duelTitle(d.name || w.friend, w.num(d.score)), pick(d.title, l) + ' · ' + w.name, 200, d.thumb && d.game); }
   catch (e) { if (e.status !== 404) throw e; show(req, res, w.gone, w.about, 404); }
 }));
 app.use(express.static(PUBLIC, { index: false }));

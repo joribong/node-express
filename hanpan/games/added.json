@@ -1,0 +1,50 @@
+[
+ {
+  "id": "lighthouse",
+  "title": {
+   "ko": "등대지기",
+   "en": "Lighthouse Keeper"
+  },
+  "how": {
+   "ko": "빛줄기를 돌려 안개 속 배를 항구까지 안내하세요. 빛이 없으면 배는 길을 잃어요.",
+   "en": "Swing the beam to guide boats through the dark. Boats that lose the light drift onto the rocks."
+  },
+  "thumb": true
+ },
+ {
+  "id": "orbit",
+  "title": {
+   "ko": "중력 우체부",
+   "en": "Gravity Mail"
+  },
+  "how": {
+   "ko": "편지를 던져 행성의 중력으로 휘게 만드세요. 한 번에 도착할수록 점수가 커요.",
+   "en": "Fling letters and let gravity bend their path to the mailbox. Fewer throws, more points."
+  },
+  "thumb": true
+ },
+ {
+  "id": "overtime",
+  "title": {
+   "ko": "몰래 퇴근하기",
+   "en": "Sneak Out of Work"
+  },
+  "how": {
+   "ko": "상사가 돌아보면 얼음! 화면을 눌러 살금살금 문까지 가세요.",
+   "en": "Tiptoe to the door while the boss is not looking. Freeze the moment they turn around."
+  },
+  "thumb": true
+ },
+ {
+  "id": "sheep",
+  "title": {
+   "ko": "양 떼 몰이",
+   "en": "Sheep Rush"
+  },
+  "how": {
+   "ko": "손가락이 곧 양치기 개! 45초 동안 양을 우리로 몰아넣으세요. 검은 양은 3배예요.",
+   "en": "Your finger is the sheepdog. Herd as many sheep as you can into the pen in 45 seconds. Black sheep count triple."
+  },
+  "thumb": true
+ }
+]
