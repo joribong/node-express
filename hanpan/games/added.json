@@ -2080,23 +2080,6 @@
   ]
  },
  {
-  "id": "tensec",
-  "title": {
-   "ko": "마음속 10초",
-   "en": "Ten Seconds in Your Head"
-  },
-  "how": {
-   "ko": "시계가 커튼 뒤로 숨어요. 속으로 세다가 딱 그 순간에 누르세요. 방해꾼 고양이를 조심!",
-   "en": "The clock hides behind a curtain. Count in your head and stop it at just the right moment. Mind the cheeky cat!"
-  },
-  "thumb": true,
-  "kinds": [
-   "quick",
-   "calm",
-   "funny"
-  ]
- },
- {
   "id": "wordfind",
   "title": {
    "ko": "숨은 낱말 찾기",
@@ -2252,6 +2235,38 @@
   "how": {
    "ko": "이웃한 젤리를 바꿔 세 개를 나란히! 네 개면 줄 폭탄, 다섯 개면 무지개 젤리가 생겨요. 주문한 젤리를 모아 다음 판으로!",
    "en": "Swap neighbours to line up three jellies. Four makes a line blaster, five makes a rainbow. Collect the order to move on!"
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "calm"
+  ]
+ },
+ {
+  "id": "detective",
+  "title": {
+   "ko": "여우 탐정의 심문 수첩",
+   "en": "Detective Fox"
+  },
+  "how": {
+   "ko": "용의자에게 묻고 앞뒤가 안 맞는 말을 찾아내세요. 거짓말하는 건 범인 한 명뿐!",
+   "en": "Question the suspects and catch the story that does not add up. Only the culprit lies!"
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "funny"
+  ]
+ },
+ {
+  "id": "metro",
+  "title": {
+   "ko": "꼬마 지하철 사장님",
+   "en": "Little Metro Boss"
+  },
+  "how": {
+   "ko": "역과 역을 쓱 이어 노선을 만들면 기차가 알아서 달려요. 손님이 넘치기 전에 도시를 이어 주세요!",
+   "en": "Drag between stations to draw lines and the trains run themselves. Keep the growing town moving before a platform overflows!"
   },
   "thumb": true,
   "kinds": [
