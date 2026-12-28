@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Drum echo</title>
+<style>
+html,body{height:100%;margin:0}body{background:#7a1f2b;color:#fff;font:700 19px/1.4 system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;user-select:none;-webkit-user-select:none;overflow:hidden}
+#n{font:900 76px/1 system-ui;padding-top:18px}p{margin:4px 16px 0;min-height:54px;text-align:center}
+#g{margin:auto;width:min(90vw,calc(100vh - 200px),460px);display:grid;grid-template-columns:1fr 1fr;gap:16px;touch-action:manipulation}
+#g button{aspect-ratio:1;border-radius:50%;border:14px solid #3d0d14;padding:0;background:radial-gradient(circle,#fff6e0 0 38%,var(--c) 39% 52%,#fff6e0 53%);box-shadow:0 10px 0 #2a080d;transition:transform .08s}
+#g button.hit{transform:translateY(8px) scale(.96);background:var(--c);box-shadow:0 2px 0 #2a080d}
+#go{font:900 22px system-ui;border:0;border-radius:16px;background:#ffd23f;color:#1c1a2b;min-height:56px;padding:0 40px;margin:10px 0 22px}#go:disabled{visibility:hidden}
+</style></head><body><div id="n">0</div><p id="s" aria-live="polite"></p><div id="g"></div><button id="go"></button>
+<script>
+const ko=/^ko/.test(navigator.language),T=(k,e)=>ko?k:e,$=i=>document.getElementById(i),C=['#e8371f','#2f6fe0','#f2b000','#24a062'],F=[98,147,196,294];let seq=[],at=0,my=0,ac;
+const D=C.map((c,i)=>{const b=document.createElement('button');b.style.setProperty('--c',c);b.ariaLabel=T((i+1)+'번 북','Drum '+(i+1));b.onpointerdown=()=>press(i);$('g').append(b);return b});
+function hit(i,ms=230){D[i].classList.add('hit');setTimeout(()=>D[i].classList.remove('hit'),ms);if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.setValueAtTime(F[i]*1.7,t);o.frequency.exponentialRampToValueAtTime(F[i],t+.07);g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.36)}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function round(){my=0;seq.push(Math.floor(Math.random()*4));$('s').textContent=T('잘 듣고','Listen');await wait(650);const gap=Math.max(260,560-seq.length*22);for(const i of seq){hit(i,gap*.6);await wait(gap)}my=1;at=0;$('s').textContent=T('따라 치세요','Your turn')}
+function press(i){if(!my)return;hit(i);if(i!==seq[at]){my=0;const v=seq.length-1;$('s').textContent=T('앗, 틀렸어요. '+v+'번까지 기억했어요','Oops. You remembered '+v);window.HANPAN?.score(v);setTimeout(()=>{$('go').disabled=false;$('go').textContent=T('다시','Again')},900);return}
+ if(++at===seq.length){my=0;$('n').textContent=seq.length;$('s').textContent=T('좋아요!','Nice!');setTimeout(round,500)}}
+$('go').onclick=()=>{try{ac??=new AudioContext();ac.resume()}catch{}seq=[];$('n').textContent=0;$('go').disabled=true;round()};
+$('go').textContent=T('시작','Start');$('s').textContent=T('북소리 순서를 듣고 그대로 치세요','Hear the drums, then play them back');
+</script></body></html>

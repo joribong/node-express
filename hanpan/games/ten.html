@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Exactly ten</title>
+<style>
+html,body{height:100%;margin:0}body{background:#ffd23f;color:#1c1a2b;font:700 19px/1.4 system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;text-align:center;user-select:none;-webkit-user-select:none;overflow:hidden}
+#n{font:900 clamp(80px,27vw,150px)/1 system-ui;font-variant-numeric:tabular-nums;letter-spacing:-.04em}p{margin:0;padding:0 20px;min-height:54px}
+button{width:min(62vw,250px);aspect-ratio:1;border-radius:50%;border:8px solid #1c1a2b;background:#e8371f;color:#fff;font:900 32px system-ui;box-shadow:0 14px 0 #1c1a2b;touch-action:manipulation}button:active{transform:translateY(10px);box-shadow:0 4px 0 #1c1a2b}
+</style></head><body><div id="n">0.00</div><button id="b"></button><p id="s" aria-live="polite"></p>
+<script>
+const ko=/^ko/.test(navigator.language),T=(k,e)=>ko?k:e,$=i=>document.getElementById(i);let on=0,at=0,raf;
+const idle=()=>{$('b').textContent=T('시작','Start');$('s').textContent=T('3초 뒤 숫자가 사라져요. 속으로 세다가 10초에 멈추세요.','The numbers vanish after 3 seconds. Keep counting and stop at 10.')};
+const tick=()=>{const t=(performance.now()-at)/1000;$('n').textContent=t<3?t.toFixed(2):'?.??';if(on)raf=requestAnimationFrame(tick)};
+$('b').onpointerdown=hit;addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();hit()}});
+let lock=0;function hit(){const now=performance.now();if(now<lock)return;if(!on){on=1;at=now;$('b').textContent=T('멈춤','Stop');$('s').textContent=T('하나, 둘, 셋…','One, two, three…');tick();return}
+ const t=(now-at)/1000;if(t<.5)return;on=0;cancelAnimationFrame(raf);lock=now+700;$('n').textContent=t.toFixed(2);const d=Math.abs(t-10),v=Math.max(0,1000-Math.round(d*250));
+ $('s').textContent=(d<.05?T('소름. 몸에 시계가 있네요.','Are you a clock?'):t<10?T(d.toFixed(2)+'초 빨랐어요','Early by '+d.toFixed(2)+' s'):T(d.toFixed(2)+'초 늦었어요','Late by '+d.toFixed(2)+' s'))+' · '+v+T('점',' points');$('b').textContent=T('다시','Again');window.HANPAN?.score(v)}
+idle();
+</script></body></html>

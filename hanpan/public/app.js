@@ -1,0 +1,131 @@
+{
+  const lang = /^ko/i.test(navigator.language) ? 'ko' : 'en', w = WORDS[lang], A = window.API, root = document.getElementById('app');
+  document.documentElement.lang = lang;
+  // 사람이 쓴 글은 언제나 글자로만 넣습니다(innerHTML 금지). html은 우리가 만든 그림에만 씁니다.
+  const h = (tag, props, ...kids) => {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(props || {})) { if (v == null || v === false) continue; if (k === 'html') e.innerHTML = v; else if (k.startsWith('on')) e[k] = v; else if (k === 'class') e.className = v; else e.setAttribute(k, v === true ? '' : v); }
+    e.append(...kids.flat().filter(x => x != null && x !== false)); return e;
+  };
+  const t = x => (x && (x[lang] || x.any || x.en)) || '';
+  const link = (path, props, ...kids) => h('a', { href: A.href(path), onclick: e => { if (e.ctrlKey || e.metaKey) return; e.preventDefault(); A.go(path); }, ...props }, ...kids);
+  const btn = (text, onclick, cls, more) => h('button', { type: 'button', class: cls, onclick, ...more }, text);
+  const put = (...kids) => { root.replaceChildren(...kids.flat().filter(Boolean)); };
+  const toast = s => { const e = document.getElementById('toast'); e.textContent = s; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 2600); };
+  const wrong = e => { toast(w.e[e.code] || w.fail); if (!e.code) console.error(e); };
+  const copy = (s, ok) => navigator.clipboard.writeText(s).then(() => toast(ok), () => toast(w.fail));
+  let token = 0, leave = () => {}, made = { idea: '', code: '', title: '', how: '', made: '' };
+
+  // ---------- 처음 화면 ----------
+  const card = g => link('/g/' + g.id, { class: 'card' }, h('span', { class: 'art', html: ddakji(g.id, t(g.title)) }), h('b', {}, t(g.title)), h('small', {}, g.players ? w.players(g.players) : t(g.how)));
+  async function home(mine) {
+    const d = await A.call('GET', '/home'); if (mine !== token) return;
+    const day = d.games.find(g => g.id === d.daily), fresh = d.games.filter(g => g.kind === 'user' && g.players < d.firstPlayers);
+    const any = async () => { try { A.go('/g/' + (await A.call('GET', '/next?not=')).id); } catch (e) { wrong(e); } };
+    put(h('header', { class: 'top' }, link('/', { class: 'logo' }, w.name), link('/new', { class: 'btn dark' }, w.make)),
+      h('section', { class: 'today' }, day && link('/g/' + day.id, { class: 'big', tabindex: -1, 'aria-hidden': 'true' }, h('span', { class: 'art', html: ddakji(day.id, t(day.title)) })),
+        h('div', {}, h('p', {}, w.dailyT), h('h1', {}, t(day.title)), h('p', { class: 'sub' }, w.dailyS), h('div', { class: 'row' }, link('/g/' + day.id, { class: 'btn yellow', id: 'daily' }, w.go), btn(w.any, any, 'btn line', { id: 'any' })))),
+      h('main', {}, d.mine.length ? [h('h2', {}, w.mineT), h('ul', { class: 'mine' }, d.mine.map(g => h('li', {}, link('/g/' + g.id, {}, t(g.title)), h('span', { class: 'tag ' + g.status }, w[g.status]), h('small', {}, w.players(g.players)),
+        btn(w.del, async e => { const b = e.currentTarget; if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = w.delSure; return; } try { await A.call('DELETE', '/game/' + g.id); route(); } catch (x) { wrong(x); } }, 'text'))))] : null,
+      fresh.length ? [h('h2', {}, w.freshT), h('p', { class: 'lead' }, w.freshS(d.firstPlayers)), h('div', { class: 'grid' }, fresh.map(card))] : null,
+      h('h2', {}, w.allT), h('div', { class: 'grid' }, d.games.map(card)),
+      link('/new', { class: 'invite' }, h('b', {}, w.mk1), h('span', {}, w.mk1s))),
+      h('footer', {}, link('/rules', {}, w.rules)));
+  }
+
+  // ---------- 게임 틀 ----------
+  // sandbox에 allow-same-origin을 넣으면 올라온 게임이 이 사이트를 마음대로 할 수 있습니다. 절대 넣지 마세요.
+  function stage(id, on) {
+    const frame = h('iframe', { sandbox: 'allow-scripts allow-pointer-lock', allow: 'autoplay', title: w.name, referrerpolicy: 'no-referrer' });
+    const hear = e => { if (e.source !== frame.contentWindow || !e.data || typeof e.data !== 'object') return; const { hanpan: k, value: v } = e.data; if (k === 'score' && Number.isFinite(v)) on.score?.(v); else if (k === 'error') on.error?.(String(v).slice(0, 200)); else if (k === 'ready') on.ready?.(); };
+    addEventListener('message', hear);
+    return { frame, start: () => A.load(frame, id), stop: () => removeEventListener('message', hear) };
+  }
+  const sheet = (label, ...kids) => { const d = h('dialog', { 'aria-label': label, onclose: () => d.remove(), onclick: e => { if (e.target === d) d.close(); } }, h('div', {}, ...kids)); document.body.append(d); d.showModal(); return d; };
+  const ranks = b => h('div', { class: 'ranks' }, h('h3', {}, b.daily ? w.boardToday : w.board), b.top.length ? h('ol', {}, b.top.map((r, i) => h('li', { class: r.me ? 'me' : '' }, h('i', {}, i + 1), h('span', {}, r.name || (r.me ? w.me : w.guest)), h('b', {}, w.num(r.best))))) : h('p', {}, w.noBoard));
+
+  async function play(id, mine, foe) {
+    const d = await A.call('GET', '/game/' + encodeURIComponent(id)); if (mine !== token) return;
+    const g = d.game, title = t(g.title); let board = d.board, timer, seen = false;
+    const st = stage(id, { score: v => { clearTimeout(timer); timer = setTimeout(() => ended(v), 900); }, error: () => { if (!seen) { seen = true; toast(w.hintErr); } } });
+    const under = h('div', { class: 'under', hidden: true });
+    const restart = () => { under.hidden = true; st.start(); };
+    const nextGame = async () => { try { A.go('/g/' + (await A.call('GET', '/next?not=' + encodeURIComponent(id))).id); } catch (e) { wrong(e); } };
+    async function ended(v) {
+      const old = board.best;
+      try { board = await A.call('POST', `/game/${id}/score`, { value: v }); } catch (e) { return wrong(e); }
+      if (mine !== token) return;
+      const gap = foe && +(foe.score - v).toFixed(2), who = foe && (foe.name || w.friend);
+      const head = foe ? (gap < 0 ? w.won(who) : gap === 0 ? w.tie(who) : w.lost(who, w.num(gap))) : old === null || v > old ? w.newBest : w.yourBest + ' ' + w.num(board.best);
+      under.className = 'under' + (foe && gap < 0 ? ' win' : ''); under.hidden = false;
+      under.replaceChildren(h('div', { class: 'res' }, h('strong', {}, w.num(v)), h('p', {}, h('b', {}, head), h('span', {}, (board.daily ? w.todayRank : w.rank)(board.rank, board.total))), btn('×', () => { under.hidden = true; }, 'x', { 'aria-label': w.close })),
+        h('div', { class: 'row' }, btn(w.send, challenge, 'btn yellow', { id: 'send' }), btn(w.next, nextGame, 'btn dark', { id: 'next' })), h('div', { class: 'row thin' }, btn(w.again, restart, 'text'), btn(g.liked ? w.liked : w.like, async e => { const b = e.currentTarget; g.liked = !g.liked; b.textContent = g.liked ? w.liked : w.like; b.setAttribute('aria-pressed', g.liked); A.call('POST', `/game/${id}/like`, { on: g.liked }).catch(wrong); }, 'text', { 'aria-pressed': String(g.liked) }), btn(board.daily ? w.boardToday : w.board, () => { sheet(w.board, ranks(board)); }, 'text')));
+    }
+    function challenge() {
+      const name = h('input', { id: 'name', maxlength: 12, placeholder: w.nameP, autocomplete: 'nickname', value: A.name || '' });
+      const s = sheet(w.sendT, h('form', { onsubmit: async e => {
+        e.preventDefault(); A.name = name.value;
+        try {
+          const { id: key } = await A.call('POST', `/game/${id}/duel`, { name: name.value }); s.close();
+          if (A.trial) return A.go('/c/' + key);
+          const url = location.origin + '/c/' + key, text = w.duelText(title, w.num(board.best));
+          if (navigator.share) await navigator.share({ text, url }).catch(x => { if (x.name !== 'AbortError') return copy(text + '\n' + url, w.copied); }); else await copy(text + '\n' + url, w.copied);
+        } catch (x) { wrong(x); }
+      } }, h('h3', {}, w.sendT), h('p', { class: 'quote' }, w.duelText(title, w.num(board.best))), h('label', { for: 'name' }, w.nameL), name, h('button', { class: 'btn yellow' }, A.trial ? A.trial.send : w.sendGo)));
+    }
+    const menu = () => { const s = sheet(w.more, ranks(board), h('p', { class: 'lead' }, g.kind === 'user' ? w.by(g.by || w.noName) + (w.made[g.made] ? ' · ' + w.made[g.made] : '') : w.by(w.name)), g.mine || g.kind !== 'user' ? null : btn(w.report, () => { s.close(); const r = sheet(w.report, h('h3', {}, w.reportT), Object.entries(w.why).map(([k, v]) => btn(v, async () => { try { await A.call('POST', `/game/${id}/report`, { why: k }); r.close(); toast(w.thanks); } catch (e) { wrong(e); } }, 'choice'))); }, 'text red')); };
+    put(h('div', { class: 'play' }, h('header', { class: 'bar' }, link('/', { class: 'icon', 'aria-label': w.back }, '←'), h('h1', {}, foe ? w.duelBar(foe.name || w.friend, w.num(foe.score)) : title), btn('⋯', menu, 'icon', { 'aria-label': w.more, id: 'more' })), st.frame, under));
+    if (foe) root.firstChild.classList.add('foe');
+    document.title = title + ' · ' + w.name; leave = () => { clearTimeout(timer); st.stop(); };
+    A.call('POST', `/game/${id}/play`).catch(() => {}); st.start(); st.frame.focus();
+  }
+
+  // ---------- 올리기 ----------
+  function make() {
+    const keep = k => ({ oninput: e => { made[k] = e.target.value; } });
+    const area = (id, k, p, rows) => { const e = h('textarea', { id, rows, placeholder: p, ...keep(k), ...(k === 'code' ? { spellcheck: 'false', autocapitalize: 'off' } : { maxlength: 300 }) }); e.value = made[k]; return e; };
+    const input = (id, k, max) => { const e = h('input', { id, maxlength: max, autocomplete: 'off', ...keep(k) }); e.value = made[k]; return e; };
+    const code = area('code', 'code', w.codeP, 5), file = h('input', { type: 'file', accept: '.html,.htm,text/html', id: 'file', class: 'hide', onchange: async () => { const f = file.files[0]; if (!f) return; if (f.size > 2e6) return toast(w.e.big); made.code = code.value = await f.text(); } });
+    const sel = h('select', { id: 'made', onchange: e => { made.made = e.target.value; } }, h('option', { value: '' }, '–'), Object.entries(w.made).map(([k, v]) => h('option', { value: k, selected: made.made === k }, v)));
+    const go = h('button', { class: 'btn yellow', id: 'test' }, w.test);
+    put(h('header', { class: 'top' }, link('/', { class: 'icon', 'aria-label': w.back }, '←'), h('h1', {}, w.make)),
+      h('form', { class: 'make', novalidate: true, onsubmit: async e => { e.preventDefault(); go.disabled = true; try { const { id } = await A.call('POST', '/draft', made); A.go('/try/' + id); } catch (x) { wrong(x); go.disabled = false; } } },
+        h('section', { class: 's1' }, h('h2', {}, w.mk1), h('p', {}, w.mk1s), h('label', { for: 'idea' }, w.idea), area('idea', 'idea', w.ideaP, 2), btn(w.copyP, () => (made.idea.trim() ? copy(w.prompt(made.idea.trim()), w.copiedP) : toast(w.noIdea)), 'btn dark', { id: 'prompt' })),
+        h('section', { class: 's2' }, h('h2', {}, w.mk2), h('p', {}, w.mk2s), h('label', { for: 'code' }, w.codeL), code, file, h('label', { for: 'file', class: 'btn line' }, w.file)),
+        h('section', { class: 's3' }, h('h2', {}, w.mk3), h('label', { for: 'title' }, w.titleL), input('title', 'title', 30), h('label', { for: 'how' }, w.howL), input('how', 'how', 60), h('label', { for: 'made' }, w.madeL), sel, go)));
+    document.title = w.make + ' · ' + w.name;
+  }
+  async function tryOut(id, mine) {
+    const d = await A.call('GET', '/game/' + encodeURIComponent(id)); if (mine !== token) return;
+    if (d.game.status !== 'draft') return A.go('/g/' + id, true);
+    const run = h('li', {}, w.load), pts = h('li', {}, w.noScore), box = h('input', { type: 'checkbox', id: 'agree' });
+    const st = stage(id, { ready: () => { if (!run.dataset.bad) { run.textContent = w.okRun; run.className = 'ok'; } }, score: v => { pts.textContent = w.okScore(w.num(v)); pts.className = 'ok'; }, error: m => { run.dataset.bad = 1; run.className = 'bad'; run.replaceChildren(w.err + m + ' ', btn(w.fixCopy, () => copy(w.fixText(m), w.copiedP), 'text')); } });
+    put(h('div', { class: 'play' }, h('header', { class: 'bar' }, link('/new', { class: 'icon', 'aria-label': w.edit }, '←'), h('h1', {}, w.tryT)), st.frame,
+      h('div', { class: 'under check' }, h('ul', {}, run, pts), h('label', { class: 'agree', for: 'agree' }, box, h('span', {}, w.agree + ' '), link('/rules', { target: '_blank', onclick: null }, w.rules)),
+        h('div', { class: 'row' }, link('/new', { class: 'btn line' }, w.edit), btn(w.publish, async () => { try { await A.call('POST', `/game/${id}/publish`, { agree: box.checked }); made = { idea: '', code: '', title: '', how: '', made: '' }; A.go('/done/' + id, true); } catch (e) { wrong(e); } }, 'btn yellow', { id: 'publish' })))));
+    leave = st.stop; st.start(); document.title = w.tryT + ' · ' + w.name;
+  }
+  async function done(id, mine) {
+    const { game: g } = await A.call('GET', '/game/' + encodeURIComponent(id)); if (mine !== token) return;
+    put(h('div', { class: 'msg' }, h('span', { class: 'art', html: ddakji(g.id, t(g.title)) }), h('h1', {}, w.doneT), h('p', {}, w.doneS), link('/g/' + id, { class: 'btn yellow' }, w.playIt), link('/', { class: 'text' }, w.home)));
+  }
+  function rules() {
+    const c = root.dataset.contact;
+    put(h('header', { class: 'top' }, link('/', { class: 'icon', 'aria-label': w.back }, '←'), h('h1', {}, w.rules)), h('main', { class: 'rules' }, w.rulesB.map(([a, b]) => [h('h2', {}, a), h('p', {}, b)]).flat(), c && h('p', {}, w.contact + c)));
+  }
+
+  async function route() {
+    const mine = ++token; leave(); leave = () => {}; document.querySelectorAll('dialog').forEach(d => d.close()); document.title = w.name;
+    const [, a = '', id = ''] = A.path().split('/').map(decodeURIComponent);
+    scrollTo(0, 0); put(h('p', { class: 'wait' }, w.load));
+    try {
+      if (a === 'g') await play(id, mine); else if (a === 'c') { const f = await A.call('GET', '/duel/' + encodeURIComponent(id)); if (mine === token) await play(f.game, mine, f); }
+      else if (a === 'new') make(); else if (a === 'try') await tryOut(id, mine); else if (a === 'done') await done(id, mine); else if (a === 'rules') rules(); else await home(mine);
+    } catch (e) {
+      if (mine !== token) return; const gone = e.code === 'gone'; if (!e.code) console.error(e);
+      put(h('div', { class: 'msg' }, h('h1', {}, gone ? w.gone : w.fail), gone && h('p', {}, w.goneS), link('/', { class: 'btn yellow' }, w.home)));
+    }
+  }
+  addEventListener('popstate', route);
+  route();
+}

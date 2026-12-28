@@ -1,0 +1,65 @@
+// DATABASE_URL이 있으면 PostgreSQL을, 없으면 설치가 필요 없는 PGlite를 씁니다(개발용).
+const path = require('path');
+const fs = require('fs');
+const { databaseUrl } = require('./config');
+
+const SCHEMA = `
+create table if not exists people (id uuid primary key, name text not null default '', created_at timestamptz not null default now());
+create table if not exists games (
+  id text primary key, kind text not null check (kind in ('ours','user')), owner uuid references people(id) on delete set null, net text,
+  title jsonb not null, how jsonb not null, made_with text not null default '', code text not null, hash text not null,
+  status text not null check (status in ('draft','waiting','live','hidden')), checked boolean not null default false,
+  created_at timestamptz not null default now());
+create index if not exists games_status on games (status);
+create table if not exists plays (
+  game text not null references games(id) on delete cascade, person uuid not null references people(id) on delete cascade,
+  n int not null default 1, liked boolean not null default false, started_at timestamptz not null default now(), primary key (game, person));
+create table if not exists scores (
+  game text not null references games(id) on delete cascade, person uuid not null references people(id) on delete cascade,
+  day date not null, best double precision not null, at timestamptz not null default now(), primary key (game, person, day));
+create index if not exists scores_day on scores (game, day, best desc);
+create table if not exists duels (
+  id text primary key, game text not null references games(id) on delete cascade, person uuid references people(id) on delete set null,
+  name text not null, score double precision not null, created_at timestamptz not null default now());
+create table if not exists reports (
+  game text not null references games(id) on delete cascade, person uuid not null references people(id) on delete cascade,
+  net text not null, why text not null, created_at timestamptz not null default now(), primary key (game, person));
+create table if not exists daily (day date primary key, game text not null references games(id) on delete cascade);
+`;
+
+let q, close, exec, prepare = async () => {};
+if (databaseUrl) {
+  const { Pool, Client } = require('pg');
+  const url = new URL(databaseUrl), name = 'hanpan';
+  // 받은 주소가 다른 서비스의 것이어도 그 데이터는 건드리지 않습니다. 같은 서버 안에 'hanpan' 데이터베이스를 따로 만들어 거기만 씁니다.
+  prepare = async () => {
+    if (url.pathname === '/' + name) return;
+    const c = new Client({ connectionString: databaseUrl });
+    await c.connect();
+    try { if (!(await c.query('select 1 from pg_database where datname = $1', [name])).rowCount) await c.query(`create database ${name}`); }
+    catch (e) { if (e.code !== '42P04') throw e; } finally { await c.end(); } // 42P04: 그 사이에 이미 만들어짐
+  };
+  const own = new URL(url); own.pathname = '/' + name;
+  const pool = new Pool({ connectionString: own.href, max: 5 });
+  pool.on('error', e => console.error('DB', e.message));
+  q = async (sql, params) => (await pool.query(sql, params)).rows;
+  exec = sql => pool.query(sql);
+  close = () => pool.end();
+} else {
+  const { PGlite } = require('@electric-sql/pglite');
+  const lite = new PGlite(process.env.NODE_ENV === 'test' ? undefined : path.join(__dirname, '..', '.data'));
+  q = async (sql, params) => (await lite.query(sql, params)).rows;
+  exec = sql => lite.exec(sql);
+  close = () => lite.close();
+}
+
+async function setup() {
+  await prepare();
+  await exec(SCHEMA);
+  for (const g of require('../games/list')) {
+    const code = fs.readFileSync(path.join(__dirname, '..', 'games', g.id + '.html'), 'utf8');
+    await q(`insert into games (id, kind, title, how, code, hash, status, checked) values ($1,'ours',$2,$3,$4,$1,'live',true)
+      on conflict (id) do update set title = excluded.title, how = excluded.how, code = excluded.code`, [g.id, JSON.stringify(g.title), JSON.stringify(g.how), code]);
+  }
+}
+module.exports = { q, close, setup };

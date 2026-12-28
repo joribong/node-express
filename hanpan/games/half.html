@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cut it in half</title>
+<style>
+html,body{height:100%;margin:0}body{background:#ff8f7a;color:#241a33;font:700 18px/1.4 system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;user-select:none;-webkit-user-select:none}
+p{margin:0;padding:14px 16px 0;text-align:center;min-height:64px}b{font-size:27px;display:block}
+canvas{flex:1;min-height:0;width:100%;touch-action:none}
+#f{padding:10px 16px 22px;min-height:52px;text-align:center}button{font:inherit;font-size:20px;border:0;border-radius:14px;min-height:52px;padding:8px 32px;background:#241a33;color:#fff}
+</style></head><body><p id="s" aria-live="polite"></p><canvas id="c"></canvas><div id="f"></div>
+<script>
+const ko=/^ko/.test(navigator.language),T=(k,e)=>ko?k:e,$=i=>document.getElementById(i),c=$('c'),INK='#241a33';
+const smooth=(p,n=10)=>{const o=[];p.forEach((_,i)=>{const[a,b,c,d]=[-1,0,1,2].map(k=>p[(i+k+p.length)%p.length]);for(let j=0;j<n;j++){const t=j/n,f=k=>.5*(2*b[k]+(c[k]-a[k])*t+(2*a[k]-5*b[k]+4*c[k]-d[k])*t*t+(3*b[k]-a[k]-3*c[k]+d[k])*t**3);o.push([f(0),f(1)])}});return o};
+const dots=(x,l,col)=>{x.fillStyle=col;for(const[a,b,r]of l){x.beginPath();x.arc(a,b,r,0,7);x.fill()}};
+const cookie=()=>{const o=[];let bite=0;for(let i=0;i<120;i++){const a=i/120*6.2832,p=[100+85*Math.cos(a),100+85*Math.sin(a)],d=Math.hypot(p[0]-165,p[1]-42);if(d>42)o.push(p);else if(!bite){bite=1;for(let j=0;j<=14;j++){const t=3.64-(j/14)*2.62;o.push([165+42*Math.cos(t),42+42*Math.sin(t)])}}}return o};
+const SH=[
+{n:['오리','Duck'],c:'#ffd84a',p:smooth([[60,28],[88,34],[98,60],[92,88],[120,98],[158,92],[190,72],[186,118],[160,152],[112,166],[62,156],[34,124],[38,92],[42,74],[14,70],[12,58],[36,50]]),d:x=>{dots(x,[[62,52,6]],INK);x.strokeStyle='#d79a1c';x.lineWidth=5;x.beginPath();x.moveTo(88,122);x.quadraticCurveTo(122,150,152,114);x.stroke()}},
+{n:['쿠키','Cookie'],c:'#d98a48',p:cookie(),d:x=>dots(x,[[60,60,11],[95,110,13],[50,120,9],[130,140,10],[100,45,8],[85,160,8],[150,105,8]],'#5b2f1c')},
+{n:['장화','Boot'],c:'#4aa3ff',p:[[40,14],[100,14],[102,96],...smooth([[102,96],[128,112],[172,118],[190,144],[186,168]],6).slice(0,24),[186,180],[42,180]],d:x=>{x.fillStyle='#fff';x.fillRect(30,24,80,16);x.fillStyle='#17558f';x.fillRect(30,166,170,20)}},
+{n:['물고기','Fish'],c:'#7ad67a',p:smooth([[14,104],[44,64],[92,46],[124,60],[146,86],[188,46],[180,98],[194,152],[148,122],[118,144],[72,154],[34,134]]),d:x=>{dots(x,[[52,92,11]],'#fff');dots(x,[[50,93,5]],INK);x.strokeStyle='#2f8f3c';x.lineWidth=5;for(const a of[86,106,126]){x.beginPath();x.arc(a-14,102,22,-.9,.9);x.stroke()}}},
+{n:['달팽이','Snail'],c:'#c79bff',p:smooth([[14,176],[22,150],[20,112],[8,86],[18,80],[34,104],[46,140],[60,136],[62,88],[96,50],[142,54],[168,92],[162,138],[192,168],[180,182],[90,182]]),d:x=>{x.strokeStyle='#7a4bc0';x.lineWidth=6;x.beginPath();for(let a=0;a<14;a+=.2){const r=3+a*3;x.lineTo(114+r*Math.cos(a),98+r*Math.sin(a))}x.stroke();dots(x,[[12,86,5]],INK)}}];
+const area=p=>{let s=0;p.forEach((a,i)=>{const b=p[(i+1)%p.length];s+=a[0]*b[1]-b[0]*a[1]});return Math.abs(s/2)};
+const half=(p,a,n,s)=>{const o=[],f=q=>s*((q[0]-a[0])*n[0]+(q[1]-a[1])*n[1]);p.forEach((u,i)=>{const v=p[(i+1)%p.length],d=f(u),e=f(v);if(d>=0)o.push(u);if(d*e<0){const t=d/(d-e);o.push([u[0]+(v[0]-u[0])*t,u[1]+(v[1]-u[1])*t])}});return o};
+let i=0,pts=[],A,B,done,spin=0;
+const say=(b,t='')=>{$('s').textContent='';const e=document.createElement('b');e.textContent=b;$('s').append(e,t)};
+const btn=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;$('f').replaceChildren(b)};
+const shape=()=>SH[i].p.map(([x,y])=>[(x-100)*Math.cos(spin)-(y-100)*Math.sin(spin),(x-100)*Math.sin(spin)+(y-100)*Math.cos(spin)]);
+const geo=()=>{const r=c.getBoundingClientRect();return[r.width/2,r.height/2,Math.min(r.width,r.height,480)/265,r]};
+function draw(gap=0){const[cx,cy,k,r]=geo(),d=Math.min(devicePixelRatio||1,3);c.width=r.width*d;c.height=r.height*d;const x=c.getContext('2d');x.scale(d,d);x.lineJoin=x.lineCap='round';const S=SH[i],P=shape();
+ const path=p=>{x.beginPath();p.forEach(q=>x.lineTo(...q));x.closePath()};
+ const paint=cl=>{x.save();x.translate(cx,cy);x.scale(k,k);if(cl){x.translate(...cl.o);path(cl.p);x.clip()}path(P);x.fillStyle=S.c;x.fill();x.save();x.clip();x.rotate(spin);x.translate(-100,-100);S.d(x);x.restore();path(P);x.strokeStyle=INK;x.lineWidth=4;x.stroke();x.restore()};
+ if(done){const{n,a,pc}=done;for(const s of[1,-1]){const o=[n[0]*s*gap,n[1]*s*gap];paint({p:half([[-900,-900],[900,-900],[900,900],[-900,900]],a,n,s),o});
+   const q=half(P,a,n,s),m=q.reduce((m,v)=>[m[0]+v[0]/q.length,m[1]+v[1]/q.length],[0,0]);if(gap>10){x.font='800 25px system-ui';x.textAlign='center';x.lineWidth=7;x.strokeStyle='#fff';const X=cx+(m[0]+o[0])*k,Y=cy+(m[1]+o[1])*k+9,t=(s>0?pc:100-pc).toFixed(1)+'%';x.strokeText(t,X,Y);x.fillStyle=INK;x.fillText(t,X,Y)}}}
+ else{paint();if(A){x.setLineDash([10,9]);x.strokeStyle='#fff';x.lineWidth=5;x.beginPath();x.moveTo(...A);x.lineTo(...B);x.stroke()}}}
+function next(){done=A=B=null;spin=(Math.random()*70-35)*Math.PI/180;$('f').replaceChildren();say(SH[i].n[ko?0:1]+' '+(i+1)+'/5',T('쭉 그어 정확히 반으로 나누세요','Swipe across to cut it in half'));draw()}
+const at=e=>{const r=c.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+c.onpointerdown=e=>{if(done)return;try{c.setPointerCapture(e.pointerId)}catch{}A=B=at(e)};
+c.onpointermove=e=>{if(A&&!done){B=at(e);draw()}};
+c.onpointercancel=()=>{if(!done){A=null;draw()}};
+c.onpointerup=()=>{if(!A||done)return;const[cx,cy,k]=geo(),a=[(A[0]-cx)/k,(A[1]-cy)/k],b=[(B[0]-cx)/k,(B[1]-cy)/k],L=Math.hypot(b[0]-a[0],b[1]-a[1]);
+ const miss=()=>{A=null;say(T('칼이 빗나갔어요','Missed'),T('도형을 가로질러 길게 그으세요','Swipe right across the shape'));draw()};if(L<30)return miss();
+ const n=[-(b[1]-a[1])/L,(b[0]-a[0])/L],P=shape(),pc=area(half(P,a,n,1))/area(P)*100;if(pc<1||pc>99)return miss();
+ const err=Math.abs(pc-50),pt=Math.max(0,100-err*6);pts.push(pt);done={a,n,pc};
+ say(pt.toFixed(1),err<.5?T('거의 완벽해요!','Almost perfect!'):err<2?T('아깝다, 정말 조금 차이','So close'):err<6?T('나쁘지 않아요','Not bad'):T('한쪽이 억울하겠어요','One side got cheated'));
+ if(i<4)btn(T('다음','Next'),()=>{i++;next()});else{const t=pts.reduce((a,b)=>a+b)/5;say(T('최종 ','Total ')+t.toFixed(1),T('다섯 개 평균이에요','Average of five'));btn(T('다시','Again'),()=>{i=0;pts=[];next()});window.HANPAN?.score(+t.toFixed(1))}
+ let g=0;const go=()=>{if(!done)return;draw(g);if(g<16){g+=1.6;requestAnimationFrame(go)}};go()};
+addEventListener('resize',()=>draw(done?16:0));next();
+</script></body></html>
