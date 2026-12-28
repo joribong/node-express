@@ -3046,5 +3046,38 @@
    "funny",
    "two"
   ]
+ },
+ {
+  "id": "drawquiz",
+  "title": {
+   "ko": "쓱쓱 그림 말해요",
+   "en": "Draw It, Guess It"
+  },
+  "how": {
+   "ko": "한 사람이 그리고 친구들이 맞혀요! 흔들리는 붓, 거꾸로 붓, 사라지는 붓까지 요술 붓이 웃겨요.",
+   "en": "One draws, everyone guesses! Magic brushes that wobble, flip or vanish make every picture a laugh."
+  },
+  "thumb": true,
+  "kinds": [
+   "funny",
+   "two"
+  ]
+ },
+ {
+  "id": "sheepmow",
+  "title": {
+   "ko": "냠냠 양과 비밀 정원 3D",
+   "en": "Hungry Sheep Secret Garden 3D"
+  },
+  "how": {
+   "ko": "양이 풀을 뜯으면 숨은 그림이 나타나요! 무슨 그림인지 빨리 맞힐수록 점수가 커요. 털이 자라면 깎아 주세요.",
+   "en": "As the sheep eats the grass, a hidden picture appears! Guess it early for more points, and get a haircut when the wool grows."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "calm",
+   "funny"
+  ]
  }
 ]
