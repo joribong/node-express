@@ -1849,5 +1849,54 @@
    "quick",
    "funny"
   ]
+ },
+ {
+  "id": "airport",
+  "title": {
+   "ko": "꼬마 공항 관제사",
+   "en": "Tiny Air Control"
+  },
+  "how": {
+   "ko": "비행기를 손가락으로 끌어 길을 그려 주세요. 색이 같은 활주로로, 서로 부딪치지 않게!",
+   "en": "Draw a path from each plane to the runway of its colour, and never let two of them bump."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "quick"
+  ]
+ },
+ {
+  "id": "candles",
+  "title": {
+   "ko": "빙글빙글 생일 초",
+   "en": "Spin the Birthday Cake"
+  },
+  "how": {
+   "ko": "도는 케이크에 초를 콕콕! 먼저 꽂힌 초와 부딪치지 않게 빈 자리를 노리세요.",
+   "en": "Stick candles into the spinning cake without hitting the ones already there."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "calm"
+  ]
+ },
+ {
+  "id": "linkfood",
+  "title": {
+   "ko": "간식 사천성",
+   "en": "Snack Link"
+  },
+  "how": {
+   "ko": "같은 간식 두 개를 선으로 이어요. 선은 두 번까지만 꺾일 수 있어요. 싹 비우면 다음 판!",
+   "en": "Link two matching snacks with a line that bends at most twice. Clear the whole table to move on."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "quick",
+   "calm"
+  ]
  }
 ]
