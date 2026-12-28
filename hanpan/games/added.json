@@ -1570,5 +1570,54 @@
    "quick",
    "funny"
   ]
+ },
+ {
+  "id": "homerun",
+  "title": {
+   "ko": "홈런 고양이",
+   "en": "Home Run Cat"
+  },
+  "how": {
+   "ko": "직구, 느린 공, 휘는 공, 사라지는 공까지! 딱 맞는 순간에 휘둘러 달까지 날려 버리세요.",
+   "en": "Fastballs, floaters, curves and a ball that vanishes. Swing at the perfect moment and send it to the moon."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "plane",
+  "title": {
+   "ko": "종이비행기 멀리멀리",
+   "en": "Paper Plane Far Away"
+  },
+  "how": {
+   "ko": "코를 들면 떠오르고, 숙이면 빨라져요. 바람을 타고 창문 밖 세상을 끝없이 날아 보세요.",
+   "en": "Nose up to climb, nose down to speed up. Ride the warm wind and glide out over the whole world."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "calm"
+  ]
+ },
+ {
+  "id": "park",
+  "title": {
+   "ko": "손바닥 놀이공원",
+   "en": "Pocket Theme Park"
+  },
+  "how": {
+   "ko": "작은 섬에 놀이기구를 짓고 합쳐서 손님을 행복하게 해 주세요. 바이킹 옆 솜사탕은 위험해요!",
+   "en": "Build and merge rides on a tiny island and keep every guest happy. Never put candy floss next to the pirate ship!"
+  },
+  "thumb": true,
+  "made": "chatgpt",
+  "kinds": [
+   "brain",
+   "funny"
+  ]
  }
 ]
