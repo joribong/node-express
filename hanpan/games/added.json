@@ -2695,5 +2695,105 @@
    "calm",
    "funny"
   ]
+ },
+ {
+  "id": "blockisle",
+  "title": {
+   "ko": "네모네모 블록 섬 3D",
+   "en": "Block Island 3D"
+  },
+  "how": {
+   "ko": "블록으로 된 섬에서 땅을 파고 보석을 캐요! 시간 안에 보물을 모으거나, 마음대로 집을 지어 보세요.",
+   "en": "Dig into an island made of blocks and mine its gems! Race the clock for treasure, or build whatever you like."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "calm"
+  ]
+ },
+ {
+  "id": "charades",
+  "title": {
+   "ko": "몸으로 말해요",
+   "en": "Act It Out"
+  },
+  "how": {
+   "ko": "폰을 이마에 대면 친구들이 몸으로 설명해요! 두 편으로 나눠 1분 동안 많이 맞히세요.",
+   "en": "Hold the phone to your forehead while friends act out the word! Two teams, one minute each."
+  },
+  "thumb": true,
+  "kinds": [
+   "funny",
+   "two"
+  ]
+ },
+ {
+  "id": "honeybees",
+  "title": {
+   "ko": "꿀벌 마을 키우기",
+   "en": "Honey Village"
+  },
+  "how": {
+   "ko": "꿀벌을 늘리고 새 꽃을 심어 5분 동안 꿀을 산더미처럼 모으세요. 곰이 오면 쫓아내요!",
+   "en": "Hire bees, plant new flowers and pile up honey for five minutes. Shoo the bear away!"
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "calm",
+   "funny"
+  ]
+ },
+ {
+  "id": "pigball",
+  "title": {
+   "ko": "아기 돼지 데굴데굴 3D",
+   "en": "Piglet Ball 3D"
+  },
+  "how": {
+   "ko": "투명한 공에 들어간 아기 돼지를 굴려요! 하늘에 뜬 길에서 떨어지지 말고 결승문까지 가세요.",
+   "en": "Roll a piglet in a bubble ball along paths in the sky. Do not fall off before the goal gate!"
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "calm",
+   "funny"
+  ]
+ },
+ {
+  "id": "panda",
+  "title": {
+   "ko": "줄타기 판다",
+   "en": "Circus Tightrope Panda"
+  },
+  "how": {
+   "ko": "좌우로 끌어 균형을 잡고, 관객이 부탁한 재주를 부리며 줄을 건너요.",
+   "en": "Drag to keep your balance, do the tricks the crowd asks for and cross the wire."
+  },
+  "thumb": true,
+  "made": "gemini",
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "volcano",
+  "title": {
+   "ko": "화산 탈출 아기 공룡",
+   "en": "Volcano Escape Baby Dino"
+  },
+  "how": {
+   "ko": "새총처럼 당겼다 놓아 뛰어오르고, 용암이 닿기 전에 친구들을 구해요.",
+   "en": "Pull back and let go to leap, and rescue your friends before the lava catches you."
+  },
+  "thumb": true,
+  "made": "gemini",
+  "kinds": [
+   "quick",
+   "funny"
+  ]
  }
 ]
