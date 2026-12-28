@@ -48,7 +48,7 @@ function run(D){
  const loop=n=>{requestAnimationFrame(loop);const dt=Math.min(.05,(n-last)/1000||0);last=n;if(!g.manual){g.step(dt);g.paint()}};screen();requestAnimationFrame(loop);self.GAME=g;g.start=start;g.D=D;return g}
 return{run}})();
 
-const META={"slug": "mushking", "title": {"ko": "몽글몽글 버섯 왕국 3D", "en": "Mushroom Kingdoms 3D"}, "medals": [300, 900, 2000]};
+const META={"slug": "mushking", "title": {"ko": "몽글몽글 버섯 왕국 3D", "en": "Mushroom Kingdoms 3D"}, "medals": [200, 600, 1400]};
 /*META {"title": {"ko": "몽글몽글 버섯 왕국 3D", "en": "Mushroom Kingdoms 3D"}, "description": {"ko": "손가락으로 슥 그으면 꼬마 병사들이 우르르! 버섯 마을을 하나씩 차지해 온 숲을 통일하세요.", "en": "Swipe from village to village and send your tiny army marching! Take every mushroom village and rule the whole forest."}, "tags": ["logic", "action", "skill"]} */
 {/* Small WebGL helper for our 3D games. One hidden canvas, drawn into the game's 2D canvas with end().
    G3.mesh(list) keeps a shape on the graphics card; list comes from G3.geo(): box, ball, cone, tube, quad.
