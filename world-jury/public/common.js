@@ -94,7 +94,7 @@ const WJ = (() => {
     const was = cards.map(c => c.getBoundingClientRect()); change(); if (state.calm) return;
     cards.forEach((c, i) => { const r = c.getBoundingClientRect(), o = was[i]; if (!r.width || !o.width) return; c.animate([{ transform: `translate(${o.left + o.width / 2 - r.left - r.width / 2}px, ${o.top + o.height / 2 - r.top - r.height / 2}px) scale(${o.width / r.width})` }, { transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.2, 1.1, .4, 1)' }); });
   }
-  function stage(q, { title, paid, onPick, story, letters } = {}) {
+  function stage(q, { title, paid, onPick, story, letters, today } = {}) {
     const art = q.art && self.QUESTIONS.find(x => x.id === q.art), box = el('div', 'stage' + (title ? '' : ' flat')), pair = el('div', 'pair');
     box.cards = q.sides.map((s, i) => {
       const c = onPick ? btn('pick ' + 'ab'[i], undefined, e => onPick(i, e)) : el('div', 'pick ' + 'ab'[i]), a = el('span', 'art'), cap = el('span', 'cap'), pc = el('b', 'pc');
@@ -107,7 +107,7 @@ const WJ = (() => {
     if (title) {
       const band = el('div', 'band'), h = el('h1', title.length > 48 ? 'long' : '', title);
       if (story) { const p = el('p', 'story'), steps = el('span', 'steps'); steps.setAttribute('role', 'img'); steps.setAttribute('aria-label', story.at + 1 + ' / ' + story.of); for (let i = 0; i < story.of; i++) steps.append(el('i', i < story.at ? 'did' : i === story.at ? 'now' : '')); p.append(el('span', '', story.name), steps); band.append(p); }
-      band.append(h); if (paid) band.append(el('span', 'paid', t('paid'))); box.append(band);
+      if (today) band.append(el('p', 'story', t('day_today'))); band.append(h); if (paid) band.append(el('span', 'paid', t('paid'))); box.append(band);
     }
     pair.append(...box.cards); box.append(pair);
     box.score = (x, y, move) => {

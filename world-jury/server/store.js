@@ -5,6 +5,7 @@ const cfg = require('./config');
 const polar = require('./polar');
 const { verdict } = require('./stats');
 const { QUESTIONS, TOPICS, SERIES, seriesOf } = require('../public/series');
+const D = require('./daily');
 
 const CATS = ['look', 'photo', 'food', 'home', 'shop', 'any'];
 const REASONS = ['color', 'shape', 'clean', 'bold', 'trust'];
@@ -82,6 +83,8 @@ async function next(p, skip = [], topic = '') {
   const only = TOPICS.includes(topic) ? idsOf(topic) : null;
   skip = [...skip, ...stale(), ...(only ? [] : idsOf('issue'))];
   const line = await inSeries(p, skip);
+  // 하루의 첫 질문은 오늘의 질문입니다. 주제를 직접 고른 사람에게는 끼어들지 않습니다.
+  const now = D.dayOf(), today = only ? null : D.daily(now);
   // 이야기 중간이면 그 묶음을 끝까지 이어 갑니다. 아니면 처음 세 번은 기본 질문, 그 뒤로는 유료와 무료 질문을 번갈아 먼저 보여 줍니다.
   const [q] = await db.q(`
     select q.* from questions q
@@ -89,11 +92,11 @@ async function next(p, skip = [], topic = '') {
       and not exists (select 1 from votes v where v.question_id = q.id and v.person_id = $1)
       and not exists (select 1 from reports r where r.question_id = q.id and r.person_id = $1) and q.id <> all($5::text[])
       and ($6::text[] is null or q.id = any($6))
-    order by case when q.id = $9 then 0 else 1 end, case when $3 then (case q.kind when 'seed' then 0 else 1 end)
+    order by case when q.id = $10 then 0 when q.id = any($11::text[]) then 2 else 1 end, case when q.id = $9 then 0 else 1 end, case when $3 then (case q.kind when 'seed' then 0 else 1 end)
                   else (case q.kind when 'paid' then $4::int when 'free' then 1 else 3 end) end,
              case when q.kind = 'seed' then null else q.live_at end nulls last, array_position($8::text[], q.id) nulls last, case when q.id = any($7::text[]) then 0 else 1 end, random()
-    limit 1`, [p.id, p.country, p.votes < 3, p.votes % 2 ? 0 : 2, [...skip, ...line.hide], only, LEAD, line.heads, line.on]);
-  return q ? show(q, p, 'feed') : null;
+    limit 1`, [p.id, p.country, p.votes < 3, p.votes % 2 ? 0 : 2, [...skip, ...line.hide], only, LEAD, line.heads, line.on, today, D.later(now)]);
+  return q ? { ...show(q, p, 'feed'), today: q.id === today } : null;
 }
 async function byLink(id, p) {
   // 유료 질문은 링크로 열 수 없습니다. 아는 사람끼리 결과를 바꾸는 것을 막습니다.
@@ -106,6 +109,23 @@ async function byLink(id, p) {
   return show(q, p, 'link');
 }
 
+// ---------- 오늘의 질문과 이야기 모아 보기 ----------
+// 투표한 뒤에 붙이는 소식: 며칠째인지, 어제의 질문이 그 뒤로 어떻게 됐는지, 마친 이야기에서 내가 고른 것.
+const ENOUGH = 10; // 표가 이보다 적으면 많은 쪽을 말하지 않습니다.
+async function after(p, id) {
+  const now = D.dayOf(), series = seriesOf(id), isDaily = id === D.daily(now), ends = series && series.ids[series.ids.length - 1] === id;
+  if (!isDaily && !ends) return {};
+  const mine = await db.q('select question_id as id, pick, created_at from votes where person_id = $1', [p.id]), pickOf = new Map(mine.map(v => [v.id, v.pick])), out = {};
+  // 사이에 표를 던진 사람만 결과를 봅니다. 투표하지 않은 질문의 결과는 보내지 않습니다.
+  const look = async x => { const r = await tally(x), pick = pickOf.get(x), same = pick ? r.b : r.a; return { id: x, pick, n: r.n, same: r.n ? Math.round(same / r.n * 100) : null, most: r.n < ENOUGH || r.a === r.b ? null : same * 2 > r.n }; };
+  if (isDaily) {
+    const y = D.daily(now - 1);
+    out.daily = { streak: D.streak(new Map(mine.map(v => [v.id, D.dayOf(new Date(v.created_at).getTime())])), now), left: Math.ceil(D.left() / 3600_000), before: y && y !== id && pickOf.has(y) ? await look(y) : null };
+  }
+  if (ends) { const ids = series.ids.filter(x => pickOf.has(x)); if (ids.length > 2) out.story = await Promise.all(ids.map(look)); }
+  return out;
+}
+
 // ---------- 투표 ----------
 async function vote(p, token, position, ip) {
   const t = open(token);
@@ -114,7 +134,7 @@ async function vote(p, token, position, ip) {
   const seen = Math.max(t.t, p.last_vote ? new Date(p.last_vote).getTime() : 0);
   if (Date.now() - seen < cfg.minLookMs) throw fail(429, 'fast');
   const pick = t.f ? 1 - position : position, net = netOf(ip);
-  return db.tx(async q => {
+  const done = await db.tx(async q => {
     const [x] = await q('select * from questions where id = $1 for update', [t.q]);
     if (!x || !['live', 'done'].includes(x.status)) throw fail(404, 'gone');
     if (x.owner === p.id) throw fail(403, 'own');
@@ -136,6 +156,8 @@ async function vote(p, token, position, ip) {
     }
     return { id: x.id, pick, paid: x.kind === 'paid', result: await seen_(), me: publicMe(me), gained: me.votes % cfg.votesPerTicket === 0 };
   });
+  // 표는 이미 저장됐으므로, 덧붙이는 소식을 못 만들어도 투표는 성공으로 답합니다.
+  return done.closed ? done : { ...done, ...await after(p, done.id).catch(e => { console.error(e.message); return {}; }) };
 }
 async function reason(p, id, why) {
   if (!REASONS.includes(why)) throw fail(400, 'reason');
