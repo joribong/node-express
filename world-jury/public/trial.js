@@ -22,7 +22,7 @@
     const picks = [0, 1].map(k => {
       const b = btn('pick' + (k ? ' b' : ''), undefined, () => {
         if (p.classList.contains('picked')) return;
-        p.classList.add('picked'); b.classList.add('my'); if (navigator.vibrate) navigator.vibrate(12);
+        p.classList.add('picked'); b.classList.add('my'); WJ.burst(b); if (navigator.vibrate) navigator.vibrate(12);
         const last = i === ALL - 1, go = btn('next', undefined, () => { mine = [...mine, k]; last ? verdict() : play(); });
         go.append(el('span', '', says[k][1]), el('span', 'big', last ? w.hear : w.next)); foot.replaceChildren(go); go.focus({ preventScroll: true });
       });
@@ -40,8 +40,9 @@
     T.votes(a).forEach((n, i) => { const v = el('div', 'v'); [0, 1, 2].forEach(j => v.append(tag('i', j < n ? '' : 'r'))); box.append(el('div', 'bar', el('span', n > 1 ? '' : 'lose', w.axes[i][0] + ' ' + n), v, el('span', n > 1 ? 'lose' : '', w.axes[i][1] + ' ' + (3 - n)))); });
     return box;
   }
-  const url = () => location.origin + '/trial?l=' + lang + '#v=' + T.pack(mine);
+  const url = () => location.origin + '/trial?l=' + lang + '&from=friend#v=' + T.pack(mine);
   async function send(say) {
+    WJ.note('share');
     if (touch && navigator.share) { try { await navigator.share({ text: w.invite, url: url() }); return; } catch (e) { if (e.name === 'AbortError') return; } }
     try { await navigator.clipboard.writeText(url()); say.textContent = w.copied; } catch { prompt(w.send, url()); }
   }
@@ -66,6 +67,7 @@
   }
 
   function verdict() {
+    WJ.note('verdict');
     const k = T.typeOf(mine), ev = el('div', 'ev');
     T.proof(mine).forEach(i => ev.append(el('div', '', img(T.SCENES[i][mine[i]][1]), el('p', '', w.scenes[i][mine[i] + 1][2]))));
     const act = el('section', 'act'); if (pal) act.append(btn('go', w.versus, duo));
@@ -91,25 +93,29 @@
   }
   const peek = k => show(el('div', '', ...face(k), el('div', 'body', el('p', '', w.types_[k][2]), pen(k), el('section', 'act', btn('go', w.types, types)))));
 
-  // 공유 카드. 투표 결과 카드와 같은 크기와 색이고, 이 기기에서 그립니다.
+  // 공유 카드. 투표 결과 카드와 같은 크기와 색이고, 어두운 화면에서도 밝은 색으로 이 기기에서 그립니다.
   async function draw(k) {
-    const [name, crime] = w.types_[k], W = 1080, H = 1350, cv = tag('canvas'), g = cv.getContext('2d'), font = getComputedStyle(document.documentElement).getPropertyValue('--display'), INK = '#111314', ME = '#ffd23f', off = '#5d6469';
-    const big = s => `400 ${s}px ${font}`, plain = s => `700 ${s}px system-ui, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif`;
+    const [name, crime] = w.types_[k], W = 1080, H = 1350, cv = tag('canvas'), g = cv.getContext('2d'), font = getComputedStyle(document.documentElement).getPropertyValue('--display'), weight = getComputedStyle(document.documentElement).getPropertyValue('--heavy').trim();
+    const C = { bg: '#ffe1d9', ink: '#3a1220', soft: '#7a4350', a: '#c81e55', b: '#eba834', me: '#ffc94d', on: '#3a1220' }, round = (x, y, bw, h, r) => { g.beginPath(); g.roundRect(x, y, bw, h, r); }, pill = (x, y, bw, h, r, c) => { round(x, y, bw, h, r); g.fillStyle = c; g.fill(); };
+    const big = s => `${weight} ${s}px ${font}`, plain = s => `700 ${s}px system-ui, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif`;
     const box = (x, y, bw, h, c) => { g.fillStyle = c; g.fillRect(x, y, bw, h); }, put = (s, x, y, f, c, al = 'center') => { g.font = f; g.fillStyle = c; g.textAlign = al; g.fillText(s, x, y); };
     const fit = (s, max, n, f) => { do g.font = f(n); while (g.measureText(s).width > max && --n > 20); return f(n); };
     cv.width = W; cv.height = H; g.direction = document.documentElement.dir; const im = img(T.TYPES[k]), line = fill(w.crime, { x: crime }), site = `${self.WORDS[lang].name}   ${location.host}   ${w.short}`;
     await Promise.all([im.decode(), document.fonts.load(big(60), name + w.name + w.guilty + w.dare).catch(() => {})]);
-    box(0, 0, W, H, '#fff'); box(0, 0, W, 120, INK); put(w.name, W / 2, 82, fit(w.name, W - 100, 60, big), '#fff');
-    const cut = im.naturalHeight * 560 / W; g.drawImage(im, 0, (im.naturalHeight - cut) / 2, im.naturalWidth, cut, 0, 120, W, 560);
-    const st = fit(w.guilty, 260, 76, big), sw = g.measureText(w.guilty).width + 60; g.save(); g.translate(W - sw / 2 - 50, 220); g.rotate(0.14); box(-sw / 2 - 8, -62, sw + 16, 124, INK); box(-sw / 2, -54, sw, 108, ME); put(w.guilty, 0, 26, st, INK); g.restore();
-    const all = counts && T.share(counts.world, k); if (all && all.p !== null) { const s = fill(w.worldP, { p: all.p }), f = fit(s, 700, 84, big), sw = g.measureText(s).width + 56; box(0, 556, sw, 124, ME); put(s, 28, 648, f, INK, 'left'); }
-    box(0, 680, W, 236, INK); put(name, W / 2, 790, fit(name, W - 100, 96, big), '#fff'); put(line, W / 2, 868, fit(line, W - 100, 46, plain), ME);
-    T.votes(mine).forEach((n, i) => { const y = 946 + i * 76, [l, r] = w.axes[i]; put(l + ' ' + n, 56, y + 40, fit(l + ' ' + n, 210, 38, plain), n > 1 ? INK : off, 'left'); put(r + ' ' + (3 - n), W - 56, y + 40, fit(r + ' ' + (3 - n), 210, 38, plain), n > 1 ? off : INK, 'right'); for (let j = 0; j < 3; j++) box(282 + j * 174, y, 168, 52, j < n ? '#ff5a1f' : '#00799a'); });
-    box(0, 1184, W, 166, INK); put(w.dare, W / 2, 1256, fit(w.dare, W - 100, 56, big), ME); put(site, W / 2, 1312, fit(site, W - 80, 32, plain), '#fff');
+    box(0, 0, W, H, C.bg); put(w.name, W / 2, 84, fit(w.name, W - 100, 54, big), C.ink);
+    const wide = 900, tall = 540, cut = im.naturalHeight * Math.min(1, (im.naturalWidth * tall / wide) / im.naturalHeight), cw = cut * wide / tall;
+    g.save(); g.translate(W / 2, 394); g.rotate(-0.025); pill(-wide / 2 - 14, -tall / 2 - 14, wide + 28, tall + 28, 58, '#fff'); round(-wide / 2, -tall / 2, wide, tall, 46); g.clip(); g.drawImage(im, (im.naturalWidth - cw) / 2, (im.naturalHeight - cut) / 2, cw, cut, -wide / 2, -tall / 2, wide, tall); g.restore();
+    const st = fit(w.guilty, 260, 64, big), sw = g.measureText(w.guilty).width + 70; g.save(); g.translate(W - sw / 2 - 70, 180); g.rotate(0.1); pill(-sw / 2, -52, sw, 104, 52, C.me); put(w.guilty, 0, 22, st, C.on); g.restore();
+    const all = counts && T.share(counts.world, k); if (all && all.p !== null) { const s = fill(w.worldP, { p: all.p }), f = fit(s, 640, 64, big), sw = g.measureText(s).width + 72; pill(60, 590, sw, 104, 52, C.me); put(s, 60 + sw / 2, 664, f, C.on); }
+    put(name, W / 2, 812, fit(name, W - 100, 92, big), C.a); put(line, W / 2, 884, fit(line, W - 100, 42, plain), C.ink);
+    pill(40, 920, W - 80, 246, 44, '#fff');
+    T.votes(mine).forEach((n, i) => { const y = 944 + i * 70, [l, r] = w.axes[i]; put(l + ' ' + n, 72, y + 40, fit(l + ' ' + n, 210, 36, plain), n > 1 ? C.ink : C.soft, 'left'); put(r + ' ' + (3 - n), W - 72, y + 40, fit(r + ' ' + (3 - n), 210, 36, plain), n > 1 ? C.soft : C.ink, 'right'); for (let j = 0; j < 3; j++) pill(300 + j * 163, y, 154, 50, 16, j < n ? C.a : C.b); });
+    put(w.dare, W / 2, 1254, fit(w.dare, W - 100, 54, big), C.a); put(site, W / 2, 1312, fit(site, W - 80, 32, plain), C.ink);
     const blob = await new Promise((ok, no) => cv.toBlob(b => (b ? ok(b) : no(new Error('card'))), 'image/jpeg', 0.92));
     return { url: cv.toDataURL('image/jpeg', 0.92), file: new File([blob], 'my-trial.jpg', { type: 'image/jpeg' }) };
   }
   async function card(k) {
+    WJ.note('share');
     const d = el('dialog', ''), pics = el('div', 'pics'), box = el('div', ''), say = el('p', 'say'); say.setAttribute('role', 'status'); d.setAttribute('aria-label', w.card);
     d.append(box, pics, say, btn('link', w.shut, () => d.close())); d.onclick = e => { if (e.target === d) d.close(); }; d.onclose = () => d.remove(); document.body.append(d); d.showModal();
     try {
@@ -119,5 +125,5 @@
       pics.append(btn('sub', w.save, save));
     } catch (e) { say.textContent = WJ.oops(e); }
   }
-  home();
+  WJ.note('in'); WJ.note('trial'); home();
 }

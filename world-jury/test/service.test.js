@@ -284,6 +284,35 @@ test('이야기 묶음: 순서대로 이어지고, 중간 질문이 먼저 나�
   const last = SERIES.filter(s => topicOf(s.ids[0]) !== 'issue').pop(), q = new Person('US'); await q.voteOn(last.ids[0], 0); assert.equal((await q.go('/api/next')).body.question.id, last.ids[1]);
 });
 
+test('검색과 미리보기: 언어마다 주소가 따로 있고, 공유한 언어가 유지되며, 사이트맵에 모든 기본 질문이 있음', async () => {
+  const { WORDS } = require('../public/hall-words'), { QUESTIONS } = require('../public/series'), open = async path => String((await new Person().go(path)).body), n = Object.keys(WORDS).length;
+  for (const path of ['/', '/q/pizza', '/trial']) {
+    const h = await open(path + '?l=de'); assert.equal((h.match(/rel="alternate"/g) || []).length, n + 1, path);
+    assert.match(h, new RegExp('rel="canonical" href="[^"]*' + path + '\\?l=de"')); assert.match(h, new RegExp('og:url" content="[^"]*' + path + '\\?l=de"'));
+    assert.match(await open(path + '?l=xx'), new RegExp('rel="canonical" href="[^"]*' + path + '"'));
+  }
+  const q = await open('/q/pizza?l=de'); assert.match(q, /<h1>Ananas auf der Pizza/); assert.ok(q.includes('href="/q/ruler-1?l=de"')); assert.ok(!/\d+%/.test(q.slice(q.indexOf('<main'), q.indexOf('</main'))), '투표 전에 결과를 알려 주지 않음');
+  assert.match(await open('/robots.txt'), /Sitemap: http.*\/sitemap\.xml/);
+  const map = await open('/sitemap.xml'), live = QUESTIONS.filter(x => !store.stale().includes(x.id)); assert.equal((map.match(/\/q\//g) || []).length, live.length * n);
+  for (const x of live) assert.ok(map.includes('/q/' + x.id + '?l=ar<'), x.id);
+  assert.equal((await new Person().go('/q/nothing')).status, 404);
+  const { verify } = require('../server/config'), k = 'google-site-verification'; assert.ok(!q.includes(k)); verify[k] = 'a"b'; assert.ok((await open('/')).includes(`<meta name="${k}" content="a&quot;b">`)); verify[k] = '';
+  const owner = new Person(), { id } = (await owner.go('/api/ask', { cat: 'food', photos: jpg })).body; await admin('/api/admin/review', { id, ok: true });
+  const free = await open('/q/' + id); assert.match(free, /noindex/); assert.ok(!/canonical|alternate/.test(free)); assert.ok(!map.includes(id)); await admin('/api/admin/review', { id, ok: false });
+});
+
+test('방문 세기: 온 곳은 정해 둔 이름으로만, 쿠키 없이 숫자만 늘리고, 투표와 재방문은 온 곳별로 나눔', async () => {
+  const get = async (k = 'reddit') => (await admin('/api/admin')).body.funnel.sources.find(s => s.source === k) || { in: 0, one: 0, five: 0, again: 0 };
+  const visit = (p, step, from) => p.go('/api/visit', { step }, 'POST', { 'x-from': from }), a = new Person('BR'), other = await get('other');
+  const r = await visit(a, 'in', 'reddit'); assert.equal(r.status, 200); assert.equal(a.cookie, ''); assert.equal(r.headers.get('set-cookie'), null);
+  assert.equal((await visit(a, 'constructor', 'reddit')).status, 400); await visit(a, 'in', '<script>'); assert.equal((await get('other')).in, other.in + 1);
+  await a.go('/api/me', undefined, 'GET', { 'x-from': 'reddit' }); assert.deepEqual(await get(), { source: 'reddit', in: 1, one: 0, five: 0, again: 0 }, '투표하지 않은 사람은 투표자로 세지 않음');
+  for (let i = 0; i < 5; i++) { const { question } = (await a.go('/api/next')).body; await a.go('/api/vote', { token: question.token, side: 0 }); }
+  assert.deepEqual(await get(), { source: 'reddit', in: 1, one: 1, five: 1, again: 0 });
+  await db.q(`update votes set created_at = created_at - interval '1 day' where question_id = (select v.question_id from votes v join people p on p.id = v.person_id where p.source = 'reddit' limit 1) and person_id = (select id from people where source = 'reddit')`);
+  assert.equal((await get()).again, 1); assert.equal((await new Person().go('/api/admin')).status, 401);
+});
+
 // ---------- 방문자가 만든 묶음과 인기 순위 ----------
 const five = (over = {}) => ({ lang: 'ko', title: '비 오는 날의 다섯 고민', picks: [0, 1, 0, 1, 0], photos: [], q: ['뛸까, 기다릴까?', '라면, 피자?', '잘까, 볼까?', '전화할까, 말까?', '집, 바다?'].map(text => ({ text, a: { photo: 'umb1', label: '이쪽' }, b: { photo: 'ramen', label: '저쪽' } })), ...over });
 // 만들고, 공개를 신청하고, 운영자가 승인한 묶음

@@ -4,11 +4,12 @@
   const { $, el, btn, api, oops, state, num } = WJ, t = (k, v) => WJ.fill(WJ.words().hall[k], v);
   const MEDAL = 3;
   let turn = 0;
-  const heart = () => { const s = el('span', 'heart'); s.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C5 15.500 2 12 2 8.300A5.300 5.300 0 0 1 12 5.800 5.300 5.300 0 0 1 22 8.300C22 12 19 15.500 12 21z"/></svg>'; return s; };
+  // 하트는 '내가 고른 사진'에만 씁니다. 묶음이 좋다는 표시는 엄지입니다.
+  const thumb = () => { const s = el('span', 'thumb'); s.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11v9H3.5v-9zM7 11l4-8a2.5 2.5 0 0 1 2.8 2.6L13.3 9H19a2 2 0 0 1 2 2.3l-1.2 7a2 2 0 0 1-2 1.7H7"/></svg>'; return s; };
   const pics = srcs => { const d = el('span', 'duo'); srcs.forEach(x => { const i = el('img'); i.src = x; i.alt = ''; i.loading = 'lazy'; d.append(i); }); return d; };
   function row(s) {
     const a = el('a', 'hit' + (s.place && s.place <= MEDAL ? ' best' : '')), body = el('span', 'hit_'), info = el('span', 'meta'), h = el('b', '', s.title);
-    a.href = '/m/' + s.id; h.dir = 'auto'; const like = heart(); like.append(num(s.likes)); like.title = t('likes', { n: num(s.likes) });
+    a.href = '/m/' + s.id; h.dir = 'auto'; const like = thumb(); like.append(num(s.likes)); like.title = t('likes', { n: num(s.likes) });
     info.append(like, el('span', '', t('plays', { n: num(s.plays) }))); if (s.done || s.own) info.append(el('span', 'did', t(s.own ? 'own' : 'done')));
     body.append(h, info); if (s.place) a.append(el('span', 'rank', String(s.place))); a.append(pics(s.cover), body); return a;
   }

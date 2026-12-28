@@ -36,11 +36,26 @@ const WJ = (() => {
   const land = c => { if (c === 'ZZ') return t('others'); try { return new Intl.DisplayNames([state.lang], { type: 'region' }).of(c); } catch { return c; } };
   const lands = () => COUNTRIES.map(c => [c, land(c)]).sort((a, b) => a[1].localeCompare(b[1], state.lang));
 
+  // ---------- 온 곳 ----------
+  // 어디에서 왔는지 큰 갈래 하나로만 줄여 이 탭에서만 기억합니다. 주소에 ?from=reddit 처럼 적으면 그 이름을 씁니다.
+  const HOSTS = [['search', /(^|\.)(google|bing|duckduckgo|yahoo|baidu|yandex|ecosia|daum)\.|(^|\.)search\.naver\./], ['kakao', /kakao/], ['instagram', /instagram\./], ['facebook', /facebook\.|(^|\.)fb\./], ['threads', /threads\./], ['x', /(^|\.)(x|twitter)\.com$|^t\.co$/], ['reddit', /reddit\./], ['youtube', /youtube\.|youtu\.be/], ['tiktok', /tiktok\./], ['hackernews', /news\.ycombinator\./], ['geeknews', /hada\.io/]];
+  const tab = (k, v) => { try { if (v === undefined) return sessionStorage.getItem('wj.' + k); sessionStorage.setItem('wj.' + k, v); } catch {} return null; };
+  const from = (() => {
+    const here = new URL(location.href), said = here.searchParams.get('from'); let host = ''; try { host = new URL(document.referrer).host; } catch {}
+    // 이 주소를 다시 복사해 보내도 온 곳이 섞이지 않게 표시를 지웁니다.
+    if (said) { here.searchParams.delete('from'); history.replaceState(history.state, '', here); }
+    const old = tab('from'), hit = said || old || (!host || host === location.host ? 'direct' : (HOSTS.find(([, r]) => r.test(host)) || ['other'])[0]);
+    if (hit !== old) tab('from', hit); return encodeURIComponent(hit).slice(0, 20);
+  })();
+  // 한 탭에서 한 일마다 한 번만 셉니다. 못 세어도 화면은 그대로입니다.
+  const noted = new Set();
+  const note = step => { if (noted.has(step) || tab('did.' + step)) return; noted.add(step); tab('did.' + step, 1); api('/visit', { body: { step } }).catch(() => {}); };
+
   // ---------- 서버 ----------
   async function api(path, { method, body, headers } = {}) {
     let res;
     try {
-      res = await fetch('/api' + path, { method: method || (body ? 'POST' : 'GET'), headers: { 'X-Country': country(), ...(body && { 'Content-Type': 'application/json' }), ...headers }, body: body && JSON.stringify(body) });
+      res = await fetch('/api' + path, { method: method || (body ? 'POST' : 'GET'), headers: { 'X-Country': country(), 'X-From': from, ...(body && { 'Content-Type': 'application/json' }), ...headers }, body: body && JSON.stringify(body) });
     } catch { throw Object.assign(new Error('net'), { code: 'net' }); }
     const j = await res.json().catch(() => ({}));
     if (!res.ok) throw Object.assign(new Error(j.error), { code: j.error || 'server' });
@@ -63,34 +78,54 @@ const WJ = (() => {
     });
   }
 
-  // ---------- 무대: 그림 두 장과 그 사이의 경계선 ----------
-  // 결과가 나오면 경계선이 실제 비율만큼 밀려납니다. title이 있으면 경계에 질문 띠를 놓습니다.
-  function stage(q, { title, paid, onPick } = {}) {
-    const art = q.art && self.QUESTIONS.find(x => x.id === q.art), box = el('div', 'stage' + (title ? '' : ' flat'));
+  // ---------- 사진 카드 두 장 ----------
+  // 크게 나눈 두 편 대신, 내가 고른 카드에는 채운 하트(mine), 다른 카드에는 빈 하트(other)를 붙입니다.
+  // 내 선택이 없는 화면(내 질문, 보고서)에서는 카드 아래 색 표시가 막대의 색과 짝이 됩니다. letters: 글에서 A와 B로 부르는 보고서에만 씁니다.
+  const HEART = 'M12 21C5 15.5 2 12 2 8a5 5 0 0 1 10-1.5A5 5 0 0 1 22 8c0 4-3 7.5-10 13z';
+  const heart = cls => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); s.setAttribute('class', cls); p.setAttribute('d', HEART); s.append(p); return s; };
+  // 누른 자리에서 하트가 날아오릅니다.
+  function burst(card, e) {
+    if (state.calm) return;
+    const r = card.getBoundingClientRect(), tap = e && e.detail, x = tap ? e.clientX : r.left + r.width / 2, y = tap ? e.clientY : r.top + r.height / 2;
+    for (let i = 0; i < 9; i++) { const h = heart('fly'), a = -Math.PI * (0.1 + i / 10); h.style.cssText = `left:${x - 13}px;top:${y - 13}px;--x:${Math.cos(a) * (70 + i % 3 * 26)}px;--y:${Math.sin(a) * (80 + i % 4 * 24)}px;--r:${(i - 4) * 9}deg`; h.onanimationend = () => h.remove(); document.body.append(h); }
+  }
+  // 화면 배치가 바뀔 때 카드가 있던 자리에서 새 자리로 미끄러집니다.
+  function glide(cards, change) {
+    const was = cards.map(c => c.getBoundingClientRect()); change(); if (state.calm) return;
+    cards.forEach((c, i) => { const r = c.getBoundingClientRect(), o = was[i]; if (!r.width || !o.width) return; c.animate([{ transform: `translate(${o.left + o.width / 2 - r.left - r.width / 2}px, ${o.top + o.height / 2 - r.top - r.height / 2}px) scale(${o.width / r.width})` }, { transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.2, 1.1, .4, 1)' }); });
+  }
+  function stage(q, { title, paid, onPick, story, letters } = {}) {
+    const art = q.art && self.QUESTIONS.find(x => x.id === q.art), box = el('div', 'stage' + (title ? '' : ' flat')), pair = el('div', 'pair');
     box.cards = q.sides.map((s, i) => {
-      const c = onPick ? btn('pick ' + 'ab'[i], undefined, () => onPick(i)) : el('div', 'pick ' + 'ab'[i]), a = el('span', 'art'), score = el('strong', 'score');
+      const c = onPick ? btn('pick ' + 'ab'[i], undefined, e => onPick(i, e)) : el('div', 'pick ' + 'ab'[i]), a = el('span', 'art'), cap = el('span', 'cap'), pc = el('b', 'pc');
       const src = art ? self.artUrl(art, s) : s;
-      if (!src) a.innerHTML = s ? art.b : art.a; else { const im = el('img'); im.src = src; im.alt = ''; a.append(im); }
-      score.append(el('b', '', 'AB'[i]), el('span', 'pc')); c.append(a, score); if (onPick) c.setAttribute('aria-label', 'AB'[i]);
+      if (!src) a.innerHTML = s ? art.b : art.a; else { const im = el('img'); im.src = src; im.alt = ''; im.draggable = false; a.append(im); }
+      if (onPick) a.append(heart('cue'));
+      cap.append(el('i', 'mark'), ...(letters ? [el('b', 'letter', 'AB'[i])] : []), pc); c.append(a, cap); if (onPick) c.setAttribute('aria-label', t(i ? 'right_' : 'left_'));
       return c;
     });
-    box.append(box.cards[0]);
-    if (title) { const band = el('div', 'band'); band.append(el('h1', title.length > 48 ? 'long' : '', title)); if (paid) band.append(el('span', 'paid', t('paid'))); box.append(band); }
-    box.append(box.cards[1]);
+    if (title) {
+      const band = el('div', 'band'), h = el('h1', title.length > 48 ? 'long' : '', title);
+      if (story) { const p = el('p', 'story'), steps = el('span', 'steps'); steps.setAttribute('role', 'img'); steps.setAttribute('aria-label', story.at + 1 + ' / ' + story.of); for (let i = 0; i < story.of; i++) steps.append(el('i', i < story.at ? 'did' : i === story.at ? 'now' : '')); p.append(el('span', '', story.name), steps); band.append(p); }
+      band.append(h); if (paid) band.append(el('span', 'paid', t('paid'))); box.append(band);
+    }
+    pair.append(...box.cards); box.append(pair);
     box.score = (x, y, move) => {
       const p = share(x, y); if (p === null) return;
-      const part = Math.max(27, Math.min(73, p)), show = v => box.cards.forEach((c, i) => { c.querySelector('.pc').textContent = (i ? 100 - v : v) + '%'; });
-      box.classList.add('scored'); box.cards[0].style.flexGrow = part; box.cards[1].style.flexGrow = 100 - part;
+      const show = v => box.cards.forEach((c, i) => { c.querySelector('.pc').textContent = (i ? 100 - v : v) + '%'; });
+      box.classList.add('scored');
       if (!move || state.calm) return show(p);
-      const began = performance.now(), run = now => { const k = Math.min(1, (now - began) / 800); show(Math.round(50 + (p - 50) * (1 - (1 - k) ** 3))); if (k < 1) requestAnimationFrame(run); }; run(began);
+      const began = performance.now(), run = now => { const k = Math.min(1, Math.max(0, now - began) / 800); show(Math.round(50 + (p - 50) * (1 - (1 - k) ** 3))); if (k < 1) requestAnimationFrame(run); }; run(began);
     };
-    box.mine = i => { box.cards[i].classList.add('mine'); box.cards[i].append(el('em', 'stamp', t('mine'))); };
+    box.mine = i => { box.classList.add('chosen'); box.cards.forEach((c, k) => { c.classList.add(k === i ? 'mine' : 'other'); c.append(el('small', 'who', t(k === i ? 'mine' : 'other_'))); }); };
     return box;
   }
   const share = (x, y) => (x + y ? Math.round(x / (x + y) * 100) : null);
-  // 왼쪽은 A, 오른쪽은 B. 두 조각 사이의 빈틈이 경계입니다.
+  // 하트 열 개 가운데 p%만큼 채웁니다.
+  const meter = p => { const m = el('span', 'meter'), i = el('i'); i.style.width = (p || 0) + '%'; m.append(i); return m; };
+  // 내 선택이 없을 때 쓰는 두 색 막대. 왼쪽 사진, 오른쪽 사진 순서입니다.
   function split(x, y) {
-    const s = el('span', 'split'), p = share(x, y); s.title = 'A ' + x + ' · B ' + y;
+    const s = el('span', 'split'), p = share(x, y); s.title = x + ' : ' + y;
     if (p === null) return s;
     [['a', x], ['b', y]].forEach(([c, n]) => { if (n) { const i = el('i', c); i.style.flexGrow = n; s.append(i); } });
     return s;
@@ -99,7 +134,7 @@ const WJ = (() => {
   // 눌러서 고르기, 끌어다 놓기, 붙여넣기가 모두 put 하나로 모입니다.
   let board; // 지금 화면에 있는 사진 칸. 끌어다 놓기와 붙여넣기는 화면 전체에서 받습니다.
   function slots(draft, changed, warn, title) {
-    const box = el('div', 'stage slots' + (title ? '' : ' flat')), cells = {}, turn = { a: 0, b: 0 }, busy = { a: false, b: false };
+    const box = el('div', 'stage slots' + (title ? '' : ' flat')), pair = el('div', 'pair'), cells = {}, turn = { a: 0, b: 0 }, busy = { a: false, b: false };
     let last = 'a';
     // 안내 글은 사진 칸 아래에 있어, 화면 밖이면 보이게 내립니다.
     const sorry = () => { warn.textContent = t('bad'); warn.scrollIntoView({ block: 'nearest' }); };
@@ -118,10 +153,11 @@ const WJ = (() => {
         say.textContent = draft[k] ? t('change') : t('add');
         if (!draft[k]) say.append(el('small', 'how', t('drop', { k: /Mac/.test(navigator.platform) ? '⌘V' : 'Ctrl+V' })));
       };
-      s.append(el('b', 'letter', 'AB'[i]), say, input); cells[k] = { s, paint };
+      const plus = heart('put'), cross = document.createElementNS('http://www.w3.org/2000/svg', 'path'); cross.setAttribute('d', 'M12 8v7M8.5 11.5h7'); plus.append(cross); input.setAttribute('aria-label', t(i ? 'right_' : 'left_') + ', ' + t('add')); s.append(plus, say, input); cells[k] = { s, paint };
       input.onchange = () => { const f = input.files[0]; if (f) put(k, f); input.value = ''; };
-      paint(); if (i && title) { const band = el('div', 'band'); band.append(el('h1', title.length > 48 ? 'long' : '', title)); box.append(band); } box.append(s);
+      paint(); pair.append(s);
     });
+    if (title) { const band = el('div', 'band'); band.append(el('h1', '', title)); box.append(band); } box.append(pair);
     const other = k => (k === 'a' ? 'b' : 'a'), free = k => !draft[k] && !busy[k];
     board = {
       on: () => box.isConnected && box.getClientRects().length > 0,
@@ -158,5 +194,5 @@ const WJ = (() => {
   const setLang = l => { state.lang = l; set('lang', l); mark(); };
   const label = () => document.querySelectorAll('[data-t]').forEach(n => { n.textContent = t(n.dataset.t); });
 
-  return { $, el, btn, get, set, state, words, t, fill, num, day, money, country, setCountry: c => { known = c; set('country', c); }, land, lands, api, oops, shrink, stage, share, split, slots, chips, agree, select, LANGS: self.LANGS, setLang, label, calm: state.calm };
+  return { $, el, btn, get, set, state, words, t, fill, num, day, money, country, setCountry: c => { known = c; set('country', c); }, land, lands, api, note, oops, shrink, stage, heart, burst, glide, share, split, meter, slots, chips, agree, select, LANGS: self.LANGS, setLang, label, calm: state.calm };
 })();
