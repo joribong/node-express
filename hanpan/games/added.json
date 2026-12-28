@@ -390,5 +390,71 @@
    "quick",
    "funny"
   ]
+ },
+ {
+  "id": "balloon",
+  "title": {
+   "ko": "풍선 욕심쟁이",
+   "en": "Greedy Balloon"
+  },
+  "how": {
+   "ko": "크게 불수록 점수가 커져요. 하지만 언제 터질지는 아무도 몰라요!",
+   "en": "The bigger you blow it, the more it pays. Nobody knows when it will pop!"
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "onestroke",
+  "title": {
+   "ko": "눈 치우는 한 붓",
+   "en": "One-Way Snowplow"
+  },
+  "how": {
+   "ko": "눈 쌓인 길을 한 번에 전부! 지나온 길로는 돌아갈 수 없어요.",
+   "en": "Clear every snowy tile in one go. You can never cross your own path."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "calm"
+  ]
+ },
+ {
+  "id": "pairs",
+  "title": {
+   "ko": "양말 짝 찾기",
+   "en": "Lost Socks"
+  },
+  "how": {
+   "ko": "빨래 더미에서 똑같은 양말을 찾아 주세요. 무늬가 비슷해서 자꾸 속아요!",
+   "en": "Flip the laundry and match the socks. Some patterns are sneaky lookalikes!"
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "calm",
+   "funny"
+  ]
+ },
+ {
+  "id": "tug",
+  "title": {
+   "ko": "둘이서 줄다리기",
+   "en": "Tug of Two"
+  },
+  "how": {
+   "ko": "휴대폰 하나로 진짜 대결! 줄이 초록일 때만 당기세요. 혼자면 로봇과 붙어요.",
+   "en": "One phone, two rivals. Pull only when the rope is green. Alone? The robot is waiting."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny",
+   "two"
+  ]
  }
 ]

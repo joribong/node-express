@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>눈 치우는 한 붓</title></head><body>
+<script>
+/* Shared frame for every small game: 360x600 stage, start and end screens, two languages, sound, score. */
+const KIT=(()=>{
+const ko=(navigator.language||'').startsWith('ko');let lang=ko?'ko':'en';
+const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+const T=o=>o==null?'':typeof o==='object'?o[lang]:String(o);
+const UI={start:{ko:'시작',en:'Play'},again:{ko:'한 판 더',en:'Play again'},best:{ko:'최고 ',en:'Best '},score:{ko:'점',en:' pts'},copy:{ko:'점수 자랑하기',en:'Copy my score'},copied:{ko:'복사했어요',en:'Copied'},nocopy:{ko:'복사가 막혔어요',en:'Copy is blocked'},newbest:{ko:'새 기록!',en:'New best!'},on:{ko:'소리 켬',en:'Sound on'},off:{ko:'소리 끔',en:'Sound off'}};
+let ac,snd=true;
+const tone=(f,d=.12,type='sine',v=.12,to)=>{if(!snd||!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)};
+const S={good:()=>{tone(660,.1);setTimeout(()=>tone(990,.14),70)},bad:()=>tone(200,.3,'sawtooth',.07,80),tick:()=>tone(520,.04,'square',.04),pop:()=>tone(420,.09,'triangle',.14,760),win:()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.18),i*90))};
+const W=360,H=600;
+function run(D){
+ document.title=T(D.title);document.documentElement.lang=lang;
+ document.head.insertAdjacentHTML('beforeend',`<style>*{box-sizing:border-box}html,body{height:100%;margin:0}body{background:${D.bg};color:${D.ink||'#1b1b2b'};font:16px/1.45 system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow:hidden;word-break:keep-all;user-select:none;-webkit-user-select:none}
+ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}#hud{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;gap:12px;padding:10px 14px;font-weight:800;font-size:20px;pointer-events:none}
+ #ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:12px;padding:20px 22px max(28px,6vh);text-align:center;background:linear-gradient(transparent 20%,${D.bg} 62%)}#ov[hidden]{display:none}
+ h1{font-size:34px;line-height:1.1;margin:0;font-weight:900}#ov p{margin:0;max-width:22em;font-size:17px}#big{font-size:52px;font-weight:900;line-height:1}
+ button{font-family:inherit;font-weight:800;font-size:20px;line-height:1.2;min-height:50px;border:0;border-radius:14px;padding:10px 26px;background:${D.ink||'#1b1b2b'};color:${D.bg};cursor:pointer}button.s{background:transparent;color:inherit;font-size:16px;min-height:44px;padding:6px 14px;text-decoration:underline;text-underline-offset:4px}button:focus-visible{outline:3px solid currentColor;outline-offset:3px}.r{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}</style>`);
+ document.body.innerHTML='<canvas></canvas><div id="hud"><span id="h1"></span><span id="h2"></span></div><div id="ov"></div>';
+ const c=document.querySelector('canvas'),x=c.getContext('2d'),$=i=>document.getElementById(i),ov=$('ov');
+ const g={W,H,state:'title',score:0,time:0,T,S,tone,lang:()=>lang,rnd:(a,b)=>a+Math.random()*(b-a),pick:a=>a[Math.random()*a.length|0],
+  over(msg){if(g.state!=='play')return;g.state='over';g.score=Math.round(g.score);const old=+store.get('best-'+D.slug)||0,nb=g.score>old;if(nb)store.set('best-'+D.slug,g.score);nb?S.win():S.bad();try{self.HANPAN?.score(g.score)}catch{}
+   setTimeout(()=>screen(msg,nb),650)},fx:[],burst(X,Y,col,n=10){for(let i=0;i<n;i++){const a=Math.random()*6.3,s=g.rnd(40,170);g.fx.push({x:X,y:Y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:.6,col})}},say(t,X,Y,col){g.fx.push({x:X,y:Y,vx:0,vy:-45,t:.9,text:T(t),col})},
+  text(t,X,Y,size=20,col=D.ink||'#1b1b2b',al='center'){x.font=`800 ${size}px system-ui,"Apple SD Gothic Neo","Noto Sans KR",sans-serif`;x.textAlign=al;x.textBaseline='middle';x.fillStyle=col;x.fillText(T(t),X,Y)},
+  rr(X,Y,w,h,r,f,s,lw=3){x.beginPath();x.roundRect(X,Y,w,h,r);if(f){x.fillStyle=f;x.fill()}if(s){x.strokeStyle=s;x.lineWidth=lw;x.stroke()}},circ(X,Y,r,f,s,lw=3){x.beginPath();x.arc(X,Y,Math.max(0,r),0,7);if(f){x.fillStyle=f;x.fill()}if(s){x.strokeStyle=s;x.lineWidth=lw;x.stroke()}}};
+ let k=1,ox=0,oy=0,dpr=1;const size=()=>{const w=innerWidth,h=innerHeight;dpr=Math.min(3,devicePixelRatio||1);c.width=w*dpr;c.height=h*dpr;k=Math.min(w/W,h/H);ox=(w-W*k)/2;oy=(h-H*k)/2;g.view={l:-ox/k,t:-oy/k,r:W+ox/k,b:H+oy/k}};size();addEventListener('resize',size);
+ function start(){try{ac??=new(self.AudioContext||self.webkitAudioContext)}catch{}ac?.resume();g.score=0;g.time=0;g.fx=[];ov.hidden=true;D.init(g);g.state='play'}
+ function screen(msg,nb){ov.textContent='';ov.hidden=false;const el=(t,s,p={})=>{const e=document.createElement(t);e.textContent=s;Object.assign(e,p);return e},over=g.state==='over',best=store.get('best-'+D.slug);
+  if(over){ov.append(el('div',g.score+T(UI.score),{id:'big'}));if(nb)ov.append(el('p',T(UI.newbest)));ov.append(el('p',T(msg)))}else ov.append(el('h1',T(D.title)),el('p',T(D.how)));
+  if(best&&!nb)ov.append(el('p',T(UI.best)+best+T(UI.score)));ov.append(el('button',T(over?UI.again:UI.start),{id:'play',onclick:start}));
+  const r=el('div','',{className:'r'});if(over)r.append(el('button',T(UI.copy),{className:'s',onclick:e=>{const b=e.target;Promise.resolve().then(()=>navigator.clipboard.writeText(T(D.title)+' '+g.score+T(UI.score))).then(()=>b.textContent=T(UI.copied),()=>b.textContent=T(UI.nocopy))}}));
+  r.append(el('button',T(snd?UI.on:UI.off),{className:'s',onclick:e=>{snd=!snd;e.target.textContent=T(snd?UI.on:UI.off)}}));if(!over)r.append(el('button',lang==='ko'?'English':'한국어',{className:'s',onclick:()=>{lang=lang==='ko'?'en':'ko';document.title=T(D.title);document.documentElement.lang=lang;screen()}}));ov.append(r)}
+ const P=e=>({x:(e.clientX-ox)/k,y:(e.clientY-oy)/k,id:e.pointerId});
+ c.addEventListener('pointerdown',e=>{try{c.setPointerCapture(e.pointerId)}catch{}g.held=P(e);if(g.state==='play')D.down?.(g,g.held)});
+ c.addEventListener('pointermove',e=>{const p=P(e);if(g.held?.id===p.id)g.held=p;if(g.state==='play')D.move?.(g,p)});
+ for(const n of['pointerup','pointercancel'])c.addEventListener(n,e=>{if(g.held?.id===e.pointerId)g.held=null;if(g.state==='play')D.up?.(g,P(e))});
+ addEventListener('keydown',e=>{if(e.repeat)return;if((e.key===' '||e.key==='Enter')&&!ov.hidden&&document.activeElement?.tagName!=='BUTTON'){e.preventDefault();$('play')?.click();return}if(g.state==='play'){D.key?.(g,e.key,true);if(/^Arrow| /.test(e.key))e.preventDefault()}});
+ addEventListener('keyup',e=>{if(g.state==='play')D.key?.(g,e.key,false)});
+ D.init(g);let last=0;
+ g.step=dt=>{if(g.state==='play'){g.time+=dt;D.tick(g,dt)}else D.idle?.(g,dt);g.fx=g.fx.filter(f=>(f.t-=dt)>0);for(const f of g.fx){f.x+=f.vx*dt;f.y+=f.vy*dt;if(!f.text)f.vy+=300*dt}};
+ g.paint=()=>{x.setTransform(dpr,0,0,dpr,0,0);x.fillStyle=D.bg;x.fillRect(0,0,innerWidth,innerHeight);x.translate(ox,oy);x.scale(k,k);x.lineCap=x.lineJoin='round';D.draw(g,x);for(const f of g.fx){x.globalAlpha=Math.min(1,f.t*2);f.text?g.text(f.text,f.x,f.y,20,f.col):g.circ(f.x,f.y,4,f.col)}x.globalAlpha=1;const h=g.state==='title'?['','']:D.hud(g);$('h1').textContent=T(typeof h[0]==='number'?Math.floor(h[0]):h[0]);$('h2').textContent=T(h[1])};
+ const loop=n=>{requestAnimationFrame(loop);const dt=Math.min(.05,(n-last)/1000||0);last=n;if(!g.manual){g.step(dt);g.paint()}};screen();requestAnimationFrame(loop);self.GAME=g;g.start=start;g.D=D;return g}
+return{run}})();
+
+const META={"slug": "onestroke", "title": {"ko": "눈 치우는 한 붓", "en": "One-Way Snowplow"}};
+/*META {"title":{"ko":"눈 치우는 한 붓","en":"One-Way Snowplow"},"description":{"ko":"눈 쌓인 길을 한 번에 전부! 지나온 길로는 돌아갈 수 없어요.","en":"Clear every snowy tile in one go. You can never cross your own path."},"tags":["puzzle","logic","calm"]} */
+{const K='#23395b';KIT.run({...META,bg:'#a8d5f2',ink:'#23395b',thumb:[56,150,248],
+how:{ko:'제설차에서 시작해 손가락으로 모든 눈을 한 번에 지나가요. 지나온 칸을 다시 누르면 거기까지 되돌아가요. 90초 도전!',en:'Drag from the plow through every snowy tile once. Touch an earlier tile to rewind to it. You have 90 seconds!'},
+init(g){g.lv=0;g.left=90;this.next(g)},
+/* A random self-avoiding walk makes the board, so its own path is always a solution. */
+next(g){g.lv++;const n=Math.min(6,3+(g.lv>>1)),goal=Math.min(n*n-1,Math.round(n*n*.78));let best=[];for(let t=0;t<400&&best.length<goal;t++){let p=[[Math.random()*n|0,Math.random()*n|0]];const s=new Set([p[0].join()]);for(;;){const[a,b]=p.at(-1),o=[[1,0],[-1,0],[0,1],[0,-1]].map(([i,j])=>[a+i,b+j]).filter(q=>q[0]>=0&&q[1]>=0&&q[0]<n&&q[1]<n&&!s.has(q.join()));if(!o.length||p.length>=goal)break;const q=g.pick(o);p.push(q);s.add(q.join())}if(p.length>best.length)best=p}g.n=n;g.sol=best;g.set=new Set(best.map(q=>q.join()));g.path=[best[0]];g.s=Math.min(74,312/n);g.x0=180-n*g.s/2;g.y0=300-n*g.s/2;g.done=0},
+cell(g,p){return[Math.floor((p.x-g.x0)/g.s),Math.floor((p.y-g.y0)/g.s)]},
+go(g,c){if(g.done)return;const k=c.join();if(!g.set.has(k))return;const i=g.path.findIndex(q=>q.join()===k);if(i>=0){if(i<g.path.length-1){g.path.length=i+1;g.S.tick()}return}const[a,b]=g.path.at(-1);if(Math.abs(a-c[0])+Math.abs(b-c[1])!==1)return;g.path.push(c);g.tone(260+g.path.length*18,.07,'triangle',.1);if(g.path.length===g.set.size){const v=20+g.set.size*5+g.lv*5;g.score+=v;g.left=Math.min(99,g.left+4+g.n);g.done=.8;g.S.win();g.say('+'+v,180,90,K)}},
+down(g,p){this.go(g,this.cell(g,p))},move(g,p){if(g.held)this.go(g,this.cell(g,p))},key(g,k,on){const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[k];if(on&&d){const[a,b]=g.path.at(-1);this.go(g,[a+d[0],b+d[1]])}},
+hud:g=>[g.score,Math.max(0,Math.ceil(g.left))+'s'],
+tick(g,dt){g.left-=dt;if(g.done>0){g.done-=dt;if(g.done<=0)this.next(g)}if(g.left<=0)g.over({ko:g.lv-1+'개 동네를 치웠어요. 막다른 칸은 맨 마지막에 가 보세요.',en:'You cleared '+(g.lv-1)+' streets. Leave dead ends for last.'})},
+draw(g,x){const v=g.view,s=g.s,P=([a,b])=>[g.x0+(a+.5)*s,g.y0+(b+.5)*s];x.fillStyle='#ffffff90';for(let i=0;i<26;i++){const X=(i*83+Math.sin(g.time+i)*12)%360,Y=(i*137+g.time*28)%680-40;x.beginPath();x.arc(X,Y,2+i%3,0,7);x.fill()}g.text({ko:g.lv+'번째 동네',en:'Street '+g.lv},180,64,21,K);
+ const on=new Set(g.path.map(q=>q.join()));for(const q of g.sol){const[X,Y]=P(q),c=on.has(q.join());g.rr(X-s/2+2,Y-s/2+2,s-4,s-4,s*.18,c?'#5b6b82':'#fff',K,3);if(!c){g.circ(X-s*.14,Y+s*.08,s*.15,'#dcefff');g.circ(X+s*.12,Y-s*.06,s*.19,'#e8f5ff')}}
+ x.strokeStyle='#ffd23f';x.lineWidth=s*.1;x.setLineDash([s*.2,s*.16]);x.beginPath();for(const q of g.path)x.lineTo(...P(q));x.stroke();x.setLineDash([]);
+ const e=g.path.at(-1),f=g.path.at(-2),[X,Y]=P(e);x.save();x.translate(X,Y);x.rotate(f?Math.atan2(e[1]-f[1],e[0]-f[0]):0);x.scale(s/74,s/74);for(const[a,b]of[[-20,-21],[6,-21],[-20,15],[6,15]])g.rr(a,b,13,6,2,K);g.rr(-27,-17,44,34,8,'#ff7a3d',K,3);g.rr(-1,-12,12,24,4,'#dff4ff',K,2.5);g.circ(-15,0,5,'#ffd23f',K,2);x.fillStyle='#ffd23f';x.strokeStyle=K;x.lineWidth=3;x.beginPath();x.moveTo(19,-25);x.quadraticCurveTo(33,0,19,25);x.lineTo(28,25);x.quadraticCurveTo(40,0,28,-25);x.closePath();x.fill();x.stroke();x.restore();
+ if(g.state==='play')g.text({ko:'남은 눈 '+(g.set.size-g.path.length)+'칸',en:g.set.size-g.path.length+' tiles left'},180,530,20,K)},
+pose(g){g.state='title';g.n=4;g.s=68;g.x0=44;g.y0=138;g.sol=[[0,0],[1,0],[2,0],[3,0],[3,1],[2,1],[1,1],[1,2],[2,2],[3,2],[3,3],[2,3]];g.set=new Set(g.sol.map(q=>q.join()));g.path=g.sol.slice(0,7).map(q=>q)},
+bot(g,dt){if(g.done)return;g.bt=(g.bt||0)-dt;if(g.bt>0)return;g.bt=.2;this.go(g,g.sol[g.path.length])}})}
+
+</script></body></html>
