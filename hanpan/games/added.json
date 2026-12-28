@@ -2354,5 +2354,52 @@
    "brain",
    "calm"
   ]
+ },
+ {
+  "id": "solitaire",
+  "title": {
+   "ko": "토끼굴 솔리테어",
+   "en": "Burrow Solitaire"
+  },
+  "how": {
+   "ko": "카드를 색을 번갈아 내려 놓고 A부터 K까지 모두 모으세요. 꼭 풀 수 있는 판만 나와요!",
+   "en": "Stack the cards in turning colours and build every suit from ace to king. Every deal can be solved!"
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "calm"
+  ]
+ },
+ {
+  "id": "merchant",
+  "title": {
+   "ko": "떠돌이 상인 오리",
+   "en": "Duck the Merchant"
+  },
+  "how": {
+   "ko": "이 마을에서 싸게 사서 저 마을에서 비싸게! 소문을 잘 듣고 24일 동안 큰 부자가 되어 보세요.",
+   "en": "Buy low here, sell high there! Listen to the rumours and get rich in 24 days."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "funny"
+  ]
+ },
+ {
+  "id": "robocode",
+  "title": {
+   "ko": "꼬마 로봇 코딩 심부름",
+   "en": "Robot Errands"
+  },
+  "how": {
+   "ko": "앞으로, 돌기, 반복! 명령 카드를 줄 세워 로봇에게 별을 모두 줍게 하세요. 놀다 보면 코딩이 늘어요.",
+   "en": "Forward, turn, repeat! Line up command cards so the robot picks up every star. You learn to code while you play."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain"
+  ]
  }
 ]
