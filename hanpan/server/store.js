@@ -68,8 +68,8 @@ async function play(id, me) {
 async function score(id, me, value) {
   await open(id, me);
   if (typeof value !== 'number' || !Number.isFinite(value) || Math.abs(value) > 1e12) throw fail(400, 'score');
-  const [p] = await q('select 1 from plays where game = $1 and person = $2', [id, me.id]);
-  if (!p) throw fail(400, 'score');
+  // 시작 알림이 통신 문제로 빠졌어도 끝낸 판의 점수는 버리지 않습니다.
+  await q('insert into plays (game, person) values ($1, $2) on conflict do nothing', [id, me.id]);
   await q(`insert into scores (game, person, day, best) values ($1, $2, $3, $4) on conflict (game, person, day)
     do update set best = excluded.best, at = now() where excluded.best > scores.best`, [id, me.id, today(), value]);
   return board(id, me);

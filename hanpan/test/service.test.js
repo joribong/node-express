@@ -60,7 +60,7 @@ test('신고 세 건이면 숨기고, 운영자가 확인한 게임은 신고로
 });
 test('점수, 순위, 도전장', async () => {
   const a = visitor(), b = visitor();
-  assert.equal((await a.api('POST', '/game/rope/score', { value: 5 })).error, 'score');
+  const late = visitor(); assert.equal((await late.api('POST', '/game/ten/score', { value: 5 })).best, 5, '시작 알림이 빠져도 점수는 남아야 합니다');
   await a.api('POST', '/game/rope/play'); await b.api('POST', '/game/rope/play');
   await a.api('POST', '/game/rope/score', { value: 10 }); assert.equal((await a.api('POST', '/game/rope/score', { value: 7 })).best, 10);
   const r = await b.api('POST', '/game/rope/score', { value: 4 }); assert.deepEqual([r.rank, r.total], [2, 2]);

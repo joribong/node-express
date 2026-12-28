@@ -64,7 +64,7 @@ draw(g,x){const v=g.view,B=520,HH=230,X=180+g.x;x.fillStyle='#ffc2d1';x.fillRect
  x.strokeStyle='#4a1f3d';x.lineWidth=5;x.beginPath();for(let i=24;i>=0;i--)x.lineTo(X-g.s(i/24),yy(i/24));for(let i=0;i<=24;i++)x.lineTo(X+g.s(i/24),yy(i/24));x.stroke();
  if(g.flow>.03){g.rr(180-g.flow*4,196,g.flow*8,yy(Math.min(1,g.h))-194,3,g.d.c)}x.save();x.translate(180,190);x.rotate(g.on?-2.35:-1.75);x.translate(0,-8);g.rr(-11,-2,22,30,4,'#fff','#4a1f3d');g.rr(-26,24,52,94,16,g.d.c,'#4a1f3d',4);g.rr(-26,50,52,38,0,'#fff','#4a1f3d',3);g.circ(0,69,10,g.d.c);x.restore();
  g.text(g.d,180,B+44,22,'#4a1f3d');if(g.lim<4&&!g.on&&!g.did&&g.state==='play')g.text(Math.ceil(g.lim)+'',320,B+44,24,'#c4213c')},
-thumb:[40,140,270],
+thumb:[30,120,300],pose(g){g.fx=[];g.d=DR[3];g.s=SH[3];g.h=.5;g.goal=.72;g.x=0;g.on=1;g.did=0;g.flow=1.5;g.lim=8;g.wait=0},
 bot(g){if(g.x>25||g.wait||g.did)return;const lead=g.flow*.3/9/(g.s(g.h)/70)+.004+Math.random()*.02;if(!g.on)this.down(g);else if(g.h+lead>=g.goal)this.up(g)}})}
 
 </script></body></html>

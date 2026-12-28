@@ -65,7 +65,7 @@ draw(g,x){const v=g.view;x.fillStyle='#fff3cf';x.fillRect(v.l,v.t,v.r-v.l,272-v.
  sil(g.goal,180,160,g.Z*.84,'#2d2150');g.rr(60,292,240,16,8,'#fff6','#2d2150',2.5);const f=Math.max(0,Math.min(1,(g.s-.25)/.59));if(f>.03)g.rr(60,292,240*f,16,8,f>.85?'#25b06a':'#ff6b4a','#2d2150',2.5);
  x.fillStyle='#0002';x.beginPath();x.ellipse(180,560,92,16,0,0,7);x.fill();const L=[];for(const q of g.c)for(const[n,fa]of F){const N=ap(g.m,n);if(N[2]<=0)continue;if(g.c.some(o=>o.every((w,i)=>Math.abs(w-q[i]-n[i])<.01)))continue;const P=fa.map(w=>ap(g.m,[q[0]+w[0],q[1]+w[1],q[2]+w[2]]));L.push({z:P.reduce((s,p)=>s+p[2],0),P,b:.5+.5*Math.max(0,N[0]*-.35+N[1]*-.65+N[2]*.68)})}
  L.sort((a,b)=>a.z-b.z);for(const{P,b}of L){x.beginPath();P.forEach(p=>x.lineTo(180+p[0]*g.Z,430+p[1]*g.Z));x.closePath();x.fillStyle=g.ok?`rgb(${60*b},${215*b},${130*b})`:`rgb(${255*b},${107*b},${74*b})`;x.fill();x.strokeStyle='#2d2150';x.lineWidth=2.5;x.stroke()}},
-thumb:[60,300,240],pose(g){g.fx=[];g.c=[[-1,-1,0],[-1,0,0],[0,0,0],[1,0,0],[1,0,1],[0,-1,0]].map(q=>q);g.Z=52;g.m=mul(RX(.6),RY(.65));g.goal=g.m},
+thumb:[60,300,240],pose(g){g.fx=[];g.c=[[-1,-1,0],[-1,0,0],[0,0,0],[1,0,0],[1,0,1],[0,-1,0]].map(q=>q);g.Z=44;g.m=mul(RX(.6),RY(.65));g.goal=g.m;g.c=g.c.map(q=>q.map((v,i)=>v-[-.17,-.33,.17][i]-.5))},
 bot(g){if(g.ok)return;let b=g.s,m=g.m;for(let i=0;i<4;i++){const s=g.rnd(.03,b<.6?1.2:.25),t=mul(mul(RX(g.rnd(-s,s)),RY(g.rnd(-s,s))),g.m),v=this.sim(g.gm,this.mask(g.c,t));if(v>b){b=v;m=t}}g.m=m}})}
 
 </script></body></html>
