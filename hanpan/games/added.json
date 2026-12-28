@@ -2433,5 +2433,87 @@
    "quick",
    "funny"
   ]
+ },
+ {
+  "id": "sokoban",
+  "title": {
+   "ko": "코끼리 창고지기",
+   "en": "Elephant Warehouse"
+  },
+  "how": {
+   "ko": "상자를 밀어 하트 자리에 놓으세요. 밀 수만 있고 당길 수는 없어요! 쉬운 방부터 아주 어려운 방까지 30개.",
+   "en": "Push every crate onto a heart. You can push but never pull! Thirty rooms, from easy to very hard."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "funny"
+  ]
+ },
+ {
+  "id": "cheesemaze",
+  "title": {
+   "ko": "생쥐의 3D 치즈 미로",
+   "en": "Cheese Maze 3D"
+  },
+  "how": {
+   "ko": "생쥐의 눈으로 미로를 누비며 치즈를 모두 찾으세요. 모퉁이 너머에서 고양이가 어슬렁거려요!",
+   "en": "Run a 3D maze through the eyes of a mouse and find all the cheese. A cat is prowling round the corner!"
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "pool",
+  "title": {
+   "ko": "병아리 포켓볼",
+   "en": "Chick Pool"
+  },
+  "how": {
+   "ko": "노란 병아리 공을 모두 넣고 마지막에 왕관 공! 다섯 동물 친구를 차례로 이기거나, 친구와 둘이 겨뤄요.",
+   "en": "Pot all your chick balls, then the crown ball! Beat five animal rivals in a row, or play a friend on one phone."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "calm",
+   "two"
+  ]
+ },
+ {
+  "id": "skyflight",
+  "title": {
+   "ko": "병아리 조종사의 섬 비행 3D",
+   "en": "Chick Pilot 3D"
+  },
+  "how": {
+   "ko": "작은 비행기를 몰고 입체 섬 위를 날아요. 고리를 이어서 통과하면 시간이 늘어나요!",
+   "en": "Fly a little plane over 3D islands. Every ring you fly through gives you more time!"
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "calm"
+  ]
+ },
+ {
+  "id": "potion",
+  "title": {
+   "ko": "우당탕 마법 물약 가게",
+   "en": "Clatter Potion Shop"
+  },
+  "how": {
+   "ko": "재료를 솥에 끌어 넣고 불을 때서 손님이 주문한 색, 온도, 거품을 맞춰요.",
+   "en": "Drag ingredients into the cauldron and work the fire to match each guest's order."
+  },
+  "thumb": true,
+  "made": "gemini",
+  "kinds": [
+   "brain",
+   "funny"
+  ]
  }
 ]
