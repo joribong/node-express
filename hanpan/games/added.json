@@ -3392,5 +3392,51 @@
    "quick",
    "funny"
   ]
+ },
+ {
+  "id": "fruitbeat",
+  "title": {
+   "ko": "싹둑싹둑 과일 비트 3D",
+   "en": "Fruit Slice Beat 3D"
+  },
+  "how": {
+   "ko": "날아오는 과일을 화살표 방향으로 쓱! 박자에 맞춰 썰면 멜로디가 터져 나와요.",
+   "en": "Fruit flies at you on the beat. Swipe along the arrow to slice it and set the melody free."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick"
+  ]
+ },
+ {
+  "id": "rhythmtug",
+  "title": {
+   "ko": "영차 리듬 줄다리기",
+   "en": "Rhythm Tug of War"
+  },
+  "how": {
+   "ko": "힘이 아니라 박자로 당겨요! 둘이 마주 앉아, 또는 혼자 다섯 팀과 겨루는 음악 줄다리기.",
+   "en": "Pull with rhythm, not muscle! A musical tug of war for two players, or one against five teams."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny",
+   "two"
+  ]
+ },
+ {
+  "id": "dragonranch",
+  "title": {
+   "ko": "구름 위 꼬마 용 목장",
+   "en": "Cloud Dragon Ranch"
+  },
+  "how": {
+   "ko": "알을 문질러 꼬마 용을 깨우고, 같은 용끼리 합쳐 무지개 용까지 키워요.",
+   "en": "Rub eggs to hatch little dragons, then merge matching pairs all the way up to a rainbow one."
+  },
+  "thumb": true,
+  "made": "chatgpt",
+  "kinds": []
  }
 ]
