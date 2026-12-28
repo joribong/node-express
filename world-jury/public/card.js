@@ -90,6 +90,7 @@
 
   // 카드 창. 링크를 받은 친구는 먼저 투표한 뒤 결과를 보고, 카드 그림에는 결과가 보입니다.
   function open(q) {
+    WJ.note('share');
     const d = el('dialog', 'sheet_'), frame = el('div', 'frame'), say = el('p', 'note'), warn = el('p', 'warn'), pics = el('div', 'pics'), touch = matchMedia('(pointer: coarse)').matches;
     say.setAttribute('role', 'status'); warn.setAttribute('role', 'status'); d.setAttribute('aria-label', t('card')); frame.append(el('p', 'note', t('loading')));
     const copy = async () => { try { await navigator.clipboard.writeText(q.url); say.textContent = t('copied'); return true; } catch { return false; } };

@@ -40,8 +40,9 @@
     T.votes(a).forEach((n, i) => { const v = el('div', 'v'); [0, 1, 2].forEach(j => v.append(tag('i', j < n ? '' : 'r'))); box.append(el('div', 'bar', el('span', n > 1 ? '' : 'lose', w.axes[i][0] + ' ' + n), v, el('span', n > 1 ? 'lose' : '', w.axes[i][1] + ' ' + (3 - n)))); });
     return box;
   }
-  const url = () => location.origin + '/trial?l=' + lang + '#v=' + T.pack(mine);
+  const url = () => location.origin + '/trial?l=' + lang + '&from=friend#v=' + T.pack(mine);
   async function send(say) {
+    WJ.note('share');
     if (touch && navigator.share) { try { await navigator.share({ text: w.invite, url: url() }); return; } catch (e) { if (e.name === 'AbortError') return; } }
     try { await navigator.clipboard.writeText(url()); say.textContent = w.copied; } catch { prompt(w.send, url()); }
   }
@@ -66,6 +67,7 @@
   }
 
   function verdict() {
+    WJ.note('verdict');
     const k = T.typeOf(mine), ev = el('div', 'ev');
     T.proof(mine).forEach(i => ev.append(el('div', '', img(T.SCENES[i][mine[i]][1]), el('p', '', w.scenes[i][mine[i] + 1][2]))));
     const act = el('section', 'act'); if (pal) act.append(btn('go', w.versus, duo));
@@ -113,6 +115,7 @@
     return { url: cv.toDataURL('image/jpeg', 0.92), file: new File([blob], 'my-trial.jpg', { type: 'image/jpeg' }) };
   }
   async function card(k) {
+    WJ.note('share');
     const d = el('dialog', ''), pics = el('div', 'pics'), box = el('div', ''), say = el('p', 'say'); say.setAttribute('role', 'status'); d.setAttribute('aria-label', w.card);
     d.append(box, pics, say, btn('link', w.shut, () => d.close())); d.onclick = e => { if (e.target === d) d.close(); }; d.onclose = () => d.remove(); document.body.append(d); d.showModal();
     try {
@@ -122,5 +125,5 @@
       pics.append(btn('sub', w.save, save));
     } catch (e) { say.textContent = WJ.oops(e); }
   }
-  home();
+  WJ.note('in'); WJ.note('trial'); home();
 }

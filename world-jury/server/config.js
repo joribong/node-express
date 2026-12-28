@@ -15,6 +15,8 @@ module.exports = {
   port: num('PORT', 4000),
   databaseUrl: env.DATABASE_URL || '',
   siteUrl: (env.SITE_URL || env.RENDER_EXTERNAL_URL || 'http://localhost:' + num('PORT', 4000)).replace(/\/+$/, ''),
+  // 검색 엔진에 '내 사이트'라고 증명하는 글자. 화면에 그대로 나오는 값이라 비밀이 아닙니다.
+  verify: { 'google-site-verification': env.GOOGLE_VERIFY || '', 'naver-site-verification': env.NAVER_VERIFY || '' },
   secret: env.SECRET || crypto.randomBytes(32).toString('hex'),
   adminKey: env.ADMIN_KEY || (production ? '' : 'local-admin-key'),
   // 약관에 적힐 운영자 정보. 넣은 것만 화면에 나옵니다.

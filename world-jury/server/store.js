@@ -28,9 +28,12 @@ const netOf = ip => mac('n.' + new Date().toISOString().slice(0, 10) + '.' + ip)
 // ---------- 사람 ----------
 const COUNTRY = /^[A-Z]{2}$/;
 async function person(id) { return (await db.q('select id, country, votes, tickets, last_vote from people where id = $1', [id]))[0] || null; }
-async function newPerson(country) {
+// 어디에서 왔는지는 아래 이름 가운데 하나로만 적습니다. 자세한 주소나 검색어는 받지 않습니다.
+const SOURCES = ['friend', 'search', 'kakao', 'instagram', 'facebook', 'threads', 'x', 'reddit', 'youtube', 'tiktok', 'hackernews', 'geeknews', 'other', 'direct'], STEPS = ['in', 'share', 'trial', 'verdict'];
+const sourceOf = s => (SOURCES.includes(s) ? s : 'other');
+async function newPerson(country, source) {
   const id = crypto.randomUUID();
-  await db.q('insert into people (id, country) values ($1, $2)', [id, COUNTRY.test(country) ? country : 'ZZ']);
+  await db.q('insert into people (id, country, source) values ($1, $2, $3)', [id, COUNTRY.test(country) ? country : 'ZZ', sourceOf(source)]);
   return person(id);
 }
 async function setCountry(id, country) {
@@ -316,6 +319,24 @@ async function trials(country) {
   return { world: of('n'), home: of('home') };
 }
 
+// ---------- 방문 세기 ----------
+// 날짜, 한 일, 온 곳마다 숫자 하나만 늘립니다. 누구인지는 받지도 적지도 않습니다.
+async function countVisit(step, source) {
+  if (!STEPS.includes(step)) throw fail(400, 'step');
+  await db.q(`insert into visits (day, step, source, n) values ((now() at time zone 'UTC')::date, $1, $2, 1) on conflict (day, step, source) do update set n = visits.n + 1`, [step, sourceOf(source)]);
+}
+// 최근 30일: 온 곳마다 몇 번 들어와서 몇 명이 투표하고, 다섯 번 넘게 하고, 다른 날 또 했는지
+async function funnel() {
+  const seen = await db.q(`select source, step, sum(n)::int as n from visits where day > (now() at time zone 'UTC')::date - 30 group by source, step`);
+  const people = await db.q(`select source, count(*)::int as one, count(*) filter (where votes >= 5)::int as five,
+      count(*) filter (where (select count(distinct (v.created_at at time zone 'UTC')::date) from votes v where v.person_id = p.id) > 1)::int as again
+    from people p where votes > 0 and source is not null and created_at > now() - interval '30 days' group by source`);
+  const steps = Object.fromEntries(STEPS.map(k => [k, seen.filter(r => r.step === k).reduce((s, r) => s + r.n, 0)]));
+  const sources = SOURCES.map(k => { const p = people.find(r => r.source === k) || {}, i = seen.find(r => r.source === k && r.step === 'in'); return { source: k, in: i ? i.n : 0, one: p.one || 0, five: p.five || 0, again: p.again || 0 }; });
+  const countries = await db.q(`select country, count(*)::int as n from people where votes > 0 and created_at > now() - interval '30 days' group by country order by n desc, country limit 10`);
+  return { steps, sources: sources.filter(s => s.in || s.one).sort((a, b) => b.in - a.in || b.one - a.one), countries };
+}
+
 async function dashboard() {
   const [n] = await db.q(`select
     (select count(*)::int from votes where created_at > now() - interval '1 day') as votes_day, (select count(*)::int from votes where created_at > now() - interval '7 days') as votes_week,
@@ -328,7 +349,7 @@ async function dashboard() {
     select count(*)::int as n, count(*) filter (where exists (select 1 from votes v where v.person_id = d.id and (v.created_at at time zone 'UTC')::date = d.day + 1))::int as back from d where day < (now() at time zone 'UTC')::date - 1`);
   const queue = await db.q(`select q.id, q.kind, q.cat, q.status, q.created_at, (select count(*)::int from reports r where r.question_id = q.id) as reports from questions q where q.status in ('review','hidden') order by (q.kind = 'paid') desc, q.created_at limit 50`);
   const orders = await db.q(`select o.plan, o.status, o.net, o.price, o.paid_at, o.deliver_by, o.note, o.refund_tries, o.key, q.target, (select count(*)::int from votes v where v.question_id = q.id and v.counted and v.source = 'feed') as got from orders o left join questions q on q.id = o.question_id where o.status <> 'pending' order by o.paid_at desc limit 30`);
-  return { ...n, cohort: r.n, back: r.back, capacity: await capacity(), queue, orders_: orders };
+  return { ...n, cohort: r.n, back: r.back, capacity: await capacity(), funnel: await funnel(), queue, orders_: orders };
 }
 
-module.exports = { rid, netOf, stale, CATS, REASONS, fail, mac, person, newPerson, setCountry, forget, publicMe, next, byLink, vote, reason, report, ask, mine, remove, close, photo, capacity, plans, order, paymentEvent, receipt, review, sweep, dashboard, countTrial, trials, tally };
+module.exports = { rid, netOf, stale, CATS, REASONS, fail, mac, person, newPerson, setCountry, forget, publicMe, next, byLink, vote, reason, report, ask, mine, remove, close, photo, capacity, plans, order, paymentEvent, receipt, review, sweep, dashboard, countTrial, trials, countVisit, tally };
