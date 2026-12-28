@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Cake Liars</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: #14101d;
+    overflow: hidden;
+    font-family: system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    touch-action: manipulation;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  #wrap {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    max-width: 520px;
+    background: #231b33;
+    overflow: hidden;
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.75);
+    display: flex;
+    flex-direction: column;
+  }
+  #hud {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 14px 8px;
+    z-index: 4;
+  }
+  .hud-pill {
+    background: rgba(15, 11, 24, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 14px;
+    padding: 7px 11px;
+    color: #f8fafc;
+    font-weight: 800;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-variant-numeric: tabular-nums;
+  }
+  .hud-pill .v {
+    color: #fde047;
+    font-size: 16px;
+  }
+  .hud-pill.danger .v {
+    color: #fb7185;
+  }
+  #prompt-bar {
+    margin: 2px 14px 6px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    background: rgba(255, 248, 235, 0.12);
+    border: 1px solid rgba(253, 224, 71, 0.28);
+    color: #fef3c7;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+    line-height: 1.35;
+  }
+  #scene-canvas {
+    flex: 1 1 auto;
+    width: 100%;
+    min-height: 190px;
+    display: block;
+  }
+  #statements {
+    padding: 6px 14px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .stmt-row {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    border-radius: 12px;
+    padding: 8px 12px;
+    color: #f8fafc;
+    font-size: 14px;
+    line-height: 1.35;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .stmt-speaker {
+    font-weight: 900;
+    color: #fde047;
+    flex-shrink: 0;
+  }
+  #choices {
+    padding: 4px 14px 14px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .choice-btn {
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+    border-radius: 14px;
+    padding: 12px 6px;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+  .choice-btn:active {
+    transform: scale(0.95);
+  }
+  .choice-btn .key-hint {
+    font-size: 11px;
+    opacity: 0.65;
+    font-weight: 600;
+  }
+  .choice-btn.correct {
+    background: rgba(34, 197, 94, 0.35);
+    border-color: #4ade80;
+  }
+  .choice-btn.wrong {
+    background: rgba(244, 63, 94, 0.35);
+    border-color: #fb7185;
+  }
+  #feedback {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: 84px;
+    padding: 11px 14px;
+    border-radius: 14px;
+    font-size: 14px;
+    font-weight: 800;
+    text-align: center;
+    line-height: 1.35;
+    z-index: 6;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.16s ease, transform 0.16s ease;
+  }
+  #feedback.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  #feedback.ok {
+    background: rgba(21, 128, 61, 0.94);
+    color: #ecfdf5;
+    border: 1px solid #86efac;
+  }
+  #feedback.bad {
+    background: rgba(159, 18, 57, 0.95);
+    color: #fff1f2;
+    border: 1px solid #fda4af;
+  }
+  .overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(15, 11, 24, 0.92);
+    backdrop-filter: blur(6px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 26px 22px;
+    text-align: center;
+    color: #f8fafc;
+    z-index: 12;
+  }
+  .hidden {
+    display: none !important;
+  }
+  .badge {
+    background: rgba(250, 204, 21, 0.18);
+    color: #fde047;
+    border: 1px solid rgba(250, 204, 21, 0.45);
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    margin-bottom: 12px;
+  }
+  h1 {
+    font-size: 30px;
+    font-weight: 900;
+    margin-bottom: 10px;
+    letter-spacing: -0.5px;
+  }
+  .desc {
+    font-size: 14px;
+    line-height: 1.55;
+    color: #cbd5e1;
+    max-width: 330px;
+    margin-bottom: 18px;
+  }
+  .rules {
+    width: 100%;
+    max-width: 330px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 16px;
+    padding: 14px;
+    margin-bottom: 22px;
+    text-align: left;
+    font-size: 13px;
+    line-height: 1.45;
+    color: #e2e8f0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .btn {
+    width: 100%;
+    max-width: 260px;
+    padding: 15px 22px;
+    border: none;
+    border-radius: 16px;
+    font-size: 18px;
+    font-weight: 900;
+    color: #181024;
+    background: linear-gradient(135deg, #fde047, #f59e0b);
+    cursor: pointer;
+    box-shadow: 0 8px 22px rgba(245, 158, 11, 0.35);
+  }
+  .btn:active {
+    transform: scale(0.96);
+  }
+  .final-score {
+    font-size: 52px;
+    font-weight: 900;
+    color: #fde047;
+    margin: 6px 0 14px;
+    font-variant-numeric: tabular-nums;
+  }
+  .stats {
+    display: flex;
+    gap: 10px;
+    width: 100%;
+    max-width: 310px;
+    margin-bottom: 24px;
+  }
+  .stat {
+    flex: 1;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 14px;
+    padding: 11px 6px;
+  }
+  .stat .n {
+    font-size: 20px;
+    font-weight: 900;
+  }
+  .stat .l {
+    font-size: 11px;
+    color: #94a3b8;
+    margin-top: 3px;
+  }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="hud">
+    <div class="hud-pill" id="time-pill">⏱ <span class="v" id="time-v">60.0</span></div>
+    <div class="hud-pill">🍰 <span class="v" id="score-v">0</span></div>
+    <div class="hud-pill">🔥 <span class="v" id="streak-v">0</span></div>
+    <div class="hud-pill">#<span class="v" id="q-v">1</span></div>
+  </div>
+
+  <div id="prompt-bar"></div>
+  <canvas id="scene-canvas"></canvas>
+  <div id="statements"></div>
+  <div id="choices"></div>
+  <div id="feedback"></div>
+
+  <div id="start-screen" class="overlay">
+    <div class="badge" id="s-badge"></div>
+    <h1 id="s-title"></h1>
+    <p class="desc" id="s-desc"></p>
+    <div class="rules" id="s-rules"></div>
+    <button class="btn" id="start-btn"></button>
+  </div>
+
+  <div id="end-screen" class="overlay hidden">
+    <div class="badge" id="e-badge"></div>
+    <h1 id="e-title"></h1>
+    <div class="final-score" id="final-score">0</div>
+    <div class="stats">
+      <div class="stat">
+        <div class="n" id="stat-solved">0</div>
+        <div class="l" id="stat-solved-l"></div>
+      </div>
+      <div class="stat">
+        <div class="n" id="stat-streak">0</div>
+        <div class="l" id="stat-streak-l"></div>
+      </div>
+    </div>
+    <button class="btn" id="restart-btn"></button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const isKo = (navigator.language || '').toLowerCase().startsWith('ko');
+  document.documentElement.lang = isKo ? 'ko' : 'en';
+
+  const I18N = isKo ? {
+    title: '누가 케이크를 먹었을까?',
+    badge: '60초 추리 타임어택',
+    desc: '동물 셋 중 한 마리만 거짓말을 합니다. 말을 읽고 케이크를 먹은 범인을 고르세요!',
+    rules: [
+      '• 거짓말쟁이는 딱 1명, 나머지 2명은 진실',
+      '• 처음 3문제는 아주 쉽게, 뒤로 갈수록 어렵게',
+      '• 연속 정답일수록 점수 보너스',
+      '• 오답 시 -5초 & 이유 한 줄 안내 (1/2/3 또는 터치)'
+    ],
+    startBtn: '게임 시작',
+    endBadge: '시간 종료',
+    endTitle: '추리 결과',
+    restartBtn: '다시 하기',
+    solvedLbl: '맞힌 문제',
+    streakLbl: '최고 연속',
+    prompt: '딱 한 마리만 거짓말합니다. 케이크를 먹은 범인은?',
+    animals: ['곰', '토끼', '여우'],
+    stmt: {
+      accuse: (a, b) => `${b}${b === '곰' ? '이' : '가'} 먹었어.`,
+      denySelf: (a) => `나는 안 먹었어.`,
+      claimSelf: (a) => `내가 먹었어!`,
+      callLiar: (a, b) => `${b}${b === '곰' ? '은' : '는'} 거짓말쟁이야.`,
+      callTruth: (a, b) => `${b}${b === '곰' ? '은' : '는'} 참말을 했어.`,
+      notMeOrX: (a, b) => `나도 아니고 ${b}도 아니야.`,
+      eitherXY: (a, b, c) => `${b} 아니면 ${c}${c === '곰' ? '이' : '가'} 먹었어.`,
+      liarIsSelf: (a) => `거짓말쟁이는 바로 나야.`
+    },
+    okMsg: (culprit, pts, streak) => `정답! 범인은 ${culprit}! +${pts}점 (연속 ${streak})`,
+    reasonNotCulprit: (guess, culprit) => `${guess}${guess === '곰' ? '은' : '는'} 케이크를 안 먹었어요. 범인은 ${culprit}입니다.`,
+    reasonContradict: (liar, culprit, extra) => `${liar}${liar === '곰' ? '이' : '가'} 거짓말쟁이라야 모순이 풀려요. 범인은 ${culprit}입니다.${extra}`,
+    reasonLiarCount: (culprit) => `거짓말쟁이가 1명이 되려면 범인은 ${culprit}입니다.`,
+    reasonDefault: (culprit) => `조건을 모두 만족하는 범인은 ${culprit}입니다.`
+  } : {
+    title: 'Who Ate the Cake?',
+    badge: '60s Logic Sprint',
+    desc: 'Exactly one of the three animals is lying. Read their clues and tap the cake thief!',
+    rules: [
+      '• Exactly 1 liar; the other 2 tell the truth',
+      '• First 3 rounds are easy, then difficulty ramps up',
+      '• Higher streaks grant bigger score bonuses',
+      '• Wrong guess: -5s & 1-line reason (Tap or 1/2/3)'
+    ],
+    startBtn: 'Start Game',
+    endBadge: 'Time Up',
+    endTitle: 'Final Score',
+    restartBtn: 'Play Again',
+    solvedLbl: 'Solved',
+    streakLbl: 'Best Streak',
+    prompt: 'Exactly 1 lies. Who ate the cake?',
+    animals: ['Bear', 'Rabbit', 'Fox'],
+    stmt: {
+      accuse: (a, b) => `${b} ate it.`,
+      denySelf: () => `I didn't eat it.`,
+      claimSelf: () => `I ate it!`,
+      callLiar: (a, b) => `${b} is lying.`,
+      callTruth: (a, b) => `${b} told the truth.`,
+      notMeOrX: (a, b) => `Neither me nor ${b}.`,
+      eitherXY: (a, b, c) => `${b} or ${c} ate it.`,
+      liarIsSelf: () => `I am the liar.`
+    },
+    okMsg: (culprit, pts, streak) => `Right! ${culprit} ate it! +${pts} (x${streak})`,
+    reasonNotCulprit: (guess, culprit) => `${guess} didn't eat it; ${culprit} did.`,
+    reasonContradict: (liar, culprit) => `${liar} must be the liar to stay consistent; ${culprit} ate it.`,
+    reasonLiarCount: (culprit) => `Only ${culprit} yields exactly one liar.`,
+    reasonDefault: (culprit) => `${culprit} is the unique valid culprit.`
+  };
+
+  // UI refs
+  const timePill = document.getElementById('time-pill');
+  const timeV = document.getElementById('time-v');
+  const scoreV = document.getElementById('score-v');
+  const streakV = document.getElementById('streak-v');
+  const qV = document.getElementById('q-v');
+  const promptBar = document.getElementById('prompt-bar');
+  const statementsEl = document.getElementById('statements');
+  const choicesEl = document.getElementById('choices');
+  const feedbackEl = document.getElementById('feedback');
+  const canvas = document.getElementById('scene-canvas');
+  const ctx = canvas.getContext('2d');
+
+  const startScreen = document.getElementById('start-screen');
+  const endScreen = document.getElementById('end-screen');
+  const startBtn = document.getElementById('start-btn');
+  const restartBtn = document.getElementById('restart-btn');
+
+  document.title = I18N.title;
+  document.getElementById('s-badge').textContent = I18N.badge;
+  document.getElementById('s-title').textContent = I18N.title;
+  document.getElementById('s-desc').textContent = I18N.desc;
+  document.getElementById('s-rules').innerHTML = I18N.rules.map(r => `<div>${r}</div>`).join('');
+  startBtn.textContent = I18N.startBtn;
+
+  document.getElementById('e-badge').textContent = I18N.endBadge;
+  document.getElementById('e-title').textContent = I18N.endTitle;
+  document.getElementById('stat-solved-l').textContent = I18N.solvedLbl;
+  document.getElementById('stat-streak-l').textContent = I18N.streakLbl;
+  restartBtn.textContent = I18N.restartBtn;
+  promptBar.textContent = I18N.prompt;
+
+  // Web Audio (zero external assets)
+  let audioCtx = null;
+  function beep(ok) {
+    try {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (!audioCtx) return;
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = ok ? 'triangle' : 'sawtooth';
+      if (ok) {
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(880, now + 0.12);
+      } else {
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.exponentialRampToValueAtTime(110, now + 0.22);
+      }
+      g.gain.setValueAtTime(0.22, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + (ok ? 0.14 : 0.24));
+      osc.connect(g);
+      g.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + (ok ? 0.15 : 0.25));
+    } catch (_) {}
+  }
+
+  // Logic Engine: 3 animals (0, 1, 2). Exactly 1 liar.
+  // Statement factory returns { text, evalFn(culprit, liar) }
+  function buildStatementBank(speaker) {
+    const others = [0, 1, 2].filter(i => i !== speaker);
+    const list = [];
+
+    // 1. Accuse another animal
+    for (const target of others) {
+      list.push({
+        kind: 'accuse',
+        target,
+        text: I18N.stmt.accuse(I18N.animals[speaker], I18N.animals[target]),
+        evalFn: (culprit) => culprit === target
+      });
+    }
+    // 2. Deny self
+    list.push({
+      kind: 'denySelf',
+      target: speaker,
+      text: I18N.stmt.denySelf(I18N.animals[speaker]),
+      evalFn: (culprit) => culprit !== speaker
+    });
+    // 3. Claim self
+    list.push({
+      kind: 'claimSelf',
+      target: speaker,
+      text: I18N.stmt.claimSelf(I18N.animals[speaker]),
+      evalFn: (culprit) => culprit === speaker
+    });
+    // 4. Call another a liar
+    for (const target of others) {
+      list.push({
+        kind: 'callLiar',
+        target,
+        text: I18N.stmt.callLiar(I18N.animals[speaker], I18N.animals[target]),
+        evalFn: (_culprit, liar) => liar === target
+      });
+    }
+    // 5. Call another truthful
+    for (const target of others) {
+      list.push({
+        kind: 'callTruth',
+        target,
+        text: I18N.stmt.callTruth(I18N.animals[speaker], I18N.animals[target]),
+        evalFn: (_culprit, liar) => liar !== target
+      });
+    }
+    // 6. Neither me nor X
+    for (const target of others) {
+      list.push({
+        kind: 'notMeOrX',
+        target,
+        text: I18N.stmt.notMeOrX(I18N.animals[speaker], I18N.animals[target]),
+        evalFn: (culprit) => culprit !== speaker && culprit !== target
+      });
+    }
+    // 7. Either X or Y
+    list.push({
+      kind: 'eitherXY',
+      target: -1,
+      text: I18N.stmt.eitherXY(I18N.animals[speaker], I18N.animals[others[0]], I18N.animals[others[1]]),
+      evalFn: (culprit) => culprit === others[0] || culprit === others[1]
+    });
+    // 8. Self-referential liar claim (classic puzzle)
+    list.push({
+      kind: 'liarIsSelf',
+      target: speaker,
+      text: I18N.stmt.liarIsSelf(I18N.animals[speaker]),
+      evalFn: (_culprit, liar) => liar === speaker
+    });
+
+    return list;
+  }
+
+  // Returns all (culprit, liar) pairs where exactly 1 animal lies
+  function validSolutions(stmts) {
+    const sols = [];
+    for (let culprit = 0; culprit < 3; culprit++) {
+      for (let liar = 0; liar < 3; liar++) {
+        let ok = true;
+        for (let s = 0; s < 3; s++) {
+          const truthValue = stmts[s].evalFn(culprit, liar);
+          const shouldTellTruth = (s !== liar);
+          if (truthValue !== shouldTellTruth) {
+            ok = false;
+            break;
+          }
+        }
+        if (ok) sols.push({ culprit, liar });
+      }
+    }
+    return sols;
+  }
+
+  function pickRandom(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+  }
+
+  function generatePuzzle(questionIndex) {
+    // First 3 questions: very easy (direct accusations / denials)
+    const easyKinds = new Set(['accuse', 'denySelf', 'claimSelf']);
+    const mediumKinds = new Set(['accuse', 'denySelf', 'claimSelf', 'callLiar', 'callTruth']);
+
+    const banks = [0, 1, 2].map(i => {
+      const all = buildStatementBank(i);
+      if (questionIndex <= 3) return all.filter(st => easyKinds.has(st.kind));
+      if (questionIndex <= 7) return all.filter(st => mediumKinds.has(st.kind));
+      return all;
+    });
+
+    for (let attempt = 0; attempt < 600; attempt++) {
+      const stmts = [0, 1, 2].map(i => pickRandom(banks[i]));
+      const sols = validSolutions(stmts);
+      const uniqueCulprits = new Set(sols.map(x => x.culprit));
+      if (sols.length === 1) {
+        const culprit = [...uniqueCulprits][0];
+        const liar = sols[0].liar;
+        return { stmts, culprit, liar };
+      }
+    }
+
+    // Guaranteed fallback (unique culprit)
+    const culprit = Math.floor(Math.random() * 3);
+    const other = (culprit + 1) % 3;
+    const stmts = [0, 1, 2].map(i => {
+      const bank = buildStatementBank(i);
+      if (i === culprit) return bank.find(x => x.kind === 'denySelf');
+      return bank.find(x => x.kind === 'accuse' && x.target === culprit) || bank[0];
+    });
+    const sols = validSolutions(stmts);
+    return { stmts, culprit: sols.length ? sols[0].culprit : culprit, liar: sols.length ? sols[0].liar : other };
+  }
+
+  // Game state
+  const TOTAL_TIME = 60;
+  let state = 'start'; // start | playing | ended
+  let timeLeft = TOTAL_TIME;
+  let score = 0;
+  let streak = 0;
+  let bestStreak = 0;
+  let solved = 0;
+  let qNum = 1;
+  let scoreReported = false;
+  let currentPuzzle = null;
+  let locked = false;
+  let lockTimer = 0;
+  let lastGuess = null;
+  let lastCorrect = false;
+  let creamSplats = [];
+  let lastTs = 0;
+
+  // Choice buttons
+  const choiceBtns = I18N.animals.map((name, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.innerHTML = `<span>${name}</span><span class="key-hint">[${idx + 1}]</span>`;
+    btn.addEventListener('click', () => handleGuess(idx));
+    choicesEl.appendChild(btn);
+    return btn;
+  });
+
+  function renderPuzzle() {
+    currentPuzzle = generatePuzzle(qNum);
+    lastGuess = null;
+    lastCorrect = false;
+    creamSplats = [];
+    locked = false;
+
+    statementsEl.innerHTML = '';
+    currentPuzzle.stmts.forEach((st, i) => {
+      const row = document.createElement('div');
+      row.className = 'stmt-row';
+      row.innerHTML = `<span class="stmt-speaker">${I18N.animals[i]}:</span><span>"${st.text}"</span>`;
+      statementsEl.appendChild(row);
+    });
+
+    choiceBtns.forEach(b => b.classList.remove('correct', 'wrong'));
+    qV.textContent = qNum;
+  }
+
+  function showFeedback(text, ok) {
+    feedbackEl.textContent = text;
+    feedbackEl.className = `show ${ok ? 'ok' : 'bad'}`;
+  }
+
+  function hideFeedback() {
+    feedbackEl.className = '';
+  }
+
+  function buildReason(guess) {
+    const culpritName = I18N.animals[currentPuzzle.culprit];
+    const guessName = I18N.animals[guess];
+    const liarName = I18N.animals[currentPuzzle.liar];
+    if (guess !== currentPuzzle.culprit) {
+      const st = currentPuzzle.stmts[guess];
+      if (st && st.kind === 'denySelf') {
+        return I18N.reasonContradict(liarName, culpritName, '');
+      }
+      return I18N.reasonNotCulprit(guessName, culpritName);
+    }
+    return I18N.reasonDefault(culpritName);
+  }
+
+  function handleGuess(idx) {
+    if (state !== 'playing' || locked || !currentPuzzle) return;
+    locked = true;
+    lastGuess = idx;
+
+    const isRight = idx === currentPuzzle.culprit;
+    lastCorrect = isRight;
+
+    if (isRight) {
+      streak++;
+      if (streak > bestStreak) bestStreak = streak;
+      solved++;
+      const diffBonus = Math.min(qNum * 10, 120);
+      const pts = 100 + (streak - 1) * 35 + diffBonus;
+      score += pts;
+      beep(true);
+      choiceBtns[idx].classList.add('correct');
+      showFeedback(I18N.okMsg(I18N.animals[idx], pts, streak), true);
+
+      // Cream splats on culprit face
+      for (let k = 0; k < 6; k++) {
+        creamSplats.push({
+          ox: (Math.random() - 0.5) * 38,
+          oy: (Math.random() - 0.5) * 30,
+          r: 5 + Math.random() * 7
+        });
+      }
+      lockTimer = 0.85;
+    } else {
+      streak = 0;
+      timeLeft = Math.max(0, timeLeft - 5);
+      beep(false);
+      choiceBtns[idx].classList.add('wrong');
+      choiceBtns[currentPuzzle.culprit].classList.add('correct');
+      showFeedback(buildReason(idx), false);
+      lockTimer = 1.45;
+    }
+    updateHUD();
+  }
+
+  function updateHUD() {
+    timeV.textContent = Math.max(0, timeLeft).toFixed(1);
+    scoreV.textContent = score;
+    streakV.textContent = streak;
+    timePill.classList.toggle('danger', timeLeft <= 10);
+  }
+
+  function startGame() {
+    state = 'playing';
+    timeLeft = TOTAL_TIME;
+    score = 0;
+    streak = 0;
+    bestStreak = 0;
+    solved = 0;
+    qNum = 1;
+    scoreReported = false;
+    hideFeedback();
+    startScreen.classList.add('hidden');
+    endScreen.classList.add('hidden');
+    updateHUD();
+    renderPuzzle();
+  }
+
+  function endGame() {
+    if (state === 'ended') return;
+    state = 'ended';
+    timeLeft = 0;
+    updateHUD();
+    hideFeedback();
+
+    document.getElementById('final-score').textContent = score;
+    document.getElementById('stat-solved').textContent = solved;
+    document.getElementById('stat-streak').textContent = bestStreak;
+    endScreen.classList.remove('hidden');
+
+    if (!scoreReported) {
+      scoreReported = true;
+      try {
+        window.HANPAN?.score(score);
+      } catch (_) {}
+    }
+  }
+
+  startBtn.addEventListener('click', startGame);
+  restartBtn.addEventListener('click', startGame);
+
+  window.addEventListener('keydown', (e) => {
+    if (state !== 'playing') return;
+    if (e.key === '1') handleGuess(0);
+    else if (e.key === '2') handleGuess(1);
+    else if (e.key === '3') handleGuess(2);
+  });
+
+  // Canvas tap on animals
+  let animalBoxes = [];
+  canvas.addEventListener('pointerdown', (e) => {
+    if (state !== 'playing' || locked) return;
+    const rect = canvas.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    for (const box of animalBoxes) {
+      if (Math.hypot(x - box.x, y - box.y) <= box.r) {
+        handleGuess(box.idx);
+        break;
+      }
+    }
+  });
+
+  // Drawing animals with procedural 2D canvas
+  function drawCake(cx, cy) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    // Plate
+    ctx.fillStyle = '#e2e8f0';
+    ctx.beginPath();
+    ctx.ellipse(0, 12, 34, 9, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Base
+    ctx.fillStyle = '#f9a8d4';
+    ctx.beginPath();
+    ctx.roundRect(-24, -10, 48, 22, 6);
+    ctx.fill();
+    // Frosting
+    ctx.fillStyle = '#fff1f2';
+    ctx.beginPath();
+    ctx.roundRect(-25, -16, 50, 11, 5);
+    ctx.fill();
+    // Candle
+    ctx.fillStyle = '#fde047';
+    ctx.fillRect(-3, -28, 6, 12);
+    ctx.fillStyle = '#fb923c';
+    ctx.beginPath();
+    ctx.arc(0, -31, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawAnimal(idx, cx, cy, radius, surprised, hasCream) {
+    ctx.save();
+    ctx.translate(cx, cy);
+
+    // Ears
+    if (idx === 0) { // Bear
+      ctx.fillStyle = '#7c4a2d';
+      ctx.beginPath();
+      ctx.arc(-radius * 0.72, -radius * 0.72, radius * 0.32, 0, Math.PI * 2);
+      ctx.arc(radius * 0.72, -radius * 0.72, radius * 0.32, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (idx === 1) { // Rabbit
+      ctx.fillStyle = '#f1f5f9';
+      ctx.beginPath();
+      ctx.ellipse(-radius * 0.38, -radius * 1.15, radius * 0.22, radius * 0.65, -0.12, 0, Math.PI * 2);
+      ctx.ellipse(radius * 0.38, -radius * 1.15, radius * 0.22, radius * 0.65, 0.12, 0, Math.PI * 2);
+      ctx.fill();
+    } else { // Fox
+      ctx.fillStyle = '#ea580c';
+      ctx.beginPath();
+      ctx.moveTo(-radius * 0.85, -radius * 0.25);
+      ctx.lineTo(-radius * 0.55, -radius * 1.15);
+      ctx.lineTo(-radius * 0.1, -radius * 0.72);
+      ctx.closePath();
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(radius * 0.85, -radius * 0.25);
+      ctx.lineTo(radius * 0.55, -radius * 1.15);
+      ctx.lineTo(radius * 0.1, -radius * 0.72);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Head
+    const headColors = ['#9a5b36', '#f8fafc', '#f97316'];
+    ctx.fillStyle = headColors[idx];
+    ctx.beginPath();
+    ctx.arc(0, 0, radius, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Muzzle / cheek patch
+    ctx.fillStyle = idx === 0 ? '#d6a47c' : '#fff7ed';
+    ctx.beginPath();
+    ctx.ellipse(0, radius * 0.28, radius * 0.55, radius * 0.38, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Eyes
+    const eyeY = -radius * 0.14;
+    const eyeX = radius * 0.36;
+    if (surprised) {
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(-eyeX, eyeY, radius * 0.24, 0, Math.PI * 2);
+      ctx.arc(eyeX, eyeY, radius * 0.24, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(-eyeX, eyeY, radius * 0.09, 0, Math.PI * 2);
+      ctx.arc(eyeX, eyeY, radius * 0.09, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(-eyeX, eyeY, radius * 0.13, 0, Math.PI * 2);
+      ctx.arc(eyeX, eyeY, radius * 0.13, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Nose
+    ctx.fillStyle = '#1e293b';
+    ctx.beginPath();
+    ctx.arc(0, radius * 0.16, radius * 0.13, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Mouth
+    ctx.strokeStyle = '#1e293b';
+    ctx.lineWidth = 2.5;
+    if (surprised) {
+      ctx.fillStyle = '#e11d48';
+      ctx.beginPath();
+      ctx.ellipse(0, radius * 0.52, radius * 0.18, radius * 0.24, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.arc(0, radius * 0.38, radius * 0.18, 0.15 * Math.PI, 0.85 * Math.PI);
+      ctx.stroke();
+    }
+
+    // Cream splats on caught culprit
+    if (hasCream) {
+      ctx.fillStyle = '#ffffff';
+      for (const s of creamSplats) {
+        ctx.beginPath();
+        ctx.arc(s.ox, s.oy, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Name tag under head
+    ctx.fillStyle = '#fef3c7';
+    ctx.font = '800 13px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(I18N.animals[idx], 0, radius + 22);
+
+    ctx.restore();
+  }
+
+  function render() {
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(240, rect.width);
+    const h = Math.max(160, rect.height);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    // Table backdrop
+    const grad = ctx.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, '#231b33');
+    grad.addColorStop(0.68, '#34264b');
+    grad.addColorStop(1, '#58332c');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+
+    drawCake(w * 0.5, h * 0.28);
+
+    const radius = Math.min(w * 0.125, h * 0.22, 46);
+    const cy = h * 0.68;
+    const xs = [w * 0.2, w * 0.5, w * 0.8];
+    animalBoxes = xs.map((x, idx) => ({ idx, x, y: cy, r: radius * 1.25 }));
+
+    for (let i = 0; i < 3; i++) {
+      const isCulprit = locked && currentPuzzle && i === currentPuzzle.culprit;
+      drawAnimal(i, xs[i], cy, radius, isCulprit && lastCorrect, isCulprit && lastCorrect);
+    }
+  }
+
+  function loop(ts) {
+    if (!lastTs) lastTs = ts;
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+
+    if (state === 'playing') {
+      if (!locked) {
+        timeLeft -= dt;
+        if (timeLeft <= 0) {
+          endGame();
+        } else {
+          updateHUD();
+        }
+      } else {
+        lockTimer -= dt;
+        if (lockTimer <= 0) {
+          if (timeLeft <= 0) {
+            endGame();
+          } else {
+            hideFeedback();
+            qNum++;
+            renderPuzzle();
+          }
+        }
+      }
+    }
+
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

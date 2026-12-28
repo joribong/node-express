@@ -557,5 +557,155 @@
    "quick",
    "funny"
   ]
+ },
+ {
+  "id": "croc",
+  "title": {
+   "ko": "악어 이빨 룰렛",
+   "en": "Croc Dentist"
+  },
+  "how": {
+   "ko": "이빨 하나가 함정! 친구들과 휴대폰을 돌리며 한 개씩 누르세요. 물리면 벌칙!",
+   "en": "One tooth is a trap. Pass the phone around, press one each. Whoever gets bitten does the dare!"
+  },
+  "thumb": true,
+  "kinds": [
+   "funny",
+   "two"
+  ]
+ },
+ {
+  "id": "ducks",
+  "title": {
+   "ko": "두 손 따로 오리",
+   "en": "Two Thumbs, Two Ducks"
+  },
+  "how": {
+   "ko": "왼손은 왼쪽 오리, 오른손은 오른쪽 오리! 뇌가 둘로 갈라지는 느낌을 맛보세요.",
+   "en": "Left thumb, left duck. Right thumb, right duck. Feel your brain split in two."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "haircut",
+  "title": {
+   "ko": "엄마표 앞머리",
+   "en": "Kitchen Haircut"
+  },
+  "how": {
+   "ko": "점선을 따라 한 번에 싹둑! 삐뚤어지면… 손님 표정을 책임지세요.",
+   "en": "One snip along the dotted line. If it goes wrong, you have to look them in the eye."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "calm",
+   "funny"
+  ]
+ },
+ {
+  "id": "mathduel",
+  "title": {
+   "ko": "둘이서 암산 대결",
+   "en": "Math Showdown"
+  },
+  "how": {
+   "ko": "같은 문제, 빠른 손이 이겨요! 엄마와 아이, 친구와 친구가 휴대폰 하나로 대결해요.",
+   "en": "Same sum, faster thumb wins. Face off across one phone, or take on the robot."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "two"
+  ]
+ },
+ {
+  "id": "poop",
+  "title": {
+   "ko": "비둘기 똥 피하기",
+   "en": "Pigeon Panic"
+  },
+  "how": {
+   "ko": "하늘에서 뭔가 떨어진다! 새 옷을 지키며 끝까지 버텨 보세요. 스칠수록 점수가 커요.",
+   "en": "Something is falling, and it is not rain. Protect your new suit. Near misses pay extra!"
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "roller",
+  "title": {
+   "ko": "둘이서 페인트 땅따먹기",
+   "en": "Paint Brawl"
+  },
+  "how": {
+   "ko": "누르면 휙 꺾여요! 45초 동안 내 색을 더 많이 칠한 쪽이 이겨요.",
+   "en": "Tap to turn, paint everything. Whoever covers more floor in 45 seconds wins."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "calm",
+   "funny",
+   "two"
+  ]
+ },
+ {
+  "id": "stroop",
+  "title": {
+   "ko": "글자 말고 색!",
+   "en": "Say the Colour!"
+  },
+  "how": {
+   "ko": "파란색으로 쓴 '빨강'은 무슨 색일까요? 머리가 꼬이는 45초 두뇌 시험.",
+   "en": "The word says RED but it is painted blue. What do you tap? 45 seconds of brain knots."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "quick",
+   "calm"
+  ]
+ },
+ {
+  "id": "cake",
+  "title": {
+   "ko": "누가 케이크를 먹었을까?",
+   "en": "Who Ate the Cake?"
+  },
+  "how": {
+   "ko": "딱 한 마리만 거짓말을 해요. 말을 읽고 범인을 찾으세요.",
+   "en": "One of the three is lying. Read the clues and catch the cake thief."
+  },
+  "thumb": true,
+  "made": "gemini",
+  "kinds": [
+   "brain",
+   "funny"
+  ]
+ },
+ {
+  "id": "sorting",
+  "title": {
+   "ko": "분리수거 달인",
+   "en": "Sorting Master"
+  },
+  "how": {
+   "ko": "벨트로 내려오는 쓰레기를 맞는 통으로 밀어 넣으세요. 라벨은 먼저 떼고요.",
+   "en": "Swipe each item into the right bin before the belt runs out. Peel the labels first."
+  },
+  "thumb": true,
+  "made": "gemini",
+  "kinds": [
+   "quick",
+   "funny"
+  ]
  }
 ]
