@@ -3457,5 +3457,23 @@
    "calm",
    "funny"
   ]
+ },
+ {
+  "id": "marblebox",
+  "title": {
+   "ko": "구슬 오르골 공방",
+   "en": "Marble Music Workshop"
+  },
+  "how": {
+   "ko": "실로폰 막대를 놓아 구슬이 음표를 지나게 하면, 멜로디가 겹겹이 쌓여 합주가 돼요.",
+   "en": "Place xylophone bars so marbles bounce through the notes. Every solved melody joins the band."
+  },
+  "thumb": true,
+  "made": "chatgpt",
+  "kinds": [
+   "brain",
+   "quick",
+   "calm"
+  ]
  }
 ]

@@ -17,11 +17,11 @@
   let kind = '', token = 0, leave = () => {}, made = { idea: '', code: '', title: '', how: '', made: '' };
 
   // 처음 온 사람에게 먼저 보여 줄 게임. 직접 해 보고 고른 것이고, 인기 순위가 아닙니다.
-  const PICKS = ['honeybees', 'songgarden', 'dragonranch', 'bearband', 'rhythmland', 'moonmine', 'pianotiles', 'octo', 'obby3d', 'sandbox', 'groomer', 'holecity', 'fossil','dj','pottery','spelltower','boo','petleague','island','puprun','hexvillage','metro','hedgehog','catking','detective','snow','ants','cloud','claw','cart','attic', 'photo', 'park', 'bowling', 'pinball', 'fishing', 'chicken', 'croc', 'frog', 'ghosts', 'sketch', 'snatch'];
+  const PICKS = ['honeybees', 'songgarden', 'dragonranch', 'marblebox', 'bearband', 'rhythmland', 'moonmine', 'pianotiles', 'octo', 'obby3d', 'sandbox', 'groomer', 'holecity', 'fossil','dj','pottery','spelltower','boo','petleague','island','puprun','hexvillage','metro','hedgehog','catking','detective','snow','ants','cloud','claw','cart','attic', 'photo', 'park', 'bowling', 'pinball', 'fishing', 'chicken', 'croc', 'frog', 'ghosts', 'sketch', 'snatch'];
   // 입체로 움직이는 게임. 따로 한 줄로 보여 줍니다.
   const SOLID = ['obby3d', 'holecity', 'beatrider', 'kart3d', 'coaster3d', 'heli3d', 'icebump', 'sheepmow', 'mushking', 'chess3d', 'taxi3d', 'beetle', 'pigball', 'blockisle', 'skyflight', 'bunnydash', 'cheesemaze', 'bathblast', 'kitchen', 'tinystar', 'sneakcat', 'carsoccer', 'archery3d', 'forklift', 'jellytower', 'cube3d'];
   // 소리와 박자로 노는 게임, 조금씩 키워 나가는 게임. 가장 반응이 좋았던 두 종류라 앞에 둡니다.
-  const MUSIC = ['songgarden', 'bearband', 'rhythmland', 'beatrider', 'fruitbeat', 'rhythmtug', 'drumbuddy', 'starwalk', 'pianotiles', 'dj', 'sushi', 'catchoir', 'ricecake', 'ropejump'];
+  const MUSIC = ['songgarden', 'bearband', 'marblebox', 'rhythmland', 'beatrider', 'fruitbeat', 'rhythmtug', 'drumbuddy', 'starwalk', 'pianotiles', 'dj', 'sushi', 'catchoir', 'ricecake', 'ropejump'];
   const GROW = ['honeybees', 'dragonranch', 'planetgrow', 'aquarium', 'moonmine', 'antking', 'holecity', 'hexvillage', 'metro', 'island', 'garden', 'petleague', 'chicken', 'merchant', 'factory', 'mergeshop', 'mushking'];
   const cover = g => (g.thumb ? h('span', { class: 'art pic' }, h('img', { src: A.thumb(g.id), alt: '', loading: 'lazy', width: 400, height: 400 })) : h('span', { class: 'art', html: ddakji(g.id, t(g.title)) }));
   const maker = g => (g.kind === 'user' ? w.by(g.by || w.noName) : g.made ? w.withAi(w.made[g.made]) : w.ours);
