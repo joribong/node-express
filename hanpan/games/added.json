@@ -2178,5 +2178,85 @@
    "calm",
    "funny"
   ]
+ },
+ {
+  "id": "factory",
+  "title": {
+   "ko": "꼬마 공장 컨베이어",
+   "en": "Tiny Conveyor Factory"
+  },
+  "how": {
+   "ko": "재료가 기계를 순서대로 지나도록 벨트를 그려 주세요. 빵은 굽고, 딸기 얹고, 포장까지!",
+   "en": "Draw belts so each item visits the machines in the right order. Bake it, top it, box it!"
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "quick"
+  ]
+ },
+ {
+  "id": "landgrab",
+  "title": {
+   "ko": "슥슥 땅따먹기",
+   "en": "Land Scribbler"
+  },
+  "how": {
+   "ko": "밖으로 나가 선을 그리고 돌아오면 그 안이 몽땅 내 땅! 꼬리를 밟히기 전에 얼른 돌아오세요.",
+   "en": "Head out, draw a loop, get home and everything inside is yours. Just don’t let anyone cross your trail!"
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "quick"
+  ]
+ },
+ {
+  "id": "blockfit",
+  "title": {
+   "ko": "블록 채우기",
+   "en": "Block Fit"
+  },
+  "how": {
+   "ko": "블록을 끌어다 놓아 가로나 세로 한 줄을 꽉 채우면 펑! 여러 줄을 한꺼번에 터뜨려 보세요.",
+   "en": "Drop blocks onto the board and fill a row or a column to clear it. Clear several at once for big points."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "calm"
+  ]
+ },
+ {
+  "id": "island",
+  "title": {
+   "ko": "무인도 탈출 일기",
+   "en": "Castaway Diary"
+  },
+  "how": {
+   "ko": "나무를 베고, 불을 피우고, 물고기를 잡아 버티세요. 뗏목을 완성하면 탈출! 밤에는 그림자를 조심해요.",
+   "en": "Chop wood, light a fire, catch fish and hold out. Finish the raft to escape, and beware the shadows at night!"
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "quick"
+  ]
+ },
+ {
+  "id": "jelly3",
+  "title": {
+   "ko": "젤리 세 개 모아라",
+   "en": "Jelly Trio"
+  },
+  "how": {
+   "ko": "이웃한 젤리를 바꿔 세 개를 나란히! 네 개면 줄 폭탄, 다섯 개면 무지개 젤리가 생겨요. 주문한 젤리를 모아 다음 판으로!",
+   "en": "Swap neighbours to line up three jellies. Four makes a line blaster, five makes a rainbow. Collect the order to move on!"
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "calm"
+  ]
  }
 ]
