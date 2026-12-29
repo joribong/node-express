@@ -3626,5 +3626,22 @@
    "calm",
    "funny"
   ]
+ },
+ {
+  "id": "temple2",
+  "title": {
+   "ko": "둘이서 보물 사원 탈출 3D",
+   "en": "Temple Escape for Two 3D"
+  },
+  "how": {
+   "ko": "고양이는 용암, 강아지는 물! 발판과 상자, 레버를 나눠 맡아 함께 탈출해요. 친구와 한 화면에서, 혼자면 두 엄지로.",
+   "en": "The cat walks on lava, the dog on water! Share plates, boxes and levers to escape together. Two friends on one screen, or both of your thumbs."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "funny",
+   "two"
+  ]
  }
 ]

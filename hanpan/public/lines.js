@@ -2,6 +2,7 @@
 window.LINES = {
   capybara: ["퐁당 담그고 뽀득 밀기", "Soak, scrub and stack"],
   pirate3d: ["보물 캐서 배 키우기", "Dig treasure, grow your ship"],
+  temple2: ["고양이와 강아지의 합동 탈출", "Two animals, one escape"],
   yesterday: ["어제의 나와 문 열기", "Team up with your past self"],
   forgebeats: ["박자에 맞춰 망치질", "Hammer on the beat"],
   desertrain: ["모래를 파서 물길 내기", "Dig a path for the rain"],
