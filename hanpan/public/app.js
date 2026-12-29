@@ -16,7 +16,7 @@
   const copy = (s, ok) => navigator.clipboard.writeText(s).then(() => toast(ok), () => toast(w.fail));
   let kind = '', token = 0, leave = () => {}, made = { idea: '', code: '', title: '', how: '', made: '' };
 
-  const { first: FIRST, picks: PICKS, music: MUSIC, grow: GROW, solid: SOLID } = window.LISTS, LINES = window.LINES || {};
+  const { first: FIRST, picks: PICKS, music: MUSIC, grow: GROW, solid: SOLID, story: STORY, party: PARTY } = window.LISTS, LINES = window.LINES || {};
   const line = g => LINES[g.id]?.[lang === 'ko' ? 0 : 1] || t(g.how);
   // ---------- 내 딱지 ----------
   // 한 판을 끝낸 게임의 딱지를 이 브라우저에만 모읍니다. 서버로는 보내지 않습니다.
@@ -65,7 +65,7 @@
     const row = ids => ids.map(id => d.games.find(g => g.id === id)).filter(Boolean), funs = d.games.filter(g => g.fun).map(g => g.id), first = ids => [...new Set([...funs.filter(i => ids.includes(i)), ...ids])];
     // 큰 자리 두 개에 나온 게임은 바로 아래 줄에서 빼고, 추천 줄의 게임은 갈래 줄의 뒤쪽으로 보냅니다.
     const big = row(FIRST), picks = row([...new Set([...funs, ...PICKS])]).filter(g => !big.includes(g)), top = picks.slice(0, 8), later = list => [...list.filter(g => !top.includes(g) && !big.includes(g)), ...list.filter(g => top.includes(g) || big.includes(g))];
-    const music = later(row(first(MUSIC))), grow = later(row(first(GROW))), solid = later(row(first(SOLID))), did = recent(d.games).slice(0, 12), old = rival(d.games);
+    const music = later(row(first(MUSIC))), grow = later(row(first(GROW))), solid = later(row(first(SOLID))), story = later(row(first(STORY))), party = later(row(first(PARTY))), did = recent(d.games).slice(0, 12), old = rival(d.games);
     const mark = A.pick && await marks(d.games); if (mine !== token) return;
     const any = () => { const pool = [...big, ...picks.slice(0, 40)], left = pool.filter(g => !book.g[g.id]), from = left.length ? left : pool; A.go('/g/' + from[Math.floor(Math.random() * from.length)].id); };
     const grid = h('div', { class: 'grid', id: 'all' }), chips = Object.entries(w.kinds).filter(([k]) => !k || d.games.some(g => g.kinds?.includes(k))).map(([k, v]) => btn(v, () => { kind = k; shown = 24; fill(); }, 'chip', { 'data-k': k }));
@@ -89,7 +89,9 @@
       did.length ? [h('h2', {}, w.didT), h('div', { class: 'row-scroll small', id: 'did' }, did.map(card))] : null,
       strip('picks', w.pickT, picks),
       strip('music', w.musicT, music),
+      strip('party', w.partyT, party),
       strip('grow', w.growT, grow),
+      strip('story', w.storyT, story),
       strip('solid', w.solidT, solid),
       h('h2', {}, w.allT), find, h('div', { class: 'chips' }, chips), grid, more,
       link('/new', { class: 'invite' }, h('b', {}, w.mk1), h('span', {}, w.mk1s))),
