@@ -3829,5 +3829,21 @@
    "quick",
    "funny"
   ]
+ },
+ {
+  "id": "partyisle",
+  "title": {
+   "ko": "왁자지껄 동물 파티 3D",
+   "en": "Animal Party 3D"
+  },
+  "how": {
+   "ko": "휴대폰 하나로 최대 네 명! 단추 하나로 뛰고, 밀고, 부풀리는 여섯 가지 웃긴 대결. 혼자면 컴퓨터 친구들과 컵을 겨뤄요.",
+   "en": "Up to four friends on one phone! One button each, six silly contests. Alone? Take on the computer for the cup."
+  },
+  "thumb": true,
+  "kinds": [
+   "funny",
+   "two"
+  ]
  }
 ]
