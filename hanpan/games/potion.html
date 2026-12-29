@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Clatter Potion Shop</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: #38bdf8;
+    overflow: hidden;
+    font-family: system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    touch-action: none;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  #wrap {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    max-width: 520px;
+    background: #fef3c7;
+    overflow: hidden;
+    box-shadow: 0 0 40px rgba(15, 23, 42, 0.35);
+    display: flex;
+    flex-direction: column;
+  }
+  #hud {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 5px;
+    padding: 8px 10px 5px;
+    z-index: 6;
+  }
+  .pill {
+    background: #fffbeb;
+    border: 3px solid #0f172a;
+    border-radius: 14px;
+    padding: 5px 8px;
+    font-weight: 900;
+    font-size: 12.5px;
+    color: #0f172a;
+    box-shadow: 0 3px 0 #0f172a;
+    font-variant-numeric: tabular-nums;
+  }
+  .pill .v { color: #7c3aed; font-size: 14px; }
+  .pill.score .v { color: #ea580c; }
+  .pill.danger .v { color: #e11d48; }
+  #stage {
+    flex: 1 1 auto;
+    width: 100%;
+    min-height: 360px;
+    display: block;
+  }
+  #bottom-bar {
+    background: #fde68a;
+    border-top: 3px solid #0f172a;
+    padding: 6px 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    z-index: 6;
+  }
+  #codex-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 900;
+  }
+  .codex-pill {
+    flex: 1;
+    background: #fffbeb;
+    border: 2px solid #0f172a;
+    border-radius: 10px;
+    padding: 3px 4px;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .codex-pill.found {
+    background: #fde047;
+  }
+  #controls-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .act-btn {
+    background: #fffbeb;
+    border: 3px solid #0f172a;
+    border-radius: 15px;
+    padding: 9px 8px;
+    font-weight: 900;
+    font-size: 14px;
+    color: #0f172a;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #0f172a;
+  }
+  .act-btn.fire.on { background: #fb923c; }
+  .act-btn.bell { background: #4ade80; }
+  .act-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #0f172a; }
+  .overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(14, 116, 144, 0.86);
+    backdrop-filter: blur(5px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 22px;
+    text-align: center;
+    z-index: 20;
+  }
+  .hidden { display: none !important; }
+  .card {
+    width: 100%;
+    max-width: 360px;
+    background: #fffbeb;
+    border: 3px solid #0f172a;
+    border-radius: 24px;
+    padding: 24px 20px;
+    box-shadow: 0 8px 0 #0f172a;
+  }
+  .badge {
+    display: inline-block;
+    background: #fde047;
+    border: 2.5px solid #0f172a;
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 12px;
+    font-weight: 900;
+    margin-bottom: 10px;
+  }
+  h1 { font-size: 27px; font-weight: 900; margin-bottom: 8px; }
+  .desc { font-size: 13.5px; font-weight: 700; color: #334155; line-height: 1.5; margin-bottom: 14px; }
+  .rules {
+    background: #fef3c7;
+    border: 2.5px solid #0f172a;
+    border-radius: 16px;
+    padding: 12px 14px;
+    text-align: left;
+    font-size: 12.5px;
+    font-weight: 800;
+    line-height: 1.5;
+    margin-bottom: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .btn {
+    width: 100%;
+    padding: 15px;
+    border: 3px solid #0f172a;
+    border-radius: 16px;
+    background: #c084fc;
+    font-size: 18px;
+    font-weight: 900;
+    color: #0f172a;
+    cursor: pointer;
+    box-shadow: 0 5px 0 #0f172a;
+  }
+  .btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #0f172a; }
+  .final-score { font-size: 52px; font-weight: 900; color: #7c3aed; margin: 6px 0 14px; font-variant-numeric: tabular-nums; }
+  .stats { display: flex; gap: 10px; margin-bottom: 18px; }
+  .stat { flex: 1; background: #fef3c7; border: 2.5px solid #0f172a; border-radius: 14px; padding: 10px 6px; }
+  .stat .n { font-size: 20px; font-weight: 900; }
+  .stat .l { font-size: 11px; color: #475569; font-weight: 800; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="hud">
+    <div class="pill" id="time-pill">⏳ <span class="v" id="time-v">100.0</span></div>
+    <div class="pill">🧪 <span class="v" id="served-v">0</span></div>
+    <div class="pill">📖 <span class="v" id="codex-v">0/6</span></div>
+    <div class="pill score">⭐ <span class="v" id="score-v">0</span></div>
+  </div>
+  <canvas id="stage"></canvas>
+  <div id="bottom-bar">
+    <div id="codex-row"></div>
+    <div id="controls-row">
+      <button class="act-btn fire" id="fire-btn"></button>
+      <button class="act-btn bell" id="bell-btn"></button>
+    </div>
+  </div>
+
+  <div id="start-screen" class="overlay">
+    <div class="card">
+      <div class="badge" id="s-badge"></div>
+      <h1 id="s-title"></h1>
+      <p class="desc" id="s-desc"></p>
+      <div class="rules" id="s-rules"></div>
+      <button class="btn" id="start-btn"></button>
+    </div>
+  </div>
+
+  <div id="end-screen" class="overlay hidden">
+    <div class="card">
+      <div class="badge" id="e-badge"></div>
+      <h1 id="e-title"></h1>
+      <div class="final-score" id="final-score">0</div>
+      <div class="stats">
+        <div class="stat">
+          <div class="n" id="stat-served">0</div>
+          <div class="l" id="stat-served-l"></div>
+        </div>
+        <div class="stat">
+          <div class="n" id="stat-combos">0/6</div>
+          <div class="l" id="stat-combos-l"></div>
+        </div>
+      </div>
+      <button class="btn" id="restart-btn"></button>
+    </div>
+  </div>
+</div>
+
+<script>
+// 원을 이어 그릴 때 원 사이에 선이 그어지지 않게 합니다.
+{
+  const P = CanvasRenderingContext2D.prototype, arcOf = P.arc, ellipseOf = P.ellipse, full = Math.PI * 2 - 0.001;
+  P.arc = function (x, y, r, a, b, c) { if (Math.abs(b - a) >= full) this.moveTo(x + r * Math.cos(a), y + r * Math.sin(a)); return arcOf.call(this, x, y, r, a, b, c); };
+  P.ellipse = function (x, y, rx, ry, t, a, b, c) { if (Math.abs(b - a) >= full) { const u = rx * Math.cos(a), v = ry * Math.sin(a); this.moveTo(x + u * Math.cos(t) - v * Math.sin(t), y + u * Math.sin(t) + v * Math.cos(t)); } return ellipseOf.call(this, x, y, rx, ry, t, a, b, c); };
+}
+
+(() => {
+  const isKo = (navigator.language || '').toLowerCase().startsWith('ko');
+  document.documentElement.lang = isKo ? 'ko' : 'en';
+
+  const INGREDIENTS = [
+    { id: 'tear',    ko: '눈물', en: 'Tear',    color: '#38bdf8', dHue: -35, dTemp: -8,  dFoam: 10,  dSpark: 12,  arrow: '🌡️↓ 🫧↑' },
+    { id: 'star',    ko: '별가루', en: 'Star',    color: '#fde047', dHue: 25,  dTemp: 5,   dFoam: 14,  dSpark: 35,  arrow: '✨↑ 🫧↑' },
+    { id: 'chili',   ko: '고추', en: 'Chili',   color: '#ef4444', dHue: -55, dTemp: 24,  dFoam: 8,   dSpark: -10, arrow: '🌡️↑↑' },
+    { id: 'snail',   ko: '젤리', en: 'Jelly',   color: '#22c55e', dHue: 40,  dTemp: -12, dFoam: 28,  dSpark: -8,  arrow: '🫧↑↑ 🌡️↓' },
+    { id: 'feather', ko: '깃털', en: 'Feather', color: '#c084fc', dHue: 70,  dTemp: 0,   dFoam: -14, dSpark: 25,  arrow: '✨↑ 🫧↓' },
+    { id: 'bolt',    ko: '번개병', en: 'Bolt',    color: '#facc15', dHue: -18, dTemp: 16,  dFoam: 22,  dSpark: 30,  arrow: '🌡️↑ ⚡' },
+    { id: 'cheese',  ko: '치즈', en: 'Cheese',  color: '#fb923c', dHue: 14,  dTemp: 6,   dFoam: -18, dSpark: -12, arrow: '🫧↓ 🌡️↑' }
+  ];
+
+  const SECRET_COMBOS = [
+    { a: 'bolt',    b: 'cheese',  ko: '닭춤 변신', en: 'Chicken Dance', fx: 'chicken' },
+    { a: 'chili',   b: 'snail',   ko: '솥 트림', en: 'Cauldron Burp', fx: 'burp' },
+    { a: 'tear',    b: 'star',    ko: '무지개 비', en: 'Rainbow Rain', fx: 'rainbow' },
+    { a: 'feather', b: 'bolt',    ko: '솜사탕 번개', en: 'Cloud Zap', fx: 'zap' },
+    { a: 'cheese',  b: 'chili',   ko: '불꽃 치즈', en: 'Lava Fondue', fx: 'lava' },
+    { a: 'snail',   b: 'feather', ko: '거품 풍선', en: 'Bubble Float', fx: 'bubble' }
+  ];
+
+  const T = isKo ? {
+    title: '우당탕 마법 물약 가게',
+    badge: '100초 물약 공방',
+    desc: '재료를 솥에 끌어 넣고 불을 조절해 손님 주문을 맞추세요!',
+    rules: [
+      '• 재료 7종을 솥으로 드래그해 색·온도·거품·반짝임 조절',
+      '• 🔥 불 버튼: 누르면 뜨거워짐, 과열 시 폭발!',
+      '• 🔔 완성 종: 손님 반응에 따라 점수 & 6종 조합 도감',
+      '• 100초 동안 많은 손님을 만족시키세요'
+    ],
+    fire: '🔥 불 (누르기)',
+    bell: '🔔 완성 종',
+    startBtn: '가게 열기',
+    endBadge: '영업 마감',
+    endTitle: '최종 점수',
+    restartBtn: '다시 하기',
+    servedLbl: '만족 손님',
+    combosLbl: '숨은 조합',
+    boom: '💥 솥 폭발! 얼굴이 까매졌어요!',
+    tempLbl: '온도',
+    foamLbl: '거품',
+    orderLbl: '주문'
+  } : {
+    title: 'Clatter Potion Shop',
+    badge: '100s Potion Shop',
+    desc: 'Drag ingredients into the cauldron & fire to match guest orders!',
+    rules: [
+      '• Drag 7 ingredients to shift color, heat, foam & sparkle',
+      '• 🔥 Hold Fire to heat up; overheat blasts your face!',
+      '• 🔔 Ring Bell to serve; discover 6 secret combos',
+      '• Satisfy as many guests as possible in 100s'
+    ],
+    fire: '🔥 Hold Fire',
+    bell: '🔔 Ring Bell',
+    startBtn: 'Open Shop',
+    endBadge: 'Shop Closed',
+    endTitle: 'Final Score',
+    restartBtn: 'Play Again',
+    servedLbl: 'Served',
+    combosLbl: 'Combos',
+    boom: '💥 Cauldron BOOM! Sooty face!',
+    tempLbl: 'Heat',
+    foamLbl: 'Foam',
+    orderLbl: 'Order'
+  };
+
+  const wrap = document.getElementById('wrap');
+  const stage = document.getElementById('stage');
+  const ctx = stage.getContext('2d');
+  const timePill = document.getElementById('time-pill');
+  const timeV = document.getElementById('time-v');
+  const servedV = document.getElementById('served-v');
+  const codexV = document.getElementById('codex-v');
+  const scoreV = document.getElementById('score-v');
+  const codexRow = document.getElementById('codex-row');
+  const fireBtn = document.getElementById('fire-btn');
+  const bellBtn = document.getElementById('bell-btn');
+
+  const startScreen = document.getElementById('start-screen');
+  const endScreen = document.getElementById('end-screen');
+  const startBtn = document.getElementById('start-btn');
+  const restartBtn = document.getElementById('restart-btn');
+
+  document.title = T.title;
+  document.getElementById('s-badge').textContent = T.badge;
+  document.getElementById('s-title').textContent = T.title;
+  document.getElementById('s-desc').textContent = T.desc;
+  document.getElementById('s-rules').innerHTML = T.rules.map(r => `<div>${r}</div>`).join('');
+  fireBtn.textContent = T.fire;
+  bellBtn.textContent = T.bell;
+  startBtn.textContent = T.startBtn;
+  document.getElementById('e-badge').textContent = T.endBadge;
+  document.getElementById('e-title').textContent = T.endTitle;
+  document.getElementById('stat-served-l').textContent = T.servedLbl;
+  document.getElementById('stat-combos-l').textContent = T.combosLbl;
+  restartBtn.textContent = T.restartBtn;
+
+  let audioCtx = null;
+  function sfx(type) {
+    try {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (!audioCtx) return;
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      if (type === 'drop') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(340, now);
+        osc.frequency.exponentialRampToValueAtTime(620, now + 0.1);
+        g.gain.setValueAtTime(0.2, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.13);
+      } else if (type === 'bell') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(880, now);
+        osc.frequency.exponentialRampToValueAtTime(1320, now + 0.16);
+        g.gain.setValueAtTime(0.24, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.26);
+      } else {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(180, now);
+        osc.frequency.linearRampToValueAtTime(55, now + 0.28);
+        g.gain.setValueAtTime(0.26, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.31);
+      }
+    } catch (_) {}
+  }
+
+  let width = 360, height = 560, dpr = 1;
+  function resize() {
+    const r = stage.getBoundingClientRect();
+    width = Math.max(260, r.width);
+    height = Math.max(360, r.height);
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    stage.width = Math.round(width * dpr);
+    stage.height = Math.round(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  const TOTAL_TIME = 100.0;
+  let state = 'start';
+  let timeLeft = TOTAL_TIME;
+  let score = 0, served = 0;
+  let scoreReported = false;
+
+  // Cauldron state
+  let hue = 210;
+  let temp = 45;     // 0..100 (100+ booms)
+  let foam = 45;     // 0..100
+  let sparkle = 45;  // 0..100
+  let sootTimer = 0;
+  let lastIngId = null;
+  let foundCombos = Array.from({ length: SECRET_COMBOS.length }, () => false);
+
+  // Guest order
+  let guest = makeGuest();
+  let guestAnim = 'idle'; // idle | fly | big | smoke | chicken
+  let guestAnimTimer = 0;
+  let effectLabel = '';
+  let effectTimer = 0;
+
+  let holdingFire = false;
+  let draggingIng = null; // { ing, x, y }
+  let lastTs = 0;
+
+  function makeGuest() {
+    const hues = [195, 340, 140, 275, 45];
+    return {
+      hue: hues[Math.floor(Math.random() * hues.length)],
+      tempMin: 35 + Math.floor(Math.random() * 25),
+      tempMax: 68 + Math.floor(Math.random() * 22),
+      foamMin: 30 + Math.floor(Math.random() * 25),
+      foamMax: 68 + Math.floor(Math.random() * 22),
+      kind: Math.floor(Math.random() * 5),
+      patience: 1.0
+    };
+  }
+
+  function renderCodexBar() {
+    codexRow.innerHTML = '';
+    SECRET_COMBOS.forEach((c, idx) => {
+      const el = document.createElement('div');
+      el.className = 'codex-pill' + (foundCombos[idx] ? ' found' : '');
+      const name = isKo ? c.ko : c.en;
+      el.textContent = foundCombos[idx] ? `✨${name}` : `❓${idx + 1}`;
+      codexRow.appendChild(el);
+    });
+  }
+  renderCodexBar();
+
+  function updateHUD() {
+    timeV.textContent = Math.max(0, timeLeft).toFixed(1);
+    servedV.textContent = served;
+    const fCnt = foundCombos.filter(Boolean).length;
+    codexV.textContent = `${fCnt}/6`;
+    scoreV.textContent = score;
+    timePill.classList.toggle('danger', timeLeft <= 15);
+  }
+
+  function resetCauldron() {
+    hue = 210;
+    temp = 22;
+    foam = 12;
+    sparkle = 42;
+    lastIngId = null;
+  }
+
+  function startGame() {
+    resize();
+    state = 'playing';
+    timeLeft = TOTAL_TIME;
+    score = 0;
+    served = 0;
+    scoreReported = false;
+    sootTimer = 0;
+    holdingFire = false;
+    draggingIng = null;
+    foundCombos = Array.from({ length: SECRET_COMBOS.length }, () => false);
+    guest = makeGuest();
+    guestAnim = 'idle';
+    guestAnimTimer = 0;
+    effectLabel = '';
+    effectTimer = 0;
+    resetCauldron();
+    renderCodexBar();
+    updateHUD();
+    startScreen.classList.add('hidden');
+    endScreen.classList.add('hidden');
+  }
+
+  function endGame() {
+    if (state === 'ended') return;
+    state = 'ended';
+    holdingFire = false;
+    fireBtn.classList.remove('on');
+    document.getElementById('final-score').textContent = score;
+    document.getElementById('stat-served').textContent = served;
+    document.getElementById('stat-combos').textContent = `${foundCombos.filter(Boolean).length}/6`;
+    endScreen.classList.remove('hidden');
+    if (!scoreReported) {
+      scoreReported = true;
+      try { window.HANPAN?.score(score); } catch (_) {}
+    }
+  }
+
+  startBtn.addEventListener('click', startGame);
+  restartBtn.addEventListener('click', startGame);
+
+  fireBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); holdingFire = true; fireBtn.classList.add('on'); });
+  const stopFire = () => { holdingFire = false; fireBtn.classList.remove('on'); };
+  fireBtn.addEventListener('pointerup', stopFire);
+  fireBtn.addEventListener('pointercancel', stopFire);
+  fireBtn.addEventListener('pointerleave', stopFire);
+  window.addEventListener('blur', stopFire);
+
+  function ringBell() {
+    if (state !== 'playing') return;
+    sfx('bell');
+
+    const hueDiff = Math.min(Math.abs(hue - guest.hue), 360 - Math.abs(hue - guest.hue));
+    const hueScore = Math.max(0, 1 - hueDiff / 80);
+    const tempOk = temp >= guest.tempMin && temp <= guest.tempMax ? 1 : 0.35;
+    const foamOk = foam >= guest.foamMin && foam <= guest.foamMax ? 1 : 0.35;
+    const match = (hueScore + tempOk + foamOk) / 3;
+
+    const comboBonus = foundCombos.filter(Boolean).length * 40;
+    const patienceBonus = Math.round(guest.patience * 120);
+    // 주문과 맞을 때만 점수를 줍니다. 종만 마구 눌러서는 점수가 없습니다.
+    const pts = match >= 0.72 ? Math.round(match * 320) + patienceBonus + comboBonus : 0;
+    score += pts;
+    if (pts) served++; else timeLeft -= 2;
+
+    if (match >= 0.72) {
+      guestAnim = 'fly';
+      effectLabel = `🚀 +${pts}`;
+    } else if (match >= 0.45) {
+      guestAnim = 'big';
+      effectLabel = isKo ? '🎈 조금 달라요! -2초' : '🎈 Not quite! -2s';
+    } else {
+      guestAnim = 'smoke';
+      effectLabel = isKo ? '💨 이게 아니에요! -2초' : '💨 Wrong potion! -2s';
+    }
+    guestAnimTimer = 1.1;
+    effectTimer = 1.2;
+
+    guest = makeGuest();
+    resetCauldron();
+    updateHUD();
+  }
+  bellBtn.addEventListener('click', ringBell);
+
+  function ingredientRect(idx) {
+    const pad = 8;
+    const gap = 4;
+    const w = (width - pad * 2 - gap * (INGREDIENTS.length - 1)) / INGREDIENTS.length;
+    const h = 64;
+    const y = height - h - 8;
+    return { x: pad + idx * (w + gap), y, w, h };
+  }
+
+  function applyIngredient(ing) {
+    hue = (hue + ing.dHue + 360) % 360;
+    temp = Math.max(0, Math.min(115, temp + ing.dTemp));
+    foam = Math.max(0, Math.min(100, foam + ing.dFoam));
+    sparkle = Math.max(0, Math.min(100, sparkle + ing.dSpark));
+    sfx('drop');
+
+    if (lastIngId) {
+      const cIdx = SECRET_COMBOS.findIndex(
+        c => (c.a === lastIngId && c.b === ing.id) || (c.a === ing.id && c.b === lastIngId)
+      );
+      if (cIdx >= 0) {
+        const c = SECRET_COMBOS[cIdx];
+        if (!foundCombos[cIdx]) {
+          foundCombos[cIdx] = true;
+          score += 180;
+          renderCodexBar();
+        }
+        effectLabel = `✨ ${isKo ? c.ko : c.en}!`;
+        effectTimer = 1.5;
+        if (c.fx === 'chicken') {
+          guestAnim = 'chicken';
+          guestAnimTimer = 1.8;
+        } else if (c.fx === 'burp') {
+          foam = Math.min(100, foam + 30);
+          sfx('boom');
+        }
+        updateHUD();
+      }
+    }
+    lastIngId = ing.id;
+  }
+
+  stage.addEventListener('pointerdown', (e) => {
+    if (state !== 'playing') return;
+    const rect = stage.getBoundingClientRect();
+    const px = e.clientX - rect.left;
+    const py = e.clientY - rect.top;
+
+    for (let i = 0; i < INGREDIENTS.length; i++) {
+      const ir = ingredientRect(i);
+      if (px >= ir.x && px <= ir.x + ir.w && py >= ir.y && py <= ir.y + ir.h) {
+        draggingIng = { ing: INGREDIENTS[i], x: px, y: py };
+        return;
+      }
+    }
+  });
+
+  stage.addEventListener('pointermove', (e) => {
+    if (!draggingIng) return;
+    const rect = stage.getBoundingClientRect();
+    draggingIng.x = e.clientX - rect.left;
+    draggingIng.y = e.clientY - rect.top;
+  });
+
+  function dropIngredient() {
+    if (!draggingIng) return;
+    const cx = width * 0.5;
+    const cy = height * 0.56;
+    if (Math.hypot(draggingIng.x - cx, draggingIng.y - cy) < 92) {
+      applyIngredient(draggingIng.ing);
+    }
+    draggingIng = null;
+  }
+  stage.addEventListener('pointerup', dropIngredient);
+  stage.addEventListener('pointercancel', dropIngredient);
+
+  function drawGuestAndOrder() {
+    const gx = width * 0.5;
+    let gy = height * 0.19;
+    let scale = 1;
+    if (guestAnim === 'fly') { gy -= (1.1 - guestAnimTimer) * 120; }
+    else if (guestAnim === 'big') { scale = 1.35; }
+    else if (guestAnim === 'chicken') { gy -= Math.abs(Math.sin(performance.now() * 0.022)) * 16; }
+
+    ctx.save();
+    ctx.translate(gx, gy);
+    ctx.scale(scale, scale);
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 3;
+
+    if (guestAnim === 'chicken') {
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(0, 0, 26, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath();
+      ctx.arc(0, -28, 9, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath();
+      ctx.moveTo(22, -4); ctx.lineTo(36, 2); ctx.lineTo(22, 8);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+    } else {
+      const skin = ['#fdba74', '#86efac', '#c4b5fd', '#fbcfe8', '#e2e8f0'][guest.kind];
+      ctx.fillStyle = skin;
+      if (guest.kind === 0) { // 고양이 귀
+        for (const d of [-1, 1]) { ctx.beginPath(); ctx.moveTo(d * 26, -8); ctx.lineTo(d * 24, -40); ctx.lineTo(d * 6, -24); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+      } else if (guest.kind === 1) { // 개구리 눈두덩
+        for (const d of [-1, 1]) { ctx.beginPath(); ctx.arc(d * 14, -24, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+      } else if (guest.kind === 2) { // 뿔 달린 꼬마 도깨비
+        ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.moveTo(-9, -24); ctx.lineTo(0, -48); ctx.lineTo(9, -24); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = skin;
+      } else if (guest.kind === 3) { // 토끼 귀
+        for (const d of [-1, 1]) { ctx.beginPath(); ctx.ellipse(d * 12, -38, 7, 20, d * 0.15, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+      }
+      ctx.beginPath();
+      ctx.arc(0, 0, 28, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(-9, -4, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(9, -4, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(0, 7, 7, 0.1 * Math.PI, 0.9 * Math.PI);
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(244,63,94,.45)';
+      for (const d of [-1, 1]) { ctx.beginPath(); ctx.arc(d * 18, 6, 4.5, 0, Math.PI * 2); ctx.fill(); }
+      if (guest.kind === 4) { // 마녀 모자
+        ctx.fillStyle = '#6d28d9'; ctx.beginPath(); ctx.moveTo(-36, -20); ctx.lineTo(36, -20); ctx.lineTo(20, -28); ctx.lineTo(6, -58); ctx.lineTo(-20, -28); ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+    }
+    ctx.restore();
+
+    // Order bubble card on right
+    const bx = Math.min(width * 0.68, width - 116);
+    const by = 14;
+    ctx.fillStyle = '#fffbeb';
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 2.8;
+    ctx.beginPath();
+    ctx.roundRect(bx, by, 108, 76, 12);
+    ctx.fill(); ctx.stroke();
+
+    // Target color swatch
+    ctx.fillStyle = `hsl(${guest.hue}, 82%, 58%)`;
+    ctx.beginPath();
+    ctx.arc(bx + 24, by + 26, 14, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+
+    // Target temp & foam bars
+    ctx.fillStyle = '#0f172a';
+    ctx.font = '900 10.5px system-ui, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(`${T.tempLbl} ${guest.tempMin}-${guest.tempMax}`, bx + 44, by + 22);
+    ctx.fillText(`${T.foamLbl} ${guest.foamMin}-${guest.foamMax}`, bx + 44, by + 40);
+
+    // Patience bar
+    ctx.fillStyle = '#e2e8f0';
+    ctx.fillRect(bx + 12, by + 54, 84, 10);
+    ctx.fillStyle = guest.patience > 0.35 ? '#4ade80' : '#f43f5e';
+    ctx.fillRect(bx + 12, by + 54, 84 * Math.max(0, guest.patience), 10);
+  }
+
+  function drawCauldron() {
+    const cx = width * 0.5;
+    const cy = height * 0.55;
+
+    // Fire glow underneath
+    if (holdingFire || temp > 65) {
+      ctx.fillStyle = holdingFire ? '#f97316' : '#fbbf24';
+      ctx.beginPath();
+      ctx.arc(cx, cy + 78, holdingFire ? 38 : 24, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Bubble foam puffs
+    const fCount = Math.floor(foam / 14);
+    for (let i = 0; i < fCount; i++) {
+      const ang = (i / Math.max(1, fCount)) * Math.PI * 2 + performance.now() * 0.002;
+      const fx = cx + Math.cos(ang) * 52;
+      const fy = cy - 42 + Math.sin(ang) * 14;
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(fx, fy, 11 + (sparkle / 18), 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+    }
+
+    // Pot body
+    ctx.fillStyle = sootTimer > 0 ? '#1e293b' : '#334155';
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.arc(cx, cy + 12, 68, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+
+    // Liquid surface
+    ctx.fillStyle = `hsl(${hue}, 82%, 56%)`;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy - 36, 56, 18, 0, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+
+    // Sooty face on cauldron when exploded
+    if (sootTimer > 0) {
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath();
+      ctx.arc(cx - 18, cy + 12, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(cx + 18, cy + 12, 7, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Live gauges beside cauldron
+    ctx.fillStyle = '#fffbeb';
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.roundRect(14, cy - 52, 24, 116, 10);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = temp > 85 ? '#ef4444' : '#f97316';
+    ctx.fillRect(18, cy + 60 - (Math.min(100, temp) / 100) * 108, 16, (Math.min(100, temp) / 100) * 108);
+
+    ctx.fillStyle = '#fffbeb';
+    ctx.beginPath();
+    ctx.roundRect(width - 38, cy - 52, 24, 116, 10);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#38bdf8';
+    ctx.fillRect(width - 34, cy + 60 - (foam / 100) * 108, 16, (foam / 100) * 108);
+
+    // 주문 구간을 게이지 옆에 초록 띠로 보여 줍니다.
+    const band = (x, a, b, ok, name) => {
+      ctx.fillStyle = ok ? '#16a34a' : '#4ade80';
+      ctx.fillRect(x, cy + 60 - b * 1.08, 7, (b - a) * 1.08);
+      ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.5;
+      ctx.strokeRect(x, cy + 60 - b * 1.08, 7, (b - a) * 1.08);
+      ctx.fillStyle = '#fff'; ctx.font = '900 12px system-ui, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(name + (ok ? ' ✓' : ''), x < width / 2 ? 28 : width - 28, cy + 80);
+    };
+    band(40, guest.tempMin, guest.tempMax, temp >= guest.tempMin && temp <= guest.tempMax, T.tempLbl);
+    band(width - 47, guest.foamMin, guest.foamMax, foam >= guest.foamMin && foam <= guest.foamMax, T.foamLbl);
+
+    // Floating effect label
+    if (effectTimer > 0 && effectLabel) {
+      ctx.font = '900 18px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.lineJoin = 'round'; ctx.lineWidth = 6; ctx.strokeStyle = '#0f172a';
+      ctx.strokeText(effectLabel, cx, cy - 82);
+      ctx.fillStyle = '#fff';
+      ctx.fillText(effectLabel, cx, cy - 82);
+    }
+  }
+
+  const ICONS = { tear: '💧', star: '⭐', chili: '🌶️', snail: '🍮', feather: '🪶', bolt: '⚡', cheese: '🧀' };
+
+  // 가게 안: 벽돌 벽, 물약 선반, 나무 계산대, 솥 받침
+  function drawShop() {
+    ctx.fillStyle = '#7c4a8d';
+    ctx.fillRect(0, 0, width, height);
+    ctx.fillStyle = 'rgba(255,255,255,.07)';
+    for (let y = 0, r = 0; y < height; y += 26, r++) for (let x = (r % 2) * -30; x < width; x += 60) ctx.fillRect(x + 2, y + 2, 56, 22);
+    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3;
+    const sy = height * 0.33, t = performance.now() / 1000;
+    ctx.fillStyle = '#b45309'; ctx.fillRect(0, sy, width, 12); ctx.strokeRect(-4, sy, width + 8, 12);
+    for (let i = 0; i < 9; i++) {
+      const x = width * (i + 0.5) / 9, h = 16 + (i * 7) % 11;
+      ctx.fillStyle = `hsl(${i * 47 + 10}, 80%, 62%)`;
+      ctx.beginPath(); ctx.roundRect(x - 9, sy - h - 2, 18, h, 6); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fde68a'; ctx.fillRect(x - 4, sy - h - 9, 8, 7); ctx.strokeRect(x - 4, sy - h - 9, 8, 7);
+    }
+    for (const [lx, k] of [[width * 0.12, 0], [width * 0.3, 2]]) {
+      const ly = 44 + Math.sin(t * 1.4 + k) * 3;
+      ctx.beginPath(); ctx.moveTo(lx, 0); ctx.lineTo(lx, ly - 14); ctx.stroke();
+      ctx.fillStyle = 'rgba(253,230,138,.25)'; ctx.beginPath(); ctx.arc(lx, ly, 32, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(lx, ly, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+    ctx.fillStyle = 'rgba(253,186,116,.35)'; ctx.beginPath(); ctx.arc(width / 2, height * 0.58, 120, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#d97706'; ctx.fillRect(0, height - 96, width, 96);
+    ctx.fillStyle = '#92400e'; ctx.fillRect(0, height - 96, width, 6);
+    ctx.strokeRect(-4, height - 96, width + 8, 110);
+  }
+
+  function drawIngredients() {
+    for (let i = 0; i < INGREDIENTS.length; i++) {
+      const ing = INGREDIENTS[i];
+      const ir = ingredientRect(i);
+      ctx.fillStyle = ing.color;
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      ctx.roundRect(ir.x, ir.y, ir.w, ir.h, 12);
+      ctx.fill(); ctx.stroke();
+
+      // Arrow hint above card
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '900 9px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(ing.arrow, ir.x + ir.w * 0.5, ir.y - 4);
+      ctx.fillText(isKo ? ing.ko : ing.en, ir.x + ir.w * 0.5, ir.y + ir.h * 0.86);
+      ctx.font = '24px system-ui, sans-serif';
+      ctx.fillText(ICONS[ing.id], ir.x + ir.w * 0.5, ir.y + ir.h * 0.55);
+    }
+
+    if (draggingIng) {
+      ctx.fillStyle = draggingIng.ing.color;
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(draggingIng.x, draggingIng.y, 26, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      ctx.font = '28px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#0f172a';
+      ctx.fillText(ICONS[draggingIng.ing.id], draggingIng.x, draggingIng.y + 10);
+    }
+  }
+
+  function render() {
+    drawShop();
+
+    drawGuestAndOrder();
+    drawCauldron();
+    drawIngredients();
+  }
+
+  function loop(ts) {
+    if (!lastTs) lastTs = ts;
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+
+    if (sootTimer > 0) sootTimer = Math.max(0, sootTimer - dt);
+    if (effectTimer > 0) effectTimer = Math.max(0, effectTimer - dt);
+    if (guestAnimTimer > 0) {
+      guestAnimTimer -= dt;
+      if (guestAnimTimer <= 0) guestAnim = 'idle';
+    }
+
+    if (state === 'playing') {
+      timeLeft -= dt;
+      guest.patience = Math.max(0, guest.patience - dt * 0.032);
+      if (guest.patience <= 0) {
+        guest = makeGuest();
+        resetCauldron();
+      }
+
+      if (holdingFire) {
+        temp += 26 * dt;
+        if (temp >= 105) {
+          sfx('boom');
+          sootTimer = 2.0;
+          effectLabel = T.boom;
+          effectTimer = 1.6;
+          resetCauldron();
+        }
+      } else {
+        temp = Math.max(10, temp - 7 * dt);
+      }
+
+      updateHUD();
+      if (timeLeft <= 0) {
+        endGame();
+      }
+    }
+
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Dino Dig Crew</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: #38bdf8;
+    overflow: hidden;
+    font-family: system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    touch-action: none;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  #wrap {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    max-width: 520px;
+    background: #fef3c7;
+    overflow: hidden;
+    box-shadow: 0 0 40px rgba(15, 23, 42, 0.35);
+    display: flex;
+    flex-direction: column;
+  }
+  #hud {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 12px 6px;
+    z-index: 5;
+  }
+  .pill {
+    background: #fffbeb;
+    border: 3px solid #0f172a;
+    border-radius: 15px;
+    padding: 5px 10px;
+    color: #0f172a;
+    font-weight: 900;
+    font-size: 13px;
+    box-shadow: 0 3px 0 #0f172a;
+    font-variant-numeric: tabular-nums;
+  }
+  .pill .v { color: #d97706; font-size: 15px; }
+  .pill.danger .v { color: #e11d48; }
+  #stage {
+    flex: 1 1 auto;
+    width: 100%;
+    min-height: 340px;
+    display: block;
+  }
+  #tools {
+    background: #fde68a;
+    border-top: 3px solid #0f172a;
+    padding: 8px 12px 12px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    z-index: 5;
+  }
+  .tool-btn {
+    background: #ffffff;
+    border: 3px solid #0f172a;
+    border-radius: 16px;
+    padding: 10px 8px;
+    font-weight: 900;
+    font-size: 13.5px;
+    color: #0f172a;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #0f172a;
+  }
+  .tool-btn.active {
+    background: #fde047;
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 #0f172a;
+  }
+  #toast {
+    position: absolute;
+    top: 56px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #fffbeb;
+    border: 3px solid #0f172a;
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 12.5px;
+    font-weight: 900;
+    color: #0f172a;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 8;
+    box-shadow: 0 3px 0 #0f172a;
+    transition: opacity 0.14s ease;
+  }
+  #toast.show { opacity: 1; }
+  #toast.good { background: #bbf7d0; }
+  #toast.bad { background: #fecdd3; }
+  .overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(14, 116, 144, 0.85);
+    backdrop-filter: blur(5px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 22px;
+    text-align: center;
+    z-index: 20;
+  }
+  .hidden { display: none !important; }
+  .card {
+    width: 100%;
+    max-width: 360px;
+    background: #fffbeb;
+    border: 3px solid #0f172a;
+    border-radius: 24px;
+    padding: 24px 20px;
+    box-shadow: 0 8px 0 #0f172a;
+  }
+  .badge {
+    display: inline-block;
+    background: #fde047;
+    border: 2.5px solid #0f172a;
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 12px;
+    font-weight: 900;
+    margin-bottom: 10px;
+  }
+  h1 { font-size: 29px; font-weight: 900; margin-bottom: 8px; }
+  .desc { font-size: 13.5px; font-weight: 700; color: #334155; line-height: 1.5; margin-bottom: 14px; }
+  .rules {
+    background: #fef3c7;
+    border: 2.5px solid #0f172a;
+    border-radius: 16px;
+    padding: 12px 14px;
+    text-align: left;
+    font-size: 12.5px;
+    font-weight: 800;
+    line-height: 1.5;
+    margin-bottom: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .btn {
+    width: 100%;
+    padding: 15px;
+    border: 3px solid #0f172a;
+    border-radius: 16px;
+    background: #4ade80;
+    font-size: 18px;
+    font-weight: 900;
+    color: #0f172a;
+    cursor: pointer;
+    box-shadow: 0 5px 0 #0f172a;
+  }
+  .btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #0f172a; }
+  .final-score { font-size: 52px; font-weight: 900; color: #d97706; margin: 6px 0 14px; font-variant-numeric: tabular-nums; }
+  .stats { display: flex; gap: 10px; margin-bottom: 18px; }
+  .stat { flex: 1; background: #fef3c7; border: 2.5px solid #0f172a; border-radius: 14px; padding: 10px 6px; }
+  .stat .n { font-size: 20px; font-weight: 900; }
+  .stat .l { font-size: 11px; color: #475569; font-weight: 800; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="hud">
+    <div class="pill" id="time-pill">⏱ <span class="v" id="time-v">75.0</span></div>
+    <div class="pill">🦴 <span class="v" id="score-v">0</span></div>
+    <div class="pill">x<span class="v" id="mult-v">1</span></div>
+    <div class="pill">🦕 <span class="v" id="bones-v">0/6</span></div>
+  </div>
+  <div id="toast"></div>
+
+  <canvas id="stage"></canvas>
+
+  <div id="tools">
+    <button class="tool-btn active" id="brush-btn"></button>
+    <button class="tool-btn" id="pick-btn"></button>
+  </div>
+
+  <div id="start-screen" class="overlay">
+    <div class="card">
+      <div class="badge" id="s-badge"></div>
+      <h1 id="s-title"></h1>
+      <p class="desc" id="s-desc"></p>
+      <div class="rules" id="s-rules"></div>
+      <button class="btn" id="start-btn"></button>
+    </div>
+  </div>
+
+  <div id="end-screen" class="overlay hidden">
+    <div class="card">
+      <div class="badge" id="e-badge"></div>
+      <h1 id="e-title"></h1>
+      <div class="final-score" id="final-score">0</div>
+      <div class="stats">
+        <div class="stat">
+          <div class="n" id="stat-bones">0</div>
+          <div class="l" id="stat-bones-l"></div>
+        </div>
+        <div class="stat">
+          <div class="n" id="stat-dinos">0</div>
+          <div class="l" id="stat-dinos-l"></div>
+        </div>
+      </div>
+      <button class="btn" id="restart-btn"></button>
+    </div>
+  </div>
+</div>
+
+<script>
+// 원을 이어 그릴 때 원 사이에 선이 그어지지 않게 합니다.
+{
+  const P = CanvasRenderingContext2D.prototype, arcOf = P.arc, ellipseOf = P.ellipse, full = Math.PI * 2 - 0.001;
+  P.arc = function (x, y, r, a, b, c) { if (Math.abs(b - a) >= full) this.moveTo(x + r * Math.cos(a), y + r * Math.sin(a)); return arcOf.call(this, x, y, r, a, b, c); };
+  P.ellipse = function (x, y, rx, ry, t, a, b, c) { if (Math.abs(b - a) >= full) { const u = rx * Math.cos(a), v = ry * Math.sin(a); this.moveTo(x + u * Math.cos(t) - v * Math.sin(t), y + u * Math.sin(t) + v * Math.cos(t)); } return ellipseOf.call(this, x, y, rx, ry, t, a, b, c); };
+}
+
+(() => {
+  const isKo = (navigator.language || '').toLowerCase().startsWith('ko');
+  document.documentElement.lang = isKo ? 'ko' : 'en';
+
+  const PARTS = isKo
+    ? ['머리', '목', '갈비', '앞다리', '뒷다리', '꼬리']
+    : ['Head', 'Neck', 'Ribs', 'Front Leg', 'Back Leg', 'Tail'];
+
+  const DINOS = isKo
+    ? ['티라노', '트리케라', '브라키오']
+    : ['Rex', 'Tricera', 'Brachio'];
+
+  const T = isKo ? {
+    title: '공룡 발굴단',
+    badge: '75초 모래 발굴',
+    desc: '모래밭 아래 뼈 4개를 찾아 뼈대에 맞추세요! 6개 모으면 공룡 부활!',
+    rules: [
+      '• 붓: 좁고 안전 | 곡괭이: 3배 넓지만 뼈 긁으면 금(3번=파손)',
+      '• 70% 드러나면 철컥! 4개 찾으면 새 모래밭',
+      '• 초록 김 나면 똥 화석! 절반 넘게 파면 -5초',
+      '• 연속 깨끗 발굴 시 배수 상승 (키보드 1/2)'
+    ],
+    brush: '🖌️ 붓 (좁고 안전)',
+    pick: '⛏️ 곡괭이 (3배 넓음)',
+    startBtn: '발굴 시작',
+    endBadge: '발굴 종료',
+    endTitle: '최종 점수',
+    restartBtn: '다시 하기',
+    bonesLbl: '수집 뼈',
+    dinosLbl: '완성 공룡',
+    popBone: (p, pts, m) => `${p} 발굴! +${pts} (x${m})`,
+    cracked: (n) => `뼈에 금이 갔어요! (${n}/3)`,
+    shattered: '뼈가 부서졌어요! 연속 초기화',
+    poop: '💩 똥 화석 폭발! -5초',
+    newBed: '새 모래밭 등장!',
+    revive: (d) => `🎉 ${d} 완성 & 춤! +600`
+  } : {
+    title: 'Dino Dig Crew',
+    badge: '75s Sand Dig',
+    desc: 'Find 4 bones per sandbed to complete the 6-bone dinosaur!',
+    rules: [
+      '• Brush: narrow & safe | Pick: 3x wide, cracks bones (3=break)',
+      '• 70% uncovered snaps to skeleton; 4 bones = new bed',
+      '• Green fumes = poop fossil! >50% dug blasts -5s',
+      '• Clean streaks boost multiplier (Keys 1/2)'
+    ],
+    brush: '🖌️ Brush (Safe)',
+    pick: '⛏️ Pick (3x Wide)',
+    startBtn: 'Start Dig',
+    endBadge: 'Dig Over',
+    endTitle: 'Final Score',
+    restartBtn: 'Play Again',
+    bonesLbl: 'Bones Found',
+    dinosLbl: 'Dinos Built',
+    popBone: (p, pts, m) => `${p} snapped! +${pts} (x${m})`,
+    cracked: (n) => `Bone cracked! (${n}/3)`,
+    shattered: 'Bone shattered! Streak reset',
+    poop: '💩 Poop fossil exploded! -5s',
+    newBed: 'Fresh sandbed!',
+    revive: (d) => `🎉 ${d} dances! +600`
+  };
+
+  const wrap = document.getElementById('wrap');
+  const stage = document.getElementById('stage');
+  const ctx = stage.getContext('2d');
+  const timePill = document.getElementById('time-pill');
+  const timeV = document.getElementById('time-v');
+  const scoreV = document.getElementById('score-v');
+  const multV = document.getElementById('mult-v');
+  const bonesV = document.getElementById('bones-v');
+  const toastEl = document.getElementById('toast');
+  const brushBtn = document.getElementById('brush-btn');
+  const pickBtn = document.getElementById('pick-btn');
+
+  const startScreen = document.getElementById('start-screen');
+  const endScreen = document.getElementById('end-screen');
+  const startBtn = document.getElementById('start-btn');
+  const restartBtn = document.getElementById('restart-btn');
+
+  document.title = T.title;
+  document.getElementById('s-badge').textContent = T.badge;
+  document.getElementById('s-title').textContent = T.title;
+  document.getElementById('s-desc').textContent = T.desc;
+  document.getElementById('s-rules').innerHTML = T.rules.map(r => `<div>${r}</div>`).join('');
+  brushBtn.textContent = T.brush;
+  pickBtn.textContent = T.pick;
+  startBtn.textContent = T.startBtn;
+  document.getElementById('e-badge').textContent = T.endBadge;
+  document.getElementById('e-title').textContent = T.endTitle;
+  document.getElementById('stat-bones-l').textContent = T.bonesLbl;
+  document.getElementById('stat-dinos-l').textContent = T.dinosLbl;
+  restartBtn.textContent = T.restartBtn;
+
+  let audioCtx = null;
+  function sfx(type) {
+    try {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (!audioCtx) return;
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      if (type === 'snap') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(980, now + 0.12);
+        g.gain.setValueAtTime(0.24, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.23);
+      } else if (type === 'crack') {
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(320, now);
+        osc.frequency.exponentialRampToValueAtTime(110, now + 0.08);
+        g.gain.setValueAtTime(0.16, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.1);
+      } else {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(175, now);
+        osc.frequency.linearRampToValueAtTime(60, now + 0.3);
+        g.gain.setValueAtTime(0.26, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.33);
+      }
+    } catch (_) {}
+  }
+
+  const TOTAL_TIME = 75;
+  const COLS = 16;
+  const ROWS = 10;
+
+  let state = 'start';
+  let timeLeft = TOTAL_TIME;
+  let score = 0, totalBones = 0, dinosBuilt = 0;
+  let cleanStreak = 0, multiplier = 1;
+  let scoreReported = false;
+  let tool = 'brush'; // brush | pick
+  let dinoIndex = 0;
+  let collected = [false, false, false, false, false, false];
+  let danceTimer = 0;
+  let sandGrid = null; // Uint8Array(ROWS * COLS), 1 = sand
+  let buriedItems = []; // 4 bones + 2 poop
+  let bedFoundCount = 0;
+  let toastTimer = 0;
+  let lastTs = 0;
+  let hitCooldown = new Map();
+
+  let width = 360, height = 520, dpr = 1;
+  function resize() {
+    const r = stage.getBoundingClientRect();
+    width = Math.max(260, r.width);
+    height = Math.max(320, r.height);
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    stage.width = Math.round(width * dpr);
+    stage.height = Math.round(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+
+  function setTool(t) {
+    tool = t;
+    brushBtn.classList.toggle('active', tool === 'brush');
+    pickBtn.classList.toggle('active', tool === 'pick');
+  }
+  brushBtn.addEventListener('click', () => setTool('brush'));
+  pickBtn.addEventListener('click', () => setTool('pick'));
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === '1') setTool('brush');
+    else if (e.key === '2') setTool('pick');
+  });
+
+  function showToast(msg, kind) {
+    toastEl.textContent = msg;
+    toastEl.className = `show ${kind}`;
+    toastTimer = 1.25;
+  }
+
+  function updateHUD() {
+    timeV.textContent = Math.max(0, timeLeft).toFixed(1);
+    scoreV.textContent = score;
+    multV.textContent = multiplier;
+    const cnt = collected.filter(Boolean).length;
+    bonesV.textContent = `${cnt}/6`;
+    timePill.classList.toggle('danger', timeLeft <= 12);
+  }
+
+  function generateSandBed() {
+    sandGrid = new Uint8Array(ROWS * COLS).fill(1);
+    bedFoundCount = 0;
+    buriedItems = [];
+    hitCooldown.clear();
+
+    const missingParts = [];
+    for (let i = 0; i < 6; i++) if (!collected[i]) missingParts.push(i);
+    // Pick 4 bone parts (prioritize missing)
+    const chosenParts = [];
+    const pool = [...missingParts].sort(() => Math.random() - 0.5);
+    for (let i = 0; i < 4; i++) {
+      chosenParts.push(pool[i % pool.length]);
+    }
+
+    const placed = [];
+    const tryPlace = (item) => {
+      for (let attempt = 0; attempt < 120; attempt++) {
+        const nx = 0.14 + Math.random() * 0.72;
+        const ny = 0.14 + Math.random() * 0.72;
+        const ok = placed.every(p => Math.hypot((p.nx - nx) * 1.1, p.ny - ny) > 0.24);
+        if (ok) {
+          item.nx = nx;
+          item.ny = ny;
+          placed.push(item);
+          buriedItems.push(item);
+          return;
+        }
+      }
+      item.nx = 0.2 + (placed.length % 3) * 0.3;
+      item.ny = 0.25 + Math.floor(placed.length / 3) * 0.45;
+      placed.push(item);
+      buriedItems.push(item);
+    };
+
+    chosenParts.forEach(partIdx => {
+      tryPlace({
+        kind: 'bone',
+        partIdx,
+        nx: 0.5,
+        ny: 0.5,
+        rx: 0.105,
+        ry: 0.11,
+        cracks: 0,
+        found: false,
+        broken: false,
+        uncoveredCells: new Set()
+      });
+    });
+
+    for (let p = 0; p < 2; p++) {
+      tryPlace({
+        kind: 'poop',
+        partIdx: -1,
+        nx: 0.5,
+        ny: 0.5,
+        rx: 0.095,
+        ry: 0.10,
+        found: false,
+        exploded: false,
+        uncoveredCells: new Set()
+      });
+    }
+  }
+
+  function startGame() {
+    resize();
+    state = 'playing';
+    timeLeft = TOTAL_TIME;
+    score = 0; totalBones = 0; dinosBuilt = 0;
+    cleanStreak = 0; multiplier = 1;
+    dinoIndex = 0;
+    collected = [false, false, false, false, false, false];
+    danceTimer = 0;
+    scoreReported = false;
+    setTool('brush');
+    generateSandBed();
+    updateHUD();
+    startScreen.classList.add('hidden');
+    endScreen.classList.add('hidden');
+  }
+
+  function endGame() {
+    if (state === 'ended') return;
+    state = 'ended';
+    document.getElementById('final-score').textContent = score;
+    document.getElementById('stat-bones').textContent = totalBones;
+    document.getElementById('stat-dinos').textContent = dinosBuilt;
+    endScreen.classList.remove('hidden');
+    if (!scoreReported) {
+      scoreReported = true;
+      try { window.HANPAN?.score(score); } catch (_) {}
+    }
+  }
+
+  startBtn.addEventListener('click', startGame);
+  restartBtn.addEventListener('click', startGame);
+
+  function digAt(clientX, clientY) {
+    if (state !== 'playing' || !sandGrid || danceTimer > 0) return;
+    const rect = stage.getBoundingClientRect();
+    const px = clientX - rect.left;
+    const py = clientY - rect.top;
+
+    const sandTop = height * 0.36;
+    const sandH = height - sandTop;
+    if (py < sandTop) return;
+
+    const cellW = width / COLS;
+    const cellH = sandH / ROWS;
+    const brushR = tool === 'brush' ? 1.05 : 2.35; // Pick is ~3x area
+
+    const centerC = Math.floor(px / cellW);
+    const centerR = Math.floor((py - sandTop) / cellH);
+
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        if (Math.hypot(c - centerC, r - centerR) <= brushR) {
+          const idx = r * COLS + c;
+          sandGrid[idx] = 0;
+          const nx = (c + 0.5) / COLS;
+          const ny = (r + 0.5) / ROWS;
+
+          for (const item of buriedItems) {
+            if (item.found || item.broken || item.exploded) continue;
+            if (Math.hypot((nx - item.nx) / item.rx, (ny - item.ny) / item.ry) <= 1.0) {
+              item.uncoveredCells.add(idx);
+              if (tool === 'pick' && item.kind === 'bone') {
+                const cd = hitCooldown.get(item) || 0;
+                if (cd <= 0) {
+                  item.cracks++;
+                  hitCooldown.set(item, 0.35);
+                  sfx('crack');
+                  if (item.cracks >= 3) {
+                    item.broken = true;
+                    cleanStreak = 0;
+                    multiplier = 1;
+                    showToast(T.shattered, 'bad');
+                    updateHUD();
+                  } else {
+                    showToast(T.cracked(item.cracks), 'bad');
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+
+    // Check progress of items
+    for (const item of buriedItems) {
+      if (item.found || item.broken || item.exploded) continue;
+      // Estimate total cells inside ellipse
+      let totalCells = 0;
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          const nx = (c + 0.5) / COLS;
+          const ny = (r + 0.5) / ROWS;
+          if (Math.hypot((nx - item.nx) / item.rx, (ny - item.ny) / item.ry) <= 1.0) totalCells++;
+        }
+      }
+      const ratio = totalCells > 0 ? item.uncoveredCells.size / totalCells : 0;
+
+      if (item.kind === 'poop') {
+        if (ratio > 0.52) {
+          item.exploded = true;
+          cleanStreak = 0;
+          multiplier = 1;
+          timeLeft = Math.max(0, timeLeft - 5);
+          sfx('poop');
+          showToast(T.poop, 'bad');
+          updateHUD();
+        }
+      } else {
+        if (ratio >= 0.70) {
+          item.found = true;
+          bedFoundCount++;
+          totalBones++;
+          if (item.cracks === 0) {
+            cleanStreak++;
+            multiplier = Math.min(5, 1 + Math.floor(cleanStreak / 2));
+          } else {
+            cleanStreak = 0;
+            multiplier = 1;
+          }
+          const base = item.cracks === 0 ? 200 : item.cracks === 1 ? 100 : 50;
+          const pts = base * multiplier;
+          score += pts;
+          collected[item.partIdx] = true;
+          sfx('snap');
+          showToast(T.popBone(PARTS[item.partIdx], pts, multiplier), 'good');
+          updateHUD();
+
+          if (collected.every(Boolean)) {
+            dinosBuilt++;
+            score += 600;
+            danceTimer = 2.1;
+            sfx('snap');
+            showToast(T.revive(DINOS[dinoIndex % DINOS.length]), 'good');
+            updateHUD();
+          } else if (bedFoundCount >= 4) {
+            showToast(T.newBed, 'good');
+            generateSandBed();
+          }
+        }
+      }
+    }
+
+    // 부서진 뼈 때문에 모래밭이 멈추지 않게 합니다.
+    if (danceTimer <= 0 && buriedItems.every(i => i.kind === 'poop' || i.found || i.broken)) {
+      showToast(T.newBed, 'good');
+      generateSandBed();
+    }
+  }
+
+  let digging = false;
+  stage.addEventListener('pointerdown', (e) => { digging = true; digAt(e.clientX, e.clientY); });
+  stage.addEventListener('pointermove', (e) => { if (digging) digAt(e.clientX, e.clientY); });
+  function stopDig() { digging = false; }
+  stage.addEventListener('pointerup', stopDig);
+  stage.addEventListener('pointercancel', stopDig);
+
+  // Real bone-shaped dinosaur silhouettes per species
+  function drawRealBone(x, y, w, h, angle) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.beginPath();
+    ctx.roundRect(-w * 0.42, -h * 0.24, w * 0.84, h * 0.48, h * 0.2);
+    ctx.arc(-w * 0.42, -h * 0.26, h * 0.28, 0, Math.PI * 2);
+    ctx.arc(-w * 0.42, h * 0.26, h * 0.28, 0, Math.PI * 2);
+    ctx.arc(w * 0.42, -h * 0.26, h * 0.28, 0, Math.PI * 2);
+    ctx.arc(w * 0.42, h * 0.26, h * 0.28, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawDinoFrame() {
+    const cx = width * 0.5;
+    const cy = height * 0.19;
+    const hop = danceTimer > 0 ? Math.abs(Math.sin(performance.now() * 0.016)) * 18 : 0;
+    const species = dinoIndex % 3;
+    const hue = [120, 195, 42][species];
+
+    ctx.save();
+    ctx.translate(cx, cy - hop);
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#0f172a';
+
+    const partFill = (idx) => danceTimer > 0
+      ? `hsl(${hue}, 78%, 58%)`
+      : collected[idx] ? '#fef9c3' : 'rgba(148,163,184,0.25)';
+
+    // 5: Tail
+    ctx.fillStyle = partFill(5);
+    ctx.beginPath();
+    ctx.moveTo(-66, 2);
+    ctx.lineTo(-124, species === 2 ? -18 : -6);
+    ctx.lineTo(-68, 22);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    // 2: Ribs
+    ctx.fillStyle = partFill(2);
+    ctx.beginPath();
+    ctx.ellipse(-12, 6, 56, 28, 0, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+
+    // 1: Neck
+    ctx.fillStyle = partFill(1);
+    const neckAngle = species === 2 ? -0.95 : -0.55;
+    drawRealBone(42, species === 2 ? -24 : -14, species === 2 ? 78 : 46, 18, neckAngle);
+
+    // 0: Head (species silhouette)
+    ctx.fillStyle = partFill(0);
+    ctx.save();
+    const hx = species === 2 ? 78 : 66;
+    const hy = species === 2 ? -56 : -36;
+    ctx.translate(hx, hy);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 30, 19, -0.15, 0, Math.PI * 2);
+    if (species === 1) { // Tricera frill & horns
+      ctx.ellipse(-16, -8, 12, 26, 0.2, 0, Math.PI * 2);
+    }
+    ctx.fill(); ctx.stroke();
+    ctx.restore();
+
+    // 3 & 4: Legs
+    ctx.fillStyle = partFill(3);
+    drawRealBone(26, 38, 38, 14, Math.PI / 2);
+    ctx.fillStyle = partFill(4);
+    drawRealBone(-44, 38, 38, 14, Math.PI / 2);
+
+    ctx.restore();
+  }
+
+  function drawSandBed() {
+    const sandTop = height * 0.36;
+    const sandH = height - sandTop;
+
+    ctx.fillStyle = '#b9803a';
+    ctx.fillRect(0, sandTop, width, sandH);
+
+    // Subtle bumps for buried items
+    for (const item of buriedItems) {
+      if (item.found || item.broken || item.exploded) continue;
+      const ix = item.nx * width;
+      const iy = sandTop + item.ny * sandH;
+      ctx.fillStyle = 'rgba(120, 53, 15, 0.16)';
+      ctx.beginPath();
+      ctx.ellipse(ix, iy, item.rx * width * 0.65, item.ry * sandH * 0.55, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Draw uncovered items
+    for (const item of buriedItems) {
+      if (item.exploded) continue;
+      const ix = item.nx * width;
+      const iy = sandTop + item.ny * sandH;
+      if (item.uncoveredCells.size > 0 || item.found || item.broken) {
+        ctx.save();
+        ctx.translate(ix, iy);
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2.5;
+        if (item.kind === 'poop') {
+          ctx.fillStyle = '#78350f';
+          ctx.beginPath();
+          ctx.arc(0, 8, 22, 0, Math.PI * 2);
+          ctx.arc(0, -10, 14, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+          // Green stink fumes
+          const f = Math.sin(performance.now() * 0.008) * 5;
+          ctx.strokeStyle = '#22c55e';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(-8, -22); ctx.quadraticCurveTo(-14 + f, -34, -6, -44);
+          ctx.moveTo(8, -22); ctx.quadraticCurveTo(14 - f, -34, 6, -44);
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = item.broken ? '#94a3b8' : '#fef9c3';
+          drawRealBone(0, 0, 66, 24, item.partIdx * 0.5 - 1);
+          if (item.cracks > 0) {
+            ctx.strokeStyle = '#dc2626';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(-6, -12); ctx.lineTo(5, 0); ctx.lineTo(-4, 12);
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+    }
+
+    // Remaining sand tiles
+    const cellW = width / COLS;
+    const cellH = sandH / ROWS;
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        if (sandGrid && sandGrid[r * COLS + c] === 1) {
+          ctx.beginPath();
+          ctx.ellipse((c + 0.5) * cellW, sandTop + (r + 0.5) * cellH, cellW * 0.86, cellH * 0.7, 0, 0, Math.PI * 2);
+          ctx.fillStyle = '#f6c667';
+          ctx.fill();
+        }
+      }
+    }
+    // 모래알과, 묻힌 물건 위의 볼록한 그림자
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        if (!sandGrid || sandGrid[r * COLS + c] !== 1) continue;
+        const k = (r * 7 + c * 13) % 10;
+        ctx.fillStyle = k < 4 ? '#d99a3c' : '#ffe2a0';
+        ctx.beginPath();
+        ctx.arc((c + 0.15 + k * 0.07) * cellW, sandTop + (r + 0.2 + ((k * 3) % 7) * 0.09) * cellH, 1.4 + (k % 3) * 0.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    for (const item of buriedItems) {
+      if (item.found || item.broken || item.exploded || item.uncoveredCells.size > 3) continue;
+      const ix = item.nx * width, iy = sandTop + item.ny * sandH, w = item.rx * width * 0.7, h = item.ry * sandH * 0.42;
+      ctx.strokeStyle = 'rgba(160, 98, 28, 0.4)';
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.ellipse(ix, iy, w, h, 0, Math.PI * 0.1, Math.PI * 0.9);
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(255, 244, 210, 0.75)';
+      ctx.beginPath();
+      ctx.ellipse(ix, iy, w, h, 0, Math.PI * 1.15, Math.PI * 1.85);
+      ctx.stroke();
+    }
+  }
+
+  function render() {
+    const sky = ctx.createLinearGradient(0, 0, 0, height * 0.36);
+    sky.addColorStop(0, '#38bdf8');
+    sky.addColorStop(1, '#bae6fd');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, width, height * 0.36);
+
+    ctx.fillStyle = '#fde047';
+    ctx.beginPath();
+    ctx.arc(width * 0.86, 56, 28, 0, Math.PI * 2);
+    ctx.fill();
+
+    drawDinoFrame();
+    drawSandBed();
+  }
+
+  function loop(ts) {
+    if (!lastTs) lastTs = ts;
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+
+    if (toastTimer > 0) {
+      toastTimer -= dt;
+      if (toastTimer <= 0) toastEl.className = '';
+    }
+    for (const [k, v] of hitCooldown.entries()) {
+      if (v - dt <= 0) hitCooldown.delete(k);
+      else hitCooldown.set(k, v - dt);
+    }
+
+    if (state === 'playing') {
+      timeLeft -= dt;
+      if (timeLeft <= 0) {
+        updateHUD();
+        endGame();
+      } else {
+        updateHUD();
+      }
+
+      if (danceTimer > 0) {
+        danceTimer -= dt;
+        if (danceTimer <= 0) {
+          dinoIndex++;
+          collected = [false, false, false, false, false, false];
+          updateHUD();
+          generateSandBed();
+        }
+      }
+    }
+
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  resize();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

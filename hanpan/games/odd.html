@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Odd one out</title>
+<style>
+html,body{height:100%;margin:0}body{background:#fff;color:#1c1a2b;font:700 19px/1.3 system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;user-select:none;-webkit-user-select:none;overflow:hidden}
+header{width:100%;box-sizing:border-box;display:flex;justify-content:space-between;align-items:end;padding:16px 20px 10px}header b{font:900 46px/1 system-ui;font-variant-numeric:tabular-nums}
+#bar{height:12px;width:100%;background:#e6e4ee}#bar i{display:block;height:100%;background:#e8371f;transform-origin:left}
+#g{margin:auto;width:min(92vw,calc(100vh - 190px),520px);aspect-ratio:1;display:grid;gap:7px;touch-action:manipulation}#g button{border:0;border-radius:18%;padding:0}.no{animation:s .25s}@keyframes s{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+#s{min-height:28px;padding:0 16px 24px;text-align:center;margin:0}#go{font:900 24px system-ui;border:0;border-radius:16px;background:#1c1a2b;color:#fff;min-height:58px;padding:0 40px;margin:auto}
+</style></head><body><header><b id="n">0</b><b id="t">30</b></header><div id="bar"><i id="i"></i></div><div id="g"></div><p id="s"></p>
+<script>
+const ko=/^ko/.test(navigator.language),T=(k,e)=>ko?k:e,$=i=>document.getElementById(i);let n=0,end=0,on=0;
+function board(){const k=Math.min(7,2+Math.floor(n/3)),d=Math.max(3.5,20-n*.85),h=Math.random()*360,l=50+Math.random()*12,odd=Math.floor(Math.random()*k*k),s=Math.random()<.5?1:-1;$('g').style.gridTemplateColumns=`repeat(${k},1fr)`;
+ $('g').replaceChildren(...Array.from({length:k*k},(_,i)=>{const b=document.createElement('button');b.style.background=`hsl(${h} 72% ${i===odd?l+d*s:l}%)`;b.ariaLabel=i===odd?'?':'';if(i===odd)b.dataset.odd=1;b.onpointerdown=()=>{if(!on)return;if(i===odd){n++;$('n').textContent=n;board()}else{end-=2000;$('g').classList.remove('no');void $('g').offsetWidth;$('g').classList.add('no');$('s').textContent=T('틀리면 2초가 줄어요','A miss costs 2 seconds')}};return b}))}
+function tick(){const r=Math.max(0,end-performance.now());$('t').textContent=Math.ceil(r/1000);$('i').style.transform=`scaleX(${r/30000})`;if(r>0)return requestAnimationFrame(tick);on=0;const o=$('g').querySelector('[data-odd]');o.style.outline='6px solid #1c1a2b';$('s').textContent=T('시간 끝! '+n+'개 찾았어요','Time! You found '+n);window.HANPAN?.score(n);setTimeout(()=>menu(T('다시','Again')),1600)}
+function menu(t){const b=document.createElement('button');b.id='go';b.textContent=t;b.onclick=()=>{n=0;$('n').textContent=0;$('s').textContent=T('색이 다른 칸을 누르세요','Tap the odd colour');on=1;end=performance.now()+30000;board();tick()};$('g').style.gridTemplateColumns='1fr';$('g').replaceChildren(b)}
+$('s').textContent=T('30초 동안 색이 다른 칸을 찾으세요','Find the odd colour for 30 seconds');menu(T('시작','Start'));
+</script></body></html>

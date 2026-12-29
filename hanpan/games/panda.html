@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Circus Tightrope Panda · 서커스 줄타기 판다</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: #9f1239;
+    overflow: hidden;
+    font-family: system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    touch-action: none;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  #wrap {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    max-width: 560px;
+    background: #fef3c7;
+    overflow: hidden;
+    box-shadow: 0 0 40px rgba(15, 23, 42, 0.45);
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  #hud {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    z-index: 6;
+    pointer-events: none;
+  }
+  .pill {
+    background: #fffbeb;
+    border: 3px solid #0f172a;
+    border-radius: 15px;
+    padding: 5px 9px;
+    font-weight: 900;
+    font-size: 12.5px;
+    color: #0f172a;
+    box-shadow: 0 3px 0 #0f172a;
+    font-variant-numeric: tabular-nums;
+  }
+  .pill .v { color: #e11d48; font-size: 14.5px; }
+  .pill.score .v { color: #0284c7; }
+  #trick-btn {
+    position: absolute;
+    right: 14px;
+    bottom: 16px;
+    background: #fde047;
+    border: 3px solid #0f172a;
+    border-radius: 18px;
+    padding: 12px 18px;
+    font-weight: 900;
+    font-size: 15px;
+    color: #0f172a;
+    cursor: pointer;
+    box-shadow: 0 5px 0 #0f172a;
+    z-index: 8;
+  }
+  #trick-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #0f172a; }
+  #req-bubble {
+    position: absolute;
+    top: 58px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #fffbeb;
+    border: 3px solid #0f172a;
+    border-radius: 999px;
+    padding: 6px 16px;
+    font-size: 13px;
+    font-weight: 900;
+    color: #0f172a;
+    white-space: nowrap;
+    z-index: 8;
+    box-shadow: 0 3px 0 #0f172a;
+  }
+  .overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(136, 19, 55, 0.85);
+    backdrop-filter: blur(5px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 22px;
+    text-align: center;
+    z-index: 20;
+  }
+  .hidden { display: none !important; }
+  .card {
+    width: 100%;
+    max-width: 365px;
+    background: #fffbeb;
+    border: 3px solid #0f172a;
+    border-radius: 24px;
+    padding: 24px 20px;
+    box-shadow: 0 8px 0 #0f172a;
+  }
+  .badge {
+    display: inline-block;
+    background: #fde047;
+    border: 2.5px solid #0f172a;
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 12px;
+    font-weight: 900;
+    margin-bottom: 10px;
+  }
+  h1 { font-size: 27px; font-weight: 900; margin-bottom: 8px; }
+  .desc { font-size: 13.5px; font-weight: 700; color: #334155; line-height: 1.5; margin-bottom: 14px; }
+  .rules {
+    background: #fef3c7;
+    border: 2.5px solid #0f172a;
+    border-radius: 16px;
+    padding: 12px 14px;
+    text-align: left;
+    font-size: 12.5px;
+    font-weight: 800;
+    line-height: 1.5;
+    margin-bottom: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .btn {
+    width: 100%;
+    padding: 15px;
+    border: 3px solid #0f172a;
+    border-radius: 16px;
+    background: #fb7185;
+    font-size: 18px;
+    font-weight: 900;
+    color: #0f172a;
+    cursor: pointer;
+    box-shadow: 0 5px 0 #0f172a;
+  }
+  .btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #0f172a; }
+  .final-score { font-size: 52px; font-weight: 900; color: #e11d48; margin: 6px 0 14px; font-variant-numeric: tabular-nums; }
+  .stats { display: flex; gap: 10px; margin-bottom: 18px; }
+  .stat { flex: 1; background: #fef3c7; border: 2.5px solid #0f172a; border-radius: 14px; padding: 10px 6px; }
+  .stat .n { font-size: 20px; font-weight: 900; }
+  .stat .l { font-size: 11px; color: #475569; font-weight: 800; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="hud">
+    <div class="pill">❤️ <span class="v" id="lives-v">3</span></div>
+    <div class="pill">🎪 <span class="v" id="wire-v">1</span></div>
+    <div class="pill">📏 <span class="v" id="dist-v">0%</span></div>
+    <div class="pill score">⭐ <span class="v" id="score-v">0</span></div>
+  </div>
+  <div id="req-bubble"></div>
+  <canvas id="canvas"></canvas>
+  <button id="trick-btn"></button>
+
+  <div id="start-screen" class="overlay">
+    <div class="card">
+      <div class="badge" id="s-badge"></div>
+      <h1 id="s-title"></h1>
+      <p class="desc" id="s-desc"></p>
+      <div class="rules" id="s-rules"></div>
+      <button class="btn" id="start-btn"></button>
+    </div>
+  </div>
+
+  <div id="end-screen" class="overlay hidden">
+    <div class="card">
+      <div class="badge" id="e-badge"></div>
+      <h1 id="e-title"></h1>
+      <div class="final-score" id="final-score">0</div>
+      <div class="stats">
+        <div class="stat">
+          <div class="n" id="stat-wires">0</div>
+          <div class="l" id="stat-wires-l"></div>
+        </div>
+        <div class="stat">
+          <div class="n" id="stat-tricks">0</div>
+          <div class="l" id="stat-tricks-l"></div>
+        </div>
+      </div>
+      <button class="btn" id="restart-btn"></button>
+    </div>
+  </div>
+</div>
+
+<script>
+// 원을 이어 그릴 때 원 사이에 선이 그어지지 않게 합니다.
+{
+  const P = CanvasRenderingContext2D.prototype, arcOf = P.arc, ellipseOf = P.ellipse, full = Math.PI * 2 - 0.001;
+  P.arc = function (x, y, r, a, b, c) { if (Math.abs(b - a) >= full) this.moveTo(x + r * Math.cos(a), y + r * Math.sin(a)); return arcOf.call(this, x, y, r, a, b, c); };
+  P.ellipse = function (x, y, rx, ry, t, a, b, c) { if (Math.abs(b - a) >= full) { const u = rx * Math.cos(a), v = ry * Math.sin(a); this.moveTo(x + u * Math.cos(t) - v * Math.sin(t), y + u * Math.sin(t) + v * Math.cos(t)); } return ellipseOf.call(this, x, y, rx, ry, t, a, b, c); };
+}
+
+(() => {
+  const isKo = (navigator.language || '').toLowerCase().startsWith('ko');
+  document.documentElement.lang = isKo ? 'ko' : 'en';
+
+  const T = isKo ? {
+    title: '서커스 줄타기 판다',
+    badge: 'CIRCUS WIRE · 외발자전',
+    desc: '좌우로 끌어 균형 막대를 잡고 줄을 건너세요! 재주는 타이밍이 생명!',
+    rules: [
+      '• 좌우 드래그로 균형 유지 (기운 쪽으로 점점 빨라져요)',
+      '• 양쪽 바구니에 사과·접시·물고기가 쌓이면 무게 변화',
+      '• [재주] 단추는 큰 점수지만 균형이 크게 흔들림',
+      '• 목숨 3개 · 그물 튕김 후 재도전'
+    ],
+    trick: '🤸 재주!',
+    reqLeg: '👏 한 발 들기! 재주 단추를 눌러요',
+    reqTilt: '⚖️ 크게 기울인 채 1초 버티기!',
+    reqSafe: '🎪 안전하게 전진 중!',
+    startBtn: '공연 시작',
+    endBadge: '공연 종료',
+    endTitle: '최종 점수',
+    restartBtn: '다시 하기',
+    wiresLbl: '완주 줄',
+    tricksLbl: '성공 재주',
+    applause: '👏 앵콜!',
+    netBounce: '🕸️ 그물 튕김! -1 ❤️',
+    wireClear: '🎉 줄 완주! +400'
+  } : {
+    title: 'Circus Tightrope Panda',
+    badge: 'CIRCUS WIRE · 외발자전',
+    desc: 'Drag left/right to balance the pole; time tricks for big applause!',
+    rules: [
+      '• Drag left and right to stay balanced',
+      '• Apples, plates & fish in side baskets shift weight',
+      '• [Trick] adds big points but wobbles balance',
+      '• 3 lives · bounce off safety net on fall'
+    ],
+    trick: '🤸 Trick!',
+    reqLeg: '👏 Lift a leg! Press Trick',
+    reqTilt: '⚖️ Lean far for 1 second!',
+    reqSafe: '🎪 Keep rolling!',
+    startBtn: 'Showtime',
+    endBadge: 'Curtain Call',
+    endTitle: 'Final Score',
+    restartBtn: 'Play Again',
+    wiresLbl: 'Wires Done',
+    tricksLbl: 'Tricks',
+    applause: '👏 Encore!',
+    netBounce: '🕸️ Net bounce! -1 ❤️',
+    wireClear: '🎉 Wire clear! +400'
+  };
+
+  const wrap = document.getElementById('wrap');
+  const canvas = document.getElementById('canvas');
+  const ctx = canvas.getContext('2d');
+  const livesV = document.getElementById('lives-v');
+  const wireV = document.getElementById('wire-v');
+  const distV = document.getElementById('dist-v');
+  const scoreV = document.getElementById('score-v');
+  const reqBubble = document.getElementById('req-bubble');
+  const trickBtn = document.getElementById('trick-btn');
+
+  const startScreen = document.getElementById('start-screen');
+  const endScreen = document.getElementById('end-screen');
+  const startBtn = document.getElementById('start-btn');
+  const restartBtn = document.getElementById('restart-btn');
+
+  document.title = T.title;
+  document.getElementById('s-badge').textContent = T.badge;
+  document.getElementById('s-title').textContent = T.title;
+  document.getElementById('s-desc').textContent = T.desc;
+  document.getElementById('s-rules').innerHTML = T.rules.map(r => `<div>${r}</div>`).join('');
+  trickBtn.textContent = T.trick;
+  startBtn.textContent = T.startBtn;
+  document.getElementById('e-badge').textContent = T.endBadge;
+  document.getElementById('e-title').textContent = T.endTitle;
+  document.getElementById('stat-wires-l').textContent = T.wiresLbl;
+  document.getElementById('stat-tricks-l').textContent = T.tricksLbl;
+  restartBtn.textContent = T.restartBtn;
+
+  let audioCtx = null;
+  function sfx(type) {
+    try {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (!audioCtx) return;
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      if (type === 'clap') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(980, now + 0.14);
+        g.gain.setValueAtTime(0.22, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.19);
+      } else {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(240, now);
+        osc.frequency.exponentialRampToValueAtTime(480, now + 0.18);
+        g.gain.setValueAtTime(0.2, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.23);
+      }
+    } catch (_) {}
+  }
+
+  let width = 360, height = 640, dpr = 1;
+  function resize() {
+    const r = wrap.getBoundingClientRect();
+    width = r.width; height = r.height;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  let state = 'start'; // start | playing | netbounce | ended
+  let lives = 3;
+  let wireIdx = 1;
+  let wiresDone = 0;
+  let tricksDone = 0;
+  let progress = 0; // 0..1 along current wire
+  let score = 0;
+  let scoreReported = false;
+
+  // Inverted pendulum tilt state
+  let angle = 0.04;
+  let angVel = 0;
+  let leftLoad = 0;
+  let rightLoad = 0;
+  let trickTimer = 0;
+  let trickRest = 0, trickWant = false; // 재주를 부린 뒤 잠깐 쉽니다
+  let birdOnHead = 0;
+  let monkeyShake = 0;
+  let netBounceTimer = 0;
+  let holdReqTimer = 0;
+  let reqMode = 'safe'; // safe | leg | tilt
+
+  let props = []; // thrown apples, plates, fish
+  let dragging = false;
+  let lastPointerX = 0;
+  let toastText = '';
+  let toastTimer = 0;
+  let elapsed = 0, played = 0, walked = 0, roll = 0;
+  let lastTs = 0;
+
+  function setToast(msg, dur = 1.3) {
+    toastText = msg;
+    toastTimer = dur;
+  }
+
+  function updateHUD() {
+    livesV.textContent = lives;
+    wireV.textContent = wireIdx;
+    distV.textContent = `${Math.min(100, Math.round(progress * 100))}%`;
+    scoreV.textContent = score;
+    if (toastTimer > 0) reqBubble.textContent = toastText;
+    else if (reqMode === 'leg') reqBubble.textContent = T.reqLeg;
+    else if (reqMode === 'tilt') reqBubble.textContent = T.reqTilt;
+    else reqBubble.textContent = T.reqSafe;
+  }
+
+  function resetWire() {
+    progress = 0;
+    angle = (Math.random() < 0.5 ? -1 : 1) * 0.05;
+    angVel = 0;
+    leftLoad = 0;
+    rightLoad = 0;
+    trickTimer = 0;
+    holdReqTimer = 0;
+    reqMode = Math.random() < 0.5 ? 'leg' : 'tilt';
+    props = [];
+  }
+
+  function startGame() {
+    resize();
+    state = 'playing';
+    lives = 3; played = 0; walked = 0; trickRest = 0;
+    wireIdx = 1;
+    wiresDone = 0;
+    tricksDone = 0;
+    score = 0;
+    scoreReported = false;
+    netBounceTimer = 0;
+    resetWire();
+    updateHUD();
+    startScreen.classList.add('hidden');
+    endScreen.classList.add('hidden');
+  }
+
+  function endGame() {
+    if (state === 'ended') return;
+    state = 'ended';
+    document.getElementById('final-score').textContent = score;
+    document.getElementById('stat-wires').textContent = wiresDone;
+    document.getElementById('stat-tricks').textContent = tricksDone;
+    endScreen.classList.remove('hidden');
+    if (!scoreReported) {
+      scoreReported = true;
+      try { window.HANPAN?.score(score); } catch (_) {}
+    }
+  }
+
+  startBtn.addEventListener('click', startGame);
+  restartBtn.addEventListener('click', startGame);
+
+  trickBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (state !== 'playing') return;
+    if (trickTimer > 0 || trickRest > 0) return;
+    trickTimer = 0.9; trickRest = 2.2; trickWant = reqMode === 'leg';
+    // Trick adds extra wobble to balance
+    angVel += (Math.abs(angle) > 0.08 ? Math.sign(angle) : Math.random() < 0.5 ? -1 : 1) * 0.6;
+    sfx('bounce');
+    updateHUD();
+  });
+
+  canvas.addEventListener('pointerdown', (e) => {
+    if (state !== 'playing') return;
+    dragging = true;
+    lastPointerX = e.clientX;
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!dragging || state !== 'playing') return;
+    const dx = e.clientX - lastPointerX;
+    lastPointerX = e.clientX;
+    angVel += dx * 0.011;
+  });
+  const stopDrag = () => { dragging = false; };
+  canvas.addEventListener('pointerup', stopDrag);
+  canvas.addEventListener('pointercancel', stopDrag);
+
+  let poleW = 122;
+
+  function drawTentAndCrowd() {
+    poleW = Math.min(122, width / 2 - 26);
+    const sky = ctx.createLinearGradient(0, 0, 0, height);
+    sky.addColorStop(0, '#be123c');
+    sky.addColorStop(0.55, '#fef3c7');
+    sky.addColorStop(1, '#fde68a');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, width, height);
+
+    // Circus tent stripes
+    for (let i = -2; i < 9; i++) {
+      ctx.fillStyle = i % 2 === 0 ? 'rgba(244, 63, 94, 0.22)' : 'rgba(253, 224, 71, 0.22)';
+      ctx.beginPath();
+      ctx.moveTo(width * 0.5, 0);
+      ctx.lineTo(i * 95, 220);
+      ctx.lineTo((i + 1) * 95, 220);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // 천막 자락, 전구 줄, 조명
+    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
+    for (let x = -30, i = 0; x < width + 30; x += 44, i++) { ctx.fillStyle = i % 2 ? '#fde047' : '#e11d48'; ctx.beginPath(); ctx.arc(x + 22, 214, 22, 0, Math.PI); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+    ctx.beginPath(); ctx.moveTo(0, 246); ctx.quadraticCurveTo(width / 2, 300, width, 246); ctx.stroke();
+    for (let i = 0; i <= 10; i++) { const t = i / 10, x = t * width, y = 246 + 54 * 2 * t * (1 - t); ctx.fillStyle = Math.floor(elapsed * 3 + i) % 2 ? '#fde047' : '#fb7185'; ctx.beginPath(); ctx.arc(x, y + 6, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+    for (const [x, d] of [[0, 1], [width, -1]]) { ctx.fillStyle = 'rgba(254,249,195,.35)'; ctx.beginPath(); ctx.moveTo(x, 120); ctx.lineTo(width / 2 - d * 70 + Math.sin(elapsed) * 12, height * 0.6); ctx.lineTo(width / 2 + d * 60 + Math.sin(elapsed) * 12, height * 0.6); ctx.closePath(); ctx.fill(); }
+
+    // 관객석: 동물 관객이 세 줄로 앉아 있습니다
+    const cols = ['#fdba74', '#e2e8f0', '#f9a8d4', '#a3e635', '#c4b5fd', '#fcd34d'], happy = toastTimer > 0 ? 9 : 3;
+    for (let row = 0; row < 3; row++) {
+      const y0 = height * 0.83 + row * 34;
+      ctx.fillStyle = ['#9f1239', '#881337', '#701a35'][row]; ctx.beginPath(); ctx.rect(0, y0 + 8, width, 60); ctx.fill();
+      for (let i = -1; i * 38 < width + 40; i++) {
+        const x = i * 38 + (row % 2) * 19 - (roll * (4 + row * 2)) % 38, k = Math.abs(i * 7 + row * 3 + Math.floor(roll * (4 + row * 2) / 38) * 7) % 6, y = y0 - Math.abs(Math.sin(elapsed * 5 + i * 1.7 + row)) * happy;
+        ctx.fillStyle = cols[k]; ctx.lineWidth = 2;
+        for (const d of [-1, 1]) { ctx.beginPath(); if (k % 3 === 0) { ctx.moveTo(x + d * 13, y - 4); ctx.lineTo(x + d * 12, y - 20); ctx.lineTo(x + d * 3, y - 12); ctx.closePath(); } else if (k % 3 === 1) ctx.ellipse(x + d * 6, y - 19, 4, 10, d * 0.2, 0, Math.PI * 2); else ctx.arc(x + d * 11, y - 11, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+        ctx.beginPath(); ctx.arc(x, y, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#0f172a'; for (const d of [-5, 5]) { ctx.beginPath(); ctx.arc(x + d, y - 1, 1.9, 0, Math.PI * 2); ctx.fill(); }
+        ctx.beginPath(); ctx.arc(x, y + 3, 4, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke();
+      }
+    }
+
+    // 안전 그물
+    const netY = height * 0.76;
+    ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 2;
+    for (let x = -20; x < width + 20; x += 16) { ctx.beginPath(); ctx.moveTo(x, netY); ctx.lineTo(x + 16, netY + 20); ctx.moveTo(x + 16, netY); ctx.lineTo(x, netY + 20); ctx.stroke(); }
+    ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(0, netY); ctx.lineTo(width, netY); ctx.moveTo(0, netY + 20); ctx.lineTo(width, netY + 20); ctx.stroke();
+
+    // 줄과 양 끝 발판: 나아간 만큼 뒤로 흘러갑니다
+    const wireY = height * 0.56, span = 1500;
+    const sway = Math.sin(elapsed * 14) * monkeyShake * 9;
+    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.moveTo(0, wireY + sway * 0.3); ctx.quadraticCurveTo(width * 0.5, wireY + 4 - sway * 0.4, width, wireY - sway * 0.3); ctx.stroke();
+    ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3;
+    for (const [q, d] of [[0, -1], [1, 1]]) {
+      const x = width / 2 + (q - progress) * span + d * 46;
+      if (x < -140 || x > width + 140) continue;
+      ctx.fillStyle = '#7c3aed'; ctx.beginPath(); ctx.rect(x + d * 30 - 9, wireY, 18, height * 0.3); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.roundRect(x + d * 30 - 48, wireY - 4, 96, 15, 5); ctx.fill(); ctx.stroke();
+      if (q) { ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.moveTo(x + 40, wireY - 4); ctx.lineTo(x + 40, wireY - 70); ctx.lineTo(x + 76, wireY - 56); ctx.lineTo(x + 40, wireY - 42); ctx.fill(); ctx.stroke(); }
+    }
+    // 줄을 흔드는 원숭이
+    if (monkeyShake > 0) {
+      const mx = width - 34, my = wireY + 26 + Math.sin(elapsed * 14) * 8;
+      ctx.fillStyle = '#92400e'; ctx.beginPath(); ctx.arc(mx, my, 18, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      for (const d of [-1, 1]) { ctx.beginPath(); ctx.arc(mx + d * 18, my - 2, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+      ctx.fillStyle = '#fed7aa'; ctx.beginPath(); ctx.ellipse(mx, my + 4, 12, 10, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#0f172a'; for (const d of [-5, 5]) { ctx.beginPath(); ctx.arc(mx + d, my, 2.2, 0, Math.PI * 2); ctx.fill(); }
+      ctx.lineWidth = 7; ctx.strokeStyle = '#92400e'; ctx.beginPath(); ctx.moveTo(mx - 12, my - 12); ctx.lineTo(mx - 20, wireY); ctx.moveTo(mx + 12, my - 12); ctx.lineTo(mx + 18, wireY); ctx.stroke();
+    }
+    // 진행 막대
+    ctx.fillStyle = 'rgba(15,23,42,.35)'; ctx.beginPath(); ctx.roundRect(width * 0.2, height * 0.64, width * 0.6, 9, 5); ctx.fill();
+    ctx.fillStyle = '#4ade80'; ctx.beginPath(); ctx.roundRect(width * 0.2, height * 0.64, Math.max(9, width * 0.6 * Math.min(1, progress)), 9, 5); ctx.fill();
+  }
+
+  function drawPandaAndPole() {
+    const wireY = height * 0.56;
+    const px = width * 0.5;
+    const fall = state === 'netbounce' ? netBounceTimer : 0;
+    const py = wireY + (fall ? (fall < 0.4 ? (fall / 0.4) ** 2 : 1 - Math.sin((fall - 0.4) / 0.6 * Math.PI) * 0.6) * height * 0.2 : 0);
+
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.rotate(state === 'netbounce' ? angle * (1 + fall * 5) : angle);
+
+    // Balance pole + side baskets
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.moveTo(-poleW - 3, -44);
+    ctx.lineTo(poleW + 3, -44);
+    ctx.stroke();
+
+    for (const side of [-1, 1]) {
+      const bx = side * poleW, load = side < 0 ? leftLoad : rightLoad;
+      for (let k = 0; k < Math.ceil(load); k++) { ctx.fillStyle = ['#ef4444', '#e2e8f0', '#38bdf8', '#ef4444'][k]; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(bx + (k % 2 ? 7 : -7), -46 - (k > 1 ? 9 : 0), 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+      ctx.lineWidth = 3;
+      ctx.fillStyle = '#d97706';
+      ctx.beginPath();
+      ctx.roundRect(bx - 18, -44, 36, 22, 6);
+      ctx.fill(); ctx.stroke();
+    }
+
+    // Unicycle wheel
+    ctx.fillStyle = '#f43f5e';
+    ctx.beginPath();
+    ctx.arc(0, -16, 16, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    ctx.save(); ctx.translate(0, -16); ctx.rotate(roll * 1.6); ctx.lineWidth = 2;
+    for (let k = 0; k < 3; k++) { ctx.rotate(Math.PI / 3); ctx.beginPath(); ctx.moveTo(-15, 0); ctx.lineTo(15, 0); ctx.stroke(); }
+    ctx.restore();
+    // 다리: 페달을 밟고, 재주를 부리면 한쪽을 번쩍 듭니다
+    for (const d of [-1, 1]) {
+      const up = trickTimer > 0 && d > 0, fx = up ? 44 : d * 5 + Math.cos(roll * 1.6 + d * 1.57) * 7, fy = up ? -52 : -14 + Math.sin(roll * 1.6 + d * 1.57) * 7;
+      ctx.lineCap = 'round'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 12; ctx.beginPath(); ctx.moveTo(d * 8, -36); ctx.lineTo(fx, fy); ctx.stroke();
+      ctx.fillStyle = '#334155'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(fx, fy, 6, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.lineWidth = 3;
+
+    // Panda body
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.ellipse(0, -48, 22, 24, 0, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+
+    // 팔과 나비넥타이
+    ctx.lineCap = 'round'; ctx.lineWidth = 11; for (const d of [-1, 1]) { ctx.beginPath(); ctx.moveTo(d * 17, -58); ctx.lineTo(d * 34, -45); ctx.stroke(); }
+    ctx.lineWidth = 3; ctx.fillStyle = '#ffffff';
+    // Panda head
+    ctx.beginPath();
+    ctx.arc(0, -82, 21, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+
+    // Ears & eye patches
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath(); ctx.arc(-16, -98, 7, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(16, -98, 7, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(-8, -83, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(8, -83, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(-8, -82, 6, 8, 0.4, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.ellipse(8, -82, 6, 8, -0.4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fff'; for (const d of [-7, 7]) { ctx.beginPath(); ctx.arc(d, -84, 2.6, 0, Math.PI * 2); ctx.fill(); }
+    ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.ellipse(0, -75, 3.5, 2.5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.lineWidth = 2; ctx.beginPath(); if (Math.abs(angle) > 0.4) ctx.ellipse(0, -67, 4, 5, 0, 0, Math.PI * 2); else ctx.arc(0, -73, 5, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke(); ctx.lineWidth = 3;
+    ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.moveTo(-13, -65); ctx.lineTo(0, -60); ctx.lineTo(13, -65); ctx.lineTo(13, -54); ctx.lineTo(0, -59); ctx.lineTo(-13, -54); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#7c3aed'; ctx.beginPath(); ctx.moveTo(-11, -101); ctx.lineTo(3, -128); ctx.lineTo(13, -100); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(3, -129, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+    // Bird perched on head
+    if (birdOnHead > 0) {
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath();
+      ctx.ellipse(-16, -112, 12, 9, -0.2, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.moveTo(-27, -115); ctx.lineTo(-37, -112); ctx.lineTo(-26, -109); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(-21, -115, 1.8, 0, Math.PI * 2); ctx.fill();
+    }
+
+    ctx.restore();
+
+    // Thrown items (apples, plates, fish)
+    for (const p of props) {
+      ctx.fillStyle = p.color;
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 9, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+    }
+  }
+
+  function render() {
+    drawTentAndCrowd();
+    drawPandaAndPole();
+  }
+
+  function loop(ts) {
+    if (!lastTs) lastTs = ts;
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+    elapsed += dt;
+
+    if (toastTimer > 0) toastTimer = Math.max(0, toastTimer - dt);
+    if (trickRest > 0) trickRest = Math.max(0, trickRest - dt);
+    trickBtn.style.opacity = trickRest > 0 ? 0.45 : 1;
+    if (trickTimer > 0) {
+      trickTimer = Math.max(0, trickTimer - dt);
+      // 재주가 끝날 때까지 줄 위에서 버텨야 점수를 줍니다.
+      if (trickTimer === 0 && state === 'playing' && Math.abs(angle) < 0.5) {
+        tricksDone++; score += trickWant ? 300 : 120;
+        if (trickWant) { reqMode = Math.random() < 0.5 ? 'leg' : 'tilt'; holdReqTimer = 0; }
+        sfx('clap'); setToast(T.applause);
+      }
+    }
+    if (birdOnHead > 0) birdOnHead = Math.max(0, birdOnHead - dt);
+    if (monkeyShake > 0) monkeyShake = Math.max(0, monkeyShake - dt * 1.4);
+
+    if (state === 'netbounce') {
+      netBounceTimer += dt * 1.6;
+      if (netBounceTimer >= 1) {
+        netBounceTimer = 0;
+        if (lives <= 0) {
+          endGame();
+        } else {
+          state = 'playing';
+          resetWire();
+        }
+      }
+    } else if (state === 'playing') {
+      // Gentle start for first 30s, then escalating wind & torque
+      const diff = Math.min(5, 0.75 + (played += dt) * 0.02);
+      const fanWind = Math.sin(elapsed * 1.2 + wireIdx) * 0.22 * diff;
+      const loadBias = (rightLoad - leftLoad) * 0.14;
+
+      // Inverted pendulum acceleration (slow enough to survive ~30s easily)
+      angVel += (angle * 1.45 * diff + fanWind + loadBias) * dt;
+      angVel *= Math.exp(-0.9 * dt);
+      angle += angVel * dt;
+
+      // Occasional thrown props into baskets
+      if (played > 6 && Math.random() < dt * 0.3 * diff) {
+        const side = Math.random() < 0.5 ? -1 : 1;
+        const colors = ['#ef4444', '#e2e8f0', '#38bdf8'];
+        props.push({
+          x: width * 0.5 + side * poleW,
+          y: 90,
+          vy: 230,
+          side,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        });
+      }
+      for (let i = props.length - 1; i >= 0; i--) {
+        const p = props[i];
+        p.y += p.vy * dt;
+        if (p.y >= height * 0.56 - 24 + p.side * Math.sin(angle) * 122) {
+          if (p.side < 0) leftLoad = Math.min(4, leftLoad + 1);
+          else rightLoad = Math.min(4, rightLoad + 1);
+          props.splice(i, 1);
+        }
+      }
+
+      if (played > 18 && Math.random() < dt * 0.14) { monkeyShake = 1; angVel += (Math.random() - 0.5) * 0.5 * diff; }
+      if (played > 12 && Math.random() < dt * 0.1) birdOnHead = 3.2;
+      if (birdOnHead > 0) angVel += Math.sin(played * 3) * 0.25 * dt;
+      // 바구니에 담긴 것은 조금씩 쏟아집니다
+      leftLoad = Math.max(0, leftLoad - dt * 0.12); rightLoad = Math.max(0, rightLoad - dt * 0.12);
+
+      // Check audience request hold (1s)
+      if (reqMode === 'tilt' && Math.abs(angle) >= 0.3) {
+        holdReqTimer += dt;
+        if (holdReqTimer >= 1.0) {
+          holdReqTimer = 0;
+          tricksDone++;
+          score += 350;
+          sfx('clap');
+          setToast(T.applause);
+          reqMode = 'leg';
+        }
+      } else {
+        holdReqTimer = Math.max(0, holdReqTimer - dt * 0.5);
+      }
+
+      // Progress across wire (longer each wire)
+      const wireSpeed = (0.045 + wireIdx * 0.004) * (1 - Math.min(0.6, Math.abs(angle) * 0.8));
+      progress += wireSpeed * dt;
+      walked += wireSpeed * dt * 600; if (walked >= 1) { score += Math.floor(walked); walked %= 1; }
+      roll += wireSpeed * dt * 60;
+
+      if (progress >= 1) {
+        wiresDone++;
+        wireIdx++;
+        score += 400;
+        sfx('bounce');
+        setToast(T.wireClear);
+        resetWire();
+      }
+
+      // Fall check (~5s if left alone)
+      if (Math.abs(angle) > 0.92) {
+        lives--;
+        sfx('bounce');
+        setToast(T.netBounce);
+        state = 'netbounce';
+        netBounceTimer = 0;
+      }
+
+      updateHUD();
+    }
+
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#10233e">
+<title>한 줄 다리</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{
+  margin:0;width:100%;height:100%;overflow:hidden;
+  background:#0b192e;color:#fff;
+  font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  touch-action:none;overscroll-behavior:none;
+  user-select:none;-webkit-user-select:none;
+}
+body{display:flex;align-items:center;justify-content:center}
+#game{
+  position:relative;width:100%;height:100%;
+  max-width:540px;overflow:hidden;background:#10233e;
+  isolation:isolate;
+}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
+#hud{
+  position:absolute;top:0;left:0;right:0;
+  padding:calc(16px + env(safe-area-inset-top)) 18px 0;
+  pointer-events:none;
+}
+.top{display:flex;justify-content:space-between;align-items:center}
+.brand{font-size:19px;font-weight:900;letter-spacing:-1px}
+.brand b{color:#5de4c8}
+#stage{
+  font-size:12px;font-weight:800;letter-spacing:1px;
+  padding:7px 12px;border-radius:20px;
+  background:#ffffff15;border:1px solid #ffffff20;
+}
+.stats{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-top:16px;
+}
+.label{font-size:11px;font-weight:700;color:#a6bad1;letter-spacing:1px}
+#score{font-size:32px;font-weight:900;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+#time{font-size:27px;font-weight:900;font-variant-numeric:tabular-nums}
+.clock{text-align:right}
+.inkbox{margin-top:12px}
+.inktext{display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:#c2d7e9}
+#inkValue{color:#5de4c8}
+.track{height:8px;background:#ffffff19;border-radius:20px;overflow:hidden;margin-top:7px}
+#inkBar{height:100%;width:100%;background:#5de4c8;border-radius:20px;transition:background .2s}
+#bottom{
+  position:absolute;bottom:0;left:0;right:0;
+  padding:16px 18px calc(18px + env(safe-area-inset-bottom));
+  background:linear-gradient(transparent,#0c1b32 45%);
+}
+#hint{
+  text-align:center;font-size:15px;font-weight:800;
+  min-height:24px;margin-bottom:15px;
+  text-shadow:0 2px 6px #0b192e;
+}
+.buttons{display:flex;gap:10px}
+button{
+  border:0;border-radius:17px;height:58px;
+  font:inherit;font-size:16px;font-weight:900;
+  cursor:pointer;touch-action:manipulation;
+  transition:transform .12s,opacity .15s;
+}
+button:active{transform:scale(.95)}
+button:disabled{opacity:.35;cursor:default}
+#clear{width:30%;background:#263e5c;color:#dceafa}
+#go{flex:1;background:#5de4c8;color:#0b3540;box-shadow:0 5px 0 #289e91}
+#go:active{box-shadow:none}
+#restart{width:54px;background:#263e5c;color:#dceafa;font-size:25px}
+#keys{
+  display:none;text-align:center;font-size:11px;color:#91a7c0;
+  margin-top:12px;
+}
+@media(pointer:fine) and (min-height:650px){#keys{display:block}}
+#overlay{
+  position:absolute;inset:0;display:flex;align-items:center;
+  justify-content:center;padding:25px;background:#07152bb0;
+  backdrop-filter:blur(7px);z-index:10;
+}
+#overlay[hidden]{display:none}
+.card{
+  width:100%;max-width:360px;text-align:center;
+  background:linear-gradient(145deg,#203b59,#142942);
+  border:1px solid #ffffff20;border-radius:30px;
+  padding:30px 23px 26px;box-shadow:0 25px 70px #0005;
+  animation:pop .3s ease-out;
+}
+@keyframes pop{from{opacity:0;transform:translateY(20px) scale(.94)}to{opacity:1;transform:none}}
+.badge{
+  display:inline-block;padding:7px 14px;border-radius:20px;
+  background:#5de4c81a;color:#5de4c8;
+  font-size:12px;font-weight:900;letter-spacing:1px;
+}
+h1{margin:14px 0 8px;font-size:30px;letter-spacing:-1.5px}
+#resultText{color:#b4c9dd;font-size:14px;line-height:1.7;margin:0}
+#finalScore{font-size:54px;font-weight:950;color:#5de4c8;letter-spacing:-2px;margin:15px 0}
+.resultStats{display:flex;background:#0b1c32a0;border-radius:16px;padding:16px 4px;margin:16px 0 22px}
+.resultStats div{flex:1;font-size:12px;color:#a6bad1}
+.resultStats div+div{border-left:1px solid #ffffff18}
+.resultStats strong{display:block;color:#fff;font-size:21px;margin-top:5px}
+#again{width:100%;background:#5de4c8;color:#0b3540;box-shadow:0 5px 0 #289e91}
+@media(max-height:600px){
+  #hud{padding-top:10px}
+  .stats{margin-top:5px}
+  #score{font-size:24px}
+  #time{font-size:22px}
+  .inkbox{margin-top:4px}
+  #bottom{padding-bottom:10px}
+  #hint{font-size:13px;margin-bottom:8px}
+  button{height:46px}
+}
+</style>
+</head>
+<body>
+<main id="game">
+  <canvas id="canvas" aria-label="절벽 사이에 다리를 그리는 게임"></canvas>
+
+  <div id="hud">
+    <div class="top">
+      <div class="brand">한 줄 <b>다리</b></div>
+      <div id="stage">STAGE 01</div>
+    </div>
+    <div class="stats">
+      <div>
+        <div class="label">SCORE</div>
+        <div id="score">0</div>
+      </div>
+      <div class="clock">
+        <div class="label">남은 시간</div>
+        <div id="time">01:00</div>
+      </div>
+    </div>
+    <div class="inkbox">
+      <div class="inktext"><span>✎ 남은 잉크</span><span id="inkValue">100%</span></div>
+      <div class="track"><div id="inkBar"></div></div>
+    </div>
+  </div>
+
+  <div id="bottom">
+    <div id="hint" aria-live="polite">손가락으로 두 점을 연결하세요!</div>
+    <div class="buttons">
+      <button id="clear" aria-label="그린 선 지우기">↶ 지우기</button>
+      <button id="go">출발 ▶</button>
+      <button id="restart" aria-label="다시 하기" title="다시 하기">↻</button>
+    </div>
+    <div id="keys">방향키로 그리기 · Space 출발 · Z 지우기 · R 다시 하기</div>
+  </div>
+
+  <div id="overlay" hidden>
+    <section class="card">
+      <div class="badge" id="resultBadge">GAME OVER</div>
+      <h1 id="resultTitle">아쉽게 떨어졌어요!</h1>
+      <p id="resultText"></p>
+      <div id="finalScore">0</div>
+      <div class="resultStats">
+        <div>건넌 다리<strong id="crossed">0</strong></div>
+        <div>최고 점수<strong id="best">0</strong></div>
+      </div>
+      <button id="again">다시 하기 ↻</button>
+    </section>
+  </div>
+</main>
+
+<script>
+(() => {
+  "use strict";
+
+  const KO = /^ko/i.test(navigator.language || "ko");
+  if(!KO){
+    document.documentElement.lang="en";
+    const words={".brand":"One-line <b>bridge</b>",".clock .label":"TIME",".inktext span":"✎ Ink left","#clear":"↶ Clear","#keys":"Arrow keys draw · Space go · Z clear · R restart",".resultStats div:nth-child(1)":'Bridges<strong id="crossed">0</strong>',".resultStats div:nth-child(2)":'Best<strong id="best">0</strong>',"#again":"Play again ↻"};
+    for(const k in words) document.querySelector(k).innerHTML=words[k];
+  }
+
+  const $ = id => document.getElementById(id);
+  const canvas = $("canvas");
+  const ctx = canvas.getContext("2d");
+  const game = $("game");
+
+  const W = 390;
+  let H = 800, scale = 1, dpr = 1;
+  let state = "draw";
+  let stage = 1, score = 0, passed = 0, best = 0;
+  let remaining = 60, started = false, reported = false;
+  let lastTime = performance.now(), deadline = 0;
+  let now = 0, transition = 0, fallTime = 0;
+  let leftX, rightX, leftY, rightY, flagX;
+  let inkLimit = 0, inkUsed = 0;
+  let strokes = [], current = null, pointer = null;
+  let car = {}, terrain = [], particles = [], texts = [];
+  let clouds = [], stars = [], rocksL = [], rocksR = [];
+  let cursor = null, keyboardDrawing = false;
+  let shake = 0, award = 0;
+  const keys = new Set();
+  const R = 8;
+  const HALF = 13;
+  const clamp = (v,a,b) => Math.max(a,Math.min(b,v));
+  const rand = (a,b) => a + Math.random()*(b-a);
+  const dist = (a,b) => Math.hypot(a.x-b.x,a.y-b.y);
+  const fmt = n => Math.round(n).toLocaleString("ko-KR");
+
+  try { best = Number(localStorage.getItem("oneLineBridgeBest")) || 0; } catch(e) {}
+
+  function resize(){
+    const rect = game.getBoundingClientRect();
+    scale = rect.width/W;
+    const oldH = H;
+    H = rect.height/scale;
+    dpr = Math.min(devicePixelRatio || 1,3);
+    canvas.width = Math.round(rect.width*dpr);
+    canvas.height = Math.round(rect.height*dpr);
+    ctx.setTransform(scale*dpr,0,0,scale*dpr,0,0);
+
+    if(leftY !== undefined){
+      const dy = (H-oldH)*.52;
+      leftY += dy;
+      rightY += dy;
+      car.y += dy;
+      strokes.forEach(s => s.forEach(p => p.y += dy));
+      if(cursor) cursor.y += dy;
+      particles.forEach(p => p.y += dy);
+      texts.forEach(p => p.y += dy);
+      rebuildTerrain();
+    }
+    makeSky();
+  }
+
+  function makeSky(){
+    stars = Array.from({length:45},()=>({
+      x:rand(0,W),y:rand(0,H*.62),r:rand(.4,1.4),a:rand(.15,.65)
+    }));
+    clouds = Array.from({length:6},(_,i)=>({
+      x:rand(0,W),y:rand(H*.22,H*.55),s:rand(.5,1.3),v:rand(1.5,4)
+    }));
+  }
+
+  function makeRocks(height){
+    const a = [];
+    for(let y=16;y<height+100;y+=rand(23,48)){
+      a.push({y,x:rand(-8,10),w:rand(9,38),h:rand(5,20)});
+    }
+    return a;
+  }
+
+  function setHint(t,color="#f0f7ff"){
+    $("hint").textContent=t;
+    $("hint").style.color=color;
+  }
+
+  function updateHUD(){
+    $("stage").textContent = "STAGE "+String(stage).padStart(2,"0");
+    $("score").textContent = fmt(score);
+    const sec = Math.max(0,Math.ceil(remaining));
+    $("time").textContent = String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0");
+    $("time").style.color = sec<=10 ? "#ff8b80" : "#fff";
+    const ratio = clamp(1-inkUsed/inkLimit,0,1);
+    $("inkBar").style.width = ratio*100+"%";
+    $("inkBar").style.background = ratio<.2 ? "#ff937d" : "#5de4c8";
+    $("inkValue").textContent = Math.round(ratio*100)+"%";
+    $("inkValue").style.color = ratio<.2 ? "#ff937d" : "#5de4c8";
+    $("clear").disabled = state!=="draw" || !strokes.length;
+    $("go").disabled = state!=="draw" || inkUsed<4;
+    $("go").textContent = state==="drive" ? (KO?"달리는 중…":"Driving…") : state==="win" ? (KO?"성공!":"Made it!") : (KO?"출발 ▶":"Go ▶");
+  }
+
+  function startClock(){
+    if(started) return;
+    started=true;
+    deadline=performance.now()+remaining*1000;
+  }
+
+  function newStage(){
+    state="draw";
+    strokes=[];
+    current=null;
+    pointer=null;
+    cursor=null;
+    keyboardDrawing=false;
+    keys.clear();
+    inkUsed=0;
+    shake=0;
+    fallTime=0;
+
+    const difficulty=Math.min(stage-1,8);
+    leftX=rand(87,119)-difficulty*1.3;
+    rightX=rand(267,303)+difficulty*.8;
+
+    const top=Math.max(155/scale,H*.35);
+    const bottom=Math.min(H-131/scale,H*.69);
+    const center=H*.525+rand(-18,18);
+    const spread=stage===1 ? 12 : Math.min(82,25+difficulty*8);
+    const delta=rand(-spread,spread);
+
+    leftY=clamp(center-delta*.5,Math.min(top,bottom),Math.max(top,bottom));
+    rightY=clamp(center+delta*.5,Math.min(top,bottom),Math.max(top,bottom));
+    flagX=Math.min(W-27,rightX+54);
+
+    const direct=Math.hypot(rightX-leftX,rightY-leftY);
+    inkLimit=direct*(stage===1 ? 1.85 : Math.max(1.25,1.68-difficulty*.05))+16;
+
+    rocksL=makeRocks(H-leftY);
+    rocksR=makeRocks(H-rightY);
+
+    car={
+      x:39,y:leftY-R,vx:0,vy:0,angle:0,spin:0,
+      omega:0,grounded:true,unstable:0
+    };
+
+    rebuildTerrain();
+    setHint(stage===1 ? (KO?"손가락으로 두 점을 연결하세요!":"Connect the two dots!") : (KO?"잉크를 아낄수록 점수가 높아요!":"Less ink, more points!"));
+    updateHUD();
+  }
+
+  function newGame(){
+    stage=1;score=0;passed=0;
+    remaining=60;started=false;reported=false;
+    particles=[];texts=[];award=0;
+    $("overlay").hidden=true;
+    lastTime=performance.now();
+    newStage();
+  }
+
+  function finish(reason){
+    if(reported) return;
+    reported=true;
+    state="over";
+    current=null;
+    pointer=null;
+    keys.clear();
+    keyboardDrawing=false;
+
+    const result=Math.max(0,Math.round(score));
+    const record=result>best;
+    best=Math.max(best,result);
+    try { localStorage.setItem("oneLineBridgeBest",String(best)); } catch(e) {}
+
+    $("resultBadge").textContent=record ? "NEW RECORD" : "GAME OVER";
+    $("resultTitle").textContent=reason==="time" ? (KO?"시간이 끝났어요!":"Time's up!") :
+      reason==="restart" ? (KO?"이번 판을 마쳤어요!":"Round over!") : (KO?"자동차가 떨어졌어요!":"The car fell!");
+    $("resultText").textContent=reason==="time" ?
+      (KO?"60초 동안 멋진 다리를 만들었어요.":"Nice bridges for 60 seconds.") :
+      (KO?"완만하고 짧은 다리를 그려보세요.":"Try a short, gentle bridge.");
+    $("finalScore").textContent=fmt(result);
+    $("crossed").textContent=passed+(KO?"개":"");
+    $("best").textContent=fmt(best);
+    $("overlay").hidden=false;
+    updateHUD();
+
+    try { window.HANPAN?.score(result); } catch(e) {}
+  }
+
+  function restart(){
+    if(state!=="over" && started) finish("restart");
+    newGame();
+  }
+
+  function pointFromEvent(e){
+    const r=canvas.getBoundingClientRect();
+    return {x:(e.clientX-r.left)/scale,y:(e.clientY-r.top)/scale};
+  }
+
+  function snap(p){
+    const a={x:leftX,y:leftY},b={x:rightX,y:rightY};
+    if(dist(p,a)<18) return a;
+    if(dist(p,b)<18) return b;
+    return p;
+  }
+
+  function drawingBounds(p){
+    const minY=Math.min(leftY,rightY)-Math.min(135,H*.2);
+    const maxY=Math.max(leftY,rightY)+Math.min(135,H*.2);
+    return {
+      x:clamp(p.x,10,W-10),
+      y:clamp(p.y,Math.max(80,minY),Math.min(H-55,maxY))
+    };
+  }
+
+  function beginStroke(p){
+    if(state!=="draw" || inkUsed>=inkLimit) return;
+    startClock();
+    p=snap(drawingBounds(p));
+    current=[p];
+    strokes.push(current);
+    setHint((KO?"반대편까지 연결한 뒤 출발하세요.":"Reach the other side, then press Go."));
+    updateHUD();
+  }
+
+  function addPoint(p,doSnap=true){
+    if(!current || state!=="draw") return;
+    p=drawingBounds(p);
+    if(doSnap) p=snap(p);
+
+    const prev=current[current.length-1];
+    let length=dist(prev,p);
+    if(length<1.2) return;
+
+    const available=inkLimit-inkUsed;
+    if(available<=.01) return;
+    if(length>available){
+      const k=available/length;
+      p={x:prev.x+(p.x-prev.x)*k,y:prev.y+(p.y-prev.y)*k};
+      length=available;
+    }
+
+    current.push(p);
+    inkUsed+=length;
+    if(inkUsed>=inkLimit-.05){
+      inkUsed=inkLimit;
+      setHint((KO?"잉크를 다 썼어요. 지우고 다시 그려보세요!":"Out of ink. Clear and draw again!"),"#ffb29c");
+    }
+    updateHUD();
+  }
+
+  function endStroke(){
+    if(!current) return;
+    if(current.length<2) strokes.pop();
+    current=null;
+    rebuildTerrain();
+
+    if(inkUsed>=inkLimit-.05){
+      setHint((KO?"잉크 소진! 출발하거나 다시 그려보세요.":"Out of ink! Go, or draw again."),"#ffb29c");
+    } else if(inkUsed>0){
+      setHint((KO?"준비됐으면 출발 버튼을 누르세요!":"Ready? Press Go!"),"#75ebd5");
+    } else {
+      setHint((KO?"두 절벽의 점을 연결하세요!":"Connect the dots on both cliffs!"));
+    }
+    updateHUD();
+  }
+
+  function clearDrawing(){
+    if(state!=="draw") return;
+    strokes=[];current=null;pointer=null;cursor=null;
+    keyboardDrawing=false;inkUsed=0;
+    rebuildTerrain();
+    setHint((KO?"다시 그려보세요. 잉크가 채워졌어요!":"Draw again. Your ink is full!"));
+    updateHUD();
+  }
+
+  canvas.addEventListener("pointerdown",e=>{
+    if(state!=="draw" || pointer!==null || e.button!==0) return;
+    e.preventDefault();
+    if(keyboardDrawing) endStroke();
+    keyboardDrawing=false;
+    cursor=null;
+    pointer=e.pointerId;
+    try { canvas.setPointerCapture(pointer); } catch(err) {}
+    beginStroke(pointFromEvent(e));
+  });
+
+  canvas.addEventListener("pointermove",e=>{
+    if(e.pointerId!==pointer || !current) return;
+    e.preventDefault();
+    const events=e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+    if(events.length) events.forEach(ev=>addPoint(pointFromEvent(ev)));
+    else addPoint(pointFromEvent(e));
+  });
+
+  function release(e){
+    if(e.pointerId!==pointer) return;
+    if(e.type==="pointerup" && current) addPoint(pointFromEvent(e));
+    pointer=null;
+    endStroke();
+  }
+
+  canvas.addEventListener("pointerup",release);
+  canvas.addEventListener("pointercancel",release);
+  canvas.addEventListener("lostpointercapture",release);
+
+  function rebuildTerrain(){
+    terrain=Array.from({length:W+1},()=>[]);
+    for(const stroke of strokes){
+      for(let i=1;i<stroke.length;i++){
+        const a=stroke[i-1],b=stroke[i];
+        const dx=b.x-a.x,dy=b.y-a.y;
+        const count=Math.max(1,Math.ceil(Math.hypot(dx,dy)*1.5));
+        for(let j=0;j<=count;j++){
+          const t=j/count;
+          const x=Math.round(a.x+dx*t);
+          const y=a.y+dy*t;
+          for(let k=-2;k<=2;k++){
+            const xx=x+k;
+            if(xx>=0 && xx<=W) terrain[xx].push(y);
+          }
+        }
+      }
+    }
+  }
+
+  function surface(x,reference){
+    if(x<=leftX) return leftY;
+    if(x>=rightX) return rightY;
+
+    const arr=terrain[clamp(Math.round(x),0,W)];
+    let y=null,nearest=Infinity;
+    for(const v of arr){
+      const d=Math.abs(v-reference);
+      if(d<nearest){nearest=d;y=v;}
+    }
+    return y;
+  }
+
+  function launch(){
+    if(state!=="draw" || inkUsed<4) return;
+    if(current) endStroke();
+    pointer=null;
+    keyboardDrawing=false;
+    cursor=null;
+    keys.clear();
+    startClock();
+    rebuildTerrain();
+    state="drive";
+    car.vx=69;
+    setHint((KO?"자동차가 다리를 건너고 있어요!":"The car is crossing!"));
+    updateHUD();
+  }
+
+  function burst(x,y,color,count=10){
+    for(let i=0;i<count;i++){
+      const life=rand(.35,.85);
+      particles.push({
+        x,y,vx:rand(-85,85),vy:rand(-130,-20),
+        life,max:life,color,size:rand(2,5),rot:rand(0,6.28)
+      });
+    }
+  }
+
+  function startFall(){
+    if(state!=="drive") return;
+    state="fall";
+    fallTime=0;
+    car.vy=Math.max(car.vy,20);
+    car.vx*=.7;
+    car.omega=rand(2.8,4.8);
+    shake=5;
+    burst(car.x,car.y,"#ffae69",8);
+    setHint((KO?"앗, 다리에서 떨어졌어요!":"Oh no, it fell!"),"#ff9a89");
+    updateHUD();
+  }
+
+  function success(){
+    if(state!=="drive") return;
+    state="win";
+    passed++;
+    const direct=Math.hypot(rightX-leftX,rightY-leftY);
+    const efficiency=clamp((inkLimit-inkUsed)/(inkLimit-direct+12),0,1);
+    award=Math.round(100+efficiency*400+(stage-1)*20);
+    score+=award;
+    transition=.95;
+
+    texts.push({x:W/2,y:Math.min(leftY,rightY)-70,
+      text:"+"+fmt(award),life:1.1,max:1.1,color:"#70f5cf"});
+
+    ["#5de4c8","#ffca63","#ff8a93","#ffffff"].forEach(c=>burst(flagX,rightY-45,c,9));
+    setHint((KO?"성공!  +":"Made it!  +")+fmt(award)+(KO?"점":" points"),"#70f5cf");
+    updateHUD();
+  }
+
+  function driveStep(dt){
+    const c=car;
+    const speed=clamp(96-Math.sin(c.angle)*64,51,123);
+    c.vx+=(speed-c.vx)*Math.min(1,dt*4);
+    const nx=c.x+c.vx*dt;
+    const ex=Math.cos(c.angle)*HALF;
+    const ey=Math.sin(c.angle)*HALF;
+    const rear=surface(nx-ex,c.y+R-ey);
+    const front=surface(nx+ex,c.y+R+ey);
+    const rearOK=rear!==null && Math.abs(rear-(c.y+R-ey))<15;
+    const frontOK=front!==null && Math.abs(front-(c.y+R+ey))<15;
+
+    if(rearOK && frontOK){
+      const target=Math.atan2(front-rear,Math.max(2,ex*2));
+      const targetY=(front+rear)/2-R;
+      c.angle+=(target-c.angle)*Math.min(1,dt*22);
+      const oldY=c.y;
+      c.y+=(targetY-c.y)*Math.min(1,dt*35);
+      c.vy=(c.y-oldY)/dt;
+      c.grounded=true;
+      c.unstable=Math.max(0,c.unstable-dt*2);
+      if(Math.abs(target)>1.02) c.unstable+=dt*4;
+    } else if(rearOK || frontOK){
+      c.unstable+=dt;
+      const direction=rearOK ? 1 : -1;
+      c.angle+=direction*dt*1.7;
+      const contact=rearOK ? rear : front;
+      const targetY=contact-R+direction*Math.sin(c.angle)*HALF;
+      c.y+=(targetY-c.y)*Math.min(1,dt*22);
+      c.vy=35;
+      c.grounded=false;
+    } else {
+      c.unstable+=dt*2;
+      c.vy+=650*dt;
+      c.y+=c.vy*dt;
+      c.angle+=dt*1.8;
+      c.grounded=false;
+    }
+
+    c.x=nx;
+    c.spin+=c.vx*dt/R;
+
+    if(c.unstable>.225 || Math.abs(c.angle)>1.08 ||
+       c.y>Math.max(leftY,rightY)+100){
+      startFall();
+      return;
+    }
+
+    if(c.x>=flagX-2 && rearOK && frontOK) success();
+  }
+
+  function keyboardStep(dt){
+    if(state!=="draw" || !keyboardDrawing || !cursor || !current) return;
+    let dx=(keys.has("ArrowRight")?1:0)-(keys.has("ArrowLeft")?1:0);
+    let dy=(keys.has("ArrowDown")?1:0)-(keys.has("ArrowUp")?1:0);
+    const len=Math.hypot(dx,dy);
+    if(!len) return;
+    const speed=keys.has("ShiftLeft") || keys.has("ShiftRight") ? 42 : 105;
+    cursor=drawingBounds({
+      x:cursor.x+dx/len*speed*dt,
+      y:cursor.y+dy/len*speed*dt
+    });
+    const target={x:rightX,y:rightY};
+    if(dist(cursor,target)<9){
+      cursor=target;
+      addPoint(target,false);
+      endStroke();
+      keyboardDrawing=false;
+      keys.clear();
+    } else addPoint(cursor,false);
+  }
+
+  window.addEventListener("keydown",e=>{
+    const k=e.code;
+    if(["ArrowRight","ArrowLeft","ArrowUp","ArrowDown","Space","KeyZ","KeyR","Enter"].includes(k)){
+      e.preventDefault();
+    }
+    if(k==="KeyR" && !e.repeat){restart();return;}
+    if(state==="over"){
+      if((k==="Enter" || k==="Space") && !e.repeat) newGame();
+      return;
+    }
+    if(state!=="draw") return;
+    if((k==="Space" || k==="Enter") && !e.repeat){launch();return;}
+    if(k==="KeyZ" && !e.repeat){clearDrawing();return;}
+
+    keys.add(k);
+    if(k.startsWith("Arrow") && !keyboardDrawing && pointer===null){
+      cursor=strokes.length ?
+        {...strokes[strokes.length-1][strokes[strokes.length-1].length-1]} :
+        {x:leftX,y:leftY};
+      beginStroke(cursor);
+      keyboardDrawing=!!current;
+    }
+  });
+
+  window.addEventListener("keyup",e=>keys.delete(e.code));
+  window.addEventListener("blur",()=>{
+    keys.clear();
+    if(current) endStroke();
+    pointer=null;
+    keyboardDrawing=false;
+  });
+
+  $("go").addEventListener("click",launch);
+  $("clear").addEventListener("click",clearDrawing);
+  $("restart").addEventListener("click",restart);
+  $("again").addEventListener("click",newGame);
+
+  function update(dt,t){
+    now=t/1000;
+    if(started && state!=="over"){
+      remaining=Math.max(0,(deadline-t)/1000);
+      if(remaining<=0){finish("time");return;}
+      updateHUD();
+    }
+
+    if(state==="draw") keyboardStep(dt);
+    if(state==="drive"){
+      let left=dt;
+      while(left>0 && state==="drive"){
+        const step=Math.min(left,1/120);
+        driveStep(step);
+        left-=step;
+      }
+    } else if(state==="fall"){
+      fallTime+=dt;
+      car.vy+=720*dt;
+      car.y+=car.vy*dt;
+      car.x+=car.vx*dt;
+      car.angle+=car.omega*dt;
+      if(car.y>H+40 || fallTime>1.05) finish("fall");
+    } else if(state==="win"){
+      transition-=dt;
+      if(transition<=0){stage++;newStage();}
+    }
+
+    shake=Math.max(0,shake-dt*18);
+    for(const p of particles){
+      p.life-=dt;
+      p.vy+=245*dt;
+      p.x+=p.vx*dt;
+      p.y+=p.vy*dt;
+      p.rot+=dt*5;
+    }
+    particles=particles.filter(p=>p.life>0);
+    for(const p of texts){p.life-=dt;p.y-=dt*30;}
+    texts=texts.filter(p=>p.life>0);
+  }
+
+  function roundRect(x,y,w,h,r,fill){
+    r=Math.min(r,w/2,h/2);
+    ctx.beginPath();
+    ctx.moveTo(x+r,y);
+    ctx.arcTo(x+w,y,x+w,y+h,r);
+    ctx.arcTo(x+w,y+h,x,y+h,r);
+    ctx.arcTo(x,y+h,x,y,r);
+    ctx.arcTo(x,y,x+w,y,r);
+    ctx.closePath();
+    ctx.fillStyle=fill;
+    ctx.fill();
+  }
+
+  function circle(x,y,r,color){
+    ctx.beginPath();
+    ctx.arc(x,y,r,0,Math.PI*2);
+    ctx.fillStyle=color;
+    ctx.fill();
+  }
+
+  function line(x1,y1,x2,y2,color,width=1){
+    ctx.beginPath();
+    ctx.moveTo(x1,y1);
+    ctx.lineTo(x2,y2);
+    ctx.strokeStyle=color;
+    ctx.lineWidth=width;
+    ctx.lineCap="round";
+    ctx.stroke();
+  }
+
+  function text(str,x,y,size,color,weight=800){
+    ctx.textAlign="center";
+    ctx.textBaseline="middle";
+    ctx.font=`${weight} ${size}px system-ui,sans-serif`;
+    ctx.fillStyle=color;
+    ctx.fillText(str,x,y);
+  }
+
+  function sky(){
+    const g=ctx.createLinearGradient(0,0,0,H);
+    g.addColorStop(0,"#10233e");
+    g.addColorStop(.31,"#1c4266");
+    g.addColorStop(.6,"#36688a");
+    g.addColorStop(.82,"#254865");
+    g.addColorStop(1,"#10223b");
+    ctx.fillStyle=g;
+    ctx.fillRect(-10,-10,W+20,H+20);
+
+    for(const s of stars){
+      ctx.globalAlpha=s.a*(.75+.25*Math.sin(now*2+s.x));
+      circle(s.x,s.y,s.r,"#e9f7ff");
+    }
+    ctx.globalAlpha=1;
+
+    const mx=W*.77,my=H*.295;
+    const glow=ctx.createRadialGradient(mx,my,6,mx,my,78);
+    glow.addColorStop(0,"#ffe6a429");
+    glow.addColorStop(1,"#ffe6a400");
+    ctx.fillStyle=glow;
+    ctx.fillRect(mx-80,my-80,160,160);
+    circle(mx,my,25,"#f7e8b6");
+    circle(mx-8,my-5,3,"#e7d6a4");
+    circle(mx+8,my+9,4.5,"#ebdba8");
+    circle(mx+11,my-8,2,"#ebdba8");
+
+    for(const c of clouds){
+      const x=((c.x+now*c.v)%(W+140))-70;
+      ctx.save();
+      ctx.translate(x,c.y);
+      ctx.scale(c.s,c.s);
+      ctx.globalAlpha=.11;
+      circle(-20,0,13,"#d8edff");
+      circle(0,-7,20,"#d8edff");
+      circle(20,0,13,"#d8edff");
+      roundRect(-32,0,64,12,6,"#d8edff");
+      ctx.restore();
+    }
+
+    mountain(.57,58,"#294e6e",.015,2.4);
+    mountain(.64,65,"#203f60",.023,4.8);
+    mountain(.73,49,"#193551",.032,1.6);
+
+    const fog=ctx.createLinearGradient(0,H*.63,0,H);
+    fog.addColorStop(0,"#17355000");
+    fog.addColorStop(1,"#0a1b35");
+    ctx.fillStyle=fog;
+    ctx.fillRect(0,H*.63,W,H*.37);
+
+    for(let i=0;i<4;i++){
+      const y=H*.81+i*14;
+      ctx.beginPath();
+      for(let x=-5;x<W+8;x+=4){
+        const yy=y+Math.sin(x*.045+now*1.3+i)*2.5;
+        if(x===-5) ctx.moveTo(x,yy);
+        else ctx.lineTo(x,yy);
+      }
+      ctx.strokeStyle=`rgba(109,193,214,${.12-i*.018})`;
+      ctx.lineWidth=1.5;
+      ctx.stroke();
+    }
+  }
+
+  function mountain(base,amp,color,freq,phase){
+    ctx.beginPath();
+    ctx.moveTo(-10,H+10);
+    for(let x=-10;x<=W+12;x+=5){
+      const y=H*base+Math.sin(x*freq+phase)*amp*.65+
+        Math.sin(x*freq*2.4+phase)*amp*.28+
+        Math.cos(x*.057+phase)*amp*.12;
+      ctx.lineTo(x,y);
+    }
+    ctx.lineTo(W+10,H+10);
+    ctx.closePath();
+    ctx.fillStyle=color;
+    ctx.fill();
+  }
+
+  function cliff(edge,y,left,rocks){
+    ctx.save();
+    ctx.translate(edge,y);
+    if(!left) ctx.scale(-1,1);
+    const width=left ? edge : W-edge;
+    const height=H-y+20;
+
+    ctx.beginPath();
+    ctx.moveTo(-width-15,0);
+    ctx.lineTo(0,0);
+    ctx.lineTo(3,12);
+    for(const r of rocks){
+      ctx.lineTo(r.x,r.y);
+      ctx.lineTo(r.x-5,r.y+11);
+    }
+    ctx.lineTo(3,height);
+    ctx.lineTo(-width-15,height);
+    ctx.closePath();
+
+    const fill=ctx.createLinearGradient(-width,0,5,height*.6);
+    fill.addColorStop(0,"#46617b");
+    fill.addColorStop(.5,"#344b67");
+    fill.addColorStop(1,"#192f4c");
+    ctx.fillStyle=fill;
+    ctx.fill();
+
+    ctx.save();
+    ctx.clip();
+    for(const r of rocks){
+      ctx.beginPath();
+      ctx.moveTo(r.x,r.y);
+      ctx.lineTo(r.x-r.w,r.y+5);
+      ctx.lineTo(r.x-r.w*.5,r.y+r.h+10);
+      ctx.lineTo(r.x+3,r.y+r.h);
+      ctx.closePath();
+      ctx.fillStyle="#142a454d";
+      ctx.fill();
+
+      line(-width*.85,r.y+12,-width*.52,r.y+7,"#8ea8bc20",2);
+      line(-width*.52,r.y+7,-width*.4,r.y+15,"#8ea8bc20",2);
+    }
+    ctx.restore();
+
+    roundRect(-width-10,-2,width+13,13,4,"#318c82");
+    roundRect(-width-10,-3,width+13,7,3.5,"#74dec0");
+    line(-width-5,-3,0,-3,"#b4f4d7",1.5);
+
+    for(let i=0;i<width-15;i+=15){
+      const h=3+Math.abs(Math.sin(i*3.8))*4;
+      line(-i-9,-4,-i-11,-4-h,"#69c5aa",1.5);
+      line(-i-9,-4,-i-6,-5-h*.6,"#69c5aa",1.5);
+    }
+    ctx.restore();
+  }
+
+  function flag(){
+    const x=flagX,y=rightY;
+    line(x,y-2,x,y-63,"#d8e8f2",3);
+    circle(x,y-64,3.5,"#ffe783");
+    const wave=Math.sin(now*4)*2.8;
+
+    ctx.beginPath();
+    ctx.moveTo(x+1,y-61);
+    ctx.quadraticCurveTo(x+10,y-64+wave,x+21,y-59+wave);
+    ctx.lineTo(x+17,y-50+wave);
+    ctx.lineTo(x+23,y-42+wave);
+    ctx.quadraticCurveTo(x+10,y-47+wave,x+1,y-42);
+    ctx.closePath();
+    ctx.fillStyle="#ff746f";
+    ctx.fill();
+    line(x+5,y-53,x+8,y-50,"#fff",1.8);
+    line(x+8,y-50,x+14,y-56,"#fff",1.8);
+    roundRect(x-7,y-5,14,5,2,"#c9e0e5");
+  }
+
+  function drawBridge(){
+    ctx.save();
+    ctx.lineJoin="round";
+    ctx.lineCap="round";
+    for(const s of strokes){
+      if(s.length<2) continue;
+      const path=()=>{
+        ctx.beginPath();
+        ctx.moveTo(s[0].x,s[0].y);
+        for(let i=1;i<s.length;i++)ctx.lineTo(s[i].x,s[i].y);
+      };
+      ctx.save();
+      ctx.translate(0,4);
+      path();
+      ctx.lineWidth=9;
+      ctx.strokeStyle="#0b243eaa";
+      ctx.stroke();
+      ctx.restore();
+
+      path();
+      ctx.lineWidth=8;
+      ctx.strokeStyle="#26958d";
+      ctx.stroke();
+      path();
+      ctx.lineWidth=5;
+      ctx.strokeStyle="#60efd0";
+      ctx.stroke();
+      path();
+      ctx.lineWidth=1.5;
+      ctx.strokeStyle="#b7ffe6";
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function targets(){
+    if(state!=="draw") return;
+    const pulse=.5+.5*Math.sin(now*4);
+    for(const p of [{x:leftX,y:leftY},{x:rightX,y:rightY}]){
+      circle(p.x,p.y,12+pulse*5,`rgba(103,244,212,${.1+pulse*.1})`);
+      circle(p.x,p.y,7.5,"#153e4a");
+      circle(p.x,p.y,5,"#75f4d2");
+      circle(p.x,p.y,2,"#fff");
+    }
+
+    if(!strokes.length){
+      ctx.save();
+      ctx.setLineDash([5,7]);
+      ctx.lineDashOffset=-now*14;
+      line(leftX+9,leftY,rightX-9,rightY,"#c1f9ed66",2);
+      ctx.restore();
+
+      const t=(now*.46)%1;
+      const x=leftX+(rightX-leftX)*t;
+      const y=leftY+(rightY-leftY)*t;
+      const alpha=Math.min(1,t*8,(1-t)*8);
+      ctx.save();
+      ctx.globalAlpha=alpha*.9;
+      circle(x,y,11,"#ffffff2b");
+      circle(x,y,5,"#fff");
+      ctx.restore();
+
+      if(stage===1){
+        const cy=Math.min(leftY,rightY)-61;
+        roundRect(W/2-76,cy-15,152,30,15,"#0c253fc9");
+        text((KO?"여기에 선을 그리세요":"Draw a line here"),W/2,cy,13,"#e3fff9");
+        line(W/2,cy+16,W/2,cy+27,"#d8fff4a0",1.5);
+      }
+    }
+    if(cursor && keyboardDrawing){
+      circle(cursor.x,cursor.y,8,"#fff7");
+      circle(cursor.x,cursor.y,3,"#fff");
+    }
+  }
+
+  function drawCar(){
+    const c=car;
+    const bounce=state==="drive" ? Math.sin(now*25)*.45 : 0;
+    ctx.save();
+    ctx.translate(c.x,c.y);
+    ctx.rotate(c.angle);
+
+    if(state!=="fall"){
+      ctx.save();
+      ctx.globalAlpha=.25;
+      ctx.beginPath();
+      ctx.ellipse(0,R+1,23,3.5,0,0,Math.PI*2);
+      ctx.fillStyle="#07182e";
+      ctx.fill();
+      ctx.restore();
+    }
+
+    ctx.save();
+    ctx.translate(0,bounce);
+
+    roundRect(-21,-14,42,15,5,"#d88a3e");
+    roundRect(-22,-17,44,15,5,"#ffbd55");
+
+    ctx.beginPath();
+    ctx.moveTo(-15,-16);
+    ctx.lineTo(-10,-27);
+    ctx.quadraticCurveTo(-9,-30,-5,-30);
+    ctx.lineTo(6,-30);
+    ctx.quadraticCurveTo(10,-30,12,-26);
+    ctx.lineTo(18,-16);
+    ctx.closePath();
+    ctx.fillStyle="#ffd273";
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(-11,-18);
+    ctx.lineTo(-7,-26);
+    ctx.lineTo(-1,-26);
+    ctx.lineTo(-1,-18);
+    ctx.closePath();
+    ctx.fillStyle="#24536b";
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(2,-26);
+    ctx.lineTo(7,-26);
+    ctx.lineTo(13,-18);
+    ctx.lineTo(2,-18);
+    ctx.closePath();
+    ctx.fillStyle="#34778d";
+    ctx.fill();
+
+    line(4,-24,7,-20,"#a2d8e3",1.5);
+    roundRect(-18,-14,29,2,1,"#ffe29c");
+    roundRect(17,-13,6,5,2,"#fff3bf");
+    roundRect(-23,-12,4,5,1,"#ff6968");
+    roundRect(-24,-5,6,3,1.5,"#abbfc9");
+    roundRect(17,-5,7,3,1.5,"#b7cfd6");
+    roundRect(-5,-13,5,2,1,"#a96a35");
+    ctx.restore();
+
+    for(const x of [-HALF,HALF]){
+      circle(x,0,R+1,"#122238");
+      circle(x,0,R-1,"#23384d");
+      circle(x,0,4.5,"#c0d6e0");
+      ctx.save();
+      ctx.translate(x,0);
+      ctx.rotate(c.spin);
+      line(-3,0,3,0,"#627f94",1.3);
+      line(0,-3,0,3,"#627f94",1.3);
+      circle(0,0,1.5,"#eff9ff");
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  function effects(){
+    for(const p of particles){
+      ctx.save();
+      ctx.globalAlpha=clamp(p.life/p.max,0,1);
+      ctx.translate(p.x,p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle=p.color;
+      ctx.fillRect(-p.size/2,-p.size/2,p.size,p.size*1.5);
+      ctx.restore();
+    }
+    for(const t of texts){
+      ctx.save();
+      ctx.globalAlpha=clamp(t.life/t.max*2,0,1);
+      ctx.shadowColor="#0c223f";
+      ctx.shadowBlur=10;
+      text(t.text,t.x,t.y,36,t.color,950);
+      ctx.restore();
+    }
+  }
+
+  function render(){
+    ctx.setTransform(scale*dpr,0,0,scale*dpr,0,0);
+    ctx.clearRect(0,0,W,H);
+    ctx.save();
+    if(shake>0)ctx.translate(rand(-shake,shake),rand(-shake,shake));
+    sky();
+    cliff(leftX,leftY,true,rocksL);
+    cliff(rightX,rightY,false,rocksR);
+    drawBridge();
+    flag();
+    targets();
+    drawCar();
+    effects();
+    ctx.restore();
+  }
+
+  function loop(t){
+    const dt=Math.min(.05,Math.max(0,(t-lastTime)/1000));
+    lastTime=t;
+    if(state!=="over") update(dt,t);
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  window.addEventListener("resize",resize);
+  document.addEventListener("visibilitychange",()=>{
+    if(!document.hidden){
+      lastTime=performance.now();
+      if(started && !reported && performance.now()>=deadline) finish("time");
+    }
+  });
+
+  resize();
+  newGame();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

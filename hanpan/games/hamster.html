@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Hamster Cheeks</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: #38bdf8;
+    overflow: hidden;
+    font-family: system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    touch-action: none;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  #wrap {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    max-width: 520px;
+    background: #bae6fd;
+    overflow: hidden;
+    box-shadow: 0 0 40px rgba(15, 23, 42, 0.35);
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  #hud {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    pointer-events: none;
+    z-index: 5;
+  }
+  .pill {
+    background: rgba(255, 251, 235, 0.92);
+    border: 2px solid #0f172a;
+    border-radius: 15px;
+    padding: 7px 11px;
+    color: #0f172a;
+    font-weight: 900;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-variant-numeric: tabular-nums;
+    box-shadow: 0 3px 0 #0f172a;
+  }
+  .pill .v {
+    color: #d97706;
+    font-size: 16px;
+  }
+  .pill.danger .v {
+    color: #e11d48;
+  }
+  #toast {
+    position: absolute;
+    top: 64px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(255, 255, 255, 0.95);
+    border: 2px solid #0f172a;
+    color: #0f172a;
+    font-size: 13px;
+    font-weight: 900;
+    padding: 7px 14px;
+    border-radius: 999px;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 6;
+    transition: opacity 0.14s ease;
+    box-shadow: 0 3px 0 #0f172a;
+  }
+  #toast.show { opacity: 1; }
+  #toast.good { background: #fef08a; }
+  #toast.bad { background: #fecdd3; }
+  .overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(14, 116, 144, 0.88);
+    backdrop-filter: blur(5px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 26px 22px;
+    text-align: center;
+    color: #0f172a;
+    z-index: 12;
+  }
+  .hidden { display: none !important; }
+  .card {
+    width: 100%;
+    max-width: 360px;
+    background: #fffbeb;
+    border: 3px solid #0f172a;
+    border-radius: 24px;
+    padding: 24px 20px;
+    box-shadow: 0 8px 0 #0f172a;
+  }
+  .badge {
+    display: inline-block;
+    background: #fde047;
+    border: 2px solid #0f172a;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 900;
+    margin-bottom: 10px;
+  }
+  h1 {
+    font-size: 29px;
+    font-weight: 900;
+    margin-bottom: 8px;
+  }
+  .desc {
+    font-size: 14px;
+    line-height: 1.5;
+    color: #334155;
+    margin-bottom: 14px;
+    font-weight: 700;
+  }
+  .rules {
+    background: #fef3c7;
+    border: 2px solid #0f172a;
+    border-radius: 16px;
+    padding: 12px 14px;
+    margin-bottom: 18px;
+    text-align: left;
+    font-size: 13px;
+    line-height: 1.45;
+    color: #0f172a;
+    font-weight: 700;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .btn {
+    width: 100%;
+    padding: 15px 20px;
+    border: 3px solid #0f172a;
+    border-radius: 16px;
+    font-size: 18px;
+    font-weight: 900;
+    color: #0f172a;
+    background: #facc15;
+    cursor: pointer;
+    box-shadow: 0 5px 0 #0f172a;
+  }
+  .btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 2px 0 #0f172a;
+  }
+  .final-score {
+    font-size: 52px;
+    font-weight: 900;
+    color: #d97706;
+    margin: 4px 0 12px;
+    font-variant-numeric: tabular-nums;
+  }
+  .stats {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .stat {
+    flex: 1;
+    background: #fef3c7;
+    border: 2px solid #0f172a;
+    border-radius: 14px;
+    padding: 10px 6px;
+  }
+  .stat .n { font-size: 20px; font-weight: 900; }
+  .stat .l { font-size: 11px; color: #475569; font-weight: 800; margin-top: 2px; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="canvas"></canvas>
+
+  <div id="hud">
+    <div class="pill" id="time-pill">☀️ <span class="v" id="time-v">45.0</span></div>
+    <div class="pill">🌰 <span class="v" id="score-v">0</span></div>
+    <div class="pill">🐹 <span class="v" id="cheek-v">0</span></div>
+  </div>
+  <div id="toast"></div>
+
+  <div id="start-screen" class="overlay">
+    <div class="card">
+      <div class="badge" id="s-badge"></div>
+      <h1 id="s-title"></h1>
+      <p class="desc" id="s-desc"></p>
+      <div class="rules" id="s-rules"></div>
+      <button class="btn" id="start-btn"></button>
+    </div>
+  </div>
+
+  <div id="end-screen" class="overlay hidden">
+    <div class="card">
+      <div class="badge" id="e-badge"></div>
+      <h1 id="e-title"></h1>
+      <div class="final-score" id="final-score">0</div>
+      <div class="stats">
+        <div class="stat">
+          <div class="n" id="stat-trips">0</div>
+          <div class="l" id="stat-trips-l"></div>
+        </div>
+        <div class="stat">
+          <div class="n" id="stat-bursts">0</div>
+          <div class="l" id="stat-bursts-l"></div>
+        </div>
+      </div>
+      <button class="btn" id="restart-btn"></button>
+    </div>
+  </div>
+</div>
+
+<script>
+// 원을 이어 그릴 때 원 사이에 선이 그어지지 않게 합니다.
+{
+  const P = CanvasRenderingContext2D.prototype, arcOf = P.arc, ellipseOf = P.ellipse, full = Math.PI * 2 - 0.001;
+  P.arc = function (x, y, r, a, b, c) { if (Math.abs(b - a) >= full) this.moveTo(x + r * Math.cos(a), y + r * Math.sin(a)); return arcOf.call(this, x, y, r, a, b, c); };
+  P.ellipse = function (x, y, rx, ry, t, a, b, c) { if (Math.abs(b - a) >= full) { const u = rx * Math.cos(a), v = ry * Math.sin(a); this.moveTo(x + u * Math.cos(t) - v * Math.sin(t), y + u * Math.sin(t) + v * Math.cos(t)); } return ellipseOf.call(this, x, y, rx, ry, t, a, b, c); };
+}
+
+(() => {
+  const isKo = (navigator.language || '').toLowerCase().startsWith('ko');
+  document.documentElement.lang = isKo ? 'ko' : 'en';
+
+  const T = isKo ? {
+    title: '햄스터 볼주머니',
+    badge: '45초 대낮 수확',
+    desc: '누르고 있으면 씨앗이 볼에 차고, 떼면 집으로 달려가 점수가 됩니다!',
+    rules: [
+      '• 많이 담을수록 씨앗 1개 단가 상승!',
+      '• 볼 떨림·땀·큰 눈이 오면 한계 직전! 넘으면 0점',
+      '• 땅콩(+3), 매운 고추는 손을 떼서 피하세요',
+      '• 고양이 그림자 지나갈 때 누르면 위험!'
+    ],
+    startBtn: '수확 시작',
+    endBadge: '하루 종료',
+    endTitle: '저장된 점수',
+    restartBtn: '다시 하기',
+    tripsLbl: '집 저장',
+    burstsLbl: '푸흡 폭발',
+    banked: (n, pts) => `저장 완료! ${n}개 → +${pts}점`,
+    burst: '푸흡! 한계 초과! 볼 안 0점!',
+    chili: '매운 고추! -40점!',
+    catHit: '고양이 그림자 발각! -60점!'
+  } : {
+    title: 'Hamster Cheeks',
+    badge: '45s Daylight Run',
+    desc: 'Hold to stuff cheeks; release to dash home and bank points!',
+    rules: [
+      '• Bigger cheekfuls raise per-seed value!',
+      '• Sweat, shake & big eyes warn of burst (0 pts)',
+      '• Peanuts (+3) help; release for hot chilies',
+      '• Do not hold while the cat shadow passes!'
+    ],
+    startBtn: 'Start Harvest',
+    endBadge: 'Day Over',
+    endTitle: 'Total Score',
+    restartBtn: 'Play Again',
+    tripsLbl: 'Banked',
+    burstsLbl: 'Bursts',
+    banked: (n, pts) => `Banked ${n}! +${pts} pts`,
+    burst: 'PFFFT! Over limit! Cheekful = 0!',
+    chili: 'Hot chili! -40 pts!',
+    catHit: 'Cat shadow spotted! -60 pts!'
+  };
+
+  const wrap = document.getElementById('wrap');
+  const canvas = document.getElementById('canvas');
+  const ctx = canvas.getContext('2d');
+  const timePill = document.getElementById('time-pill');
+  const timeV = document.getElementById('time-v');
+  const scoreV = document.getElementById('score-v');
+  const cheekV = document.getElementById('cheek-v');
+  const toastEl = document.getElementById('toast');
+
+  const startScreen = document.getElementById('start-screen');
+  const endScreen = document.getElementById('end-screen');
+  const startBtn = document.getElementById('start-btn');
+  const restartBtn = document.getElementById('restart-btn');
+
+  document.title = T.title;
+  document.getElementById('s-badge').textContent = T.badge;
+  document.getElementById('s-title').textContent = T.title;
+  document.getElementById('s-desc').textContent = T.desc;
+  document.getElementById('s-rules').innerHTML = T.rules.map(r => `<div>${r}</div>`).join('');
+  startBtn.textContent = T.startBtn;
+  document.getElementById('e-badge').textContent = T.endBadge;
+  document.getElementById('e-title').textContent = T.endTitle;
+  document.getElementById('stat-trips-l').textContent = T.tripsLbl;
+  document.getElementById('stat-bursts-l').textContent = T.burstsLbl;
+  restartBtn.textContent = T.restartBtn;
+
+  let audioCtx = null;
+  function sfx(type) {
+    try {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (!audioCtx) return;
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      if (type === 'pop') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(480, now);
+        osc.frequency.exponentialRampToValueAtTime(760, now + 0.06);
+        g.gain.setValueAtTime(0.16, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.08);
+      } else if (type === 'bank') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(587, now);
+        osc.frequency.setValueAtTime(880, now + 0.09);
+        g.gain.setValueAtTime(0.22, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.23);
+      } else {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(240, now);
+        osc.frequency.exponentialRampToValueAtTime(75, now + 0.26);
+        g.gain.setValueAtTime(0.26, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.29);
+      }
+    } catch (_) {}
+  }
+
+  let width = 360, height = 640, dpr = 1;
+  function resize() {
+    const r = wrap.getBoundingClientRect();
+    width = r.width; height = r.height;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  const DURATION = 45;
+  let state = 'start'; // start | playing | ended
+  let timeLeft = DURATION;
+  let score = 0, trips = 0, bursts = 0;
+  let scoreReported = false;
+
+  // Hamster cheek state
+  let cheekUnits = 0;
+  let cheekLimit = 14;
+  let holding = false;
+  let keyHold = false;
+  let dashTimer = 0;
+  let burstTimer = 0;
+  let pffftSeeds = [];
+
+  // Falling items
+  let drops = [];
+  let dropTimer = 0.22;
+
+  // Cat shadow
+  let catShadow = { active: false, x: -200, y: 320, vx: 210, cooldown: 5.5, hitCooldown: 0 };
+  let toastTimer = 0;
+  let lastTs = 0;
+
+  function showToast(msg, kind) {
+    toastEl.textContent = msg;
+    toastEl.className = `show ${kind}`;
+    toastTimer = 1.25;
+  }
+
+  function resetCheekLimit() {
+    cheekLimit = 10 + Math.floor(Math.random() * 11); // 10..20 varies each trip
+  }
+
+  function updateHUD() {
+    timeV.textContent = Math.max(0, timeLeft).toFixed(1);
+    scoreV.textContent = score;
+    cheekV.textContent = cheekUnits;
+    timePill.classList.toggle('danger', timeLeft <= 10);
+  }
+
+  function startGame() {
+    state = 'playing';
+    timeLeft = DURATION;
+    score = 0; trips = 0; bursts = 0;
+    cheekUnits = 0;
+    dashTimer = 0; burstTimer = 0;
+    pffftSeeds = [];
+    drops = [];
+    dropTimer = 0.15;
+    catShadow = { active: false, x: -220, y: height * 0.45, vx: 215, cooldown: 5.2, hitCooldown: 0 };
+    scoreReported = false;
+    resetCheekLimit();
+    toastEl.className = '';
+    updateHUD();
+    startScreen.classList.add('hidden');
+    endScreen.classList.add('hidden');
+  }
+
+  function endGame() {
+    if (state === 'ended') return;
+    state = 'ended';
+    holding = false;
+    keyHold = false;
+    document.getElementById('final-score').textContent = score;
+    document.getElementById('stat-trips').textContent = trips;
+    document.getElementById('stat-bursts').textContent = bursts;
+    endScreen.classList.remove('hidden');
+    if (!scoreReported) {
+      scoreReported = true;
+      try { window.HANPAN?.score(score); } catch (_) {}
+    }
+  }
+
+  startBtn.addEventListener('click', startGame);
+  restartBtn.addEventListener('click', startGame);
+
+  function bankCheeks() {
+    if (cheekUnits <= 0) return;
+    const count = cheekUnits;
+    const unitPrice = 10 + Math.floor(count * 3.5); // bigger cheekfuls = higher per-seed value
+    const pts = count * unitPrice;
+    score += pts;
+    trips++;
+    cheekUnits = 0;
+    dashTimer = 0.42;
+    resetCheekLimit();
+    sfx('bank');
+    showToast(T.banked(count, pts), 'good');
+    updateHUD();
+  }
+
+  function burstCheeks() {
+    bursts++;
+    for (let i = 0; i < 16; i++) {
+      const a = -Math.PI * Math.random();
+      const spd = 110 + Math.random() * 180;
+      pffftSeeds.push({
+        x: width * 0.5,
+        y: height * 0.67,
+        vx: Math.cos(a) * spd,
+        vy: Math.sin(a) * spd,
+        life: 0.65
+      });
+    }
+    cheekUnits = 0;
+    burstTimer = 0.65;
+    resetCheekLimit();
+    sfx('burst');
+    showToast(T.burst, 'bad');
+    updateHUD();
+  }
+
+  function setHold(on) {
+    if (state !== 'playing') return;
+    if (on) {
+      holding = true;
+    } else {
+      if (holding && cheekUnits > 0 && burstTimer <= 0) {
+        bankCheeks();
+      }
+      holding = false;
+    }
+  }
+
+  canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); setHold(true); });
+  canvas.addEventListener('pointerup', (e) => { e.preventDefault(); setHold(false); });
+  canvas.addEventListener('pointercancel', () => setHold(false));
+
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'Space' || e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (!keyHold) { keyHold = true; setHold(true); }
+    }
+  });
+  window.addEventListener('keyup', (e) => {
+    if (e.code === 'Space' || e.key === 'ArrowDown') {
+      e.preventDefault();
+      keyHold = false;
+      setHold(false);
+    }
+  });
+
+  function spawnDrop() {
+    const r = Math.random();
+    let kind = 'seed';
+    if (r > 0.87) kind = 'chili';
+    else if (r > 0.72) kind = 'peanut';
+
+    drops.push({
+      kind,
+      x: width * (0.26 + Math.random() * 0.48),
+      y: 78,
+      vy: 230 + Math.random() * 90,
+      rot: Math.random() * Math.PI * 2
+    });
+  }
+
+  function drawDaylightScene() {
+    // Bright sky gradient
+    const sky = ctx.createLinearGradient(0, 0, 0, height * 0.76);
+    sky.addColorStop(0, '#38bdf8');
+    sky.addColorStop(0.6, '#bae6fd');
+    sky.addColorStop(1, '#fef9c3');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, width, height);
+
+    // Sun
+    ctx.fillStyle = '#fde047';
+    ctx.beginPath();
+    ctx.arc(width * 0.84, 118, 44, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Fluffy clouds
+    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    const drawCloud = (cx, cy, s) => {
+      ctx.beginPath();
+      ctx.arc(cx, cy, 24 * s, 0, Math.PI * 2);
+      ctx.arc(cx + 22 * s, cy - 6 * s, 28 * s, 0, Math.PI * 2);
+      ctx.arc(cx + 46 * s, cy, 22 * s, 0, Math.PI * 2);
+      ctx.fill();
+    };
+    drawCloud(width * 0.16, 145, 0.9);
+    drawCloud(width * 0.55, 195, 0.75);
+
+    // Meadow ground
+    const groundY = height * 0.74;
+    ctx.fillStyle = '#4ade80';
+    ctx.fillRect(0, groundY, width, height - groundY);
+    ctx.fillStyle = '#22c55e';
+    ctx.fillRect(0, groundY + 26, width, height - groundY);
+
+    // Cozy wooden burrow house on right
+    const hx = width * 0.83, hy = groundY - 22;
+    ctx.fillStyle = '#92400e';
+    ctx.beginPath();
+    ctx.roundRect(hx - 48, hy - 56, 96, 76, 12);
+    ctx.fill();
+    ctx.fillStyle = '#dc2626';
+    ctx.beginPath();
+    ctx.moveTo(hx - 58, hy - 50);
+    ctx.lineTo(hx, hy - 96);
+    ctx.lineTo(hx + 58, hy - 50);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#451a03';
+    ctx.beginPath();
+    ctx.arc(hx, hy + 2, 22, Math.PI, 0);
+    ctx.fill();
+  }
+
+  function drawHamster() {
+    const ratio = cheekUnits / cheekLimit;
+    const swell = Math.min(1.55, 1 + ratio * 0.52);
+    const shake = ratio > 0.76 ? Math.sin(performance.now() * 0.08) * (ratio * 7) : 0;
+    const dashX = dashTimer > 0 ? Math.sin((1 - dashTimer / 0.42) * Math.PI) * 95 : 0;
+
+    const cx = width * 0.46 + dashX + shake;
+    const cy = height * 0.72;
+
+    ctx.save();
+    ctx.translate(cx, cy);
+
+    // Ears
+    ctx.fillStyle = '#d97706';
+    ctx.beginPath();
+    ctx.arc(-44, -68, 22, 0, Math.PI * 2);
+    ctx.arc(44, -68, 22, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#fbcfe8';
+    ctx.beginPath();
+    ctx.arc(-44, -68, 12, 0, Math.PI * 2);
+    ctx.arc(44, -68, 12, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Body
+    ctx.fillStyle = '#f59e0b';
+    ctx.beginPath();
+    ctx.ellipse(0, 26, 62 * (1 + (swell - 1) * 0.35), 54, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Belly
+    ctx.fillStyle = '#fef3c7';
+    ctx.beginPath();
+    ctx.ellipse(0, 34, 38, 36, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Head
+    ctx.fillStyle = '#f59e0b';
+    ctx.beginPath();
+    ctx.arc(0, -24, 54, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Stuffed cheeks!
+    ctx.fillStyle = '#fde68a';
+    ctx.beginPath();
+    ctx.ellipse(-44 * swell, -6, 30 * swell, 25 * swell, -0.2, 0, Math.PI * 2);
+    ctx.ellipse(44 * swell, -6, 30 * swell, 25 * swell, 0.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Eyes (grow huge near limit!)
+    const eyeR = ratio > 0.72 ? 15 : 10;
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(-20, -34, eyeR, 0, Math.PI * 2);
+    ctx.arc(20, -34, eyeR, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath();
+    ctx.arc(-20, -34, ratio > 0.72 ? 4.5 : 6, 0, Math.PI * 2);
+    ctx.arc(20, -34, ratio > 0.72 ? 4.5 : 6, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Nose & mouth
+    ctx.fillStyle = '#fb7185';
+    ctx.beginPath();
+    ctx.ellipse(0, -18, 8, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Sweat drops near limit
+    if (ratio > 0.65) {
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath();
+      ctx.arc(-68, -56, 7, 0, Math.PI * 2);
+      ctx.arc(70, -50, 6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.restore();
+  }
+
+  function drawDrop(d) {
+    ctx.save();
+    ctx.translate(d.x, d.y);
+    ctx.rotate(d.rot);
+    if (d.kind === 'seed') {
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 12, 19, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#e2e8f0';
+      ctx.beginPath();
+      ctx.ellipse(0, 2, 7, 11, 0, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (d.kind === 'peanut') {
+      ctx.fillStyle = '#d97706';
+      ctx.beginPath();
+      ctx.ellipse(0, -9, 13, 12, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 9, 14, 13, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#78350f';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+    } else {
+      // Hot chili
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath();
+      ctx.moveTo(0, -22);
+      ctx.quadraticCurveTo(18, -4, 4, 22);
+      ctx.quadraticCurveTo(-14, 14, -4, -18);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#16a34a';
+      ctx.fillRect(-5, -26, 10, 8);
+    }
+    ctx.restore();
+  }
+
+  function render() {
+    drawDaylightScene();
+
+    for (const d of drops) drawDrop(d);
+
+    drawHamster();
+
+    // Pffft burst particles
+    for (const p of pffftSeeds) {
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath();
+      ctx.ellipse(p.x, p.y, 7, 11, 0.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Cat shadow passing over
+    if (catShadow.active) {
+      ctx.save();
+      ctx.translate(catShadow.x, catShadow.y);
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.48)';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 92, 46, 0, 0, Math.PI * 2);
+      ctx.beginPath();
+      ctx.moveTo(-55, -20); ctx.lineTo(-75, -52); ctx.lineTo(-25, -36); ctx.closePath();
+      ctx.moveTo(55, -20); ctx.lineTo(75, -52); ctx.lineTo(25, -36); ctx.closePath();
+      ctx.fill();
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 92, 46, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function loop(ts) {
+    if (!lastTs) lastTs = ts;
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+
+    if (toastTimer > 0) {
+      toastTimer -= dt;
+      if (toastTimer <= 0) toastEl.className = '';
+    }
+    if (dashTimer > 0) dashTimer = Math.max(0, dashTimer - dt);
+    if (burstTimer > 0) burstTimer = Math.max(0, burstTimer - dt);
+
+    for (let i = pffftSeeds.length - 1; i >= 0; i--) {
+      const p = pffftSeeds[i];
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vy += 420 * dt;
+      p.life -= dt;
+      if (p.life <= 0) pffftSeeds.splice(i, 1);
+    }
+
+    if (state === 'playing') {
+      timeLeft -= dt;
+      if (timeLeft <= 0) {
+        updateHUD();
+        endGame();
+      } else {
+        updateHUD();
+      }
+
+      // Cat shadow cycle
+      if (!catShadow.active) {
+        catShadow.cooldown -= dt;
+        if (catShadow.cooldown <= 0) {
+          catShadow.active = true;
+          catShadow.x = -130;
+          catShadow.y = height * (0.42 + Math.random() * 0.34);
+          catShadow.vx = (Math.random() < 0.5 ? 1 : -1) * (220 + Math.random() * 70);
+          if (catShadow.vx < 0) catShadow.x = width + 130;
+        }
+      } else {
+        catShadow.x += catShadow.vx * dt;
+        if (catShadow.x < -180 || catShadow.x > width + 180) {
+          catShadow.active = false;
+          catShadow.cooldown = 4.8 + Math.random() * 3.5;
+        }
+        if (holding && Math.abs(catShadow.x - width * 0.5) < 95 && catShadow.hitCooldown <= 0) {
+          catShadow.hitCooldown = 1.0;
+          score = Math.max(0, score - 60);
+          cheekUnits = Math.max(0, cheekUnits - 3);
+          sfx('burst');
+          showToast(T.catHit, 'bad');
+          updateHUD();
+        }
+      }
+      if (catShadow.hitCooldown > 0) catShadow.hitCooldown -= dt;
+
+      // Spawn falling treats when holding
+      if (holding && burstTimer <= 0) {
+        dropTimer -= dt;
+        if (dropTimer <= 0) {
+          spawnDrop();
+          dropTimer = 0.22;
+        }
+      }
+
+      const mouthY = height * 0.65;
+      for (let i = drops.length - 1; i >= 0; i--) {
+        const d = drops[i];
+        d.y += d.vy * dt;
+        d.rot += dt * 3;
+        if (holding && burstTimer <= 0 && Math.abs(d.y - mouthY) < 28 && Math.abs(d.x - width * 0.48) < 58) {
+          if (d.kind === 'seed') {
+            cheekUnits++;
+            sfx('pop');
+            if (cheekUnits > cheekLimit) burstCheeks();
+          } else if (d.kind === 'peanut') {
+            cheekUnits += 3;
+            sfx('pop');
+            if (cheekUnits > cheekLimit) burstCheeks();
+          } else {
+            score = Math.max(0, score - 40);
+            cheekUnits = 0;
+            sfx('burst');
+            showToast(T.chili, 'bad');
+          }
+          updateHUD();
+          drops.splice(i, 1);
+        } else if (d.y > height + 40) {
+          drops.splice(i, 1);
+        }
+      }
+    }
+
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Raccoon Pottery Workshop · 너구리 도자기 공방</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: #d97706;
+    overflow: hidden;
+    font-family: system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    touch-action: none;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  #wrap {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    max-width: 540px;
+    background: #fef3c7;
+    overflow: hidden;
+    box-shadow: 0 0 42px rgba(15, 23, 42, 0.42);
+    display: flex;
+    flex-direction: column;
+  }
+  #hud {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 5px;
+    padding: 9px 10px 6px;
+    z-index: 6;
+  }
+  .pill {
+    background: #fffbeb;
+    border: 3px solid #0f172a;
+    border-radius: 15px;
+    padding: 5px 9px;
+    font-weight: 900;
+    font-size: 12.5px;
+    color: #0f172a;
+    box-shadow: 0 3px 0 #0f172a;
+    font-variant-numeric: tabular-nums;
+  }
+  .pill .v { color: #b45309; font-size: 14.5px; }
+  .pill.score .v { color: #16a34a; }
+  .pill.danger .v { color: #e11d48; }
+  #stage {
+    flex: 1 1 auto;
+    width: 100%;
+    min-height: 360px;
+    display: block;
+  }
+  #bottom-ui {
+    background: #fde68a;
+    border-top: 3px solid #0f172a;
+    padding: 8px 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 6;
+  }
+  #glaze-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .glaze-btn {
+    border: 3px solid #0f172a;
+    border-radius: 14px;
+    padding: 8px 6px;
+    font-weight: 900;
+    font-size: 13px;
+    color: #0f172a;
+    cursor: pointer;
+    box-shadow: 0 3px 0 #0f172a;
+  }
+  .glaze-btn.selected {
+    outline: 3px solid #0f172a;
+    transform: translateY(-2px);
+  }
+  #bake-btn {
+    width: 100%;
+    padding: 12px;
+    border: 3px solid #0f172a;
+    border-radius: 16px;
+    background: #fb923c;
+    font-size: 16px;
+    font-weight: 900;
+    color: #0f172a;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #0f172a;
+  }
+  #bake-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #0f172a; }
+  #toast {
+    position: absolute;
+    top: 58px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #fffbeb;
+    border: 3px solid #0f172a;
+    border-radius: 999px;
+    padding: 5px 15px;
+    font-size: 12.5px;
+    font-weight: 900;
+    color: #0f172a;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 9;
+    box-shadow: 0 3px 0 #0f172a;
+    transition: opacity 0.14s ease;
+  }
+  #toast.show { opacity: 1; }
+  #toast.good { background: #bbf7d0; }
+  #toast.bad { background: #fecdd3; }
+  .overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(120, 53, 15, 0.86);
+    backdrop-filter: blur(5px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    text-align: center;
+    z-index: 20;
+  }
+  .hidden { display: none !important; }
+  .card {
+    width: 100%;
+    max-width: 380px;
+    background: #fffbeb;
+    border: 3px solid #0f172a;
+    border-radius: 24px;
+    padding: 22px 18px;
+    box-shadow: 0 8px 0 #0f172a;
+  }
+  .badge {
+    display: inline-block;
+    background: #fde047;
+    border: 2.5px solid #0f172a;
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 12px;
+    font-weight: 900;
+    margin-bottom: 10px;
+  }
+  h1 { font-size: 26px; font-weight: 900; margin-bottom: 8px; }
+  .desc { font-size: 13.5px; font-weight: 700; color: #334155; line-height: 1.5; margin-bottom: 14px; }
+  .rules {
+    background: #fef3c7;
+    border: 2.5px solid #0f172a;
+    border-radius: 16px;
+    padding: 12px 14px;
+    text-align: left;
+    font-size: 12.5px;
+    font-weight: 800;
+    line-height: 1.5;
+    margin-bottom: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .btn {
+    width: 100%;
+    padding: 15px;
+    border: 3px solid #0f172a;
+    border-radius: 16px;
+    background: #4ade80;
+    font-size: 18px;
+    font-weight: 900;
+    color: #0f172a;
+    cursor: pointer;
+    box-shadow: 0 5px 0 #0f172a;
+  }
+  .btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #0f172a; }
+  .final-score { font-size: 48px; font-weight: 900; color: #b45309; margin: 4px 0 10px; font-variant-numeric: tabular-nums; }
+  #shelf-canvas {
+    width: 100%;
+    height: 146px;
+    background: #fef3c7;
+    border: 2.5px solid #0f172a;
+    border-radius: 16px;
+    display: block;
+    margin-bottom: 14px;
+  }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="hud">
+    <div class="pill" id="time-pill">⏱ <span class="v" id="time-v">22.0</span></div>
+    <div class="pill">🦝 <span class="v" id="guest-v">1/6</span></div>
+    <div class="pill">🎯 <span class="v" id="match-v">0%</span></div>
+    <div class="pill score">⭐ <span class="v" id="score-v">0</span></div>
+  </div>
+  <div id="toast"></div>
+  <canvas id="stage"></canvas>
+  <div id="bottom-ui">
+    <div id="glaze-row"></div>
+    <button id="bake-btn"></button>
+  </div>
+
+  <div id="start-screen" class="overlay">
+    <div class="card">
+      <div class="badge" id="s-badge"></div>
+      <h1 id="s-title"></h1>
+      <p class="desc" id="s-desc"></p>
+      <div class="rules" id="s-rules"></div>
+      <button class="btn" id="start-btn"></button>
+    </div>
+  </div>
+
+  <div id="end-screen" class="overlay hidden">
+    <div class="card">
+      <div class="badge" id="e-badge"></div>
+      <h1 id="e-title"></h1>
+      <div class="final-score" id="final-score">0</div>
+      <canvas id="shelf-canvas" width="340" height="146"></canvas>
+      <button class="btn" id="restart-btn"></button>
+    </div>
+  </div>
+</div>
+
+<script>
+// 원을 이어 그릴 때 원 사이에 선이 그어지지 않게 합니다.
+{
+  const P = CanvasRenderingContext2D.prototype, arcOf = P.arc, ellipseOf = P.ellipse, full = Math.PI * 2 - 0.001;
+  P.arc = function (x, y, r, a, b, c) { if (Math.abs(b - a) >= full) this.moveTo(x + r * Math.cos(a), y + r * Math.sin(a)); return arcOf.call(this, x, y, r, a, b, c); };
+  P.ellipse = function (x, y, rx, ry, t, a, b, c) { if (Math.abs(b - a) >= full) { const u = rx * Math.cos(a), v = ry * Math.sin(a); this.moveTo(x + u * Math.cos(t) - v * Math.sin(t), y + u * Math.sin(t) + v * Math.cos(t)); } return ellipseOf.call(this, x, y, rx, ry, t, a, b, c); };
+}
+
+(() => {
+  const isKo = (navigator.language || '').toLowerCase().startsWith('ko');
+  document.documentElement.lang = isKo ? 'ko' : 'en';
+
+  const LAYERS = 24;
+  const TOTAL_GUESTS = 6;
+  const ROUND_TIME = 22.0;
+
+  const GLAZES = [
+    { id: 'celadon', hex: '#2dd4bf', ko: '청자색', en: 'Celadon' },
+    { id: 'cobalt',  hex: '#38bdf8', ko: '코발트', en: 'Cobalt' },
+    { id: 'peach',   hex: '#fb7185', ko: '복숭아', en: 'Peach' }
+  ];
+
+  // 10 pottery shapes (normalized radii 0..1 across 24 layers; cylinder is 0.56 so <60% match unless shaped)
+  const SHAPES = [
+    { ko: '꽃병', en: 'Vase',        r: [0.34,0.38,0.45,0.54,0.62,0.68,0.72,0.70,0.64,0.56,0.48,0.41,0.35,0.31,0.29,0.28,0.28,0.30,0.34,0.40,0.46,0.50,0.47,0.42] },
+    { ko: '찻잔', en: 'Tea Cup',     r: [0.32,0.36,0.42,0.48,0.53,0.57,0.60,0.62,0.64,0.66,0.68,0.70,0.72,0.74,0.76,0.78,0.79,0.80,0.81,0.82,0.82,0.83,0.83,0.84] },
+    { ko: '달항아리', en: 'Moon Jar',  r: [0.30,0.38,0.48,0.58,0.68,0.76,0.82,0.86,0.88,0.89,0.89,0.88,0.86,0.82,0.76,0.68,0.59,0.50,0.42,0.36,0.33,0.34,0.37,0.39] },
+    { ko: '호리병', en: 'Gourd',       r: [0.32,0.42,0.54,0.66,0.74,0.76,0.70,0.58,0.44,0.33,0.27,0.26,0.30,0.38,0.48,0.56,0.60,0.58,0.50,0.39,0.29,0.24,0.25,0.27] },
+    { ko: '눈사람 병', en: 'Snowman',  r: [0.36,0.48,0.62,0.74,0.80,0.78,0.70,0.58,0.46,0.38,0.36,0.42,0.52,0.60,0.64,0.62,0.55,0.46,0.40,0.38,0.37,0.36,0.35,0.34] },
+    { ko: '문어 항아리', en: 'Octo Jar',r: [0.34,0.44,0.56,0.68,0.78,0.84,0.85,0.82,0.76,0.68,0.60,0.54,0.50,0.48,0.49,0.52,0.56,0.60,0.62,0.58,0.50,0.42,0.38,0.36] },
+    { ko: '주전자', en: 'Teapot',      r: [0.38,0.48,0.60,0.72,0.80,0.84,0.82,0.76,0.66,0.54,0.42,0.34,0.30,0.29,0.30,0.33,0.36,0.39,0.41,0.42,0.42,0.41,0.40,0.39] },
+    { ko: '항아리', en: 'Amphora',     r: [0.26,0.30,0.36,0.44,0.54,0.64,0.72,0.76,0.75,0.70,0.62,0.53,0.44,0.36,0.31,0.29,0.31,0.36,0.43,0.50,0.54,0.52,0.46,0.40] },
+    { ko: '종 모양', en: 'Bell Jar',    r: [0.76,0.74,0.70,0.65,0.60,0.55,0.50,0.46,0.42,0.39,0.36,0.34,0.32,0.30,0.29,0.28,0.27,0.27,0.26,0.26,0.26,0.26,0.25,0.25] },
+    { ko: '화분', en: 'Planter',     r: [0.34,0.38,0.42,0.46,0.50,0.54,0.58,0.62,0.66,0.70,0.73,0.76,0.79,0.81,0.83,0.85,0.86,0.87,0.88,0.89,0.90,0.90,0.91,0.91] }
+  ];
+
+  const T = isKo ? {
+    title: '너구리 도자기 공방',
+    badge: 'POTTERY WHEEL · 6명 손님',
+    desc: '점선 모양에 맞춰 점토를 빚고, 손님 유약 색을 골라 구워 주세요!',
+    rules: [
+      '• 점토 옆을 안팎으로 끌어 24층 두께 조절',
+      '• 손님 유약 색 선택 후 [굽기] · 60% 미만은 0점',
+      '• 세게 누르면 휘청 · 아기 너구리 손자국 주의',
+      '• 손님 6명 완료 시 선반 전시!'
+    ],
+    bake: '🔥 굽기 (Bake)',
+    startBtn: '공방 열기',
+    endBadge: '전시 선반',
+    endTitle: '최종 점수',
+    restartBtn: '다시 하기',
+    wobble: '🌀 너무 세게 눌렀어요!',
+    prank: '🦝 아기 너구리가 손자국을 남겼어요!',
+    zeroMsg: '😅 60% 미만 · 0점!',
+    bakedMsg: (pct, pts, bonus) => `🏺 ${pct}% 일치! +${pts}${bonus ? ' (유약 보너스!)' : ''}`
+  } : {
+    title: 'Raccoon Pottery Workshop',
+    badge: 'POTTERY WHEEL · 6 Guests',
+    desc: 'Shape clay to match the dashed guide, pick the guest glaze & bake!',
+    rules: [
+      '• Drag beside clay to sculpt 24 layers smoothly',
+      '• Match guest glaze & tap Bake · <60% scores 0',
+      '• Hard presses wobble; baby raccoons leave prints',
+      '• Display 6 finished pots on the shelf!'
+    ],
+    bake: '🔥 Bake',
+    startBtn: 'Open Shop',
+    endBadge: 'Shelf Display',
+    endTitle: 'Final Score',
+    restartBtn: 'Play Again',
+    wobble: '🌀 Pressed too hard!',
+    prank: '🦝 Baby raccoon left paw prints!',
+    zeroMsg: '😅 Under 60% · 0 pts!',
+    bakedMsg: (pct, pts, bonus) => `🏺 ${pct}% match! +${pts}${bonus ? ' (Glaze bonus!)' : ''}`
+  };
+
+  const stage = document.getElementById('stage');
+  const ctx = stage.getContext('2d');
+  const shelfCanvas = document.getElementById('shelf-canvas');
+  const sctx = shelfCanvas.getContext('2d');
+
+  const timePill = document.getElementById('time-pill');
+  const timeV = document.getElementById('time-v');
+  const guestV = document.getElementById('guest-v');
+  const matchV = document.getElementById('match-v');
+  const scoreV = document.getElementById('score-v');
+  const toastEl = document.getElementById('toast');
+  const glazeRow = document.getElementById('glaze-row');
+  const bakeBtn = document.getElementById('bake-btn');
+
+  const startScreen = document.getElementById('start-screen');
+  const endScreen = document.getElementById('end-screen');
+  const startBtn = document.getElementById('start-btn');
+  const restartBtn = document.getElementById('restart-btn');
+
+  document.title = T.title;
+  document.getElementById('s-badge').textContent = T.badge;
+  document.getElementById('s-title').textContent = T.title;
+  document.getElementById('s-desc').textContent = T.desc;
+  document.getElementById('s-rules').innerHTML = T.rules.map(r => `<div>${r}</div>`).join('');
+  bakeBtn.textContent = T.bake;
+  startBtn.textContent = T.startBtn;
+  document.getElementById('e-badge').textContent = T.endBadge;
+  document.getElementById('e-title').textContent = T.endTitle;
+  restartBtn.textContent = T.restartBtn;
+
+  let selectedGlaze = 0;
+  function renderGlazes() {
+    glazeRow.innerHTML = '';
+    GLAZES.forEach((g, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'glaze-btn' + (i === selectedGlaze ? ' selected' : '');
+      btn.style.background = g.hex;
+      btn.textContent = isKo ? g.ko : g.en;
+      btn.addEventListener('click', () => {
+        selectedGlaze = i;
+        renderGlazes();
+      });
+      glazeRow.appendChild(btn);
+    });
+  }
+  renderGlazes();
+
+  let audioCtx = null;
+  function sfx(type) {
+    try {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (!audioCtx) return;
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      if (type === 'bake') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(440, now);
+        osc.frequency.exponentialRampToValueAtTime(880, now + 0.22);
+        g.gain.setValueAtTime(0.22, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.27);
+      } else {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(170, now);
+        osc.frequency.linearRampToValueAtTime(80, now + 0.14);
+        g.gain.setValueAtTime(0.16, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.16);
+      }
+    } catch (_) {}
+  }
+
+  let width = 360, height = 520, dpr = 1;
+  function resize() {
+    const r = stage.getBoundingClientRect();
+    width = Math.max(280, r.width);
+    height = Math.max(360, r.height);
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    stage.width = Math.round(width * dpr);
+    stage.height = Math.round(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  let state = 'start'; // start | sculpting | reaction | ended
+  let guestIdx = 0;
+  let timeLeft = ROUND_TIME;
+  let score = 0;
+  let scoreReported = false;
+
+  let clay = Array.from({ length: LAYERS }, () => 0.56); // unshaped cylinder (<60% match)
+  let targetShape = SHAPES[0];
+  let wantGlaze = 0;
+  let guestMood = 'idle'; // idle | wow | smile | cry
+  let reactionTimer = 0;
+  let wobble = 0;
+  let prankTimer = 0;
+  let prankLayer = -1;
+  let gallery = []; // { r, glazeIdx, pct }
+
+  let sculpting = false;
+  let lastPointer = null;
+  let toastTimer = 0;
+  let wheelAngle = 0;
+  let lastTs = 0;
+
+  function showToast(msg, kind) {
+    toastEl.textContent = msg;
+    toastEl.className = `show ${kind}`;
+    toastTimer = 1.5;
+  }
+
+  function computeMatchPct() {
+    let diffSum = 0;
+    for (let i = 0; i < LAYERS; i++) {
+      diffSum += Math.abs(clay[i] - targetShape.r[i]);
+    }
+    const avgDiff = diffSum / LAYERS;
+    return Math.max(0, Math.min(100, Math.round((1 - avgDiff * 3.6) * 100)));
+  }
+
+  function setupGuest(idx) {
+    guestIdx = idx;
+    targetShape = SHAPES[(idx * 2 + Math.floor(Math.random() * 2)) % SHAPES.length];
+    wantGlaze = (idx + Math.floor(Math.random() * 3)) % GLAZES.length;
+    clay = Array.from({ length: LAYERS }, () => 0.56);
+    timeLeft = ROUND_TIME;
+    guestMood = 'idle';
+    wobble = 0;
+    prankTimer = 0;
+    prankLayer = -1;
+    state = 'sculpting';
+    updateHUD();
+  }
+
+  function updateHUD() {
+    timeV.textContent = Math.max(0, timeLeft).toFixed(1);
+    guestV.textContent = `${Math.min(TOTAL_GUESTS, guestIdx + 1)}/${TOTAL_GUESTS}`;
+    matchV.textContent = `${computeMatchPct()}%`;
+    scoreV.textContent = score;
+    timePill.classList.toggle('danger', timeLeft <= 6);
+  }
+
+  function startGame() {
+    resize();
+    score = 0;
+    scoreReported = false;
+    gallery = [];
+    setupGuest(0);
+    startScreen.classList.add('hidden');
+    endScreen.classList.add('hidden');
+  }
+
+  function drawShelfGallery() {
+    const sw = shelfCanvas.width, sh = shelfCanvas.height;
+    sctx.fillStyle = '#fef3c7';
+    sctx.fillRect(0, 0, sw, sh);
+    sctx.fillStyle = '#92400e';
+    sctx.fillRect(10, sh - 24, sw - 20, 14);
+
+    const slotW = (sw - 24) / TOTAL_GUESTS;
+    gallery.forEach((item, idx) => {
+      const cx = 12 + (idx + 0.5) * slotW;
+      const baseY = sh - 24;
+      sctx.fillStyle = GLAZES[item.glazeIdx].hex;
+      sctx.strokeStyle = '#0f172a';
+      sctx.lineWidth = 1.8;
+      sctx.beginPath();
+      for (let i = 0; i < LAYERS; i++) {
+        const t = i / (LAYERS - 1);
+        const y = baseY - t * 76;
+        const rx = item.r[i] * 24;
+        if (i === 0) sctx.moveTo(cx + rx, y);
+        else sctx.lineTo(cx + rx, y);
+      }
+      for (let i = LAYERS - 1; i >= 0; i--) {
+        const t = i / (LAYERS - 1);
+        const y = baseY - t * 76;
+        const rx = item.r[i] * 24;
+        sctx.lineTo(cx - rx, y);
+      }
+      sctx.closePath();
+      sctx.fill(); sctx.stroke();
+    });
+  }
+
+  function endGame() {
+    if (state === 'ended') return;
+    state = 'ended';
+    document.getElementById('final-score').textContent = score;
+    drawShelfGallery();
+    endScreen.classList.remove('hidden');
+    if (!scoreReported) {
+      scoreReported = true;
+      try { window.HANPAN?.score(score); } catch (_) {}
+    }
+  }
+
+  startBtn.addEventListener('click', startGame);
+  restartBtn.addEventListener('click', startGame);
+
+  function bakePot() {
+    if (state !== 'sculpting') return;
+    const pct = computeMatchPct();
+    const glazeBonus = selectedGlaze === wantGlaze ? 1 : 0;
+    const pts = pct < 60 ? 0 : Math.round((pct - 50) * 14) + glazeBonus * 180;
+    score += pts;
+    gallery.push({ r: clay.slice(), glazeIdx: selectedGlaze, pct });
+
+    if (pct >= 82) guestMood = 'wow';
+    else if (pct >= 60) guestMood = 'smile';
+    else guestMood = 'cry';
+
+    sfx(pct >= 60 ? 'bake' : 'bonk');
+    showToast(pct < 60 ? T.zeroMsg : T.bakedMsg(pct, pts, glazeBonus), pct >= 60 ? 'good' : 'bad');
+    reactionTimer = 1.65;
+    state = 'reaction';
+    updateHUD();
+  }
+  bakeBtn.addEventListener('click', bakePot);
+
+  function clayBounds() {
+    const cx = width * 0.5;
+    const bottomY = height * 0.80;
+    const topY = height * 0.34;
+    const maxR = Math.min(width * 0.30, 118);
+    return { cx, bottomY, topY, maxR };
+  }
+
+  function sculptAt(px, py, speed) {
+    const { cx, bottomY, topY, maxR } = clayBounds();
+    const t = 1 - Math.max(0, Math.min(1, (py - topY) / (bottomY - topY)));
+    const centerIdx = Math.round(t * (LAYERS - 1));
+    const targetR = Math.max(0.22, Math.min(0.95, Math.abs(px - cx) / maxR));
+
+    if (speed > 28) {
+      wobble = Math.min(1, wobble + 0.35);
+      if (Math.random() < 0.14) { sfx('bonk'); showToast(T.wobble, 'bad'); }
+    }
+
+    for (let i = 0; i < LAYERS; i++) {
+      const dist = Math.abs(i - centerIdx);
+      if (dist <= 3) {
+        const weight = Math.exp(-dist * dist * 0.55) * 0.32;
+        clay[i] += (targetR - clay[i]) * weight;
+      }
+    }
+    updateHUD();
+  }
+
+  stage.addEventListener('pointerdown', (e) => {
+    if (state !== 'sculpting') return;
+    sculpting = true;
+    const r = stage.getBoundingClientRect();
+    const pt = { x: e.clientX - r.left, y: e.clientY - r.top, t: performance.now() };
+    lastPointer = pt;
+    sculptAt(pt.x, pt.y, 0);
+  });
+
+  stage.addEventListener('pointermove', (e) => {
+    if (!sculpting || state !== 'sculpting') return;
+    const r = stage.getBoundingClientRect();
+    const now = performance.now();
+    const px = e.clientX - r.left;
+    const py = e.clientY - r.top;
+    const dt = Math.max(8, now - (lastPointer ? lastPointer.t : now));
+    const dist = lastPointer ? Math.hypot(px - lastPointer.x, py - lastPointer.y) : 0;
+    const speed = (dist / dt) * 16;
+    lastPointer = { x: px, y: py, t: now };
+    sculptAt(px, py, speed);
+  });
+
+  const stopSculpt = () => { sculpting = false; lastPointer = null; };
+  stage.addEventListener('pointerup', stopSculpt);
+  stage.addEventListener('pointercancel', stopSculpt);
+
+  function potPath(c, r, cx, by, h, m, shift) {
+    c.beginPath();
+    for (let i = 0; i < LAYERS; i++) { const t = i / (LAYERS - 1), x = cx + r[i] * m + shift * t, y = by - t * h; if (i) c.lineTo(x, y); else c.moveTo(x, y); }
+    for (let i = LAYERS - 1; i >= 0; i--) { const t = i / (LAYERS - 1); c.lineTo(cx - r[i] * m + shift * t, by - t * h); }
+    c.closePath();
+  }
+
+  function drawRoom() {
+    ctx.fillStyle = '#fcd9a8'; ctx.fillRect(0, 0, width, height);
+    ctx.strokeStyle = 'rgba(146,64,14,.12)'; ctx.lineWidth = 2;
+    for (let x = 0; x < width; x += 38) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height * 0.7); ctx.stroke(); }
+    // 지금까지 만든 도자기 선반
+    const sy = 178, sx = width - 128;
+    ctx.fillStyle = '#92400e'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.rect(sx - 6, sy, 126, 8); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.rect(sx - 6, sy - 66, 126, 8); ctx.fill(); ctx.stroke();
+    gallery.forEach((g, i) => { ctx.fillStyle = GLAZES[g.glazeIdx].hex; ctx.lineWidth = 2; potPath(ctx, g.r, sx + 18 + (i % 3) * 38, i < 3 ? sy - 67 : sy - 1, 44, 17, 0); ctx.fill(); ctx.stroke(); });
+    // 바닥과 물동이
+    ctx.fillStyle = '#b45309'; ctx.fillRect(0, height * 0.78, width, height);
+    ctx.strokeStyle = 'rgba(69,26,3,.35)'; for (let y = height * 0.78; y < height; y += 24) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke(); }
+    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3;
+    ctx.fillStyle = '#94a3b8'; ctx.beginPath(); ctx.moveTo(8, height * 0.8); ctx.lineTo(48, height * 0.8); ctx.lineTo(43, height * 0.9); ctx.lineTo(13, height * 0.9); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.ellipse(28, height * 0.8, 20, 6, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  }
+
+  // 공방 주인 너구리가 물레 뒤에서 지켜봅니다
+  function raccoon(x, y, k, look) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(k, k); ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3;
+    ctx.fillStyle = '#78716c'; for (const d of [-1, 1]) { ctx.beginPath(); ctx.arc(d * 26, -26, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+    ctx.beginPath(); ctx.ellipse(0, 0, 38, 33, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#292524'; for (const d of [-1, 1]) { ctx.beginPath(); ctx.ellipse(d * 16, -2, 14, 10, d * 0.4, 0, Math.PI * 2); ctx.fill(); }
+    ctx.fillStyle = '#fff'; for (const d of [-1, 1]) { ctx.beginPath(); ctx.arc(d * 14, -3, 6, 0, Math.PI * 2); ctx.fill(); }
+    ctx.fillStyle = '#0f172a'; for (const d of [-1, 1]) { ctx.beginPath(); ctx.arc(d * 14 + look * 3, -1, 3, 0, Math.PI * 2); ctx.fill(); }
+    ctx.fillStyle = '#fef3c7'; ctx.beginPath(); ctx.ellipse(0, 13, 14, 10, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.ellipse(0, 8, 5, 3.5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 11, 6, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawGuestCard() {
+    const gx = 16, gy = 14;
+    ctx.fillStyle = '#fffbeb';
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 2.8;
+    ctx.beginPath();
+    ctx.roundRect(gx, gy, 152, 76, 14);
+    ctx.fill(); ctx.stroke();
+
+    // Guest face
+    ctx.fillStyle = '#fde68a';
+    const kind = guestIdx % 4;
+    ctx.fillStyle = ['#fdba74', '#e2e8f0', '#a3e635', '#fbcfe8'][kind];
+    for (const d of [-1, 1]) { ctx.beginPath(); if (kind === 0) { ctx.moveTo(gx + 34 + d * 21, gy + 32); ctx.lineTo(gx + 34 + d * 20, gy + 8); ctx.lineTo(gx + 34 + d * 5, gy + 20); ctx.closePath(); } else if (kind === 1) ctx.ellipse(gx + 34 + d * 9, gy + 10, 6, 14, d * 0.2, 0, Math.PI * 2); else ctx.arc(gx + 34 + d * 15, gy + 19, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+    ctx.beginPath(); ctx.arc(gx + 34, gy + 38, 22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath(); ctx.arc(gx + 27, gy + 34, 3, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(gx + 41, gy + 34, 3, 0, Math.PI * 2); ctx.fill();
+
+    ctx.beginPath();
+    if (guestMood === 'wow') ctx.arc(gx + 34, gy + 45, 5, 0, Math.PI * 2);
+    else if (guestMood === 'cry') ctx.arc(gx + 34, gy + 51, 6, Math.PI, 0);
+    else ctx.arc(gx + 34, gy + 42, 7, 0.15 * Math.PI, 0.85 * Math.PI);
+    ctx.stroke();
+
+    // Wanted shape name + glaze swatch
+    const g = GLAZES[wantGlaze];
+    ctx.fillStyle = '#0f172a';
+    ctx.font = '900 12px system-ui, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(isKo ? targetShape.ko : targetShape.en, gx + 64, gy + 28);
+    ctx.fillStyle = g.hex;
+    ctx.beginPath(); ctx.roundRect(gx + 64, gy + 38, 74, 22, 8); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#0f172a';
+    ctx.font = '900 10.5px system-ui, sans-serif';
+    ctx.fillText(isKo ? g.ko : g.en, gx + 72, gy + 53);
+  }
+
+  function drawPotteryAndWheel() {
+    const { cx, bottomY, topY, maxR } = clayBounds();
+    const sway = Math.sin(wheelAngle * 3.5) * wobble * 12;
+
+    raccoon(cx, topY - 26, 1, sculpting && lastPointer ? Math.sign(lastPointer.x - cx) : Math.sin(wheelAngle * 0.4));
+    // Wheel table
+    ctx.fillStyle = '#92400e';
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.rect(cx - 26, bottomY + 18, 52, height); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(cx, bottomY + 22, maxR + 36, 24, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#d6a77a'; ctx.beginPath(); ctx.ellipse(cx, bottomY + 13, maxR + 34, 22, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = 'rgba(69,26,3,.4)'; ctx.lineWidth = 2.5;
+    for (let k = 0; k < 5; k++) { const a = wheelAngle * 2 + k * 1.257; ctx.beginPath(); ctx.ellipse(cx, bottomY + 13, maxR + 20, 14, 0, a, a + 0.5); ctx.stroke(); }
+
+    // Spinning clay / glazed pot
+    const spin = Math.cos(wheelAngle * 4) * 0.04;
+    ctx.fillStyle = state === 'reaction' ? GLAZES[selectedGlaze].hex : '#c28858';
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    for (let i = 0; i < LAYERS; i++) {
+      const t = i / (LAYERS - 1);
+      const y = bottomY - t * (bottomY - topY);
+      const rx = clay[i] * maxR * (1 + spin);
+      const xShift = cx + sway * t;
+      if (i === 0) ctx.moveTo(xShift + rx, y);
+      else ctx.lineTo(xShift + rx, y);
+    }
+    for (let i = LAYERS - 1; i >= 0; i--) {
+      const t = i / (LAYERS - 1);
+      const y = bottomY - t * (bottomY - topY);
+      const rx = clay[i] * maxR * (1 + spin);
+      const xShift = cx + sway * t;
+      ctx.lineTo(xShift - rx, y);
+    }
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    // 둥근 느낌: 물레 자국, 빛, 그늘
+    ctx.save(); ctx.clip();
+    for (let i = 1; i < LAYERS; i += 2) {
+      const t = i / (LAYERS - 1), y = bottomY - t * (bottomY - topY);
+      ctx.strokeStyle = 'rgba(69,26,3,.16)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(cx + sway * t, y - 4, clay[i] * maxR, 7, 0, 0, Math.PI); ctx.stroke();
+    }
+    const sh = ctx.createLinearGradient(cx - maxR, 0, cx + maxR, 0); sh.addColorStop(0, 'rgba(255,255,255,0)'); sh.addColorStop(0.3, state === 'reaction' ? 'rgba(255,255,255,.75)' : 'rgba(255,255,255,.3)'); sh.addColorStop(0.42, 'rgba(255,255,255,0)'); sh.addColorStop(1, 'rgba(69,26,3,.45)');
+    ctx.fillStyle = sh; ctx.fillRect(cx - maxR * 1.1, topY - 20, maxR * 2.2, bottomY - topY + 40);
+    const sp = (Math.sin(wheelAngle * 2) * 0.8) * maxR; ctx.fillStyle = 'rgba(69,26,3,.18)'; for (const q of [0.25, 0.5, 0.75]) { ctx.beginPath(); ctx.ellipse(cx + sp * (q > 0.4 && q < 0.6 ? -1 : 1), bottomY - q * (bottomY - topY), 8, 5, 0, 0, Math.PI * 2); ctx.fill(); }
+    ctx.restore();
+    // 입구
+    ctx.fillStyle = '#5b3417'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(cx + sway, topY, clay[LAYERS - 1] * maxR, 8, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    if (state === 'reaction') for (let k = 0; k < 7; k++) { const a = k * 0.9 + wheelAngle, q = maxR * 1.15 + Math.sin(wheelAngle * 2 + k) * 10; ctx.fillStyle = '#fff'; const x = cx + Math.cos(a) * q, y = (topY + bottomY) / 2 + Math.sin(a) * q; ctx.beginPath(); ctx.moveTo(x, y - 9); ctx.lineTo(x + 3, y - 3); ctx.lineTo(x + 9, y); ctx.lineTo(x + 3, y + 3); ctx.lineTo(x, y + 9); ctx.lineTo(x - 3, y + 3); ctx.lineTo(x - 9, y); ctx.lineTo(x - 3, y - 3); ctx.closePath(); ctx.fill(); }
+
+    // Dashed target guide overlay
+    ctx.save();
+    ctx.setLineDash([6, 5]);
+    if (state === 'reaction') ctx.globalAlpha = 0;
+    ctx.strokeStyle = '#e11d48';
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    for (let i = 0; i < LAYERS; i++) {
+      const t = i / (LAYERS - 1);
+      const y = bottomY - t * (bottomY - topY);
+      const rx = targetShape.r[i] * maxR;
+      if (i === 0) ctx.moveTo(cx + rx, y);
+      else ctx.lineTo(cx + rx, y);
+    }
+    ctx.stroke();
+    ctx.beginPath();
+    for (let i = 0; i < LAYERS; i++) {
+      const t = i / (LAYERS - 1);
+      const y = bottomY - t * (bottomY - topY);
+      const rx = targetShape.r[i] * maxR;
+      if (i === 0) ctx.moveTo(cx - rx, y);
+      else ctx.lineTo(cx - rx, y);
+    }
+    ctx.stroke();
+    ctx.restore();
+
+    // 손
+    if (sculpting && lastPointer) { ctx.font = '34px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.save(); ctx.translate(lastPointer.x, lastPointer.y + 12); if (lastPointer.x < cx) ctx.scale(-1, 1); ctx.fillText('🫳', 0, 0); ctx.restore(); }
+
+    // Baby raccoon prank paw prints
+    if (prankTimer > 0 && prankLayer >= 0) {
+      const t = prankLayer / (LAYERS - 1);
+      const py = bottomY - t * (bottomY - topY);
+      ctx.fillStyle = '#451a03';
+      ctx.beginPath(); ctx.arc(cx + 28, py, 11, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(cx - 26, py + 12, 10, 0, Math.PI * 2); ctx.fill();
+      raccoon(Math.min(width - 30, cx + maxR + 34), py + Math.sin(wheelAngle * 3) * 4, 0.6, -1);
+    }
+  }
+
+  function render() {
+    const bg = ctx.createLinearGradient(0, 0, 0, height);
+    bg.addColorStop(0, '#fef3c7');
+    bg.addColorStop(1, '#fde68a');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, width, height);
+
+    drawRoom();
+    drawGuestCard();
+    drawPotteryAndWheel();
+  }
+
+  function loop(ts) {
+    if (!lastTs) lastTs = ts;
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+    wheelAngle += dt * 3.5;
+
+    if (toastTimer > 0) {
+      toastTimer -= dt;
+      if (toastTimer <= 0) toastEl.className = '';
+    }
+    if (wobble > 0) wobble = Math.max(0, wobble - dt * 1.6);
+    if (prankTimer > 0) prankTimer = Math.max(0, prankTimer - dt);
+
+    if (state === 'sculpting') {
+      timeLeft -= dt;
+      // Mischievous baby raccoon occasionally leaves paw marks
+      if (guestIdx > 0 && timeLeft > 4 && prankTimer <= 0 && Math.random() < dt * 0.09) {
+        prankLayer = 5 + Math.floor(Math.random() * (LAYERS - 8));
+        prankTimer = 2.0;
+        for (const d of [-1, 0, 1]) clay[prankLayer + d] = Math.min(0.95, clay[prankLayer + d] + (d ? 0.1 : 0.2));
+        showToast(T.prank, 'bad');
+      }
+      updateHUD();
+      if (timeLeft <= 0) {
+        bakePot();
+      }
+    } else if (state === 'reaction') {
+      reactionTimer -= dt;
+      if (reactionTimer <= 0) {
+        if (guestIdx + 1 >= TOTAL_GUESTS) endGame();
+        else setupGuest(guestIdx + 1);
+      }
+    }
+
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

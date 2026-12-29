@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Space Taxi Puppy · 우주 택시 기사 강아지</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: #0f172a;
+    overflow: hidden;
+    font-family: system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    touch-action: none;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  #wrap {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    max-width: 560px;
+    background: #090d1f;
+    overflow: hidden;
+    box-shadow: 0 0 44px rgba(2, 6, 23, 0.7);
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  #hud {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 5px;
+    z-index: 6;
+    pointer-events: none;
+  }
+  .pill {
+    background: #fffbeb;
+    border: 3px solid #0f172a;
+    border-radius: 15px;
+    padding: 5px 9px;
+    font-weight: 900;
+    font-size: 12.5px;
+    color: #0f172a;
+    box-shadow: 0 3px 0 #0f172a;
+    font-variant-numeric: tabular-nums;
+  }
+  .pill .v { color: #0284c7; font-size: 14.5px; }
+  .pill.fuel .v { color: #f59e0b; }
+  .pill.score .v { color: #16a34a; }
+  .pill.danger .v { color: #e11d48; }
+  #toast {
+    position: absolute;
+    top: 58px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #fffbeb;
+    border: 3px solid #0f172a;
+    border-radius: 999px;
+    padding: 5px 15px;
+    font-size: 12.5px;
+    font-weight: 900;
+    color: #0f172a;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 9;
+    box-shadow: 0 3px 0 #0f172a;
+    transition: opacity 0.14s ease;
+  }
+  #toast.show { opacity: 1; }
+  #toast.good { background: #bbf7d0; }
+  #toast.bad { background: #fecdd3; }
+  .thrust-btn {
+    position: absolute;
+    bottom: 16px;
+    width: 112px;
+    height: 64px;
+    border: 3px solid #0f172a;
+    border-radius: 20px;
+    background: rgba(255, 251, 235, 0.92);
+    color: #0f172a;
+    font-size: 15px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 5px 0 #0f172a;
+    z-index: 8;
+  }
+  #left-btn { left: 14px; }
+  #right-btn { right: 14px; }
+  .thrust-btn.on {
+    background: #fde047;
+    transform: translateY(3px);
+    box-shadow: 0 2px 0 #0f172a;
+  }
+  .overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.84);
+    backdrop-filter: blur(5px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 22px;
+    text-align: center;
+    z-index: 20;
+  }
+  .hidden { display: none !important; }
+  .card {
+    width: 100%;
+    max-width: 365px;
+    background: #fffbeb;
+    border: 3px solid #0f172a;
+    border-radius: 24px;
+    padding: 24px 20px;
+    box-shadow: 0 8px 0 #0f172a;
+  }
+  .badge {
+    display: inline-block;
+    background: #fde047;
+    border: 2.5px solid #0f172a;
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 12px;
+    font-weight: 900;
+    margin-bottom: 10px;
+  }
+  h1 { font-size: 26px; font-weight: 900; margin-bottom: 8px; }
+  .desc { font-size: 13.5px; font-weight: 700; color: #334155; line-height: 1.5; margin-bottom: 14px; }
+  .rules {
+    background: #fef3c7;
+    border: 2.5px solid #0f172a;
+    border-radius: 16px;
+    padding: 12px 14px;
+    text-align: left;
+    font-size: 12.5px;
+    font-weight: 800;
+    line-height: 1.5;
+    margin-bottom: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .btn {
+    width: 100%;
+    padding: 15px;
+    border: 3px solid #0f172a;
+    border-radius: 16px;
+    background: #38bdf8;
+    font-size: 18px;
+    font-weight: 900;
+    color: #0f172a;
+    cursor: pointer;
+    box-shadow: 0 5px 0 #0f172a;
+  }
+  .btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #0f172a; }
+  .final-score { font-size: 52px; font-weight: 900; color: #0284c7; margin: 6px 0 14px; font-variant-numeric: tabular-nums; }
+  .stats { display: flex; gap: 10px; margin-bottom: 18px; }
+  .stat { flex: 1; background: #fef3c7; border: 2.5px solid #0f172a; border-radius: 14px; padding: 10px 6px; }
+  .stat .n { font-size: 20px; font-weight: 900; }
+  .stat .l { font-size: 11px; color: #475569; font-weight: 800; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="hud">
+    <div class="pill" id="time-pill">⏱ <span class="v" id="time-v">120.0</span></div>
+    <div class="pill fuel">⛽ <span class="v" id="fuel-v">100</span></div>
+    <div class="pill">👽 <span class="v" id="fare-v">0</span></div>
+    <div class="pill score">⭐ <span class="v" id="score-v">0</span></div>
+  </div>
+  <div id="toast"></div>
+  <canvas id="canvas"></canvas>
+  <button class="thrust-btn" id="left-btn"></button>
+  <button class="thrust-btn" id="right-btn"></button>
+
+  <div id="start-screen" class="overlay">
+    <div class="card">
+      <div class="badge" id="s-badge"></div>
+      <h1 id="s-title"></h1>
+      <p class="desc" id="s-desc"></p>
+      <div class="rules" id="s-rules"></div>
+      <button class="btn" id="start-btn"></button>
+    </div>
+  </div>
+
+  <div id="end-screen" class="overlay hidden">
+    <div class="card">
+      <div class="badge" id="e-badge"></div>
+      <h1 id="e-title"></h1>
+      <div class="final-score" id="final-score">0</div>
+      <div class="stats">
+        <div class="stat">
+          <div class="n" id="stat-fares">0</div>
+          <div class="l" id="stat-fares-l"></div>
+        </div>
+        <div class="stat">
+          <div class="n" id="stat-tips">0</div>
+          <div class="l" id="stat-tips-l"></div>
+        </div>
+      </div>
+      <button class="btn" id="restart-btn"></button>
+    </div>
+  </div>
+</div>
+
+<script>
+// 원을 이어 그릴 때 원 사이에 선이 그어지지 않게 합니다.
+{
+  const P = CanvasRenderingContext2D.prototype, arcOf = P.arc, ellipseOf = P.ellipse, full = Math.PI * 2 - 0.001;
+  P.arc = function (x, y, r, a, b, c) { if (Math.abs(b - a) >= full) this.moveTo(x + r * Math.cos(a), y + r * Math.sin(a)); return arcOf.call(this, x, y, r, a, b, c); };
+  P.ellipse = function (x, y, rx, ry, t, a, b, c) { if (Math.abs(b - a) >= full) { const u = rx * Math.cos(a), v = ry * Math.sin(a); this.moveTo(x + u * Math.cos(t) - v * Math.sin(t), y + u * Math.sin(t) + v * Math.cos(t)); } return ellipseOf.call(this, x, y, rx, ry, t, a, b, c); };
+}
+
+(() => {
+  const isKo = (navigator.language || '').toLowerCase().startsWith('ko');
+  document.documentElement.lang = isKo ? 'ko' : 'en';
+
+  const PASSENGER_TYPES = [
+    { kind: 'normal', ko: '일반', en: 'Normal', mass: 1.0, timeLimit: 42, color: '#4ade80' },
+    { kind: 'queasy', ko: '멀미', en: 'Queasy', mass: 1.05, timeLimit: 38, color: '#a3e635' },
+    { kind: 'hurry',  ko: '급행', en: 'Hurry',  mass: 0.95, timeLimit: 22, color: '#fb923c' },
+    { kind: 'heavy',  ko: '중량', en: 'Heavy',  mass: 1.42, timeLimit: 46, color: '#c084fc' }
+  ];
+
+  const T = isKo ? {
+    title: '우주 택시 기사 강아지',
+    badge: 'SPACE TAXI · 120초',
+    desc: '좌우 분사(동시 상승)로 소행성 정거장에 사뿐히 착륙해 외계인을 태워 주세요!',
+    rules: [
+      '• 왼쪽·오른쪽 단추로 움직이고, 둘 다 누르면 떠올라요',
+      '• 세게 착륙하면 찌그러짐 · 멀미 손님은 흔들림 주의',
+      '• 주유소 정거장에서 연료 충전 · 운석/UFO 회피',
+      '• 120초 동안 부드럽게 배달할수록 큰 팁!'
+    ],
+    leftThr: '◀ 왼쪽',
+    rightThr: '오른쪽 ▶',
+    startBtn: '운행 시작',
+    endBadge: '운행 종료',
+    endTitle: '최종 수입',
+    restartBtn: '다시 하기',
+    faresLbl: '완료 손님',
+    tipsLbl: '총 팁',
+    boardMsg: (n, k) => `👽 ${n}번 정거장! (${k})`,
+    dropMsg: (pts) => `🎉 도착! 팁 +${pts}`,
+    roughMsg: '💥 너무 세게 착륙! 손님 화남',
+    fuelMsg: '⛽ 연료 충전 완료!',
+    hitMsg: '☄️ 충돌! 연료 -14',
+    sickMsg: '🤢 멀미 폭발! 팁 감소'
+  } : {
+    title: 'Space Taxi Puppy',
+    badge: 'SPACE TAXI · 120s',
+    desc: 'Feather left/right thrusters (both to lift) to land gently & deliver aliens!',
+    rules: [
+      '• Left/Right thrusters (both to lift; Arrow keys too)',
+      '• Hard landings dent taxi; queasy riders hate spin',
+      '• Refuel at gas pads; dodge rocks & bullion UFOs',
+      '• Smooth, fast drop-offs earn bigger tips'
+    ],
+    leftThr: '◀ Left',
+    rightThr: 'Right ▶',
+    startBtn: 'Start Shift',
+    endBadge: 'Shift Over',
+    endTitle: 'Total Earnings',
+    restartBtn: 'Play Again',
+    faresLbl: 'Fares Done',
+    tipsLbl: 'Total Tips',
+    boardMsg: (n, k) => `👽 Station ${n}! (${k})`,
+    dropMsg: (pts) => `🎉 Drop-off! Tip +${pts}`,
+    roughMsg: '💥 Rough landing! Rider mad',
+    fuelMsg: '⛽ Refueled!',
+    hitMsg: '☄️ Impact! Fuel -14',
+    sickMsg: '🤢 Motion sick! Tip cut'
+  };
+
+  const wrap = document.getElementById('wrap');
+  const canvas = document.getElementById('canvas');
+  const ctx = canvas.getContext('2d');
+  const timePill = document.getElementById('time-pill');
+  const timeV = document.getElementById('time-v');
+  const fuelV = document.getElementById('fuel-v');
+  const fareV = document.getElementById('fare-v');
+  const scoreV = document.getElementById('score-v');
+  const toastEl = document.getElementById('toast');
+  const leftBtn = document.getElementById('left-btn');
+  const rightBtn = document.getElementById('right-btn');
+
+  const startScreen = document.getElementById('start-screen');
+  const endScreen = document.getElementById('end-screen');
+  const startBtn = document.getElementById('start-btn');
+  const restartBtn = document.getElementById('restart-btn');
+
+  document.title = T.title;
+  document.getElementById('s-badge').textContent = T.badge;
+  document.getElementById('s-title').textContent = T.title;
+  document.getElementById('s-desc').textContent = T.desc;
+  document.getElementById('s-rules').innerHTML = T.rules.map(r => `<div>${r}</div>`).join('');
+  leftBtn.textContent = T.leftThr;
+  rightBtn.textContent = T.rightThr;
+  startBtn.textContent = T.startBtn;
+  document.getElementById('e-badge').textContent = T.endBadge;
+  document.getElementById('e-title').textContent = T.endTitle;
+  document.getElementById('stat-fares-l').textContent = T.faresLbl;
+  document.getElementById('stat-tips-l').textContent = T.tipsLbl;
+  restartBtn.textContent = T.restartBtn;
+
+  let audioCtx = null;
+  function sfx(type) {
+    try {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (!audioCtx) return;
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      if (type === 'ding') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(660, now);
+        osc.frequency.exponentialRampToValueAtTime(1120, now + 0.14);
+        g.gain.setValueAtTime(0.2, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.19);
+      } else {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(160, now);
+        osc.frequency.linearRampToValueAtTime(55, now + 0.18);
+        g.gain.setValueAtTime(0.2, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.21);
+      }
+    } catch (_) {}
+  }
+
+  let width = 360, height = 640, dpr = 1;
+  function resize() {
+    const r = wrap.getBoundingClientRect();
+    width = r.width; height = r.height;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  const WORLD_W = width * 3;
+  const WORLD_H = Math.max(900, height * 1.45);
+  const TOTAL_TIME = 120.0;
+
+  let state = 'start';
+  let timeLeft = TOTAL_TIME;
+  let fuel = 100;
+  let faresDone = 0;
+  let totalTips = 0;
+  let score = 0;
+  let scoreReported = false;
+
+  let tx = WORLD_W * 0.22;
+  let ty = WORLD_H * 0.42;
+  let vx = 0, vy = 0;
+  let angle = 0;
+  let dentTimer = 0;
+  let hoverGrace = 0;
+  let hitCd = 0;
+
+  let leftHeld = false, rightHeld = false;
+  let keyLeft = false, keyRight = false, keyUp = false;
+
+  let stations = [];
+  let rocks = [];
+  let ufos = [];
+  let stars = Array.from({ length: 70 }, () => ({
+    x: Math.random() * 1800,
+    y: Math.random() * 1100,
+    r: 1 + Math.random() * 2.2
+  }));
+
+  let passenger = null; // { destIdx, type, elapsed, sick }
+  let toastTimer = 0;
+  let lastTs = 0;
+
+  function showToast(msg, kind) {
+    toastEl.textContent = msg;
+    toastEl.className = `show ${kind}`;
+    toastTimer = 1.45;
+  }
+
+  function initWorld() {
+    stations = [
+      { id: 1, x: WORLD_W * 0.16, y: WORLD_H * 0.54, w: 120, isGas: false, waiting: PASSENGER_TYPES[0] },
+      { id: 2, x: WORLD_W * 0.34, y: WORLD_H * 0.34, w: 112, isGas: true,  waiting: null },
+      { id: 3, x: WORLD_W * 0.52, y: WORLD_H * 0.62, w: 124, isGas: false, waiting: PASSENGER_TYPES[1] },
+      { id: 4, x: WORLD_W * 0.70, y: WORLD_H * 0.38, w: 112, isGas: true,  waiting: null },
+      { id: 5, x: WORLD_W * 0.86, y: WORLD_H * 0.56, w: 124, isGas: false, waiting: PASSENGER_TYPES[2] }
+    ];
+    rocks = Array.from({ length: 8 }, (_, i) => ({
+      x: 260 + i * ((WORLD_W - 480) / 7),
+      y: 140 + ((i * 173) % (WORLD_H - 260)),
+      r: 22 + (i % 3) * 8,
+      vx: (i % 2 === 0 ? 1 : -1) * 24
+    }));
+    ufos = [
+      { x: WORLD_W * 0.43, y: WORLD_H * 0.24, vx: 68 },
+      { x: WORLD_W * 0.78, y: WORLD_H * 0.22, vx: -72 }
+    ];
+
+    tx = stations[0].x;
+    ty = stations[0].y - 34;
+    vx = 0; vy = 0; angle = 0;
+    dentTimer = 0;
+    hoverGrace = 2.0; // first 2 seconds hover still
+    hitCd = 0;
+    passenger = null;
+  }
+
+  function updateHUD() {
+    timeV.textContent = Math.max(0, timeLeft).toFixed(1);
+    fuelV.textContent = Math.round(fuel);
+    fareV.textContent = faresDone;
+    scoreV.textContent = score;
+    timePill.classList.toggle('danger', timeLeft <= 20 || fuel <= 20);
+  }
+
+  function startGame() {
+    resize();
+    state = 'playing';
+    timeLeft = TOTAL_TIME;
+    fuel = 100;
+    faresDone = 0;
+    totalTips = 0;
+    score = 0;
+    scoreReported = false;
+    initWorld();
+    updateHUD();
+    startScreen.classList.add('hidden');
+    endScreen.classList.add('hidden');
+  }
+
+  function endGame() {
+    if (state === 'ended') return;
+    state = 'ended';
+    leftHeld = rightHeld = false;
+    leftBtn.classList.remove('on');
+    rightBtn.classList.remove('on');
+    document.getElementById('final-score').textContent = score;
+    document.getElementById('stat-fares').textContent = faresDone;
+    document.getElementById('stat-tips').textContent = totalTips;
+    endScreen.classList.remove('hidden');
+    if (!scoreReported) {
+      scoreReported = true;
+      try { window.HANPAN?.score(score); } catch (_) {}
+    }
+  }
+
+  startBtn.addEventListener('click', startGame);
+  restartBtn.addEventListener('click', startGame);
+
+  function bindThrust(btn, side) {
+    const down = (e) => { e.preventDefault(); if (side === 'L') leftHeld = true; else rightHeld = true; btn.classList.add('on'); };
+    const up = () => { if (side === 'L') leftHeld = false; else rightHeld = false; btn.classList.remove('on'); };
+    btn.addEventListener('pointerdown', down);
+    btn.addEventListener('pointerup', up);
+    btn.addEventListener('pointercancel', up);
+    btn.addEventListener('pointerleave', up);
+  }
+  bindThrust(leftBtn, 'L');
+  bindThrust(rightBtn, 'R');
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') keyLeft = true;
+    if (e.key === 'ArrowRight') keyRight = true;
+    if (e.key === 'ArrowUp' || e.key === ' ') keyUp = true;
+  });
+  window.addEventListener('keyup', (e) => {
+    if (e.key === 'ArrowLeft') keyLeft = false;
+    if (e.key === 'ArrowRight') keyRight = false;
+    if (e.key === 'ArrowUp' || e.key === ' ') keyUp = false;
+  });
+
+  function drawSpaceAndStations(camX, camY) {
+    const bg = ctx.createLinearGradient(0, 0, 0, height);
+    bg.addColorStop(0, '#090d1f');
+    bg.addColorStop(1, '#1e1b4b');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, width, height);
+
+    ctx.fillStyle = '#fef08a';
+    for (const s of stars) {
+      const sx = ((s.x - camX * 0.45) % width + width) % width;
+      const sy = ((s.y - camY * 0.45) % height + height) % height;
+      ctx.beginPath();
+      ctx.arc(sx, sy, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    const now = performance.now() / 1000;
+    // 성운과 멀리 있는 행성들
+    for (const [u, v, q, c] of [[260, 200, 150, '#7c3aed'], [760, 420, 190, '#db2777'], [1180, 160, 160, '#0891b2']]) {
+      const x = u - camX * 0.25, y = v - camY * 0.25, g = ctx.createRadialGradient(x, y, 10, x, y, q); g.addColorStop(0, c + '55'); g.addColorStop(1, c + '00');
+      ctx.fillStyle = g; ctx.fillRect(x - q, y - q, q * 2, q * 2);
+    }
+    for (const [u, v, q, c, ring] of [[330, 190, 46, '#fb923c', 1], [640, 520, 30, '#86efac', 0], [900, 170, 58, '#f9a8d4', 0]]) {
+      const x = u - camX * 0.4, y = v - camY * 0.4;
+      ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, q, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.22)'; for (const [a, b, z] of [[-0.3, -0.3, 0.22], [0.35, 0.1, 0.15], [-0.1, 0.45, 0.18]]) { ctx.beginPath(); ctx.arc(x + a * q, y + b * q, z * q, 0, Math.PI * 2); ctx.fill(); }
+      ctx.fillStyle = 'rgba(15,23,42,.25)'; ctx.beginPath(); ctx.arc(x, y, q, -0.9, 1.9); ctx.arc(x - q * 0.35, y - q * 0.2, q * 0.95, 1.6, -0.6, true); ctx.closePath(); ctx.fill();
+      if (ring) { ctx.strokeStyle = '#fed7aa'; ctx.lineWidth = 6; ctx.beginPath(); ctx.ellipse(x, y, q * 1.7, q * 0.4, -0.3, -0.35, Math.PI + 0.35); ctx.stroke(); }
+    }
+
+    for (const st of stations) {
+      const sx = st.x - camX, sy = st.y - camY;
+      if (sx < -140 || sx > width + 140) continue;
+
+      // 소행성 위 정거장: 바위, 둥근 집, 깜빡이는 등
+      const goal = passenger && stations[passenger.destIdx] === st;
+      ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3;
+      ctx.fillStyle = '#57534e'; ctx.beginPath(); ctx.moveTo(sx - st.w * 0.46, sy + 10); ctx.quadraticCurveTo(sx - st.w * 0.34, sy + 58, sx, sy + 64); ctx.quadraticCurveTo(sx + st.w * 0.4, sy + 52, sx + st.w * 0.46, sy + 10); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#44403c'; for (const [u, v, q] of [[-24, 30, 8], [16, 40, 10], [34, 24, 5]]) { ctx.beginPath(); ctx.arc(sx + u, sy + v, q, 0, Math.PI * 2); ctx.fill(); }
+      const hx = sx + st.w * 0.34;
+      if (st.isGas) {
+        ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.roundRect(hx - 13, sy - 48, 26, 40, 5); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#bae6fd'; ctx.fillRect(hx - 8, sy - 42, 16, 11); ctx.strokeRect(hx - 8, sy - 42, 16, 11);
+        ctx.beginPath(); ctx.moveTo(hx - 13, sy - 28); ctx.quadraticCurveTo(hx - 30, sy - 26, hx - 26, sy - 10); ctx.stroke();
+      } else {
+        ctx.fillStyle = ['#a78bfa', '', '#f472b6', '', '#34d399'][st.id - 1]; ctx.beginPath(); ctx.arc(hx, sy - 10, 19, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(hx, sy - 16, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+      if (goal) { ctx.fillStyle = `rgba(253,224,71,${0.2 + Math.sin(now * 5) * 0.12})`; ctx.beginPath(); ctx.moveTo(sx - st.w * 0.45, sy - 8); ctx.lineTo(sx - st.w * 0.7, sy - 220); ctx.lineTo(sx + st.w * 0.7, sy - 220); ctx.lineTo(sx + st.w * 0.45, sy - 8); ctx.closePath(); ctx.fill(); }
+      for (const d of [-1, 1]) { ctx.fillStyle = Math.floor(now * 2) % 2 ? '#4ade80' : '#166534'; ctx.beginPath(); ctx.arc(sx + d * (st.w / 2 - 4), sy - 14, 4, 0, Math.PI * 2); ctx.fill(); }
+      ctx.fillStyle = goal ? '#fde047' : st.isGas ? '#facc15' : '#94a3b8';
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(sx - st.w * 0.5, sy - 10, st.w, 24, 10);
+      ctx.fill(); ctx.stroke();
+
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '900 14px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(st.isGas ? `⛽ #${st.id}` : `🛸 #${st.id}`, sx, sy + 7);
+
+      if (st.waiting) {
+        ctx.fillStyle = st.waiting.color;
+        ctx.beginPath();
+        const ay = sy - 26 - Math.abs(Math.sin(now * 4 + st.id)) * 5; alien(sx - st.w * 0.28, ay, st.waiting.color);
+      }
+    }
+  }
+
+  function alien(x, y, c) {
+    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5; ctx.fillStyle = c;
+    ctx.beginPath(); ctx.moveTo(x - 5, y - 10); ctx.lineTo(x - 9, y - 22); ctx.moveTo(x + 5, y - 10); ctx.lineTo(x + 9, y - 22); ctx.stroke();
+    for (const d of [-9, 9]) { ctx.beginPath(); ctx.arc(x + d, y - 23, 3.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+    ctx.beginPath(); ctx.ellipse(x, y, 13, 15, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y - 3, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(x + 1, y - 3, 3.2, 0, Math.PI * 2); ctx.fill();
+    ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y + 6, 4, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke();
+  }
+
+  function drawEntitiesAndTaxi(camX, camY) {
+    // Rocks
+    for (const r of rocks) {
+      const sx = r.x - camX, sy = r.y - camY;
+      ctx.fillStyle = '#78716c';
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      for (let k = 0; k < 9; k++) { const a = k / 9 * Math.PI * 2 + performance.now() * 0.0004 * Math.sign(r.vx), q = r.r * (0.88 + (k * 7 % 4) * 0.07); ctx.lineTo(sx + Math.cos(a) * q, sy + Math.sin(a) * q); }
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#57534e'; ctx.beginPath(); ctx.arc(sx - r.r * 0.3, sy - r.r * 0.2, r.r * 0.24, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.arc(sx + r.r * 0.35, sy + r.r * 0.25, r.r * 0.17, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Bullion UFOs
+    for (const u of ufos) {
+      const sx = u.x - camX, sy = u.y - camY;
+      ctx.fillStyle = '#facc15';
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      ctx.fillStyle = '#bae6fd'; ctx.beginPath(); ctx.arc(sx, sy - 5, 14, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(sx, sy - 9, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#a3a3a3'; ctx.beginPath(); ctx.ellipse(sx, sy, 30, 11, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      for (const d of [-17, 0, 17]) { ctx.fillStyle = Math.floor(performance.now() / 200 + d) % 2 ? '#fde047' : '#f472b6'; ctx.beginPath(); ctx.arc(sx + d, sy + 2, 3, 0, Math.PI * 2); ctx.fill(); }
+    }
+
+    // Taxi & puppy driver
+    const tsx = tx - camX, tsy = ty - camY;
+    ctx.save();
+    ctx.translate(tsx, tsy);
+    ctx.rotate(angle);
+    if (dentTimer > 0) ctx.scale(1.18, 0.78);
+
+    // 불꽃: 왼쪽으로 갈 때는 오른쪽 분사구가 켜집니다
+    const upOn = keyUp || ((leftHeld || keyLeft) && (rightHeld || keyRight)), lOn = upOn || rightHeld || keyRight, rOn = upOn || leftHeld || keyLeft;
+    if (state === 'playing' && fuel > 0) for (const [on, x] of [[lOn, -19], [rOn, 19]]) if (on) {
+      const len = 20 + Math.random() * 12;
+      for (const [c, w, k] of [['#f97316', 9, 1], ['#fde047', 5, 0.6]]) { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(x - w, 16); ctx.lineTo(x + w, 16); ctx.lineTo(x, 16 + len * k); ctx.closePath(); ctx.fill(); }
+    }
+    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3; ctx.lineJoin = 'round';
+    ctx.beginPath(); ctx.moveTo(-18, 14); ctx.lineTo(-24, 25); ctx.moveTo(18, 14); ctx.lineTo(24, 25); ctx.stroke();
+    ctx.fillStyle = '#94a3b8'; for (const x of [-19, 19]) { ctx.beginPath(); ctx.roundRect(x - 8, 8, 16, 11, 3); ctx.fill(); ctx.stroke(); }
+    // 유리 지붕 안의 강아지
+    ctx.fillStyle = 'rgba(186,230,253,.45)'; ctx.beginPath(); ctx.arc(0, -10, 24, Math.PI, 0); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#fed7aa'; ctx.beginPath(); ctx.arc(2, -16, 12, 0, Math.PI * 2); ctx.fill(); ctx.lineWidth = 2.2; ctx.stroke();
+    ctx.fillStyle = '#92400e'; for (const d of [-1, 1]) { ctx.beginPath(); ctx.ellipse(2 + d * 12, -15, 4.5, 9, d * 0.25, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+    ctx.fillStyle = '#0f172a'; for (const d of [-4, 5]) { ctx.beginPath(); ctx.arc(2 + d, -18, 2, 0, Math.PI * 2); ctx.fill(); } ctx.beginPath(); ctx.ellipse(2.5, -13, 3, 2.2, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#2563eb'; ctx.beginPath(); ctx.roundRect(-8, -31, 21, 7, 3); ctx.fill(); ctx.stroke();
+    ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, -10, 24, Math.PI, 0); ctx.stroke();
+    // 차체와 체크무늬
+    ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.roundRect(-32, -11, 64, 24, 11); ctx.fill(); ctx.stroke();
+    for (let k = 0; k < 8; k++) { ctx.fillStyle = k % 2 ? '#0f172a' : '#fff'; ctx.fillRect(-24 + k * 6, -1, 6, 5); }
+    ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.roundRect(-9, -41, 18, 8, 3); ctx.fill(); ctx.stroke();
+    ctx.restore();
+    if (passenger) { ctx.save(); ctx.translate(tsx, tsy); ctx.rotate(angle); ctx.scale(0.62, 0.62); alien(-27, -20, passenger.type.color); ctx.restore(); }
+
+    // Destination arrow & speech bubble
+    const waiting = passenger ? null : stations.filter(q => q.waiting).sort((a, b) => Math.hypot(a.x - tx, a.y - ty) - Math.hypot(b.x - tx, b.y - ty))[0];
+    const aim = passenger ? stations[passenger.destIdx] : waiting;
+    if (aim && Math.hypot(aim.x - tx, aim.y - ty) > 90) {
+      const a = Math.atan2(aim.y - 30 - ty, aim.x - tx);
+      ctx.save(); ctx.translate(tsx + Math.cos(a) * 62, tsy + Math.sin(a) * 62); ctx.rotate(a);
+      ctx.fillStyle = passenger ? '#fde047' : '#4ade80'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(16, 0); ctx.lineTo(-8, -12); ctx.lineTo(-3, 0); ctx.lineTo(-8, 12); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+    }
+    if (passenger) {
+      const dest = stations[passenger.destIdx];
+      ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
+      ctx.fillStyle = '#fffbeb';
+      ctx.beginPath();
+      ctx.roundRect(tsx - 56, tsy - 80, 112, 24, 10);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '900 11px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(isKo ? `${dest.id}번 정거장이요!` : `Station ${dest.id}!`, tsx, tsy - 64);
+    }
+  }
+
+  function render() {
+    const camX = Math.max(0, Math.min(WORLD_W - width, tx - width * 0.5));
+    const camY = Math.max(0, Math.min(WORLD_H - height, ty - height * 0.52));
+    drawSpaceAndStations(camX, camY);
+    drawEntitiesAndTaxi(camX, camY);
+  }
+
+  function loop(ts) {
+    if (!lastTs) lastTs = ts;
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+
+    if (toastTimer > 0) {
+      toastTimer -= dt;
+      if (toastTimer <= 0) toastEl.className = '';
+    }
+    if (dentTimer > 0) dentTimer = Math.max(0, dentTimer - dt);
+    if (hitCd > 0) hitCd = Math.max(0, hitCd - dt);
+
+    if (state === 'playing') {
+      timeLeft -= dt;
+      if (hoverGrace > 0) {
+        hoverGrace -= dt;
+      } else {
+        const lOn = leftHeld || keyLeft || keyUp;
+        const rOn = rightHeld || keyRight || keyUp;
+        const mass = passenger ? passenger.type.mass : 1.0;
+
+        if ((lOn || rOn) && fuel > 0) {
+          fuel = Math.max(0, fuel - (lOn && rOn ? 3.4 : 2) * dt);
+          if (lOn) vx -= 150 * dt / mass;
+          if (rOn) vx += 150 * dt / mass;
+          if (lOn && rOn) vy -= 195 * dt / mass;
+          else vy -= 55 * dt / mass;
+        }
+
+        // Gentle space gravity & inertia
+        vy += 76 * dt;
+        vx *= Math.exp(-0.5 * dt);
+        vy *= Math.exp(-0.5 * dt);
+
+        tx += vx * dt;
+        ty += vy * dt;
+        angle = Math.max(-0.42, Math.min(0.42, vx * 0.0022));
+
+        // World bounds
+        if (tx < 36) { tx = 36; vx = Math.abs(vx) * 0.5; }
+        if (tx > WORLD_W - 36) { tx = WORLD_W - 36; vx = -Math.abs(vx) * 0.5; }
+        if (ty < 40) { ty = 40; vy = Math.abs(vy) * 0.4; }
+        if (ty > WORLD_H - 40) { ty = WORLD_H - 40; vy = -Math.abs(vy) * 0.4; }
+
+        // Rocks & UFOs
+        for (const r of rocks) {
+          r.x += r.vx * dt;
+          if (r.x < 80 || r.x > WORLD_W - 80) r.vx *= -1;
+          if (hitCd <= 0 && Math.hypot(r.x - tx, r.y - ty) < r.r + 22) {
+            hitCd = 1.0;
+            const nx = tx - r.x, ny = ty - r.y, nl = Math.hypot(nx, ny) || 1; vx = nx / nl * 130; vy = ny / nl * 130; dentTimer = 0.4;
+            fuel = Math.max(0, fuel - 12);
+            sfx('hit');
+            showToast(T.hitMsg, 'bad');
+          }
+        }
+        for (const u of ufos) {
+          u.x += u.vx * dt;
+          if (u.x < 120 || u.x > WORLD_W - 120) u.vx *= -1;
+          if (hitCd <= 0 && Math.hypot(u.x - tx, u.y - ty) < 34) {
+            hitCd = 1.0;
+            fuel = Math.max(0, fuel - 12);
+            sfx('hit');
+            showToast(T.hitMsg, 'bad');
+          }
+        }
+
+        // Passenger sickness on rapid spin/velocity changes
+        if (passenger) {
+          passenger.elapsed += dt;
+          if (passenger.type.kind === 'queasy' && Math.hypot(vx, vy) > 195 && !passenger.sick) {
+            passenger.sick = true;
+            showToast(T.sickMsg, 'bad');
+          }
+        }
+
+        // Station landing checks
+        for (let i = 0; i < stations.length; i++) {
+          const st = stations[i];
+          if (vy >= 0 && Math.abs(tx - st.x) < st.w * 0.52 && ty + 26 >= st.y - 8 && ty + 26 <= st.y + 14) { // 위에서 내려올 때만 앉습니다
+            const speed = Math.hypot(vx, vy);
+            if (speed > 135) {
+              dentTimer = 0.7;
+              vx *= -0.35;
+              vy = -70;
+              fuel = Math.max(0, fuel - 8);
+              sfx('hit');
+              showToast(T.roughMsg, 'bad');
+              break;
+            }
+            vx *= 0.2; vy = 0; angle = 0; ty = st.y - 34;
+            if (st.isGas) {
+              if (fuel < 90) showToast(T.fuelMsg, 'good');
+              fuel = Math.min(100, fuel + 60 * dt);
+            } else if (passenger && passenger.destIdx === i) {
+              const timeRatio = Math.max(0.25, 1 - passenger.elapsed / passenger.type.timeLimit);
+              const sickMult = passenger.sick ? 0.5 : 1.0;
+              const tip = Math.round((150 + 350 * timeRatio) * sickMult);
+              faresDone++; fuel = Math.min(100, fuel + 12);
+              totalTips += tip;
+              score += tip;
+              passenger = null;
+              sfx('ding');
+              showToast(T.dropMsg(tip), 'good');
+              // Spawn next waiting passenger elsewhere
+              stations.forEach((q, k) => { if (!q.isGas && k !== i && !q.waiting) q.waiting = PASSENGER_TYPES[(faresDone + k) % PASSENGER_TYPES.length]; });
+            } else if (!passenger && st.waiting) {
+              const pType = st.waiting;
+              st.waiting = null;
+              const far = stations.map((q, k) => k).filter(k => k !== i && !stations[k].isGas);
+              const destIdx = far[Math.floor(Math.random() * far.length)];
+              passenger = { destIdx, type: pType, elapsed: 0, sick: false };
+              sfx('ding');
+              showToast(T.boardMsg(stations[destIdx].id, isKo ? pType.ko : pType.en), 'good');
+            }
+            break;
+          }
+        }
+      }
+
+      updateHUD();
+      if (timeLeft <= 0 || fuel <= 0) {
+        endGame();
+      }
+    }
+
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

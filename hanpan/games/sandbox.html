@@ -1,0 +1,1678 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#183d46">
+<title>꼬마 신의 모래 상자</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;overscroll-behavior:none;touch-action:none;user-select:none;-webkit-user-select:none;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body{display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,#437b78,#122c37)}
+#game{position:relative;width:min(100vw,54.054054vh);height:min(100vh,185vw);width:min(100vw,54.054054dvh);height:min(100dvh,185vw);overflow:hidden;background:#a8e2ed;box-shadow:0 0 60px #071b2c99}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair;image-rendering:auto}
+#overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:4%;background:#102e3b80;backdrop-filter:blur(3px);z-index:5}
+#overlay.hidden{display:none}
+.card{display:flex;flex-direction:column;width:100%;max-height:100%;min-height:0;overflow:hidden;background:linear-gradient(155deg,#fffbe7,#f5e6bd);border:3px solid #38584d;border-radius:27px;box-shadow:0 6px 0 #6f8260,0 15px 40px #0d342e66;color:#354e43}
+#scroll{min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding:5% 5% 0;text-align:center;scrollbar-width:thin}
+#hero{width:100%;height:auto;aspect-ratio:320/153;cursor:default;touch-action:pan-y}
+h1{font-size:clamp(22px,4.1dvh,36px);font-weight:1000;letter-spacing:-1.3px;line-height:1.15;color:#356a55;margin:5px 0;text-shadow:0 2px #d6bf7e}
+#sub{font-size:clamp(11px,1.85dvh,16px);font-weight:850;color:#a16b36;line-height:1.4;margin:8px 0 12px}
+.steps{display:grid;gap:7px;text-align:left;margin:11px 0}
+.step{display:flex;align-items:center;gap:9px;background:#e7e7c7;border-radius:13px;padding:8px 10px;font-size:clamp(11px,1.75dvh,15px);font-weight:750;line-height:1.4}
+.badge{display:grid;place-items:center;flex:none;width:26px;height:26px;background:#499377;border:2px solid #316b56;color:#fff9d8;border-radius:50%;font-weight:950}
+#bottom{flex:none;padding:10px 5% 15px;text-align:center;background:linear-gradient(#f5e6bd00,#f5e6bd 18%)}
+button{display:block;width:100%;min-height:47px;padding:9px;border:3px solid #4b4931;border-radius:17px;background:linear-gradient(#ffdd73,#ffae43);box-shadow:0 5px 0 #ad6835;color:#453321;font:1000 clamp(16px,2.65dvh,23px) system-ui;touch-action:manipulation;cursor:pointer}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 #ad6835}
+#free{margin-top:11px;background:linear-gradient(#a7ebd7,#68cbb6);border-color:#365e54;color:#224b46;box-shadow:0 5px 0 #3d8878}
+#free.hide{display:none}
+#foot{margin-top:12px;font-size:clamp(10px,1.45dvh,13px);font-weight:700;line-height:1.4;color:#7a7856}
+.result{font-weight:1000;color:#298168;font-size:clamp(34px,6.3dvh,54px);line-height:1.15;margin:8px 0}
+.row{display:flex;justify-content:space-between;align-items:center;border-bottom:1px dashed #bca97b;font-size:clamp(12px,1.85dvh,16px);font-weight:800;padding:8px 10px}
+.row b{color:#936135}
+.best{display:inline-block;background:#ffda84;color:#77502b;border-radius:20px;padding:5px 15px;font-size:12px;font-weight:950}
+.card.results #hero{max-height:14dvh;object-fit:contain}
+.card.results .row{padding:clamp(4px,1dvh,8px) 9px}
+.card.results #scroll{padding-top:4%}
+@media(max-height:640px){#hero{display:none}.step{padding:6px}.steps{gap:4px}#foot{margin-top:9px}#scroll{padding-top:3%}#bottom{padding-top:9px;padding-bottom:12px}.row{padding:5px 9px}button{min-height:43px;padding:7px}}
+@media(max-height:440px){#foot{display:none}#bottom{padding-bottom:12px}button{min-height:36px;padding:5px}#free{margin-top:8px}}
+</style>
+</head>
+<body>
+<div id="game">
+<canvas id="world" width="800" height="1480"></canvas>
+<div id="overlay">
+<div class="card" id="card">
+<div id="scroll">
+<canvas id="hero" width="640" height="306"></canvas>
+<h1 id="title"></h1>
+<div id="sub"></div>
+<div id="content"></div>
+</div>
+<div id="bottom">
+<button id="start"></button>
+<button id="free"></button>
+<div id="foot"></div>
+</div>
+</div>
+</div>
+<script>
+(()=>{
+"use strict";
+
+const ko=(navigator.language||"en").toLowerCase().startsWith("ko");
+const L=(a,b)=>ko?a:b;
+const $=id=>document.getElementById(id);
+document.documentElement.lang=ko?"ko":"en";
+document.title=L("꼬마 신의 모래 상자","Little God's Sandbox");
+
+const canvas=$("world");
+let g=canvas.getContext("2d",{alpha:false});
+const W=400,H=740,PI=Math.PI,TAU=PI*2;
+const GW=108,GH=110,N=GW*GH;
+const BX=11,BY=143,S=3.5,BW=GW*S,BH=GH*S;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const rand=(a,b)=>a+Math.random()*(b-a);
+const irand=(a,b)=>Math.floor(rand(a,b+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a};
+const ink="#293e38";
+const px=x=>BX+x*S;
+const py=y=>BY+y*S;
+const idx=(x,y)=>y*GW+x;
+const inside=(x,y)=>x>=0&&x<GW&&y>=0&&y<GH;
+
+const EMPTY=0,SAND=1,WATER=2,FIRE=3,SEED=4,ICE=5,LAVA=6,WOOD=7,CLOUD=8,
+STONE=9,STEAM=10,WET=11,GRASS=12,FLOWER=13,DIRT=14,ASH=15,SMOKE=16,LEAF=17,BEDROCK=18;
+const materials=[
+{id:SAND,n:L("모래","SAND"),c:"#edc064",hint:L("쌓아서 둑과 길을 만들어요","Pile up sand to build banks and paths.")},
+{id:WATER,n:L("물","WATER"),c:"#5bbbf1",hint:L("불을 끄고 모래를 적셔요","Put out fires and wet the sand.")},
+{id:FIRE,n:L("불","FIRE"),c:"#fa8051",hint:L("나무와 풀을 태우고 얼음을 녹여요","Burn wood and grass or melt ice.")},
+{id:SEED,n:L("씨앗","SEED"),c:"#96c969",hint:L("젖은 모래 위에서 꽃이 자라요","Seeds grow into flowers on wet sand.")},
+{id:ICE,n:L("얼음","ICE"),c:"#a1e9f2",hint:L("단단한 얼음은 열을 만나면 녹아요","Solid ice melts near heat.")},
+{id:LAVA,n:L("용암","LAVA"),c:"#ef6244",hint:L("물과 만나 돌과 수증기가 돼요","Mix with water to make stone and steam.")},
+{id:WOOD,n:L("나무","WOOD"),c:"#bd8554",hint:L("공중에도 그릴 수 있는 튼튼한 나무","Draw solid wooden structures anywhere.")},
+{id:CLOUD,n:L("구름","CLOUD"),c:"#d9e5f0",hint:L("하늘에 뿌리면 비가 내려요","Paint clouds in the sky to make rain.")}
+];
+const missions=[
+{title:L("목말라요!","We're thirsty!"),hint:L("오른쪽 물통에 물을 채워 주세요","Fill the basin on the right with water."),icon:WATER,goal:60,budget:240},
+{title:L("길을 이어 줘!","Build a bridge!"),hint:L("점선 사이를 모래나 나무로 이어요","Connect the gap with sand or wood."),icon:WOOD,goal:24,budget:800},
+{title:L("불을 꺼 줘!","Put out the fire!"),hint:L("불타는 나무에 물을 뿌려 주세요","Pour water over the burning tree."),icon:FIRE,goal:1,budget:380},
+{title:L("꽃밭이 필요해!","We need flowers!"),hint:L("모래에 물을 뿌린 뒤 씨앗을 심어요","Wet the sand, then plant seeds."),icon:FLOWER,goal:4,budget:260},
+{title:L("용암을 막아 줘!","Stop the lava!"),hint:L("용암에 물을 부어 돌로 바꿔 주세요","Cool the lava with water to make stone."),icon:LAVA,goal:24,budget:330}
+];
+
+const grid=new Uint8Array(N);
+const life=new Uint16Array(N);
+const shade=new Uint8Array(N);
+const moved=new Uint32Array(N);
+const protectedCell=new Uint8Array(N);
+const temp=new Uint8Array(N);
+const flowerId=new Uint16Array(N);
+const surface=document.createElement("canvas");
+surface.width=GW;surface.height=GH;
+const sg=surface.getContext("2d",{alpha:true});
+const image=sg.createImageData(GW,GH);
+const pixels=image.data;
+const packed=new Uint32Array(pixels.buffer);
+const test=new Uint8Array(new Uint32Array([0x11223344]).buffer);
+const little=test[0]===0x44;
+
+const palettes=[
+["#000000"],["#e4b35d","#f5cc7d","#dca44f","#f8d58c"],
+["#379ede","#49ace9","#5fc0ed","#3797db"],
+["#ff6040","#ffb035","#ffe059","#ff8536"],
+["#563c22","#76512c","#8b612d","#674826"],
+["#9ce4f1","#b8f5ff","#8ed8ed","#defaff"],
+["#e84b28","#fa6929","#ff9b29","#d93d25"],
+["#946038","#af7844","#c98d55","#a36c3f"],
+["#e7f3f5","#d7eaf2","#f5faf5","#c7dfeb"],
+["#727d80","#899397","#667477","#9aa4a0"],
+["#e8f6f6","#d8eeee","#f6ffff","#cbe7ee"],
+["#a47c45","#bd9557","#9c7440","#bc8a49"],
+["#58a44e","#69b94d","#83c84b","#479449"],
+["#ff7998","#ffe472","#fff0ed","#fb967d"],
+["#9b6745","#8b5e40","#ae7751","#9a6c4c"],
+["#584b45","#76635b","#84716a","#534843"],
+["#6d737e","#7b818a","#a4a7aa","#666f78"],
+["#3d9955","#63b863","#459e48","#74bc58"],
+["#5c514b","#6a5c4d","#514b46","#736452"]
+];
+function pack(hex,a=255){
+let n=parseInt(hex.slice(1),16),r=n>>16,b=n&255,v=n>>8&255;
+return little?((a<<24)|(b<<16)|(v<<8)|r)>>>0:((r<<24)|(v<<16)|(b<<8)|a)>>>0;
+}
+const palette=palettes.map((p,k)=>p.map(c=>pack(c,k===STEAM?172:k===SMOKE?147:k===CLOUD?225:k===WATER?230:255)));
+
+let playing=false,ended=false,freeMode=false,reported=false;
+let clock=0,elapsed=0,remaining=150,simTick=0;
+let lastFrame=performance.now(),acc=0;
+let chosen=SAND,radius=2.25,unlocked=new Set();
+let level=0,mission=0,lastMission=-1,missionBag=[];
+let budget=0,budgetMax=0,spent=0,roundTime=0;
+let score=0,cleared=0,penalties=0,injuries=0,retries=0;
+let best=0,village=1,stats={},people=[],particles=[],notes=[];
+let progress=0,progressValue=0,stable=0,successTimer=0;
+let actionCount=0,contributions=0,lastDraw=0;
+let banner="",bannerTime=0,bannerColor="#ffefb3";
+let flash=0,damageFlash=0,heroMood=0;
+let pointer=null,pressed=false,previous=null,cursor={x:54,y:42};
+let keyMode=false,keyHeld=false,keys={};
+let drawingTimer=0,lastInput=0,palettePulse=0;
+let muted=false,audio=null,noise=null;
+let unlockShow=null,unlockTime=0;
+let seedSerial=0,wind=1,spawnPhase=0;
+let resetArmed=0,hintTime=0,freeEraser=false;
+let lastSound=0,freeMenu=false;
+let roomOffset=0,scenery=[];
+let initialBurnable=0,initialLava=0;
+let progressTimer=0,damageCooldown=0;
+let missionBonus=0,nightStars=[];
+let previewT=0,challengeSeed=0;
+
+try{best=Number(localStorage.getItem("littleGodSandBest3"))||0}catch(e){}
+
+function oval(x,y,rx,ry,c,stroke=null,w=2,a=0){
+g.beginPath();g.ellipse(x,y,Math.max(.001,rx),Math.max(.001,ry),a,0,TAU);
+if(c){g.fillStyle=c;g.fill()}
+if(stroke){g.strokeStyle=stroke;g.lineWidth=w;g.stroke()}
+}
+function box(x,y,w,h,r,c,stroke=null,lw=2){
+r=Math.max(0,Math.min(r,w/2,h/2));
+g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);
+g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();
+if(c){g.fillStyle=c;g.fill()}
+if(stroke){g.strokeStyle=stroke;g.lineWidth=lw;g.stroke()}
+}
+function line(p,c=ink,w=2){
+g.beginPath();g.moveTo(p[0],p[1]);
+for(let i=2;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);
+g.strokeStyle=c;g.lineWidth=w;g.lineCap="round";g.lineJoin="round";g.stroke();
+}
+function poly(p,c,stroke=null,w=2){
+g.beginPath();g.moveTo(p[0],p[1]);
+for(let i=2;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);
+g.closePath();if(c){g.fillStyle=c;g.fill()}
+if(stroke){g.strokeStyle=stroke;g.lineWidth=w;g.stroke()}
+}
+function curve(x,y,a,b,c,d,col,w){
+g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(a,b,c,d);
+g.strokeStyle=col;g.lineWidth=w;g.lineCap="round";g.stroke();
+}
+function arc(x,y,r,a,b,c=ink,w=2){
+g.beginPath();g.arc(x,y,r,a,b);g.strokeStyle=c;g.lineWidth=w;g.lineCap="round";g.stroke();
+}
+function text(s,x,y,size=14,c="#fff",align="center",weight=850,stroke=null){
+g.font=`${weight} ${size}px system-ui,sans-serif`;
+g.textAlign=align;g.textBaseline="middle";
+if(stroke){g.strokeStyle=stroke;g.lineWidth=3;g.lineJoin="round";g.strokeText(s,x,y)}
+g.fillStyle=c;g.fillText(s,x,y);
+}
+function glow(x,y,r,col){
+let a=g.createRadialGradient(x,y,0,x,y,r);
+a.addColorStop(0,col);a.addColorStop(1,"rgba(255,255,255,0)");
+oval(x,y,r,r,a);
+}
+function sparkle(x,y,r,c="#fff"){
+poly([x,y-r,x+r*.23,y-r*.23,x+r,y,x+r*.23,y+r*.23,x,y+r,x-r*.23,y+r*.23,x-r,y,x-r*.23,y-r*.23],c);
+}
+function star(x,y,r,c="#ffdc74"){
+let p=[];for(let i=0;i<10;i++){let a=i*PI/5-PI/2,q=i%2?r*.46:r;p.push(x+Math.cos(a)*q,y+Math.sin(a)*q)}
+poly(p,c,"#9b6a35",1);
+}
+function heart(x,y,s,c="#fa837e"){
+g.save();g.translate(x,y);g.scale(s,s);
+g.beginPath();g.moveTo(0,8);g.bezierCurveTo(-18,-4,-6,-14,0,-6);
+g.bezierCurveTo(6,-14,18,-4,0,8);g.fillStyle=c;g.fill();g.restore();
+}
+function cloudArt(x,y,s=1,col="#f8fff5",shadow="#bcdeeb"){
+g.save();g.translate(x,y);g.scale(s,s);
+oval(0,5,32,10,shadow);
+oval(-16,0,14,11,col);oval(-3,-7,16,15,col);oval(15,-3,14,12,col);
+oval(24,3,10,8,col);oval(0,2,28,11,col);g.restore();
+}
+function dropArt(x,y,s=1,col="#52b7ec"){
+g.save();g.translate(x,y);g.scale(s,s);
+g.beginPath();g.moveTo(0,-15);
+g.bezierCurveTo(-3,-9,-12,-1,-11,6);
+g.bezierCurveTo(-10,18,10,18,11,6);
+g.bezierCurveTo(12,-1,3,-9,0,-15);
+g.fillStyle=col;g.fill();g.strokeStyle=ink;g.lineWidth=1.8;g.stroke();
+oval(-4,4,2.3,4.5,"#d6f9ff",null,0,.4);g.restore();
+}
+function fireArt(x,y,s=1){
+g.save();g.translate(x,y);g.scale(s,s);
+g.beginPath();g.moveTo(-5,13);
+g.bezierCurveTo(-18,6,-12,-5,-7,-9);
+g.lineTo(-5,-1);g.quadraticCurveTo(1,-9,-1,-18);
+g.quadraticCurveTo(17,-6,11,8);g.quadraticCurveTo(5,17,-5,13);
+g.fillStyle="#f16c3e";g.fill();g.strokeStyle="#843f2c";g.lineWidth=1.8;g.stroke();
+g.beginPath();g.moveTo(0,12);g.quadraticCurveTo(-9,8,1,-5);
+g.quadraticCurveTo(11,10,0,12);g.fillStyle="#ffe263";g.fill();g.restore();
+}
+function flowerArt(x,y,s=1,col="#fa8799"){
+g.save();g.translate(x,y);g.scale(s,s);
+line([0,1,0,16],"#367b48",3);
+oval(-4,10,5,2.6,"#74b950","#367b48",1,.5);
+for(let i=0;i<6;i++){
+let a=i*TAU/6;
+oval(Math.cos(a)*6,Math.sin(a)*6,4.8,5.5,col,"#9a565b",.8,a);
+}
+oval(0,0,4.5,4.5,"#ffdf61","#ad7335",1);g.restore();
+}
+function materialIcon(k,x,y,s=1){
+g.save();g.translate(x,y);g.scale(s,s);
+if(k===SAND){
+poly([-17,10,-12,2,-5,-3,0,-12,8,-5,14,2,18,10],"#e6b052","#8c5a32",1.7);
+poly([-12,4,0,-11,5,-5,1,-3,-3,4],"#ffe19a");
+for(let i=0;i<6;i++)oval(-10+i*4,5+Math.sin(i*3)*2,1.2,1,"#a76b39");
+}else if(k===WATER)dropArt(0,0,.94);
+else if(k===FIRE)fireArt(0,0,.96);
+else if(k===SEED){
+oval(-3,8,8,5,"#ac723d",ink,1.5,-.3);
+curve(-2,7,-2,-3,2,-8,"#3c7b47",3);
+oval(-6,-5,8,4,"#83bc54","#3d7843",1.4,.47);
+oval(7,-10,8,4,"#a2d56b","#3d7843",1.4,-.5);
+}else if(k===ICE){
+poly([-13,-8,1,-15,14,-8,14,8,0,15,-13,8],"#99dce9","#38667c",1.8);
+poly([-13,-8,1,-15,14,-8,0,-1],"#e1ffff");
+poly([0,-1,14,-8,14,8,0,15],"#72bfd7");
+line([0,-1,0,13],"#e3ffff",1.5);sparkle(-6,0,4);
+}else if(k===LAVA){
+poly([-18,11,-11,2,-6,-10,7,-10,12,3,18,11],"#70504b",ink,1.7);
+poly([-7,-10,7,-10,11,3,4,0,1,10,-3,3,-10,7],"#f56530");
+line([-5,-9,4,-9,6,-3],"#ffdd58",2.8);
+oval(0,-14,2.5,3,"#ff7e2f");
+}else if(k===WOOD){
+g.rotate(-.45);
+box(-17,-8,34,16,6,"#b77942","#6a432b",1.8);
+line([-12,-4,11,-4],"#da9f60",2);
+line([-12,4,11,4],"#80502e",1.5);
+oval(13,0,6,8,"#e8b678","#6a432b",1.7);
+oval(13,0,3,5,null,"#a36a3b",1.2);
+}else if(k===CLOUD){
+cloudArt(0,-3,.5,"#fffcf0","#90bacb");
+for(let i=-1;i<=1;i++)line([i*9,6,i*9-3,12],"#419bd4",2);
+}else if(k===FLOWER)flowerArt(0,-4,.92);
+else if(k===STONE){
+poly([-15,8,-10,-8,1,-13,13,-5,16,8],"#8d9797",ink,1.6);
+poly([-10,-8,1,-13,13,-5,0,-1],"#cad1c7");
+}
+g.restore();
+}
+function littleGod(x,y,s=1,mood=0){
+g.save();g.translate(x,y);g.scale(s,s);
+cloudArt(0,12,1.12,"#ffffef","#a9d5dd");
+for(let d of [-1,1]){
+oval(d*19,0,6,7,"#f7c18b",ink,1.8);
+}
+oval(0,-3,21,22,"#ffda9f",ink,2.3);
+for(let i=0;i<7;i++){
+let a=PI+i*PI/6;
+oval(Math.cos(a)*18,-5+Math.sin(a)*17,8,8,"#fff6d8",ink,1.1);
+}
+oval(0,-10,15,9,"#ffda9f");
+for(let d of [-1,1]){
+if(mood>0)arc(d*8,-1,3.8,PI,TAU,ink,2.2);
+else{oval(d*8,-2,3,4,ink);oval(d*8-1,-3.5,1.1,1.3,"#fff")}
+oval(d*14,4,4,2.6,"#f39d89");
+}
+if(mood<0)curve(-5,11,0,5,5,11,ink,1.8);
+else if(mood>0){oval(0,7,5,4,"#874939",ink,1);oval(0,9,3,1.7,"#f69195")}
+else curve(-5,6,0,12,5,6,ink,1.7);
+g.save();g.rotate(-.12);
+oval(0,-33,21,6,null,"#9f6c30",4.5);
+oval(0,-34,21,6,null,"#ffdf68",3);
+sparkle(14,-35,5,"#fff8bb");g.restore();
+g.restore();
+}
+function tone(f,d=.1,type="sine",v=.03,end=f,delay=0){
+if(!audio||muted||audio.state!=="running")return;
+try{
+let t=audio.currentTime+delay,o=audio.createOscillator(),a=audio.createGain();
+o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(Math.max(25,end),t+d);
+a.gain.setValueAtTime(.0001,t);a.gain.exponentialRampToValueAtTime(v,t+.006);
+a.gain.exponentialRampToValueAtTime(.0001,t+d);
+o.connect(a);a.connect(audio.destination);o.start(t);o.stop(t+d+.02);
+}catch(e){}
+}
+function hiss(v=.025,d=.13,f=1900){
+if(!audio||muted||!noise||audio.state!=="running")return;
+try{
+let t=audio.currentTime,n=audio.createBufferSource(),a=audio.createGain(),b=audio.createBiquadFilter();
+n.buffer=noise;b.type="bandpass";b.frequency.value=f;b.Q.value=.7;
+a.gain.setValueAtTime(.0001,t);a.gain.exponentialRampToValueAtTime(v,t+.012);
+a.gain.exponentialRampToValueAtTime(.0001,t+d);
+n.connect(b);b.connect(a);a.connect(audio.destination);n.start(t,Math.random()*.5);n.stop(t+d+.03);
+}catch(e){}
+}
+function initAudio(){
+try{
+if(!audio){
+let AC=window.AudioContext||window.webkitAudioContext;
+if(AC){
+audio=new AC();
+noise=audio.createBuffer(1,audio.sampleRate,audio.sampleRate);
+let a=noise.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;
+}
+}
+if(audio)audio.resume().catch(()=>{});
+}catch(e){}
+}
+function sound(k){
+if(k==="select")tone(420,.07,"sine",.026,640);
+if(k==="success"){tone(523,.15,"sine",.038,660);tone(784,.18,"sine",.036,880,.12);tone(1046,.28,"sine",.03,1174,.25)}
+if(k==="hurt")tone(220,.2,"triangle",.04,80);
+if(k==="bloom"){tone(620,.13,"sine",.023,920);tone(1050,.14,"sine",.02,1150,.08)}
+if(k==="unlock"){tone(470,.2,"sine",.03,920);tone(1200,.22,"sine",.024,950,.16)}
+if(k==="empty")tone(195,.14,"triangle",.025,110);
+}
+function announce(s,d=1.5,c="#ffefb3"){
+banner=s;bannerTime=d;bannerColor=c;
+}
+function popup(s,x,y,c="#fff3a4",size=16){
+notes.push({s,x,y,c,size,life:1.2});
+if(notes.length>8)notes.shift();
+}
+function burst(x,y,n=10,col="#fff1a5",kind="star",force=1){
+for(let i=0;i<n;i++){
+let a=rand(0,TAU),v=rand(15,120)*force,l=rand(.35,.95);
+particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-38*force,life:l,max:l,
+r:rand(1.8,4.4),col,kind,a:rand(0,TAU),spin:rand(-6,6)});
+}
+if(particles.length>110)particles.splice(0,particles.length-110);
+}
+
+function put(i,k,l=0){
+grid[i]=k;life[i]=l;temp[i]=0;flowerId[i]=0;
+shade[i]=Math.floor(Math.random()*4);
+moved[i]=simTick;
+}
+function setXY(x,y,k,l=0,protect=false){
+if(!inside(x,y))return;
+let i=idx(x,y);put(i,k,l);protectedCell[i]=protect?1:0;
+}
+function fillRect(x,y,w,h,k,protect=false){
+for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)setXY(xx,yy,k,0,protect);
+}
+function clearCell(i){
+grid[i]=0;life[i]=0;temp[i]=0;flowerId[i]=0;moved[i]=simTick;
+}
+function swap(i,j){
+let a=grid[i],b=life[i],c=shade[i],d=temp[i],e=flowerId[i];
+grid[i]=grid[j];life[i]=life[j];shade[i]=shade[j];temp[i]=temp[j];flowerId[i]=flowerId[j];
+grid[j]=a;life[j]=b;shade[j]=c;temp[j]=d;flowerId[j]=e;
+moved[i]=moved[j]=simTick;
+}
+function solid(k){
+return k===SAND||k===WET||k===WOOD||k===STONE||k===ICE||k===DIRT||k===BEDROCK||k===GRASS;
+}
+function gas(k){return k===EMPTY||k===STEAM||k===SMOKE||k===CLOUD}
+function flammable(k){return k===WOOD||k===GRASS||k===SEED||k===LEAF||k===FLOWER}
+function canMove(k,n){
+if(n===EMPTY)return true;
+if((k===SAND||k===WET||k===SEED||k===ASH)&&n===WATER)return true;
+if((k===WATER||k===LAVA||k===SAND||k===WET||k===SEED||k===ASH)&&(n===STEAM||n===SMOKE||n===CLOUD))return true;
+return false;
+}
+function tryMove(i,j,k){
+if(j<0||j>=N||protectedCell[j]||!canMove(k,grid[j]))return false;
+swap(i,j);return true;
+}
+function makeSteam(i){
+put(i,STEAM,irand(28,67));
+}
+function extinguish(f,w){
+if(grid[f]!==FIRE)return;
+put(f,ASH);
+if(w>=0&&grid[w]===WATER){
+if(Math.random()<.7)makeSteam(w);else clearCell(w);
+}
+stats.quenched++;
+}
+function coolLava(l,w){
+if(grid[l]!==LAVA)return;
+put(l,STONE);
+if(grid[w]===WATER||grid[w]===ICE)makeSteam(w);
+stats.cooled++;
+if(clock-lastSound>.18){
+hiss(.042,.18,2700);lastSound=clock;
+}
+if(Math.random()<.22)burst(px(l%GW),py(Math.floor(l/GW)),3,"#e3f4ef","mist",.35);
+}
+function neighboring(i,x,y,fn){
+if(x>0&&fn(i-1))return true;
+if(x<GW-1&&fn(i+1))return true;
+if(y>0&&fn(i-GW))return true;
+if(y<GH-1&&fn(i+GW))return true;
+return false;
+}
+function wetSandNear(i,x,y){
+if(x>0&&grid[i-1]===WET)return i-1;
+if(x<GW-1&&grid[i+1]===WET)return i+1;
+if(y<GH-1&&grid[i+GW]===WET)return i+GW;
+if(y<GH-1&&x>0&&grid[i+GW-1]===WET)return i+GW-1;
+if(y<GH-1&&x<GW-1&&grid[i+GW+1]===WET)return i+GW+1;
+return -1;
+}
+function germinate(i,x,y){
+let near=wetSandNear(i,x,y);
+if(near<0)return false;
+let id=++seedSerial;
+put(i,GRASS,irand(4,8));flowerId[i]=id;temp[i]=irand(3,6);
+stats.sprouted++;
+if(grid[near]===WET)life[near]=Math.max(life[near],110);
+return true;
+}
+function grow(i,x,y){
+if(!life[i]||!temp[i])return;
+life[i]--;
+if(life[i]>0)return;
+let size=temp[i],id=flowerId[i];
+temp[i]=0;
+let step=Math.random()<.22?(Math.random()<.5?-1:1):0;
+let nx=clamp(x+step,1,GW-2),ny=y-1;
+if(ny<0)return;
+let j=idx(nx,ny);
+if(grid[j]!==EMPTY&&grid[j]!==WATER&&grid[j]!==STEAM){
+if(size>1&&y>1){
+let d=Math.random()<.5?1:-1;
+let k=idx(clamp(x+d,1,GW-2),y-1);
+if(grid[k]===EMPTY)j=k;
+else{put(i,FLOWER);flowerId[i]=id;stats.bloomed++;return}
+}else{put(i,FLOWER);flowerId[i]=id;stats.bloomed++;return}
+}
+if(size<=1){
+put(j,FLOWER);flowerId[j]=id;
+stats.bloomed++;
+if(stats.bloomed<12){
+burst(px(j%GW),py(Math.floor(j/GW)),4,"#ffe796","star",.45);
+if(clock-lastSound>.18){sound("bloom");lastSound=clock}
+}
+}else{
+put(j,GRASS,irand(3,6));flowerId[j]=id;temp[j]=size-1;
+if(size%2===0){
+let k=i+(Math.random()<.5?-1:1);
+if(k>=0&&k<N&&grid[k]===EMPTY){put(k,LEAF);flowerId[k]=id}
+}
+}
+}
+
+function updateSand(i,x,y,k){
+if(k===WET){
+if(life[i]>0)life[i]--;
+else if(Math.random()<.003){put(i,SAND);return}
+}
+if(k===SEED){
+if(germinate(i,x,y))return;
+if(y<GH-1&&grid[i+GW]===SAND){
+let water=-1;
+if(x>0&&grid[i-1]===WATER)water=i-1;
+if(x<GW-1&&grid[i+1]===WATER)water=i+1;
+if(y>0&&grid[i-GW]===WATER)water=i-GW;
+if(water>=0){put(i+GW,WET,330);clearCell(water);germinate(i,x,y);return}
+}
+}
+if(y>=GH-1)return;
+let below=i+GW;
+if(tryMove(i,below,k))return;
+let d=Math.random()<.5?-1:1;
+if(x+d>=0&&x+d<GW&&tryMove(i,below+d,k))return;
+if(x-d>=0&&x-d<GW)tryMove(i,below-d,k);
+}
+function updateWater(i,x,y){
+let consumed=false;
+neighboring(i,x,y,j=>{
+let n=grid[j];
+if(n===LAVA){coolLava(j,i);consumed=true;return true}
+if(n===FIRE){extinguish(j,i);consumed=true;return true}
+if(n===SAND&&Math.random()<.27){
+put(j,WET,irand(250,500));clearCell(i);
+consumed=true;stats.wetted++;return true;
+}
+if(n===WET&&life[j]<120)life[j]=250;
+return false;
+});
+if(consumed)return;
+if(y<GH-1&&tryMove(i,i+GW,WATER))return;
+let d=Math.random()<.5?-1:1;
+if(y<GH-1){
+if(x+d>=0&&x+d<GW&&tryMove(i,i+GW+d,WATER))return;
+if(x-d>=0&&x-d<GW&&tryMove(i,i+GW-d,WATER))return;
+}
+for(let side of [d,-d]){
+let far=i;
+for(let j=1;j<=4;j++){
+let xx=x+side*j;
+if(xx<0||xx>=GW)break;
+let at=i+side*j;
+if(!gas(grid[at])||protectedCell[at])break;
+far=at;
+if(y<GH-1&&gas(grid[at+GW]))break;
+}
+if(far!==i){swap(i,far);return}
+}
+}
+function updateFire(i,x,y){
+let killed=false;
+neighboring(i,x,y,j=>{
+let n=grid[j];
+if(n===WATER){extinguish(i,j);killed=true;return true}
+if(n===ICE){
+put(j,WATER);stats.melted++;
+if(Math.random()<.72){put(i,SMOKE,irand(12,30));killed=true;return true}
+}
+if(flammable(n)&&Math.random()<(freeMode?.078:.036)){
+put(j,FIRE,irand(35,83));stats.burned++;
+}
+return false;
+});
+if(killed)return;
+if(life[i]>0)life[i]--;
+if(life[i]===0){
+if(Math.random()<.38)put(i,ASH);
+else put(i,SMOKE,irand(10,32));
+return;
+}
+if(y>0&&Math.random()<.12){
+let d=irand(-1,1),xx=x+d;
+if(xx>=0&&xx<GW){
+let j=i-GW+d;
+if(grid[j]===EMPTY)put(j,SMOKE,irand(9,28));
+}
+}
+if(y<GH-1&&grid[i+GW]===EMPTY&&Math.random()<.38)swap(i,i+GW);
+}
+function updateLava(i,x,y){
+let cold=false;
+neighboring(i,x,y,j=>{
+let n=grid[j];
+if(n===WATER||n===ICE){coolLava(i,j);cold=true;return true}
+if(flammable(n)&&Math.random()<.2){put(j,FIRE,irand(40,85));stats.burned++}
+if(n===SAND&&Math.random()<.013)put(j,STONE);
+if(n===WET&&Math.random()<.3){
+put(j,STEAM,irand(25,58));put(i,STONE);stats.cooled++;cold=true;return true;
+}
+return false;
+});
+if(cold||simTick%3!==0)return;
+if(y<GH-1&&tryMove(i,i+GW,LAVA))return;
+let d=Math.random()<.5?-1:1;
+if(y<GH-1){
+if(x+d>=0&&x+d<GW&&tryMove(i,i+GW+d,LAVA))return;
+if(x-d>=0&&x-d<GW&&tryMove(i,i+GW-d,LAVA))return;
+}
+if(Math.random()<.43){
+if(x+d>=0&&x+d<GW&&tryMove(i,i+d,LAVA))return;
+if(x-d>=0&&x-d<GW)tryMove(i,i-d,LAVA);
+}
+}
+function updateGas(i,x,y,k){
+if(k===CLOUD){
+if(life[i]>0)life[i]--;
+if(life[i]===0){
+if(y<GH-1&&grid[i+GW]===EMPTY){
+put(i+GW,WATER);stats.rain++;clearCell(i);
+}else if(Math.random()<.05)clearCell(i);
+return;
+}
+if(y>15&&Math.random()<.27&&grid[i-GW]===EMPTY){swap(i,i-GW);return}
+if(Math.random()<.075){
+let d=Math.random()<.74?wind:-wind;
+if(x+d>=0&&x+d<GW&&grid[i+d]===EMPTY)swap(i,i+d);
+}
+return;
+}
+if(life[i]>0)life[i]--;
+if(k===STEAM&&(life[i]===0||y<9)){
+put(i,CLOUD,irand(55,145));stats.clouds++;return;
+}
+if(k===SMOKE&&(life[i]===0||y===0)){clearCell(i);return}
+if(y<=0)return;
+let d=Math.random()<.5?-1:1;
+if(Math.random()<.7&&grid[i-GW]===EMPTY){swap(i,i-GW);return}
+if(x+d>=0&&x+d<GW&&grid[i-GW+d]===EMPTY){swap(i,i-GW+d);return}
+if(x-d>=0&&x-d<GW&&grid[i-GW-d]===EMPTY){swap(i,i-GW-d);return}
+if(x+d>=0&&x+d<GW&&grid[i+d]===EMPTY&&Math.random()<.4)swap(i,i+d);
+}
+function tick(){
+simTick++;
+if(simTick>4000000000){simTick=1;moved.fill(0)}
+if(simTick%180===0)wind=Math.random()<.5?1:-1;
+for(let y=GH-1;y>=0;y--){
+let left=Math.random()<.5;
+for(let n=0;n<GW;n++){
+let x=left?n:GW-1-n,i=y*GW+x;
+let k=grid[i];
+if(k===EMPTY||moved[i]===simTick||protectedCell[i])continue;
+switch(k){
+case SAND:case WET:case SEED:case ASH:updateSand(i,x,y,k);break;
+case WATER:updateWater(i,x,y);break;
+case FIRE:updateFire(i,x,y);break;
+case LAVA:updateLava(i,x,y);break;
+case ICE:
+if(simTick%5===0){
+neighboring(i,x,y,j=>{
+if(grid[j]===FIRE||grid[j]===LAVA){
+put(i,WATER);stats.melted++;return true;
+}
+return false;
+});
+}
+break;
+case STEAM:case SMOKE:case CLOUD:updateGas(i,x,y,k);break;
+case GRASS:grow(i,x,y);break;
+}
+}
+}
+}
+function renderGrid(){
+for(let i=0;i<N;i++){
+let k=grid[i];
+if(k===EMPTY){packed[i]=0;continue}
+let s=shade[i]&3;
+if(k===FIRE||k===LAVA)s=(s+((simTick+i*7)>>2))&3;
+if(k===WATER)s=(s+((simTick+i)>>4))&3;
+packed[i]=palette[k][s];
+}
+sg.putImageData(image,0,0);
+}
+
+function plantTree(x,y,size=1){
+let h=Math.floor(15*size);
+for(let yy=y-h;yy<y;yy++)for(let xx=x-1;xx<=x+1;xx++)setXY(xx,yy,WOOD);
+for(let j=0;j<3;j++){
+let cx=x+(j-1)*Math.floor(4*size),cy=y-h-(j===1?4:0);
+let r=Math.floor((j===1?7:6)*size);
+for(let yy=cy-r;yy<=cy+r;yy++)for(let xx=cx-r;xx<=cx+r;xx++){
+if(inside(xx,yy)&&Math.hypot(xx-cx,yy-cy)<r+rand(-.5,.3)&&grid[idx(xx,yy)]===EMPTY)setXY(xx,yy,LEAF);
+}
+}
+}
+function makeGround(){
+for(let x=0;x<GW;x++){
+let h=81;
+for(let y=h;y<GH;y++){
+let k=y>100?BEDROCK:DIRT;
+if(y>=92&&Math.random()<.14)k=STONE;
+setXY(x,y,k,0,true);
+}
+if(Math.random()<.67)setXY(x,80,GRASS);
+}
+fillRect(0,GH-2,GW,2,BEDROCK,true);
+}
+function clearArea(x,y,w,h){
+for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++){
+if(inside(xx,yy)){
+let i=idx(xx,yy);clearCell(i);protectedCell[i]=0;
+}
+}
+}
+function createVillagers(){
+people=[];
+let count=freeMode?5:Math.min(8,3+Math.floor(level/2));
+for(let i=0;i<count;i++){
+let x=7+i%4*7+rand(-1,1);
+if(i>=4)x+=4;
+people.push({x,y:80,home:x,dir:Math.random()<.5?1:-1,walk:rand(0,TAU),speed:rand(2,4),
+skin:pick(["#f5ca91","#d89f74","#ffdab0","#c98f63"]),
+shirt:pick(["#f17d6e","#7e89d6","#e8b34c","#479a86","#c672a1"]),
+hair:pick(["#5b3c2d","#9d6944","#e4cba2","#42312b"]),
+panic:0,happy:0,cool:0,wet:0,vy:0,hat:i%3===0,blink:rand(1,5),id:i});
+}
+}
+function nextMission(){
+if(!missionBag.length)missionBag=shuffle([0,1,2,3,4]);
+if(missionBag[missionBag.length-1]===lastMission&&missionBag.length>1){
+let a=missionBag.pop();missionBag.unshift(a);
+}
+let m=missionBag.pop();lastMission=m;return m;
+}
+function setupRound(retry=false){
+grid.fill(0);life.fill(0);shade.fill(0);temp.fill(0);moved.fill(0);
+protectedCell.fill(0);flowerId.fill(0);
+simTick=1;seedSerial=0;
+stats={quenched:0,cooled:0,wetted:0,burned:0,sprouted:0,bloomed:0,melted:0,rain:0,clouds:0};
+if(!retry&&!freeMode)mission=nextMission();
+if(freeMode)mission=-1;
+roomOffset=irand(-3,3);
+budgetMax=freeMode?999999:missions[mission].budget;
+budget=budgetMax;spent=0;progress=0;progressValue=0;stable=0;
+roundTime=0;actionCount=0;contributions=0;
+successTimer=0;pressed=false;pointer=null;previous=null;keyHeld=false;
+particles=[];notes=[];resetArmed=0;hintTime=0;progressTimer=0;
+initialBurnable=0;initialLava=0;hotReset();
+makeGround();
+if(freeMode){
+clearArea(42,79,25,10);
+fillRect(42,89,25,2,STONE,true);
+fillRect(42,81,1,9,STONE,true);fillRect(66,81,1,9,STONE,true);
+fillRect(45,85,19,4,WATER);
+fillRect(73,76,26,5,SAND);
+plantTree(34,80,1);plantTree(88,76,.92);
+for(let i=0;i<3;i++)setXY(77+i*4,75,SEED);
+}else if(mission===0){
+let x=64+roomOffset;
+clearArea(x-2,75,27,15);
+fillRect(x,87,23,3,STONE,true);
+fillRect(x,75,2,13,STONE,true);fillRect(x+21,75,2,13,STONE,true);
+fillRect(x-2,81,2,9,DIRT,true);fillRect(x+23,81,2,9,DIRT,true);
+plantTree(42,80,.75);
+}else if(mission===1){
+let x=43+roomOffset;
+clearArea(x,79,24,22);
+fillRect(x,100,24,2,BEDROCK,true);
+fillRect(x,94,24,6,WATER);
+fillRect(x-2,80,2,20,STONE,true);fillRect(x+24,80,2,20,STONE,true);
+plantTree(89,80,.77);
+}else if(mission===2){
+let x=74+roomOffset;
+clearArea(x-18,54,35,27);
+plantTree(x,81,1.16);
+for(let y=52;y<81;y++)for(let xx=x-14;xx<=x+14;xx++){
+let i=idx(xx,y);
+if(flammable(grid[i]))initialBurnable++;
+}
+for(let i=0;i<9;i++){
+let xx=x+irand(-4,4),yy=irand(59,67);
+setXY(xx,yy,FIRE,irand(150,250));
+}
+}else if(mission===3){
+let x=50+roomOffset;
+clearArea(x-2,74,48,9);
+fillRect(x,77,43,6,SAND);
+fillRect(x-1,77,1,6,STONE,true);
+fillRect(x+43,77,1,6,STONE,true);
+fillRect(x-2,81,1,2,DIRT,true);fillRect(x+44,81,2,2,DIRT,true);
+}else if(mission===4){
+let x=61+roomOffset;
+clearArea(x-3,72,36,15);
+fillRect(x,84,30,3,STONE,true);
+fillRect(x,75,2,10,STONE,true);
+fillRect(x+28,75,2,10,STONE,true);
+fillRect(x+2,80,26,4,LAVA);
+fillRect(x-3,81,3,6,DIRT,true);
+fillRect(x+30,81,3,6,DIRT,true);
+initialLava=104;
+}
+createVillagers();
+renderGrid();
+if(!freeMode){
+if(mission===3)chosen=WATER;
+else if(mission===1)chosen=unlocked.has(WOOD)?WOOD:SAND;
+else chosen=WATER;
+}
+freeEraser=false;
+}
+function hotReset(){
+lastInput=clock;drawingTimer=0;
+}
+function resetGame(free){
+freeMode=free;elapsed=clock=0;remaining=150;
+score=cleared=penalties=injuries=retries=0;village=1;level=0;
+lastMission=-1;missionBag=[];chosen=SAND;radius=2.25;
+unlocked=new Set([SAND,WATER,FIRE,SEED]);
+if(free)for(let i=1;i<=8;i++)unlocked.add(i);
+flash=damageFlash=heroMood=bannerTime=unlockTime=0;
+unlockShow=null;pointer=null;pressed=false;keyMode=false;keyHeld=false;keys={};
+cursor={x:54,y:42};lastSound=0;damageCooldown=0;
+setupRound();
+}
+function startGame(free=false){
+if(playing)return;
+initAudio();resetGame(free);
+playing=true;ended=false;reported=false;
+$("overlay").classList.add("hidden");
+lastFrame=performance.now();acc=0;
+announce(free?L("모든 물질을 마음껏 실험해요!","All materials unlocked. Experiment!"):L("말풍선 속 부탁을 들어주세요!","Help the villager in the bubble!"),2.1);
+}
+function scoreNow(){
+if(freeMode)return 0;
+return Math.max(0,Math.floor(score-penalties));
+}
+function finish(){
+if(ended||!playing||freeMode)return;
+ended=true;playing=false;pressed=false;pointer=null;
+let total=scoreNow();
+let record=total>best;best=Math.max(best,total);
+try{localStorage.setItem("littleGodSandBest3",String(best))}catch(e){}
+if(!reported){reported=true;try{window.HANPAN?.score(total)}catch(e){}}
+$("card").classList.add("results");
+$("title").textContent=cleared>=9?L("위대한 꼬마 신!","Mighty Little God!"):cleared>=4?L("마을의 수호신!","Village Guardian!"):L("오늘의 실험 끝!","Experiment Complete!");
+$("sub").textContent=L("작은 세상에 남긴 기록","Your little world in numbers");
+$("content").innerHTML=`
+${record?`<div class="best">${L("새로운 최고 기록!","New best!")}</div>`:""}
+<div class="result">${total.toLocaleString()}</div>
+<div class="row"><span>${L("해결한 부탁","Wishes fulfilled")}</span><b>${cleared}</b></div>
+<div class="row"><span>${L("마을 단계","Village level")}</span><b>${village}</b></div>
+<div class="row"><span>${L("발견한 물질","Materials unlocked")}</span><b>${unlocked.size} / 8</b></div>
+<div class="row"><span>${L("주민 사고","Villager accidents")}</span><b>${injuries}</b></div>
+<div class="row"><span>${L("감점","Penalties")}</span><b>−${penalties.toLocaleString()}</b></div>
+<div class="row"><span>${L("최고 기록","Best score")}</span><b>${best.toLocaleString()}</b></div>`;
+$("start").textContent=L("다시 하기","Play Again");
+$("free").textContent=L("자유 놀이","Free Play");
+$("free").classList.remove("hide");
+$("foot").textContent=L("적은 알갱이로 안전하게 해결할수록 높은 점수!","Save grains and protect villagers for higher scores.");
+drawHero();$("scroll").scrollTop=0;
+$("overlay").classList.remove("hidden");
+sound("success");
+}
+function showIntro(){
+playing=false;ended=false;pressed=false;pointer=null;
+$("card").classList.remove("results");
+$("title").textContent=L("꼬마 신의 모래 상자","Little God's Sandbox");
+$("sub").textContent=L("작은 알갱이로 만드는 살아 있는 세상","Build a living world, one grain at a time");
+let list=[
+L("물질을 고른 뒤 화면을 문질러 뿌려요.","Choose a material, then drag to sprinkle it."),
+L("물과 용암은 돌과 김으로! 젖은 모래와 씨앗은 꽃으로!","Water cools lava into stone and steam. Wet sand grows seeds!"),
+L("150초 동안 부탁을 해결해 마을을 키워요.","Fulfill wishes and grow your village in 150 seconds."),
+L("주민을 지키고 알갱이를 아끼면 더 높은 점수!","Protect villagers and save grains for bonus points!")
+];
+$("content").innerHTML='<div class="steps">'+list.map((s,i)=>`<div class="step"><span class="badge">${i+1}</span><span>${s}</span></div>`).join("")+"</div>"+(best?`<div class="best">${L("최고 기록","Best")} ${best.toLocaleString()}</div>`:"");
+$("start").textContent=L("마을 도전 시작!","Village Challenge!");
+$("free").textContent=L("자유 놀이 · 무제한","Free Play · Unlimited");
+$("free").classList.remove("hide");
+$("foot").innerHTML=L("자유 놀이는 시간·점수 제한 없이 즐겨요.<br>터치·마우스 / 숫자 1~8 · 방향키 · 스페이스","Free Play has no timer or score submission.<br>Touch or mouse / Keys 1–8 · Arrows · Space");
+$("scroll").scrollTop=0;drawHero();$("overlay").classList.remove("hidden");
+}
+
+function sampleCount(x,y,w,h,k){
+let n=0;
+for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)if(inside(xx,yy)&&grid[idx(xx,yy)]===k)n++;
+return n;
+}
+function pathProgress(){
+let x0=43+roomOffset;
+let reachable=new Set([80]);
+let count=0;
+for(let xx=x0;xx<x0+24;xx++){
+let next=new Set();
+for(let y=70;y<=87;y++){
+let k=grid[idx(xx,y)];
+if(!(k===SAND||k===WET||k===WOOD||k===STONE||k===ICE))continue;
+let ok=false;
+for(let prev of reachable)if(Math.abs(prev-y)<=(xx===x0?5:3)){ok=true;break}
+if(!ok)continue;
+let head=true;
+for(let j=1;j<=4;j++){
+let n=grid[idx(xx,y-j)];
+if(solid(n)||n===LAVA||n===FIRE||n===WATER){head=false;break}
+}
+if(head)next.add(y);
+}
+if(!next.size)break;
+reachable=next;count++;
+}
+if(count===24&&![...reachable].some(y=>Math.abs(y-80)<=5))count=23;
+return count;
+}
+function measureProgress(){
+if(freeMode||successTimer>0)return;
+let value=0,goal=missions[mission].goal,ok=false;
+if(mission===0){
+let x=64+roomOffset;
+value=sampleCount(x+2,75,19,12,WATER);
+ok=value>=goal&&contributions>=35;
+}else if(mission===1){
+value=pathProgress();
+ok=value>=24&&contributions>=18;
+}else if(mission===2){
+let fire=sampleCount(0,0,GW,GH,FIRE);
+let surviving=0;
+let x=74+roomOffset;
+for(let y=48;y<82;y++)for(let xx=x-16;xx<=x+16;xx++){
+let k=grid[idx(xx,y)];if(k===LEAF||k===WOOD)surviving++;
+}
+goal=Math.max(3,Math.min(9,stats.quenched+fire));
+value=fire===0?goal:Math.min(goal-1,stats.quenched);
+ok=fire===0&&stats.quenched>=2&&contributions>=3&&surviving>initialBurnable*.12;
+if(!ok&&fire===0&&roundTime>4){
+value=0;
+if(bannerTime<=0)announce(L("나무가 타 버렸어요. 다시 시도해요!","The tree burned down. Retry!"),2);
+}
+}else if(mission===3){
+let x=50+roomOffset;
+let ids=new Set();
+for(let yy=55;yy<=83;yy++)for(let xx=x;xx<x+43;xx++){
+let i=idx(xx,yy);
+if(grid[i]===FLOWER&&flowerId[i])ids.add(flowerId[i]);
+}
+value=ids.size;ok=value>=goal&&contributions>=4;
+}else if(mission===4){
+let x=61+roomOffset;
+let remainingLava=sampleCount(x,71,30,16,LAVA);
+let stone=sampleCount(x+2,75,26,9,STONE);
+value=Math.min(26,stone);
+goal=24;
+let covered=0;
+for(let xx=x+2;xx<x+28;xx++){
+for(let y=73;y<=83;y++){
+let k=grid[idx(xx,y)];
+if(k===STONE){covered++;break}
+if(k===LAVA)break;
+}
+}
+value=Math.min(value,covered);
+ok=(covered>=24||remainingLava===0)&&stats.cooled>=20&&contributions>=16;
+}
+progressValue=Math.min(value,goal);
+progress=clamp(value/goal,0,1);
+if(ok)stable+=.1;else stable=0;
+if(stable>=.45)completeMission();
+}
+function completeMission(){
+if(successTimer>0||freeMode)return;
+successTimer=2.05;pressed=false;pointer=null;keyHeld=false;
+let efficiency=clamp(budget/budgetMax,0,1);
+let speedBonus=Math.max(0,Math.floor((23-roundTime)*10));
+let earn=450+Math.floor(efficiency*310)+speedBonus+Math.min(200,cleared*20);
+score+=earn;missionBonus=earn;cleared++;level++;village++;
+progress=1;heroMood=1.6;flash=.28;
+for(let p of people){p.happy=1.8;p.panic=0}
+for(let i=0;i<5;i++)burst(rand(40,360),rand(210,400),10,pick(["#fff3a5","#ffab80","#a3ffce"]),"star",1.1);
+popup("+"+earn,200,237,"#fff3a0",27);
+announce(L("부탁 해결! 마을이 자랐어요!","Wish granted! The village grew!"),1.8);
+sound("success");
+let unlockOrder=[WOOD,ICE,CLOUD,LAVA];
+let next=unlockOrder.find(k=>!unlocked.has(k));
+if(next!==undefined){
+unlocked.add(next);unlockShow=next;unlockTime=2;
+sound("unlock");
+}
+}
+function retryRound(){
+if(!playing||successTimer>0)return;
+if(freeMode){
+if(resetArmed<=0){resetArmed=2;announce(L("한 번 더 누르면 모두 지워요","Tap again to clear everything"),1.8);return}
+setupRound(true);announce(L("새 실험 상자!","Fresh sandbox!"),1);return;
+}
+if(resetArmed<=0&&budget>0){
+resetArmed=2;
+announce(L("한 번 더 누르면 재시도 · 5초 차감","Tap again to retry · −5 seconds"),1.8);
+return;
+}
+elapsed+=5;remaining=Math.max(0,150-elapsed);
+if(remaining<=0){finish();return}
+retries++;setupRound(true);
+announce(L("다시 도전! 알갱이 충전 완료","Fresh supplies. Try again!"),1.3);
+}
+function sprinkle(cx,cy){
+if(!playing||successTimer>0||!inside(Math.floor(cx),Math.floor(cy)))return;
+if(!freeMode&&budget<=0){
+if(bannerTime<=0){announce(L("알갱이 부족! 재시도를 누르세요","Out of grains! Tap Retry."),1.3);sound("empty")}
+return;
+}
+let k=chosen;
+if(!unlocked.has(k))return;
+let r=freeEraser?radius+1:radius;
+let count=0;
+if(k===WATER&&!freeEraser){
+let q=r+1.6;
+for(let y=Math.max(0,Math.floor(cy-q));y<=Math.min(GH-1,cy+q);y++)for(let x=Math.max(0,Math.floor(cx-q));x<=Math.min(GW-1,cx+q);x++)
+if(grid[idx(x,y)]===FIRE&&(x-cx)**2+(y-cy)**2<=q*q){extinguish(idx(x,y),-1);contributions++}
+}
+let x0=Math.max(0,Math.floor(cx-r)),x1=Math.min(GW-1,Math.ceil(cx+r));
+let y0=Math.max(0,Math.floor(cy-r)),y1=Math.min(GH-1,Math.ceil(cy+r));
+for(let y=y0;y<=y1;y++){
+for(let x=x0;x<=x1;x++){
+if((x-cx)**2+(y-cy)**2>r*r)continue;
+let i=idx(x,y);
+if(freeMode&&freeEraser){
+if(y<GH-2){protectedCell[i]=0;clearCell(i)}
+continue;
+}
+if(protectedCell[i]||(!freeMode&&budget<=0))continue;
+let old=grid[i];
+if(old!==EMPTY&&old!==STEAM&&old!==SMOKE&&old!==CLOUD){
+if(k===WATER&&old===FIRE){
+extinguish(i,-1);count++;if(!freeMode)budget--;spent++;contributions++;continue;
+}
+if(k===WATER&&old===LAVA){
+put(i,STONE);stats.cooled++;
+if(y>0&&grid[i-GW]===EMPTY)makeSteam(i-GW);
+count++;if(!freeMode)budget--;spent++;contributions++;
+if(clock-lastSound>.15){hiss(.04,.2);lastSound=clock}
+continue;
+}
+if(k===WATER&&old===SAND){
+put(i,WET,irand(300,500));stats.wetted++;
+count++;if(!freeMode)budget--;spent++;contributions++;continue;
+}
+if(k===SEED&&old===WET&&y>0&&grid[i-GW]===EMPTY){
+put(i-GW,SEED);count++;if(!freeMode)budget--;spent++;contributions++;continue;
+}
+if(k===FIRE&&flammable(old)){
+put(i,FIRE,irand(45,90));count++;if(!freeMode)budget--;spent++;continue;
+}
+if(k===FIRE&&old===ICE){
+put(i,WATER);stats.melted++;count++;if(!freeMode)budget--;spent++;continue;
+}
+continue;
+}
+if((k===SEED||k===FIRE||k===CLOUD)&&Math.random()>.65)continue;
+if(old===k)continue;
+let l=k===FIRE?irand(32,62):k===CLOUD?irand(50,120):0;
+put(i,k,l);
+if(!freeMode)budget--;
+count++;spent++;
+if(!freeMode){
+if(mission===0&&(k===WATER||k===CLOUD||k===ICE))contributions++;
+if(mission===1&&[SAND,WOOD,ICE].includes(k))contributions++;
+if(mission===2&&[WATER,ICE,CLOUD].includes(k))contributions++;
+if(mission===3&&k===SEED)contributions++;
+if(mission===4&&[WATER,ICE,CLOUD].includes(k))contributions++;
+}
+}
+}
+if(count>0){
+actionCount++;lastDraw=elapsed;lastInput=clock;
+if(clock-lastSound>.11){
+if(k===WATER||k===CLOUD)tone(rand(280,410),.075,"sine",.012,rand(480,680));
+else if(k===FIRE||k===LAVA)hiss(.024,.11,1100);
+else if(k===SEED)tone(560,.06,"sine",.015,740);
+else hiss(.018,.075,3100);
+lastSound=clock;
+}
+}
+}
+function paintLine(a,b){
+let d=Math.hypot(b.x-a.x,b.y-a.y);
+if(d<.45)return;
+let n=Math.min(95,Math.max(1,Math.ceil(d/Math.max(1,radius*.85))));
+for(let i=1;i<=n;i++){
+let q=i/n;sprinkle(lerp(a.x,b.x,q),lerp(a.y,b.y,q));
+}
+}
+function selectMaterial(k){
+if(!unlocked.has(k)){
+let order=[WOOD,ICE,CLOUD,LAVA],need=order.indexOf(k)+1;
+announce(L("부탁 "+need+"개를 해결하면 열려요!","Unlock after "+need+" wishes!"),1.45);
+sound("empty");return;
+}
+chosen=k;freeEraser=false;palettePulse=.23;
+announce(materials[k-1].hint,1.65,"#d8ffee");sound("select");
+}
+function harm(p,type){
+if(p.cool>0||successTimer>0)return;
+p.cool=3.2;p.panic=1.4;p.wet=0;
+p.x=clamp(p.home,3,32);p.y=66;p.vy=0;
+heroMood=-.9;damageFlash=.2;
+if(!freeMode){penalties+=150;injuries++}
+burst(px(p.x),py(p.y),9,type==="water"?"#9ce4f7":"#ffa070","dot",.7);
+popup(freeMode?L("앗!","Oops!"):"−150",px(p.x),py(p.y)-26,"#ffb39e",17);
+if(damageCooldown<=0){
+announce(type==="water"?L("주민이 물에 빠졌어요!","A villager fell in!"):L("뜨거워요! 주민을 지켜 주세요!","Too hot! Protect the villagers!"),1.2,"#ffb5a5");
+sound("hurt");damageCooldown=.65;
+}
+}
+function groundAt(x,startY){
+let xx=clamp(Math.floor(x),0,GW-1);
+for(let y=Math.max(0,Math.floor(startY));y<GH;y++){
+if(solid(grid[idx(xx,y)]))return y;
+}
+return GH-1;
+}
+function updatePeople(dt){
+for(let v of people){
+v.cool=Math.max(0,v.cool-dt);v.happy=Math.max(0,v.happy-dt);
+v.panic=Math.max(0,v.panic-dt);v.blink-=dt;
+if(v.blink<-.16)v.blink=rand(2,5);
+v.walk+=dt*(v.panic>0?15:6);
+let minX=Math.max(3,v.home-5),maxX=Math.min(37,v.home+6);
+if(freeMode){minX=3;maxX=104}
+let nx=v.x+v.dir*v.speed*dt*(v.panic>0?1.8:1);
+if(nx<minX||nx>maxX||Math.random()<dt*.13)v.dir*=-1;
+else{
+let ahead=groundAt(nx,v.y-3);
+if(ahead<v.y-2||ahead>v.y+4)v.dir*=-1;
+else v.x=nx;
+}
+let ground=groundAt(v.x,v.y-2);
+if(ground<v.y&&v.y-ground<4)v.y=ground;
+else if(ground>v.y){
+v.vy=Math.min(30,v.vy+28*dt);v.y=Math.min(ground,v.y+v.vy*dt);
+}else v.vy=0;
+v.x=clamp(v.x,2,GW-3);v.y=clamp(v.y,6,GH-2);
+let hot=false,water=0;
+for(let yy=Math.floor(v.y)-6;yy<Math.floor(v.y);yy++){
+for(let xx=Math.floor(v.x)-1;xx<=Math.floor(v.x)+1;xx++){
+if(!inside(xx,yy))continue;
+let k=grid[idx(xx,yy)];
+if(k===FIRE||k===LAVA)hot=true;
+if(k===WATER)water++;
+}
+}
+if(hot)harm(v,"fire");
+if(water>8)v.wet+=dt;else v.wet=Math.max(0,v.wet-dt*2);
+if(v.wet>.9)harm(v,"water");
+}
+}
+function update(dt){
+clock+=dt;
+if(!freeMode){
+elapsed+=dt;remaining=Math.max(0,150-elapsed);
+if(remaining<=0){finish();return}
+}
+roundTime+=dt;hintTime+=dt;
+bannerTime=Math.max(0,bannerTime-dt);
+flash=Math.max(0,flash-dt);damageFlash=Math.max(0,damageFlash-dt);
+unlockTime=Math.max(0,unlockTime-dt);resetArmed=Math.max(0,resetArmed-dt);
+palettePulse=Math.max(0,palettePulse-dt);damageCooldown=Math.max(0,damageCooldown-dt);
+if(heroMood>0)heroMood=Math.max(0,heroMood-dt);
+else heroMood=Math.min(0,heroMood+dt);
+if(successTimer>0){
+successTimer-=dt;
+if(successTimer<=0){
+setupRound();
+announce(missions[mission].hint,2.2);
+}
+}
+if(keyMode){
+let dx=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0);
+let dy=(keys.ArrowDown?1:0)-(keys.ArrowUp?1:0);
+let old={...cursor};
+cursor.x=clamp(cursor.x+dx*40*dt,1,GW-2);
+cursor.y=clamp(cursor.y+dy*40*dt,1,GH-2);
+if(keyHeld&&(dx||dy))paintLine(old,cursor);
+}
+drawingTimer-=dt;
+if((pressed||keyHeld)&&drawingTimer<=0&&successTimer<=0){
+sprinkle(cursor.x,cursor.y);
+drawingTimer=chosen===WOOD||chosen===ICE?.13:.087;
+}
+acc+=dt;
+let loops=0;
+while(acc>=1/30&&loops<4){
+tick();acc-=1/30;loops++;
+}
+if(loops)renderGrid();
+updatePeople(dt);
+progressTimer-=dt;
+if(progressTimer<=0){
+progressTimer=.1;measureProgress();
+}
+if(!freeMode&&successTimer<=0&&budget===0&&bannerTime<=0&&roundTime>2&&progress<1){
+announce(L("알갱이 부족! 재시도할 수 있어요","Out of grains! Retry the wish."),1.4);
+}
+for(let p of particles){
+p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=(p.kind==="mist"?-15:180)*dt;p.a+=p.spin*dt;
+}
+particles=particles.filter(p=>p.life>0);
+for(let n of notes){n.life-=dt;n.y-=27*dt}
+notes=notes.filter(n=>n.life>0);
+}
+
+function drawSky(){
+let t=freeMode?(Math.sin(clock*.055)+1)*.5:elapsed/150;
+let night=freeMode?.16+.24*Math.sin(clock*.04)**2:Math.max(0,Math.sin(t*PI)*.48);
+let grad=g.createLinearGradient(0,BY,0,BY+BH);
+grad.addColorStop(0,`rgb(${Math.round(102-night*83)},${Math.round(188-night*115)},${Math.round(226-night*102)})`);
+grad.addColorStop(.62,`rgb(${Math.round(192-night*125)},${Math.round(230-night*123)},${Math.round(222-night*89)})`);
+grad.addColorStop(1,"#d6e4ae");
+g.fillStyle=grad;g.fillRect(BX,BY,BW,BH);
+let sx=310-Math.sin(t*PI)*58,sy=198-Math.sin(t*PI)*23;
+glow(sx,sy,65,"rgba(255,244,167,.74)");
+oval(sx,sy,21,21,"#fff2ab");
+for(let i=0;i<4;i++){
+let x=((i*133+clock*(2+i*.3))%520)-60;
+let y=174+i*29;
+g.save();g.globalAlpha=.44;cloudArt(x,y,.65+i*.1);g.restore();
+}
+poly([BX,395,BX,302,57,262,94,297,139,233,184,295,233,254,287,313,337,265,389,318,389,420],"#70a2a4");
+poly([BX,395,BX,336,63,295,118,339,176,298,234,345,295,301,389,340,389,429],"#75ac8d");
+poly([117,263,139,233,164,265,144,256,136,264,131,255],"#e1eee1");
+for(let i=0;i<8;i++){
+let x=14+i*54,y=376+Math.sin(i*2.25)*15;
+oval(x,y,55,25,"#6b9c73");
+}
+}
+function houseArt(x,y,s=1,k=0){
+g.save();g.translate(x,y);g.scale(s,s);
+let roof=["#c96849","#679888","#8a6cb0","#da9a45"][k%4];
+oval(0,2,21,5,"#273a312b");
+box(-15,-24,30,25,2,"#f4dfab","#584832",1.7);
+box(7,-34,5,15,1,"#946143",ink,1.2);
+poly([-21,-22,-2,-40,20,-22,17,-19,-17,-19],roof,"#5e4934",1.9);
+line([-15,-24,-2,-36,13,-24],"#ffffff4d",1.6);
+box(-5,-13,10,14,2,"#9b6943","#65462e",1.2);
+oval(2,-6,1,1,"#ffdf84");
+for(let d of [-1,1]){
+box(d*10-3,-15,6,7,1,"#80c8d5","#614f39",1);
+line([d*10,-14,d*10,-9],"#f4edc6",.8);
+}
+if(k>=3){
+line([0,-38,0,-52],"#735939",1.5);
+poly([1,-51,13,-47,1,-44],"#f68469");
+}
+g.restore();
+}
+function drawVillage(){
+let count=freeMode?3:Math.min(5,1+Math.floor(village/2));
+for(let i=0;i<count;i++){
+let x=px(6+i*8.7),y=py(81);
+let s=.68+(i%2)*.12;
+houseArt(x,y,s,i);
+}
+if(village>=4||freeMode){
+let x=px(37),y=py(81);
+line([x,y,x,y-43],"#6e5036",3);
+poly([x,y-43,x+19,y-37,x,y-31],"#ffb953",ink,1);
+star(x+6,y-37,3,"#fff2a3");
+}
+}
+function personArt(v){
+let x=px(v.x),y=py(v.y);
+let b=Math.sin(v.walk)*1.2;
+if(v.happy>0)b-=Math.abs(Math.sin(clock*9))*5;
+g.save();g.translate(x,y);
+oval(0,0,7,2.2,"#313d373a");
+for(let d of [-1,1])line([d*2,-6,d*3+Math.sin(v.walk)*d*1.6,0],ink,2.8);
+g.translate(0,b);
+box(-5,-15,10,11,3,v.shirt,ink,1.3);
+for(let d of [-1,1]){
+let yy=v.happy>0||v.panic>0?-20:-8+Math.sin(v.walk+d)*2;
+line([d*4,-12,d*8,yy],ink,3.5);
+line([d*4,-12,d*8,yy],v.skin,2);
+}
+oval(0,-19,7,7.5,v.skin,ink,1.3);
+arc(0,-20,6.35,PI,TAU,v.hair,3);
+if(v.hat){
+oval(0,-25,8,2.5,"#efc45f",ink,1);
+box(-5,-29,10,5,2,"#ebbb51",ink,1);
+}
+for(let d of [-1,1]){
+if(v.happy>0)arc(d*2.7,-19,1.5,PI,TAU,ink,1.1);
+else if(v.blink<0)line([d*2.7-1,-19,d*2.7+1,-19],ink,1);
+else oval(d*2.7,-19,1,1.4,ink);
+}
+if(v.panic>0){
+oval(0,-15,1.8,2.1,"#8e4037");
+text("!",7,-31,12,"#ffe38a","center",950,ink);
+}else curve(-2,-15,0,-13,2,-15,ink,1);
+if(v.happy>0)heart(0,-35,.57);
+g.restore();
+}
+function drawSpecialCells(){
+for(let y=0;y<GH;y++){
+for(let x=0;x<GW;x++){
+let i=idx(x,y),k=grid[i];
+if(k===FLOWER){
+let c=["#ff8ca2","#ffdf70","#fff4e8","#ffa677"][shade[i]&3];
+let xx=px(x+.5),yy=py(y+.5);
+for(let j=0;j<5;j++){
+let a=j*TAU/5+Math.sin(clock+x)*.12;
+oval(xx+Math.cos(a)*2.15,yy+Math.sin(a)*2.15,1.95,1.9,c);
+}
+oval(xx,yy,1.65,1.65,"#ffd867","#b58037",.5);
+}else if(k===FIRE&&i%7===0){
+let xx=px(x+.5),yy=py(y);
+glow(xx,yy,9,"#ffad393b");
+}else if(k===WATER&&y>0&&grid[i-GW]===EMPTY&&i%3===0){
+line([px(x),py(y)+1,px(x+1),py(y)+1],"#c1f4ff",.85);
+}else if(k===ICE&&i%19===0){
+sparkle(px(x+.5),py(y+.5),2.5,"#fff");
+}
+}
+}
+}
+function drawTarget(){
+if(freeMode||successTimer>0)return;
+let x=0,y=0,w=0,h=0;
+if(mission===0){x=66+roomOffset;y=76;w=19;h=11}
+if(mission===1){x=43+roomOffset;y=77;w=24;h=5}
+if(mission===2){x=59+roomOffset;y=51;w=30;h=30}
+if(mission===3){x=50+roomOffset;y=67;w=43;h=13}
+if(mission===4){x=63+roomOffset;y=74;w=26;h=10}
+let xx=px(x),yy=py(y),ww=w*S,hh=h*S;
+g.save();
+g.globalAlpha=.68+.24*Math.sin(clock*4);
+g.setLineDash([5,4]);
+box(xx-2,yy-3,ww+4,hh+5,5,null,"#fff4a0",2);
+g.setLineDash([]);
+if(mission===1){
+line([xx,py(80),xx+ww,py(80)],"#fff7b7",2.1);
+for(let d of [-1,1]){
+let ax=d===-1?xx:xx+ww;
+line([ax,py(80),ax,py(72)],ink,1.7);
+poly([ax,py(72),ax+12,py(73.5),ax,py(75)],"#ff8d67",ink,1);
+}
+}else{
+let a=xx+ww/2,b=yy-15+Math.sin(clock*4)*3;
+poly([a-8,b-4,a+8,b-4,a,b+6],"#fff1a4","#8d6a3d",1.4);
+}
+g.restore();
+}
+function drawSpeech(){
+if(freeMode||!people.length||successTimer>0)return;
+let v=people[0],x=px(v.x),y=py(v.y)-34;
+let bx=clamp(x-16,18,274),by=clamp(y-56,160,405);
+let col="#fff9df";
+line([bx+24,by+38,x,y],ink,5);
+line([bx+24,by+38,x,y],col,2.7);
+box(bx,by,112,43,13,col,ink,1.9);
+materialIcon(missions[mission].icon,bx+21,by+21,.72);
+let words=[
+[L("물 주세요!","Water!"),L("목말라요","Please!")],
+[L("저쪽으로","A way"),L("건너갈래요","across!")],
+[L("앗, 불이야!","Fire!"),L("도와줘요","Help!")],
+[L("예쁜 꽃을","Pretty"),L("보고 싶어요","flowers!")],
+[L("뜨거워요!","So hot!"),L("막아 줘요","Stop it!")]
+][mission];
+text(words[0],bx+73,by+14,10,ink);
+text(words[1],bx+73,by+28,10,ink);
+}
+function drawScene(){
+box(6,137,388,398,14,"#1d403b","#203d37",3);
+g.save();g.beginPath();g.rect(BX,BY,BW,BH);g.clip();
+drawSky();drawVillage();
+g.imageSmoothingEnabled=false;
+g.drawImage(surface,BX,BY,BW,BH);
+g.imageSmoothingEnabled=true;
+drawSpecialCells();
+drawTarget();
+for(let v of people)personArt(v);
+drawSpeech();
+if((pressed||keyMode||keyHeld)&&successTimer<=0){
+let x=px(cursor.x),y=py(cursor.y),r=(freeEraser?radius+1:radius)*S;
+g.save();g.setLineDash([3,3]);
+arc(x,y,Math.max(7,r+2),0,TAU,"#ffffff",1.6);g.restore();
+oval(x,y,1.7,1.7,"#fff");
+}
+for(let p of particles){
+g.save();g.globalAlpha=clamp(p.life/p.max*1.6,0,1);g.translate(p.x,p.y);g.rotate(p.a);
+if(p.kind==="star")star(0,0,p.r,p.col);
+else oval(0,0,p.r,p.r,p.col);
+g.restore();
+}
+for(let n of notes){
+g.save();g.globalAlpha=clamp(n.life*3,0,1);
+text(n.s,clamp(n.x,57,343),n.y,n.size,n.c,"center",950,"#324a42");g.restore();
+}
+if(unlockTime>0&&unlockShow!==null){
+g.save();g.globalAlpha=clamp(unlockTime*3,0,1);
+box(69,271,262,65,18,"#234c42ed","#ffed9e",2.5);
+materialIcon(unlockShow,104,304,1.18);
+text(L("새 물질 발견!","NEW MATERIAL!"),212,291,13,"#fff0a4");
+text(materials[unlockShow-1].n,212,315,19,"#fff9df","center",1000);
+g.restore();
+}
+if(bannerTime>0){
+g.save();g.globalAlpha=clamp(bannerTime*3,0,1);
+g.font="850 13px system-ui";
+let w=Math.min(371,g.measureText(banner).width+24);
+box(200-w/2,157,w,32,14,"#213d3ce8",bannerColor,1.35);
+text(banner,200,173,13,bannerColor,"center",900);
+g.restore();
+}
+if(flash>0){g.fillStyle=`rgba(255,245,174,${flash*.65})`;g.fillRect(BX,BY,BW,BH)}
+if(damageFlash>0){
+let a=g.createRadialGradient(200,335,90,200,335,230);
+a.addColorStop(0,"#ff6b5100");a.addColorStop(1,`rgba(255,103,79,${damageFlash*2.8})`);
+g.fillStyle=a;g.fillRect(BX,BY,BW,BH);
+}
+g.restore();
+box(BX,BY,BW,BH,4,null,"#224a41",2.4);
+}
+function drawHeader(){
+box(8,8,384,61,17,"#fff4d2","#325648",2.5);
+littleGod(42,43,.72,heroMood);
+if(freeMode){
+text(L("자유 놀이","FREE PLAY"),83,28,16,"#337761","left",950);
+text(L("무제한 실험","Unlimited grains"),83,49,12,"#8c713e","left");
+}else{
+text(L("점수","SCORE"),80,23,10,"#887044","left");
+text(scoreNow().toLocaleString(),79,44,21,"#31684e","left",1000);
+}
+line([184,18,184,58],"#cfbb8e",1.4);
+if(freeMode){
+text("∞",230,37,35,"#287f78");
+}else{
+let sec=Math.ceil(remaining);
+text(L("남은 시간","TIME LEFT"),233,23,10,"#8d6e40");
+text(Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0"),233,45,21,sec<=20?"#c4583e":"#435945","center",950);
+}
+box(287,17,45,43,11,"#dce6bf","#9ba574",1.5);
+poly([296,34,301,34,308,28,308,48,301,42,296,42],ink);
+if(muted){
+line([314,33,322,43],"#c35c48",2.3);line([322,33,314,43],"#c35c48",2.3);
+}else{
+arc(308,38,7,-.9,.9,ink,1.7);arc(308,38,11,-.9,.9,ink,1.7);
+}
+box(339,17,44,43,11,"#dfcc99","#a58c59",1.5);
+if(freeMode){
+poly([348,36,361,25,374,36,372,36,372,49,350,49,350,36],"#598f74",ink,1.4);
+box(358,39,6,10,1,"#e8d49e");
+}else{
+houseArt(361,48,.48,0);
+text(String(village),361,53,10,"#fff8cf","center",950,ink);
+}
+box(9,75,382,56,15,"#264c43","#8ca88b",1.6);
+if(freeMode){
+materialIcon(freeEraser?STONE:chosen,36,103,.93);
+text(freeEraser?L("지우개","ERASER"):materials[chosen-1].n,63,92,15,"#fff2bd","left",950);
+let h=freeEraser?L("원하는 곳을 문질러 지워요","Rub to erase anything."):materials[chosen-1].hint;
+text(h,63,114,ko?11.8:11,"#d6f1d8","left");
+}else{
+materialIcon(missions[mission].icon,36,103,.95);
+text(missions[mission].title,62,91,15,"#fff2be","left",950);
+text(missions[mission].hint,62,111,ko?11.5:10.7,"#d6f5e9","left",750);
+let x=280;
+box(x,84,99,14,7,"#16352e");
+box(x+2,86,95*progress,10,5,progress>=1?"#ffee86":"#7fdbb5");
+text(Math.round(progress*100)+"%",329.5,91,10,"#fff","center",900,"#264739");
+text(L("완료 ","DONE ")+cleared,376,119,10,"#f3d986","right");
+}
+}
+function drawPalette(){
+box(8,539,384,192,18,"#f6ebc6","#315347",2.7);
+if(!freeMode){
+text(L("알갱이","GRAINS"),20,556,11,"#655634","left");
+let bx=ko?67:75,bw=ko?125:117;
+box(bx,550,bw,12,6,"#d4bd89");
+box(bx,550,bw*clamp(budget/budgetMax,0,1),12,6,budget<budgetMax*.2?"#dc7850":"#6cb48a");
+text(String(budget),bx+bw/2,556,11,"#fff9e8","center",950,"#5c6c47");
+}else{
+text(L("무제한","UNLIMITED"),20,556,11,"#39765e","left",950);
+text("∞",114,555,23,"#377e67");
+}
+for(let i=0;i<3;i++){
+let x=freeMode?143+i*37:203+i*35;
+let r=[1.25,2.25,3.55][i];
+let active=radius===r;
+box(x,544,31,25,8,active?"#5b9b76":"#d9ca99",active?"#347257":"#ab9560",1.3);
+oval(x+15.5,556.5,3+i*2,3+i*2,active?"#fff6d9":"#736543");
+}
+if(freeMode){
+box(255,544,55,25,8,freeEraser?"#dd8e74":"#d9ca99","#9f8059",1.3);
+text(L("지우개","ERASE"),282.5,556.5,10,ink);
+}
+let rx=freeMode?315:310;
+box(rx,544,383-rx,25,8,resetArmed>0?"#e9936b":"#e5c78d","#a57b49",1.3);
+text(resetArmed>0?L("확인","SURE?"):freeMode?L("초기화","CLEAR"):L("재시도","RETRY"),(rx+383)/2,556.5,11,"#63462d");
+for(let i=0;i<8;i++){
+let m=materials[i];
+let x=16+(i%4)*93.5,y=576+Math.floor(i/4)*73;
+let active=chosen===m.id&&!freeEraser,open=unlocked.has(m.id);
+let c=active?m.c:open?"#fff7dc":"#c3c6ac";
+box(x,y+4,87,65,13,active?"#3e785d":"#a29169");
+box(x,y,87,65,13,c,active?"#2f664c":"#9f9269",active?2.5:1.4);
+if(active){
+box(x+4,y+4,79,57,10,null,"#fffaddaa",1.6);
+oval(x+76,y+11,7.5,7.5,"#326e53");
+line([x+72,y+11,x+75,y+14,x+80,y+8],"#fff",1.7);
+}
+g.save();if(!open)g.globalAlpha=.42;
+materialIcon(m.id,x+43.5,y+24,active?1.06:1);g.restore();
+text(m.n,x+43.5,y+50,ko?13:11,open?"#314c40":"#6d735e","center",950);
+text(String(i+1),x+10,y+11,9,open?"#7c805a":"#858b73");
+if(!open){
+arc(x+71,y+13,5,PI,TAU,"#4e5b4b",2.2);
+box(x+64,y+13,14,11,3,"#657064","#455045",1);
+oval(x+71,y+18,1.6,2.3,"#e8ebc9");
+}
+if(active&&palettePulse>0){
+g.save();g.globalAlpha=palettePulse*1.6;box(x,y,87,65,13,"#fff");g.restore();
+}
+}
+}
+function draw(){
+g.setTransform(2,0,0,2,0,0);g.lineCap="round";g.lineJoin="round";
+let grad=g.createLinearGradient(0,0,0,H);
+grad.addColorStop(0,"#38675a");grad.addColorStop(1,"#21463f");
+g.fillStyle=grad;g.fillRect(0,0,W,H);
+drawScene();drawHeader();drawPalette();
+}
+function drawHero(){
+let old=g;g=$("hero").getContext("2d");
+g.setTransform(2,0,0,2,0,0);g.clearRect(0,0,320,153);
+let a=g.createLinearGradient(0,0,0,153);
+a.addColorStop(0,"#83d5ed");a.addColorStop(1,"#d5edbd");
+box(0,0,320,153,21,a);
+oval(258,31,20,20,"#fff0aa");
+cloudArt(47,32,.65);cloudArt(274,58,.55);
+poly([0,111,36,60,82,101,127,68,176,108,231,70,278,101,320,73,320,153,0,153],"#76ae8a");
+poly([0,119,43,94,97,112,172,92,256,108,320,94,320,153,0,153],"#5c9b67");
+box(0,122,320,31,6,"#ab764d");
+box(0,117,320,10,4,"#7abd57");
+for(let i=0;i<68;i++)oval(rand(5,315),rand(130,148),rand(.8,2),rand(.6,1.6),pick(["#daa66b","#87583b","#c48e55"]));
+houseArt(55,119,1.03,0);houseArt(91,119,.75,1);
+for(let i=0;i<8;i++){
+let x=205+i*13;
+flowerArt(x,108+Math.sin(i)*3,.56,pick(["#ff8d9c","#ffdf75","#fff3cf"]));
+}
+littleGod(158,70,1.44,1);
+materialIcon(WATER,105,34,.66);materialIcon(FIRE,216,30,.66);
+sparkle(91,64,6,"#fff6bf");sparkle(206,68,7,"#fff6bf");
+star(128,20,5);star(187,17,5);
+g=old;
+}
+
+function coords(e){
+let r=canvas.getBoundingClientRect();
+return {x:(e.clientX-r.left)*400/r.width,y:(e.clientY-r.top)*740/r.height};
+}
+function gridPoint(p){
+return {x:clamp((p.x-BX)/S,0,GW-.01),y:clamp((p.y-BY)/S,0,GH-.01)};
+}
+function onBoard(p){return p.x>=BX&&p.x<BX+BW&&p.y>=BY&&p.y<BY+BH}
+function controls(p){
+if(p.y<70&&p.x>=282&&p.x<335){
+muted=!muted;if(!muted)sound("select");return true;
+}
+if(freeMode&&p.y<70&&p.x>=335){
+showIntro();return true;
+}
+if(p.y>=538&&p.y<574){
+if(p.x>=(freeMode?313:307)){retryRound();return true}
+if(freeMode&&p.x>=254&&p.x<=312){
+freeEraser=!freeEraser;sound("select");return true;
+}
+let start=freeMode?143:203,step=freeMode?37:35;
+let j=Math.floor((p.x-start)/step);
+if(j>=0&&j<3){
+radius=[1.25,2.25,3.55][j];
+sound("select");return true;
+}
+return true;
+}
+if(p.y>=574&&p.y<724){
+let col=Math.floor((p.x-12)/93.5),row=Math.floor((p.y-574)/73);
+if(col>=0&&col<4&&row>=0&&row<2)selectMaterial(row*4+col+1);
+return true;
+}
+return false;
+}
+canvas.addEventListener("pointerdown",e=>{
+if(!playing||pointer!==null||e.button!==0)return;
+e.preventDefault();
+let p=coords(e);
+if(controls(p))return;
+if(!onBoard(p)||successTimer>0)return;
+keyMode=false;pointer=e.pointerId;pressed=true;
+try{canvas.setPointerCapture(pointer)}catch(err){}
+cursor=gridPoint(p);previous={...cursor};
+sprinkle(cursor.x,cursor.y);drawingTimer=.085;
+});
+canvas.addEventListener("pointermove",e=>{
+if(!playing||!pressed||pointer!==e.pointerId)return;
+e.preventDefault();
+let list=e.getCoalescedEvents?e.getCoalescedEvents():[e];
+if(!list.length)list=[e];
+for(let ev of list){
+let p=coords(ev);
+if(!onBoard(p)){previous=null;continue}
+let q=gridPoint(p);
+if(previous)paintLine(previous,q);
+else sprinkle(q.x,q.y);
+cursor=q;previous=q;
+}
+});
+for(let ev of ["pointerup","pointercancel","lostpointercapture"]){
+canvas.addEventListener(ev,e=>{
+if(e.pointerId!==pointer)return;
+e.preventDefault();pointer=null;pressed=false;previous=null;
+});
+}
+canvas.addEventListener("contextmenu",e=>e.preventDefault());
+window.addEventListener("keydown",e=>{
+let code=e.code;
+let valid=["Space","Enter","ArrowLeft","ArrowRight","ArrowUp","ArrowDown","KeyR","KeyM","KeyE","KeyF","Escape","BracketLeft","BracketRight"];
+if(!valid.includes(code)&&!/^Digit[1-8]$/.test(code))return;
+e.preventDefault();
+if(!playing){
+if(!e.repeat&&(code==="Space"||code==="Enter"))startGame(false);
+if(!e.repeat&&code==="KeyF")startGame(true);
+return;
+}
+if(code==="Escape"&&freeMode){showIntro();return}
+if(code==="KeyM"&&!e.repeat){muted=!muted;return}
+if(code==="KeyR"&&!e.repeat){retryRound();return}
+if(code==="KeyE"&&freeMode&&!e.repeat){freeEraser=!freeEraser;return}
+if(code==="BracketLeft"||code==="BracketRight"){
+let sizes=[1.25,2.25,3.55];
+radius=sizes[clamp(sizes.indexOf(radius)+(code==="BracketLeft"?-1:1),0,2)];return;
+}
+if(/^Digit[1-8]$/.test(code)){
+if(!e.repeat)selectMaterial(Number(code.slice(-1)));return;
+}
+keys[code]=true;keyMode=true;
+if((code==="Space"||code==="Enter")&&!e.repeat){
+keyHeld=true;sprinkle(cursor.x,cursor.y);drawingTimer=.09;
+}
+});
+window.addEventListener("keyup",e=>{
+keys[e.code]=false;
+if(e.code==="Space"||e.code==="Enter")keyHeld=false;
+});
+function cancelInput(){
+pointer=null;pressed=false;keyHeld=false;previous=null;keys={};
+}
+window.addEventListener("blur",cancelInput);
+document.addEventListener("visibilitychange",()=>{
+lastFrame=performance.now();acc=0;cancelInput();
+});
+$("start").addEventListener("click",()=>startGame(false));
+$("free").addEventListener("click",()=>startGame(true));
+
+function frame(now){
+let dt=clamp((now-lastFrame)/1000,0,.13);
+lastFrame=now;
+if(!document.hidden){
+if(playing)update(dt);
+else if(!ended){
+previewT+=dt;clock=previewT;
+acc+=dt;
+if(acc>.05){
+tick();renderGrid();acc=0;
+}
+}
+draw();
+}
+requestAnimationFrame(frame);
+}
+resetGame(true);showIntro();requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

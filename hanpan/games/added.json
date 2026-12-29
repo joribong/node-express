@@ -1,0 +1,3849 @@
+[
+ {
+  "id": "lighthouse",
+  "title": {
+   "ko": "등대지기",
+   "en": "Lighthouse Keeper"
+  },
+  "how": {
+   "ko": "빛줄기를 돌려 안개 속 배를 항구까지 안내하세요. 빛이 없으면 배는 길을 잃어요.",
+   "en": "Swing the beam to guide boats through the dark. Boats that lose the light drift onto the rocks."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "calm"
+  ]
+ },
+ {
+  "id": "orbit",
+  "title": {
+   "ko": "중력 우체부",
+   "en": "Gravity Mail"
+  },
+  "how": {
+   "ko": "편지를 던져 행성의 중력으로 휘게 만드세요. 한 번에 도착할수록 점수가 커요.",
+   "en": "Fling letters and let gravity bend their path to the mailbox. Fewer throws, more points."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "calm"
+  ]
+ },
+ {
+  "id": "overtime",
+  "title": {
+   "ko": "몰래 퇴근하기",
+   "en": "Sneak Out of Work"
+  },
+  "how": {
+   "ko": "상사가 돌아보면 얼음! 화면을 눌러 살금살금 문까지 가세요.",
+   "en": "Tiptoe to the door while the boss is not looking. Freeze the moment they turn around."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "sheep",
+  "title": {
+   "ko": "양 떼 몰이",
+   "en": "Sheep Rush"
+  },
+  "how": {
+   "ko": "손가락이 곧 양치기 개! 45초 동안 양을 우리로 몰아넣으세요. 검은 양은 3배예요.",
+   "en": "Your finger is the sheepdog. Herd as many sheep as you can into the pen in 45 seconds. Black sheep count triple."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "elevator",
+  "title": {
+   "ko": "엘리베이터 대란",
+   "en": "Elevator Rush"
+  },
+  "how": {
+   "ko": "층을 눌러 승객을 원하는 층에 내려 주세요. 기다리다 화나면 계단으로 가버려요.",
+   "en": "Tap a floor to send the elevator. Drop everyone where they want to go before they lose patience."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain"
+  ]
+ },
+ {
+  "id": "pour",
+  "title": {
+   "ko": "마지막 한 방울",
+   "en": "The Last Drop"
+  },
+  "how": {
+   "ko": "누르는 동안 음료가 쏟아져요. 선에 딱 맞춰 멈추세요. 두 층 음료 주문도 들어와요. 손님 표정이 점수판!",
+   "en": "Hold to pour and stop exactly on the line. Two-layer orders come in too, and the customer's face tells you how you did."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "calm"
+  ]
+ },
+ {
+  "id": "shadow",
+  "title": {
+   "ko": "그림자 탐정",
+   "en": "Shadow Detective"
+  },
+  "how": {
+   "ko": "블록을 이리저리 돌려 벽의 그림자와 똑같이 만드세요. 공간 감각 테스트!",
+   "en": "Spin the 3D blocks until their shadow matches the one on the wall. A quick test of spatial sense."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "calm"
+  ]
+ },
+ {
+  "id": "sumten",
+  "title": {
+   "ko": "열 받네! 10 만들기",
+   "en": "Make It Ten"
+  },
+  "how": {
+   "ko": "이웃한 숫자를 이어 합이 10이 되면 펑! 길게 이을수록 크게 터져요.",
+   "en": "Trace neighbouring numbers that add up to exactly 10. Longer chains pay much more."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain"
+  ]
+ },
+ {
+  "id": "burger",
+  "title": {
+   "ko": "기억력 버거집",
+   "en": "Memory Burger"
+  },
+  "how": {
+   "ko": "주문서를 잠깐 보고 외운 대로 버거를 쌓으세요. 가끔은 거꾸로 쌓아 달라는 이상한 손님도 와요!",
+   "en": "Glance at the order, then stack the burger from memory. Now and then an odd customer wants it upside down!"
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "funny"
+  ]
+ },
+ {
+  "id": "drone",
+  "title": {
+   "ko": "덜덜 택배 드론",
+   "en": "Wobbly Drone Delivery"
+  },
+  "how": {
+   "ko": "왼쪽, 오른쪽 프로펠러만으로 아슬아슬하게! 옥상에 택배를 살살 내려놓으세요. 케이크는 살포시, 아이스크림은 녹기 전에, 수박은 무거워요!",
+   "en": "Two propellers, wobbly parcels. Land gently on each rooftop: cakes hate bumps, ice cream melts, watermelons are heavy!"
+  },
+  "thumb": true,
+  "kinds": [
+   "quick"
+  ]
+ },
+ {
+  "id": "wires",
+  "title": {
+   "ko": "폭탄 해체반",
+   "en": "Bomb Squad Intern"
+  },
+  "how": {
+   "ko": "설명서를 읽고 알맞은 전선을 자르세요. 시간은 줄고 설명서는 헷갈리는데, 고양이까지 방해해요.",
+   "en": "Read the manual, cut the right wire. The clock gets shorter, the manual gets trickier, and the cat will not stop helping."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain"
+  ]
+ },
+ {
+  "id": "chain",
+  "title": {
+   "ko": "엉뚱한 연쇄 기계",
+   "en": "Chain Contraption"
+  },
+  "how": {
+   "ko": "나무판, 트램펄린, 컨베이어, 선풍기로 공을 아래층 기계로 넘기세요. 몇 층까지 이어질까요?",
+   "en": "Place planks, a trampoline, a belt and a fan to send the ball down to the next machine. How many floors can you link?"
+  },
+  "thumb": true,
+  "kinds": [
+   "brain"
+  ]
+ },
+ {
+  "id": "climbcat",
+  "title": {
+   "ko": "벽 타는 고양이",
+   "en": "Alley Cat Climb"
+  },
+  "how": {
+   "ko": "톡! 벽에서 벽으로 뛰어오르세요. 물이 차오르기 전에 달까지 갈 수 있을까요?",
+   "en": "Tap to leap from wall to wall. How high can you climb before the flood catches your tail?"
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "flags",
+  "title": {
+   "ko": "국기 색칠 시험",
+   "en": "Paint the Flag"
+  },
+  "how": {
+   "ko": "나라 이름만 보고 국기를 기억대로 칠해 보세요. 의외로 자꾸 헷갈려요!",
+   "en": "You get a country name and a blank flag. Paint it from memory. Harder than it sounds!"
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "calm"
+  ]
+ },
+ {
+  "id": "paint",
+  "title": {
+   "ko": "물감 실험실",
+   "en": "Paint Lab"
+  },
+  "how": {
+   "ko": "물감을 한 방울씩 섞어 카멜레온을 숨겨 주세요. 배경과 색이 같아지면 성공!",
+   "en": "Mix paint drop by drop until the chameleon vanishes into its background."
+  },
+  "thumb": true,
+  "kinds": [
+   "calm"
+  ]
+ },
+ {
+  "id": "penguin",
+  "title": {
+   "ko": "빙하 펭귄",
+   "en": "Iceberg Penguin"
+  },
+  "how": {
+   "ko": "꾹 눌러 힘을 모으고 떼면 점프! 다음 얼음 한가운데에 착지하면 보너스가 쌓여요.",
+   "en": "Hold to charge, release to jump. Land dead centre on the next floe to build a streak."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "pingpong",
+  "title": {
+   "ko": "둘이서 핑퐁",
+   "en": "Ping Pong for Two"
+  },
+  "how": {
+   "ko": "휴대폰 하나로 마주 앉아 해요. 싸우지 말고 협동! 둘이서 몇 번이나 주고받을까요?",
+   "en": "Two people, one phone, one team. Keep the ball alive together. Solo works too, with both thumbs."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "two"
+  ]
+ },
+ {
+  "id": "ricecake",
+  "title": {
+   "ko": "쿵덕 떡메치기",
+   "en": "Rice Cake Rhythm"
+  },
+  "how": {
+   "ko": "쿵! 하고 치고 휙! 하고 뒤집어요. 박자가 점점 빨라지는 두 손 리듬 게임.",
+   "en": "Pound, flip, pound! A two-thumb rhythm game that keeps speeding up."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "subway",
+  "title": {
+   "ko": "만원 지하철",
+   "en": "Packed Subway"
+  },
+  "how": {
+   "ko": "승객을 태울수록 열차가 길어져요. 꼬리에 부딪히기 전에 역에 내려 주세요. 많이 태울수록 대박! 금빛 손님은 금방 떠나니 서두르세요.",
+   "en": "Every passenger makes your train longer. Drop them at a station before you hit your own tail. Fuller trains pay far more, and golden guests won't wait."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "bigger",
+  "title": {
+   "ko": "뭐가 더 클까?",
+   "en": "Which Is Bigger?"
+  },
+  "how": {
+   "ko": "대왕고래와 비행기, 뭐가 더 길까요? 크기, 무게, 빠르기까지 겨루는 헷갈리는 대결!",
+   "en": "Blue whale or jumbo jet? Size, weight and speed duels that get sneakier every round."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain"
+  ]
+ },
+ {
+  "id": "golf",
+  "title": {
+   "ko": "우리 동네 미니 골프",
+   "en": "Pocket Putt"
+  },
+  "how": {
+   "ko": "당겼다 놓으면 또르르! 벽에 튕기고 모래를 피해 홀에 넣으세요. 코스는 매번 달라져요.",
+   "en": "Pull back, let go. Bank off walls, dodge the sand and sink it. The course is new every time."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "calm"
+  ]
+ },
+ {
+  "id": "moving",
+  "title": {
+   "ko": "이삿짐 싸기",
+   "en": "Moving Day"
+  },
+  "how": {
+   "ko": "트럭에 상자를 빈틈없이! 가로나 세로 한 줄을 채우면 싹 비워져요.",
+   "en": "Pack the truck without gaps. Fill a row or a column and it clears."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "calm"
+  ]
+ },
+ {
+  "id": "parking",
+  "title": {
+   "ko": "주차장 탈출",
+   "en": "Parking Panic"
+  },
+  "how": {
+   "ko": "꽉 막힌 주차장! 앞이 뚫린 차부터 톡톡! 삐뽀삐뽀 구급차는 먼저 길을 터 주세요.",
+   "en": "Total gridlock! Tap the cars that have a clear way out, and clear a path for the ambulance first."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain"
+  ]
+ },
+ {
+  "id": "planets",
+  "title": {
+   "ko": "행성 합치기",
+   "en": "Planet Pop"
+  },
+  "how": {
+   "ko": "같은 행성끼리 부딪치면 한 단계 큰 행성이 돼요. 가끔 오는 무지개 혜성은 무엇과도 합쳐져요.",
+   "en": "Two of a kind merge into the next planet up. A rainbow comet merges with anything it touches. Can you make a Sun?"
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "calm"
+  ]
+ },
+ {
+  "id": "tiger",
+  "title": {
+   "ko": "무궁화 꽃이 피었습니다",
+   "en": "Tiger, Tiger, Turn!"
+  },
+  "how": {
+   "ko": "누르면 걷고 떼면 멈춰요. 호랑이가 돌아보기 전에 멈추고 떡을 훔쳐 오세요!",
+   "en": "Hold to sneak, let go to freeze. Reach the rice cakes before the tiger turns around!"
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "balloon",
+  "title": {
+   "ko": "풍선 욕심쟁이",
+   "en": "Greedy Balloon"
+  },
+  "how": {
+   "ko": "크게 불수록 점수가 커져요. 하지만 언제 터질지는 아무도 몰라요!",
+   "en": "The bigger you blow it, the more it pays. Nobody knows when it will pop!"
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "onestroke",
+  "title": {
+   "ko": "눈 치우는 한 붓",
+   "en": "One-Way Snowplow"
+  },
+  "how": {
+   "ko": "눈 쌓인 길을 한 번에 전부! 지나온 길로는 못 돌아가요. 코코아가 있는 집은 꼭 맨 마지막에!",
+   "en": "Clear every snowy tile in one go. You can never cross your own path, and the cocoa house always comes last."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "calm"
+  ]
+ },
+ {
+  "id": "pairs",
+  "title": {
+   "ko": "양말 짝 찾기",
+   "en": "Lost Socks"
+  },
+  "how": {
+   "ko": "빨래 더미에서 똑같은 양말을 찾아 주세요. 무늬도 비슷한데 장난꾸러기 고양이까지 숨어 있어요!",
+   "en": "Flip the laundry and match the socks. Patterns look alike, and a naughty cat is hiding in the pile!"
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "calm",
+   "funny"
+  ]
+ },
+ {
+  "id": "tug",
+  "title": {
+   "ko": "둘이서 줄다리기",
+   "en": "Tug of Two"
+  },
+  "how": {
+   "ko": "휴대폰 하나로 진짜 대결! 줄이 초록일 때만 당기세요. 금색이면 힘이 두 배, 노랑은 속임수! 혼자면 로봇과 붙어요.",
+   "en": "One phone, two rivals. Pull only when the rope is green. Gold is double power, and yellow is a trick! Alone? The robot is waiting."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny",
+   "two"
+  ]
+ },
+ {
+  "id": "catcup",
+  "title": {
+   "ko": "고양이 컵 밀기",
+   "en": "Cat vs Cup"
+  },
+  "how": {
+   "ko": "고양이의 자존심! 컵을 책상 끝에 아슬아슬하게 세우세요. 떨어지면 와장창!",
+   "en": "A matter of feline honour: push the cup as close to the edge as you dare. One push too many and… crash!"
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "calm",
+   "funny"
+  ]
+ },
+ {
+  "id": "fart",
+  "title": {
+   "ko": "엘리베이터 방귀 참기",
+   "en": "Elevator Emergency"
+  },
+  "how": {
+   "ko": "꾸르륵… 시끄러울 때만 살짝 뀌세요. 조용할 때 들키면 끝장! 가끔 사장님이 타요.",
+   "en": "Your stomach is rumbling. Let it out only while something loud covers it. Do not get caught, least of all when the boss steps in!"
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "snatch",
+  "title": {
+   "ko": "둘이서 생선 뺏기",
+   "en": "Fish Snatch"
+  },
+  "how": {
+   "ko": "생선이 나오면 먼저 잡고, 선인장이면 참으세요! 손이 먼저 나가면 따끔해요.",
+   "en": "Grab the fish first, but never the cactus! Two paws, one plate, zero mercy."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny",
+   "two"
+  ]
+ },
+ {
+  "id": "sumo",
+  "title": {
+   "ko": "둘이서 곰 씨름",
+   "en": "Bear Bump"
+  },
+  "how": {
+   "ko": "버튼은 하나! 화살표가 돌 때 눌러 친구 곰을 얼음 밖으로 밀어내세요. 혼자면 로봇 곰과 붙어요.",
+   "en": "One button each. Time the spinning arrow and bump the other bear off the ice. A robot bear steps in if you are alone."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny",
+   "two"
+  ]
+ },
+ {
+  "id": "bridge",
+  "title": {
+   "ko": "다리 그려 건너기",
+   "en": "One-Line Bridge"
+  },
+  "how": {
+   "ko": "선을 그어 다리를 놓으면 자동차가 건너가요. 잉크를 아낄수록 점수가 커져요.",
+   "en": "Draw a line, make a bridge, and send the car across. Less ink, more points."
+  },
+  "thumb": true,
+  "made": "chatgpt",
+  "kinds": [
+   "brain",
+   "quick"
+  ]
+ },
+ {
+  "id": "mosquito",
+  "title": {
+   "ko": "한밤의 모기 사냥",
+   "en": "Mosquito in the Dark"
+  },
+  "how": {
+   "ko": "손전등으로 모기를 찾아 찰싹! 얼굴에 앉으면 얼굴을 때려야 해요.",
+   "en": "Find them with a flashlight and slap. If one lands on the sleeper's face, slap the face."
+  },
+  "thumb": true,
+  "made": "gemini",
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "croc",
+  "title": {
+   "ko": "악어 이빨 룰렛",
+   "en": "Croc Dentist"
+  },
+  "how": {
+   "ko": "이빨 하나가 함정! 친구들과 휴대폰을 돌리며 한 개씩 누르세요. 물리면 벌칙! 황금 악어는 상금이 두 배.",
+   "en": "One tooth is a trap. Pass the phone around, press one each. Whoever gets bitten does the dare! Golden crocs pay double."
+  },
+  "thumb": true,
+  "kinds": [
+   "funny",
+   "two"
+  ]
+ },
+ {
+  "id": "ducks",
+  "title": {
+   "ko": "두 손 따로 오리",
+   "en": "Two Thumbs, Two Ducks"
+  },
+  "how": {
+   "ko": "왼손은 왼쪽 오리, 오른손은 오른쪽 오리! 빵을 잘 먹이면 아기 오리가 졸졸 따라와 한 번 지켜 줘요.",
+   "en": "Left thumb, left duck. Right thumb, right duck. Feed them well and ducklings follow along to save you once."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "haircut",
+  "title": {
+   "ko": "엄마표 앞머리",
+   "en": "Kitchen Haircut"
+  },
+  "how": {
+   "ko": "점선을 따라 한 번에 싹둑! 삐뚤어지면… 손님 표정을 책임지세요.",
+   "en": "One snip along the dotted line. If it goes wrong, you have to look them in the eye."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "calm",
+   "funny"
+  ]
+ },
+ {
+  "id": "mathduel",
+  "title": {
+   "ko": "둘이서 암산 대결",
+   "en": "Math Showdown"
+  },
+  "how": {
+   "ko": "같은 문제, 빠른 손이 이겨요! 엄마와 아이, 친구와 친구가 휴대폰 하나로 대결해요.",
+   "en": "Same sum, faster thumb wins. Face off across one phone, or take on the robot."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "two"
+  ]
+ },
+ {
+  "id": "poop",
+  "title": {
+   "ko": "비둘기 똥 피하기",
+   "en": "Pigeon Panic"
+  },
+  "how": {
+   "ko": "하늘에서 뭔가 떨어진다! 새 옷을 지키며 끝까지 버텨 보세요. 금빛 똥은 행운이니 꼭 맞으세요!",
+   "en": "Something is falling, and it is not rain. Protect your new suit. The golden one is good luck, so catch it!"
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "roller",
+  "title": {
+   "ko": "둘이서 페인트 땅따먹기",
+   "en": "Paint Brawl"
+  },
+  "how": {
+   "ko": "누르면 휙 꺾여요! 45초 동안 내 색을 더 많이 칠한 쪽이 이겨요.",
+   "en": "Tap to turn, paint everything. Whoever covers more floor in 45 seconds wins."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "calm",
+   "funny",
+   "two"
+  ]
+ },
+ {
+  "id": "stroop",
+  "title": {
+   "ko": "글자 말고 색!",
+   "en": "Say the Colour!"
+  },
+  "how": {
+   "ko": "파란색으로 쓴 '빨강'은 무슨 색일까요? 머리가 꼬이는 45초 두뇌 시험.",
+   "en": "The word says RED but it is painted blue. What do you tap? 45 seconds of brain knots."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "quick",
+   "calm"
+  ]
+ },
+ {
+  "id": "cake",
+  "title": {
+   "ko": "누가 케이크를 먹었을까?",
+   "en": "Who Ate the Cake?"
+  },
+  "how": {
+   "ko": "딱 한 마리만 거짓말을 해요. 말을 읽고 범인을 찾으세요.",
+   "en": "One of the three is lying. Read the clues and catch the cake thief."
+  },
+  "thumb": true,
+  "made": "gemini",
+  "kinds": [
+   "brain",
+   "funny"
+  ]
+ },
+ {
+  "id": "sorting",
+  "title": {
+   "ko": "분리수거 달인",
+   "en": "Sorting Master"
+  },
+  "how": {
+   "ko": "벨트로 내려오는 쓰레기를 맞는 통으로 밀어 넣으세요. 라벨은 먼저 떼고요.",
+   "en": "Swipe each item into the right bin before the belt runs out. Peel the labels first."
+  },
+  "thumb": true,
+  "made": "gemini",
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "hamster",
+  "title": {
+   "ko": "햄스터 볼주머니",
+   "en": "Hamster Cheeks"
+  },
+  "how": {
+   "ko": "꾹 누르면 씨앗을 볼에 욱여넣고, 떼면 저장해요. 욕심내면 푸흡!",
+   "en": "Hold to stuff the cheeks, let go to bank the seeds. Too greedy? Pffft!"
+  },
+  "thumb": true,
+  "made": "gemini",
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "tiptoe",
+  "title": {
+   "ko": "아기 재우고 살금살금",
+   "en": "Tip-Toe Escape"
+  },
+  "how": {
+   "ko": "꾹 누르면 걷고, 떼면 멈춰요. 아기가 눈을 뜰 때 움직이면 끝!",
+   "en": "Hold to walk, let go to freeze. Do not move when the baby opens its eyes."
+  },
+  "thumb": true,
+  "made": "gemini",
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "fishing",
+  "title": {
+   "ko": "고양이 선장의 깊은 바다 낚시 3D",
+   "en": "Captain Cat's Deep Fishing 3D"
+  },
+  "how": {
+   "ko": "물고기를 피해 깊이깊이 내려간 다음, 올라오며 싹쓸이! 하늘로 튀어 오른 물고기를 손가락으로 잡아 전설의 황금 고래까지 도감을 채워요.",
+   "en": "Dodge fish on the way down, hook them all on the way up, then swipe them out of the sky! Fill your album, right down to the golden whale."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "sketch",
+  "title": {
+   "ko": "몽타주 그리기",
+   "en": "Police Sketch"
+  },
+  "how": {
+   "ko": "도둑 얼굴을 잠깐 보고 기억대로 몽타주를 완성하세요. 눈썹이 뭐였더라…?",
+   "en": "You saw the thief for three seconds. Now build the sketch. Wait, was there a moustache?"
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "funny"
+  ]
+ },
+ {
+  "id": "alien",
+  "title": {
+   "ko": "외계인 손님 통역",
+   "en": "Alien Cafe Decoder"
+  },
+  "how": {
+   "ko": "뜻 모를 기호 주문! 반응을 보고 뜻을 알아내 음료를 만들어 주세요.",
+   "en": "Orders come in strange symbols. Read the reactions, crack the code, serve the drink."
+  },
+  "thumb": true,
+  "made": "gemini",
+  "kinds": [
+   "brain",
+   "funny"
+  ]
+ },
+ {
+  "id": "frog",
+  "title": {
+   "ko": "가위바위보 청개구리",
+   "en": "Contrary Frog"
+  },
+  "how": {
+   "ko": "이겨라, 져라, 비겨라! 시키는 대로 빨리 고르세요. 가끔은 반대로!",
+   "en": "Win, lose or tie: do what the frog's sign says, fast. Watch out for REVERSE!"
+  },
+  "thumb": true,
+  "made": "chatgpt",
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "claw",
+  "title": {
+   "ko": "몽글몽글 인형 뽑기",
+   "en": "Cuddle Claw"
+  },
+  "how": {
+   "ko": "집게를 가운데에 맞추고 내리세요. 삐끗하면 올라오다 미끄러져요.",
+   "en": "Line up the claw and drop it. Off-center grabs slip on the way up."
+  },
+  "thumb": true,
+  "made": "chatgpt",
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "dino",
+  "title": {
+   "ko": "공룡 발굴단",
+   "en": "Dino Dig Crew"
+  },
+  "how": {
+   "ko": "모래를 문질러 뼈를 찾아요. 곡괭이는 빠르지만 뼈에 닿으면 금이 가요!",
+   "en": "Rub the sand to find bones. The pick is fast, but it cracks what it hits."
+  },
+  "thumb": true,
+  "made": "gemini",
+  "kinds": [
+   "brain",
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "sushi",
+  "title": {
+   "ko": "초밥 회전 리듬",
+   "en": "Sushi Belt Rhythm"
+  },
+  "how": {
+   "ko": "문어 요리사의 북소리에 맞춰 초밥을 집으세요. 와사비는 그냥 보내고요.",
+   "en": "Grab sushi on the octopus chef's drum beat. Let the wasabi pass."
+  },
+  "thumb": true,
+  "made": "gemini",
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "chicken",
+  "title": {
+   "ko": "치킨집 사장님",
+   "en": "Chicken Shop Boss"
+  },
+  "how": {
+   "ko": "왼쪽? 오른쪽? 선택 하나로 가게가 흥하거나 망해요. 며칠이나 버틸 수 있을까요?",
+   "en": "Swipe left or right on every crisis. How many days before your chicken shop goes under?"
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "calm",
+   "funny"
+  ]
+ },
+ {
+  "id": "drift",
+  "title": {
+   "ko": "꼬불길 드라이브",
+   "en": "Noodle Road"
+  },
+  "how": {
+   "ko": "꼬불꼬불 시골길을 미끄러지며 달려요. 소는 비켜 주지 않아요!",
+   "en": "Slide down a road as twisty as noodles. The cows will not move for you."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "fishbread",
+  "title": {
+   "ko": "붕어빵 장사",
+   "en": "Fish Bread Stand"
+  },
+  "how": {
+   "ko": "굽고, 뒤집고, 꺼내고, 팔고! 태우지 않으면서 줄 선 손님을 다 챙길 수 있을까요?",
+   "en": "Pour, flip, serve! Keep six moulds going without burning a single fish while the queue gets hungrier."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "onion",
+  "title": {
+   "ko": "마을을 지키는 양파",
+   "en": "Onion Defenders"
+  },
+  "how": {
+   "ko": "화분에 양파, 완두콩, 호박을 심어 당근 밭으로 오는 벌레를 막아요. 물방울을 눌러 모으는 것도 잊지 마세요.",
+   "en": "Plant onions, peas and pumpkins to keep the bugs off your carrots. Tap the water drops to grow more."
+  },
+  "thumb": true,
+  "made": "gemini",
+  "kinds": [
+   "brain",
+   "funny"
+  ]
+ },
+ {
+  "id": "sled",
+  "title": {
+   "ko": "펭귄 택배 썰매",
+   "en": "Penguin Gift Sled"
+  },
+  "how": {
+   "ko": "선물 상자를 높이 쌓아 달려요. 엎드리면 빨라지고, 손을 떼면 뛰어올라 바위를 넘어요.",
+   "en": "Pile up the gifts and ride. Hold to go faster, let go to jump the rocks before the avalanche gets you."
+  },
+  "thumb": true,
+  "made": "gemini",
+  "kinds": [
+   "quick"
+  ]
+ },
+ {
+  "id": "catchoir",
+  "title": {
+   "ko": "고양이 합창단",
+   "en": "Cat Choir"
+  },
+  "how": {
+   "ko": "생선 음표가 내려오면 고양이를 톡! 박자를 맞추면 고양이들이 진짜 노래를 불러요.",
+   "en": "Tap a cat when its fish note lands. Stay on the beat and the cats sing a real tune."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "crowd",
+  "title": {
+   "ko": "저 사람 찾아라",
+   "en": "Find That Face"
+  },
+  "how": {
+   "ko": "북적이는 사람들 속에서 전단지 속 얼굴을 찾아 톡! 갈수록 닮은 사람이 늘어나요.",
+   "en": "Spot the face on the poster in a busy crowd. The lookalikes keep getting closer."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "cups",
+  "title": {
+   "ko": "야바위 너구리",
+   "en": "Shell Game Raccoon"
+  },
+  "how": {
+   "ko": "너구리가 컵을 휙휙 섞어요. 도토리가 든 컵에서 눈을 떼지 마세요!",
+   "en": "A sly raccoon shuffles the cups. Never take your eyes off the acorn."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "pinball",
+  "title": {
+   "ko": "분식집 핀볼",
+   "en": "Street Food Pinball"
+  },
+  "how": {
+   "ko": "왼쪽, 오른쪽 주걱으로 공을 쳐 올리세요. 네 가지 메뉴에 모두 불을 켜면 점수가 배로 커져요!",
+   "en": "Flip the ball with two rice paddles. Light up all four dishes to raise the multiplier."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick"
+  ]
+ },
+ {
+  "id": "bowling",
+  "title": {
+   "ko": "핀팡 볼링",
+   "en": "Pin Pang Bowling"
+  },
+  "how": {
+   "ko": "공을 위로 튕겨 굴려요. 살짝 휘게 튕기면 스트라이크가 잘 나와요.",
+   "en": "Flick the ball down the lane. A little curve makes strikes much easier."
+  },
+  "thumb": true,
+  "made": "chatgpt",
+  "kinds": [
+   "funny"
+  ]
+ },
+ {
+  "id": "ghosts",
+  "title": {
+   "ko": "유령 하숙집 방 배정",
+   "en": "Haunted Boarding House"
+  },
+  "how": {
+   "ko": "유령 손님을 마음에 드는 방에 넣어 줘요. 친한 이웃은 붙이고, 사이 나쁜 이웃은 떼어 놓으세요.",
+   "en": "Give each spooky guest a room they like. Keep friends together and enemies apart."
+  },
+  "thumb": true,
+  "made": "gemini",
+  "kinds": [
+   "brain"
+  ]
+ },
+ {
+  "id": "defend",
+  "title": {
+   "ko": "떡 지키는 고양이",
+   "en": "Rice Cake Defenders"
+  },
+  "how": {
+   "ko": "쥐들이 떡을 훔치러 줄지어 와요! 길목마다 고양이를 세워 떡 접시를 지키세요.",
+   "en": "Mice are marching for the rice cakes. Post cats along the path and hold the plate."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "slidepup",
+  "title": {
+   "ko": "미끌미끌 강아지",
+   "en": "Slippery Puppy"
+  },
+  "how": {
+   "ko": "얼음 위 강아지는 벽에 부딪힐 때까지 멈추지 못해요. 몇 번 만에 개집에 들어갈까요?",
+   "en": "On ice, this puppy only stops when it hits something. Reach the kennel in as few slides as you can."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "funny"
+  ]
+ },
+ {
+  "id": "cardhero",
+  "title": {
+   "ko": "카드 던전 용사",
+   "en": "Card Dungeon Hero"
+  },
+  "how": {
+   "ko": "아홉 장의 카드 위를 한 칸씩! 칼을 줍고 괴물을 물리치며 얼마나 깊이 내려갈 수 있을까요?",
+   "en": "Step across nine cards. Grab swords, dodge monsters and see how deep you can go."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain"
+  ]
+ },
+ {
+  "id": "escape",
+  "title": {
+   "ko": "꼬마 방 탈출",
+   "en": "Tiny Escape Room"
+  },
+  "how": {
+   "ko": "단서를 모아 자물쇠를 풀고 방에서 나가세요. 비밀번호는 매번 바뀌어요!",
+   "en": "Poke around, collect clues and open the door. The codes change every time."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain"
+  ]
+ },
+ {
+  "id": "penalty",
+  "title": {
+   "ko": "승부차기",
+   "en": "Penalty Shootout"
+  },
+  "how": {
+   "ko": "휘어 차고, 몸을 날려 막고! 번갈아 차는 승부차기에서 연달아 이겨 보세요.",
+   "en": "Curl your shot, then dive to save theirs. Win shootout after shootout."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick"
+  ]
+ },
+ {
+  "id": "cart",
+  "title": {
+   "ko": "할머니의 시장 질주",
+   "en": "Granny's Market Dash"
+  },
+  "how": {
+   "ko": "좌우로 끌어 카트를 몰아요. 굽은 길에서 길게 끌었다가 놓으면 확 빨라져요.",
+   "en": "Drag left and right to steer the cart. Hold a long drag in a bend, then let go for a turbo."
+  },
+  "thumb": true,
+  "made": "chatgpt",
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "alkkagi",
+  "title": {
+   "ko": "알까기 대결",
+   "en": "Marble Flick Duel"
+  },
+  "how": {
+   "ko": "바둑알을 튕겨 상대 알을 판 밖으로! 혼자서는 로봇과, 둘이서는 마주 앉아 겨뤄요.",
+   "en": "Flick your stones to knock theirs off the board. Play the robot, or a friend across the phone."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "calm",
+   "two"
+  ]
+ },
+ {
+  "id": "chosung",
+  "title": {
+   "ko": "초성 퀴즈",
+   "en": "Missing Vowels"
+  },
+  "how": {
+   "ko": "ㄱㅇㅇ, 이게 뭘까요? 초성과 힌트만 보고 단어를 맞혀 보세요!",
+   "en": "PNGN? BNN? The vowels have gone missing. Work out the word from what is left."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain"
+  ]
+ },
+ {
+  "id": "onecard",
+  "title": {
+   "ko": "동물 원카드",
+   "en": "Last Card Zoo"
+  },
+  "how": {
+   "ko": "색이나 숫자가 같은 카드를 내세요. 손에 든 카드를 가장 먼저 다 털면 승리! 공격 카드로 역전하세요.",
+   "en": "Match the colour or the number and be first to empty your hand. Attack cards turn the tables."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "funny"
+  ]
+ },
+ {
+  "id": "whodunit",
+  "title": {
+   "ko": "범인은 바로 너!",
+   "en": "It Was You!"
+  },
+  "how": {
+   "ko": "단서를 하나씩 읽고 용의자를 지워 나가세요. 단서를 적게 볼수록 명탐정!",
+   "en": "Read the clues and rule out suspects one by one. The fewer clues you need, the better the detective."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain"
+  ]
+ },
+ {
+  "id": "upthief",
+  "title": {
+   "ko": "층층이 로봇",
+   "en": "One-Button Climber"
+  },
+  "how": {
+   "ko": "로봇은 멈추지 않아요! 톡 누르면 점프, 벽을 만나면 돌아서요. 단추 하나로 꼭대기까지 올라가세요.",
+   "en": "The robot never stops walking. One button jumps, walls turn it round. How many floors can you climb?"
+  },
+  "thumb": true,
+  "kinds": [
+   "quick"
+  ]
+ },
+ {
+  "id": "omok",
+  "title": {
+   "ko": "오목 한 판",
+   "en": "Five in a Row"
+  },
+  "how": {
+   "ko": "돌 다섯 개를 먼저 나란히! 로봇은 이길수록 강해지고, 친구와는 한 휴대폰에서 겨뤄요.",
+   "en": "Line up five stones first. The robot gets sharper each time you win, or play a friend on one phone."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "two"
+  ]
+ },
+ {
+  "id": "snowduel",
+  "title": {
+   "ko": "둘이서 눈싸움 3D",
+   "en": "Snowball Duel 3D"
+  },
+  "how": {
+   "ko": "눈벽 뒤에 숨었다가 고개를 내밀고 휙! 친구와 한 휴대폰에서, 혼자라면 눈사람 로봇과 겨뤄요.",
+   "en": "Hide behind the snow wall, pop up and throw! Two players on one phone, or face the snowman robot."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "two"
+  ]
+ },
+ {
+  "id": "spotdiff",
+  "title": {
+   "ko": "틀린 그림 찾기",
+   "en": "Spot the Difference"
+  },
+  "how": {
+   "ko": "위아래 그림에서 다른 곳을 찾아 톡! 그림은 할 때마다 새로 그려져요.",
+   "en": "Two pictures, a few sneaky changes. Tap them all. Every scene is drawn fresh for you."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "quick",
+   "calm"
+  ]
+ },
+ {
+  "id": "tankduo",
+  "title": {
+   "ko": "둘이서 회전 탱크",
+   "en": "Spin Tanks for Two"
+  },
+  "how": {
+   "ko": "포탑은 저절로 빙글빙글! 단추 하나로 전진하고 떼면 쏘는 초간단 탱크 대결이에요.",
+   "en": "Your tank spins by itself. Hold to drive, let go to fire. One button each, total chaos."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "two"
+  ]
+ },
+ {
+  "id": "bricks",
+  "title": {
+   "ko": "꿀벌 벽돌깨기",
+   "en": "Bee Breaker"
+  },
+  "how": {
+   "ko": "공을 튕겨 벌집을 부수고 꿀을 모으세요. 떨어지는 아이템을 받으면 공이 와르르!",
+   "en": "Bounce the ball, crack the honeycomb and catch falling treats for a storm of extra balls."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick"
+  ]
+ },
+ {
+  "id": "glass",
+  "title": {
+   "ko": "유리 다리 건너기",
+   "en": "Glass Bridge"
+  },
+  "how": {
+   "ko": "반짝인 안전한 유리를 외우고 한 칸씩! 한 번만 틀려도 와장창!",
+   "en": "Memorise the panes that flash, then cross one step at a time. One wrong step and crash!"
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "quick"
+  ]
+ },
+ {
+  "id": "molefield",
+  "title": {
+   "ko": "두더지 밭 지뢰찾기",
+   "en": "Mole Sweeper"
+  },
+  "how": {
+   "ko": "숫자를 보고 두더지가 숨은 칸을 피해 당근을 캐세요. 첫 칸은 언제나 안전해요.",
+   "en": "Dig up carrots, but not the sleeping moles. Numbers tell you how many are next door. First dig is always safe."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain"
+  ]
+ },
+ {
+  "id": "pipes",
+  "title": {
+   "ko": "목마른 선인장",
+   "en": "Thirsty Cactus"
+  },
+  "how": {
+   "ko": "수도관을 돌려 물길을 이으세요. 물이 닿은 선인장마다 꽃이 활짝 펴요!",
+   "en": "Turn the pipes and send water to every cactus. Each one bursts into flower."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "calm"
+  ]
+ },
+ {
+  "id": "attic",
+  "title": {
+   "ko": "수상한 다락방 탈출",
+   "en": "The Curious Attic"
+  },
+  "how": {
+   "ko": "달빛 드는 다락방에서 단서를 찾아 수수께끼 일곱 개를 풀고 나가요. 검은 고양이가 힌트를 줘요.",
+   "en": "Find clues in a moonlit attic, solve seven puzzles and get out. The black cat gives hints."
+  },
+  "thumb": true,
+  "made": "chatgpt",
+  "kinds": [
+   "brain"
+  ]
+ },
+ {
+  "id": "animalstack",
+  "title": {
+   "ko": "동물 탑 쌓기",
+   "en": "Animal Tower"
+  },
+  "how": {
+   "ko": "삐죽빼죽한 동물들을 돌려 가며 아슬아슬 쌓으세요. 한 마리라도 떨어지면 끝! 둘이서 번갈아 해도 재밌어요.",
+   "en": "Turn the wobbly animals and stack them as high as you dare. One falls, it's over. Great for taking turns."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny",
+   "two"
+  ]
+ },
+ {
+  "id": "nono",
+  "title": {
+   "ko": "숫자로 그리는 그림",
+   "en": "Picture by Numbers"
+  },
+  "how": {
+   "ko": "줄마다 적힌 숫자만큼 칸을 칠하면 숨은 그림이 나타나요. 천천히 생각하는 논리 퍼즐이에요.",
+   "en": "The numbers say how many squares to fill in each line. Get them right and a picture appears."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "calm"
+  ]
+ },
+ {
+  "id": "sandpath",
+  "title": {
+   "ko": "색 모래 길",
+   "en": "Sand Trails"
+  },
+  "how": {
+   "ko": "사르르 떨어지는 모래! 손가락으로 길을 그려 색이 맞는 병에 담으세요.",
+   "en": "Soft sand keeps falling. Draw ramps with your finger and guide each colour into its jar."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "calm"
+  ]
+ },
+ {
+  "id": "acorn",
+  "title": {
+   "ko": "도토리 줄 끊기 3D",
+   "en": "Snip the Acorn 3D"
+  },
+  "how": {
+   "ko": "흔들리는 줄을 딱 맞는 순간에 싹둑! 별을 모으며 배고픈 다람쥐 입에 도토리를 넣어 주세요.",
+   "en": "Snip the swinging ropes at just the right moment, collect the stars and feed a very hungry squirrel."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "calm",
+   "funny"
+  ]
+ },
+ {
+  "id": "dotsbox",
+  "title": {
+   "ko": "둘이서 땅따먹기",
+   "en": "Garden Grab"
+  },
+  "how": {
+   "ko": "번갈아 울타리를 하나씩! 네모를 완성하면 내 땅이 되고 한 번 더 놓아요. 친구나 로봇과 겨뤄 보세요.",
+   "en": "Take turns placing one fence. Close a square and it is yours, plus another turn. Play a friend or the robot."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "two"
+  ]
+ },
+ {
+  "id": "leash",
+  "title": {
+   "ko": "엉킨 강아지 산책줄",
+   "en": "Tangled Dog Walk"
+  },
+  "how": {
+   "ko": "산책 나온 강아지들의 줄이 몽땅 엉켰어요! 강아지를 옮겨 줄이 하나도 겹치지 않게 풀어 주세요.",
+   "en": "The dogs have tangled every leash. Move them around until no two leashes cross."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "calm",
+   "funny"
+  ]
+ },
+ {
+  "id": "lunchbox",
+  "title": {
+   "ko": "도시락 싸기",
+   "en": "Pack the Lunchbox"
+  },
+  "how": {
+   "ko": "김밥, 소시지, 달걀말이를 빈틈없이! 반찬을 돌려 가며 도시락을 꽉 채우세요.",
+   "en": "Rice rolls, sausages, egg and greens. Turn the food and fill the lunchbox with no gaps."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "calm"
+  ]
+ },
+ {
+  "id": "photo",
+  "title": {
+   "ko": "숲속 동물 사진사",
+   "en": "Animal Photo Train"
+  },
+  "how": {
+   "ko": "기차를 타고 가며 동물들의 웃긴 순간을 찍어요. 누르고 있으면 당겨지고, 떼면 찰칵!",
+   "en": "Ride the train and catch animals in their funniest moments. Hold to zoom, let go to snap."
+  },
+  "thumb": true,
+  "made": "chatgpt",
+  "kinds": [
+   "calm",
+   "funny"
+  ]
+ },
+ {
+  "id": "half",
+  "title": {
+   "ko": "딱 반으로 자르기",
+   "en": "Exactly in Half"
+  },
+  "how": {
+   "ko": "피자도, 고래도, 감자도 한 번에 쓱! 무게가 딱 반반이 되게 자르세요. 싸우지 않게 나눠 주기 도전.",
+   "en": "Pizza, whale or lumpy potato: slice it once into two perfectly fair halves, or the twins will fight."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "calm",
+   "funny"
+  ]
+ },
+ {
+  "id": "seesaw",
+  "title": {
+   "ko": "동물 시소 맞추기",
+   "en": "Balance the Seesaw"
+  },
+  "how": {
+   "ko": "무거운 친구는 안쪽, 가벼운 친구는 바깥쪽! 동물을 앉혀 시소를 딱 수평으로 만드세요.",
+   "en": "Heavy friends near the middle, light ones far out. Seat the animals so the seesaw sits perfectly level."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "funny"
+  ]
+ },
+ {
+  "id": "trains",
+  "title": {
+   "ko": "꼬마 기관사 선로 바꾸기",
+   "en": "Little Signal Master"
+  },
+  "how": {
+   "ko": "색색 기차가 줄줄이 와요! 갈림길을 톡톡 바꿔 같은 색 역으로 보내 주세요.",
+   "en": "Coloured trains keep coming. Tap the junctions to send every one to the station of its own colour."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "quick",
+   "calm"
+  ]
+ },
+ {
+  "id": "ladder",
+  "title": {
+   "ko": "눈으로 타는 사다리",
+   "en": "Ghost Leg Dash"
+  },
+  "how": {
+   "ko": "사다리 타기를 눈으로만! 동물이 어느 간식에 도착할지 시간 안에 맞혀 보세요.",
+   "en": "Follow the ladder with your eyes only. Which snack will the animal land on? Answer before time runs out."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "rollmaze",
+  "title": {
+   "ko": "데굴데굴 미로 돌리기",
+   "en": "Roly-Poly Maze"
+  },
+  "how": {
+   "ko": "미로를 통째로 빙글빙글! 데굴데굴 굴러가는 콩벌레를 도토리와 출구로 데려다주세요.",
+   "en": "Spin the whole maze and let gravity do the work. Roll the little bug to its snacks and out the door."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "homerun",
+  "title": {
+   "ko": "홈런 고양이 3D",
+   "en": "Home Run Cat 3D"
+  },
+  "how": {
+   "ko": "직구, 느린 공, 휘는 공, 사라지는 공까지! 딱 맞는 순간에 휘둘러 달까지 날려 버리세요.",
+   "en": "Fastballs, floaters, curves and a ball that vanishes. Swing at the perfect moment and send it to the moon."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "plane",
+  "title": {
+   "ko": "종이비행기 멀리멀리",
+   "en": "Paper Plane Far Away"
+  },
+  "how": {
+   "ko": "코를 들면 떠오르고, 숙이면 빨라져요. 바람을 타고 창문 밖 세상을 끝없이 날아 보세요.",
+   "en": "Nose up to climb, nose down to speed up. Ride the warm wind and glide out over the whole world."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "calm"
+  ]
+ },
+ {
+  "id": "park",
+  "title": {
+   "ko": "손바닥 놀이공원",
+   "en": "Pocket Theme Park"
+  },
+  "how": {
+   "ko": "작은 섬에 놀이기구를 짓고 합쳐서 손님을 행복하게 해 주세요. 바이킹 옆 솜사탕은 위험해요!",
+   "en": "Build and merge rides on a tiny island and keep every guest happy. Never put candy floss next to the pirate ship!"
+  },
+  "thumb": true,
+  "made": "chatgpt",
+  "kinds": [
+   "brain",
+   "funny"
+  ]
+ },
+ {
+  "id": "mirror",
+  "title": {
+   "ko": "부엉이 깨우는 거울",
+   "en": "Wake the Owls"
+  },
+  "how": {
+   "ko": "손전등 빛을 거울로 이리저리 튕겨 쿨쿨 자는 부엉이를 모두 깨우세요.",
+   "en": "Bounce the torch beam from mirror to mirror and wake every sleeping owl."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "calm"
+  ]
+ },
+ {
+  "id": "numball",
+  "title": {
+   "ko": "숫자 야구 금고",
+   "en": "Vault Code Cracker"
+  },
+  "how": {
+   "ko": "숫자도 자리도 맞으면 스트라이크, 숫자만 맞으면 볼! 단서로 너구리 금고의 비밀번호를 알아내세요.",
+   "en": "Right digit in the right place, or right digit in the wrong place? Use the clues to crack the raccoon's vault."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain"
+  ]
+ },
+ {
+  "id": "teddy",
+  "title": {
+   "ko": "곰인형 대 먼지괴물",
+   "en": "Teddy vs Dust Monsters"
+  },
+  "how": {
+   "ko": "침대 밑 먼지괴물이 몰려와요! 공격은 저절로, 나는 피하기만. 레벨이 오를 때마다 무기를 골라 점점 강해지세요.",
+   "en": "Dust monsters pour out from under the bed! You dodge, your toys attack on their own. Pick a new upgrade every level and grow mighty."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "octo",
+  "title": {
+   "ko": "거대 오문어 요리사",
+   "en": "Octo Chef Chaos"
+  },
+  "how": {
+   "ko": "흐느적거리는 문어 팔 하나로 재료를 넣고, 프라이팬을 흔들고, 손님에게 요리를 밀어 줘요.",
+   "en": "One wobbly tentacle runs the kitchen: fill the pot, shake the pan and slide dinner to the guest."
+  },
+  "thumb": true,
+  "made": "chatgpt",
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "digmole",
+  "title": {
+   "ko": "두더지 광부",
+   "en": "Mole Miner"
+  },
+  "how": {
+   "ko": "땅속 깊이깊이! 공기가 떨어지기 전에 보석을 캐고 떨어지는 바위를 피하세요.",
+   "en": "Dig deep, grab gems and dodge falling boulders before your air runs out."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "giraffe",
+  "title": {
+   "ko": "농구하는 기린",
+   "en": "Giraffe Hoops"
+  },
+  "how": {
+   "ko": "당겼다 놓으면 슛! 움직이는 골대, 바람, 불타는 공까지. 60초 동안 몇 골을 넣을까요?",
+   "en": "Pull back and let it fly! Moving hoops, wind and a ball on fire. How many can you sink in 60 seconds?"
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "calm",
+   "funny"
+  ]
+ },
+ {
+  "id": "octobub",
+  "title": {
+   "ko": "문어의 방울 쏘기",
+   "en": "Octo Bubble Pop"
+  },
+  "how": {
+   "ko": "같은 색 방울 세 개를 붙이면 퐁! 매달린 방울을 떨어뜨려 갇힌 아기 물고기를 구해 주세요.",
+   "en": "Match three bubbles to pop them. Drop whole clusters and free the baby fish trapped inside."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "calm"
+  ]
+ },
+ {
+  "id": "wordtrain",
+  "title": {
+   "ko": "끝말잇기 기차",
+   "en": "Word Train"
+  },
+  "how": {
+   "ko": "끝 글자로 시작하는 낱말을 골라 칸을 이어요. 기차가 어디까지 길어질까요?",
+   "en": "Pick the word that starts with the last letter and hook on another carriage. How long can your train get?"
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "quick",
+   "calm"
+  ]
+ },
+ {
+  "id": "worm",
+  "title": {
+   "ko": "젤리 먹는 지렁이",
+   "en": "Jelly Worm Arena"
+  },
+  "how": {
+   "ko": "젤리를 먹고 길어져라! 다른 지렁이의 머리를 몸으로 막으면 와르르 젤리가 쏟아져요.",
+   "en": "Eat jelly, grow long and cut off the other worms. Trap one and it bursts into a pile of snacks."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "cloud",
+  "title": {
+   "ko": "구름 위 그네 원숭이",
+   "en": "Cloud Swing Monkey"
+  },
+  "how": {
+   "ko": "꾹 누르면 꼬리로 고리를 잡고, 떼면 휙! 아침 하늘에서 우주까지 날아가요.",
+   "en": "Hold to hook a ring with your tail, let go to fly. Swing from the morning sky all the way to space."
+  },
+  "thumb": true,
+  "made": "chatgpt",
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "garden",
+  "title": {
+   "ko": "해 지기 전 텃밭 3D",
+   "en": "Sundown Garden 3D"
+  },
+  "how": {
+   "ko": "심고, 물 주고, 쓱쓱 거두고! 번 돈으로 밭을 넓혀 해가 지기 전까지 최고의 농부가 되세요.",
+   "en": "Plant, water and swipe to harvest. Spend coins on more land and become the best farmer before the sun goes down."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "calm",
+   "funny"
+  ]
+ },
+ {
+  "id": "peaks",
+  "title": {
+   "ko": "두 봉우리 카드",
+   "en": "Twin Peaks Cards"
+  },
+  "how": {
+   "ko": "하나 크거나 하나 작은 카드를 톡톡! 끊기지 않고 이어서 산봉우리를 모두 치우세요.",
+   "en": "Tap cards one higher or one lower and keep the run going until both mountains are gone."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "calm"
+  ]
+ },
+ {
+  "id": "stairs",
+  "title": {
+   "ko": "둘이서 계단 오르기",
+   "en": "Stair Dash Duel"
+  },
+  "how": {
+   "ko": "왼쪽, 오른쪽, 왼쪽! 계단 방향대로 눌러 먼저 꼭대기에 오르세요. 혼자면 로봇과 달려요.",
+   "en": "Left, right, left! Tap the way the stairs turn and race to the top. A robot runs with you if you are alone."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny",
+   "two"
+  ]
+ },
+ {
+  "id": "snow",
+  "title": {
+   "ko": "눈사태 스노보드",
+   "en": "Avalanche Snowboard"
+  },
+  "how": {
+   "ko": "눈사태를 등지고 산을 내려가요! 점프대에서 묘기를 부리고 딱 맞게 착지하세요.",
+   "en": "Outrun an avalanche on a snowboard. Hit the ramps, spin through the air and stick the landing."
+  },
+  "thumb": true,
+  "made": "chatgpt",
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "airport",
+  "title": {
+   "ko": "꼬마 공항 관제사",
+   "en": "Tiny Air Control"
+  },
+  "how": {
+   "ko": "비행기를 손가락으로 끌어 길을 그려 주세요. 색이 같은 활주로로, 서로 부딪치지 않게!",
+   "en": "Draw a path from each plane to the runway of its colour, and never let two of them bump."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "quick"
+  ]
+ },
+ {
+  "id": "candles",
+  "title": {
+   "ko": "빙글빙글 생일 초",
+   "en": "Spin the Birthday Cake"
+  },
+  "how": {
+   "ko": "도는 케이크에 초를 콕콕! 먼저 꽂힌 초와 부딪치지 않게 빈 자리를 노리세요.",
+   "en": "Stick candles into the spinning cake without hitting the ones already there."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "calm"
+  ]
+ },
+ {
+  "id": "linkfood",
+  "title": {
+   "ko": "간식 사천성",
+   "en": "Snack Link"
+  },
+  "how": {
+   "ko": "같은 간식 두 개를 선으로 이어요. 선은 두 번까지만 꺾일 수 있어요. 싹 비우면 다음 판!",
+   "en": "Link two matching snacks with a line that bends at most twice. Clear the whole table to move on."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "quick",
+   "calm"
+  ]
+ },
+ {
+  "id": "curling",
+  "title": {
+   "ko": "펭귄 컬링",
+   "en": "Penguin Curling"
+  },
+  "how": {
+   "ko": "돌을 밀어 과녁 한가운데에! 미끄러지는 동안 화면을 싹싹 문지르면 더 멀리 가요.",
+   "en": "Slide your stone to the middle of the rings, then scrub the ice to help it glide further."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "calm",
+   "funny"
+  ]
+ },
+ {
+  "id": "ropejump",
+  "title": {
+   "ko": "꼬마야 꼬마야 줄넘기",
+   "en": "Jump Rope Party"
+  },
+  "how": {
+   "ko": "줄이 발밑을 지날 때 폴짝! 노래가 시키는 동작도 함께 해요. 뒤로 돌아라, 땅을 짚어라, 만세!",
+   "en": "Hop as the rope swings under your feet, and do what the song says: turn around, touch the ground, hands up!"
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "yut",
+  "title": {
+   "ko": "윷 한 판 3D",
+   "en": "Yut Sticks 3D"
+  },
+  "how": {
+   "ko": "윷을 던져 말 두 개를 먼저 내보내세요. 지름길, 업기, 잡기까지! 토끼, 여우, 호랑이가 차례로 기다려요.",
+   "en": "Throw four sticks and race your two pieces home. Shortcuts, piggybacks and captures, against a rabbit, a fox and a tiger."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "funny"
+  ]
+ },
+ {
+  "id": "dj",
+  "title": {
+   "ko": "달밤의 고양이 디제이",
+   "en": "Moonlight Meow DJ"
+  },
+  "how": {
+   "ko": "옥상 파티의 디제이가 되어 보세요. 손님이 바라는 소리를 켜고 끄면 진짜 음악이 쌓여요.",
+   "en": "DJ a rooftop party. Switch sounds on and off as the crowd wishes and build a real track."
+  },
+  "thumb": true,
+  "made": "chatgpt",
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "bubbletea",
+  "title": {
+   "ko": "버블티 펄 다 먹기",
+   "en": "Every Last Pearl"
+  },
+  "how": {
+   "ko": "차가 먼저 없어지면 끝! 빨대를 펄 가까이에 대고 쪽쪽 빨아들이세요. 다 마시기 전에 펄을 다 먹을 수 있을까요?",
+   "en": "Chase the pearls with your straw and sip them up before the tea runs out."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "origami",
+  "title": {
+   "ko": "종이접기 따라 하기",
+   "en": "Fold It Like This"
+  },
+  "how": {
+   "ko": "종이의 모서리를 끌어 접어서 위의 모양과 똑같이 만드세요. 앞뒤 색깔까지 맞아야 해요!",
+   "en": "Drag the corners to fold the paper until it matches the shape above, colours and all."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "calm"
+  ]
+ },
+ {
+  "id": "timeline",
+  "title": {
+   "ko": "뭐가 먼저였지?",
+   "en": "Which Came First?"
+  },
+  "how": {
+   "ko": "새 카드를 역사 줄의 알맞은 자리에 끼워 넣으세요. 라면과 달 착륙, 뭐가 먼저였을까요?",
+   "en": "Slide each new card into the right gap in history. Which came first, instant noodles or the Moon landing?"
+  },
+  "thumb": true,
+  "kinds": [
+   "brain"
+  ]
+ },
+ {
+  "id": "fingers",
+  "title": {
+   "ko": "손가락 룰렛",
+   "en": "Finger Roulette"
+  },
+  "how": {
+   "ko": "다 같이 손가락을 하나씩 올리면 한 명이 뽑혀요. 팀 나누기, 순서 정하기도 돼요. 혼자라면 오늘의 운세!",
+   "en": "Everyone puts a finger down and one is chosen. Split teams or set an order too. All alone? Get your fortune!"
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny",
+   "two"
+  ]
+ },
+ {
+  "id": "hotbomb",
+  "title": {
+   "ko": "폭탄 돌리기",
+   "en": "Pass the Bomb"
+  },
+  "how": {
+   "ko": "문제를 맞혀야 폭탄을 넘길 수 있어요. 언제 터질지는 아무도 몰라요. 끝까지 살아남으세요!",
+   "en": "Answer to pass the bomb on. Nobody knows when it will blow. Be the last one standing!"
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "jigsaw",
+  "title": {
+   "ko": "조각 그림 맞추기",
+   "en": "Cosy Jigsaw"
+  },
+  "how": {
+   "ko": "귀여운 그림을 조각조각! 조각을 끌어 제자리에 딱 맞춰 보세요. 갈수록 조각이 늘어나요.",
+   "en": "Drag the pieces home and watch a cute picture come together. Each puzzle has more pieces than the last."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "calm",
+   "funny"
+  ]
+ },
+ {
+  "id": "sudoku",
+  "title": {
+   "ko": "동물 스도쿠",
+   "en": "Animal Sudoku"
+  },
+  "how": {
+   "ko": "가로, 세로, 네모 칸마다 같은 동물은 한 마리만! 작은 판부터 차근차근 풀어요.",
+   "en": "Each row, column and box holds every animal just once. Starts tiny and grows step by step."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "calm"
+  ]
+ },
+ {
+  "id": "wordfind",
+  "title": {
+   "ko": "숨은 낱말 찾기",
+   "en": "Word Hunt"
+  },
+  "how": {
+   "ko": "글자판에 숨은 낱말을 손가락으로 쓱 그으세요. 가로, 세로, 대각선 어디든 숨어 있어요!",
+   "en": "Swipe through the hidden words. They run across, down and diagonally!"
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "calm"
+  ]
+ },
+ {
+  "id": "boo",
+  "title": {
+   "ko": "꼬마 유령의 깜짝 저택",
+   "en": "Little Boo's Mansion"
+  },
+  "how": {
+   "ko": "꼬마 유령이 되어 손전등을 피해 숨고, 손님이 다가오면 깜짝! 놀래서 내보내세요.",
+   "en": "You are the little ghost! Hide in the furniture, dodge the flashlights and boo the guests out."
+  },
+  "thumb": true,
+  "made": "chatgpt",
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "petleague",
+  "title": {
+   "ko": "동물 친구 리그 3D",
+   "en": "Animal Friends League 3D"
+  },
+  "how": {
+   "ko": "동물을 모아 나만의 팀을 꾸리면 알아서 싸워요. 같은 동물을 합치고 재주를 엮어 10승에 도전하세요!",
+   "en": "Build a team of animals and watch them battle. Merge doubles, combine their tricks and go for ten wins!"
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "funny"
+  ]
+ },
+ {
+  "id": "spelltower",
+  "title": {
+   "ko": "꼬마 마법사의 카드 탑 3D",
+   "en": "Little Wizard’s Card Tower 3D"
+  },
+  "how": {
+   "ko": "이길 때마다 새 마법 카드를 골라 나만의 카드 묶음을 만들어요. 아홉 층을 올라 용을 만나세요!",
+   "en": "Win a fight, pick a new spell, build your own deck. Climb nine floors and face the dragon!"
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "quick"
+  ]
+ },
+ {
+  "id": "fossil",
+  "title": {
+   "ko": "두근두근 화석 발굴단",
+   "en": "Fossil Fever!"
+  },
+  "how": {
+   "ko": "흙을 살살 문질러 공룡 뼈를 찾고, 박물관에서 맞추면 공룡이 살아나 춤춰요.",
+   "en": "Brush away the soil, find six dinosaur bones and rebuild a skeleton that comes alive and dances."
+  },
+  "thumb": true,
+  "made": "chatgpt",
+  "kinds": [
+   "brain",
+   "calm",
+   "funny"
+  ]
+ },
+ {
+  "id": "factory",
+  "title": {
+   "ko": "꼬마 공장 컨베이어 3D",
+   "en": "Tiny Conveyor Factory 3D"
+  },
+  "how": {
+   "ko": "재료가 기계를 순서대로 지나도록 벨트를 그려 주세요. 빵은 굽고, 딸기 얹고, 포장까지!",
+   "en": "Draw belts so each item visits the machines in the right order. Bake it, top it, box it!"
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "quick"
+  ]
+ },
+ {
+  "id": "landgrab",
+  "title": {
+   "ko": "슥슥 땅따먹기",
+   "en": "Land Scribbler"
+  },
+  "how": {
+   "ko": "밖으로 나가 선을 그리고 돌아오면 그 안이 몽땅 내 땅! 꼬리를 밟히기 전에 얼른 돌아오세요.",
+   "en": "Head out, draw a loop, get home and everything inside is yours. Just don’t let anyone cross your trail!"
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "quick"
+  ]
+ },
+ {
+  "id": "blockfit",
+  "title": {
+   "ko": "블록 채우기",
+   "en": "Block Fit"
+  },
+  "how": {
+   "ko": "블록을 끌어다 놓아 가로나 세로 한 줄을 꽉 채우면 펑! 여러 줄을 한꺼번에 터뜨려 보세요.",
+   "en": "Drop blocks onto the board and fill a row or a column to clear it. Clear several at once for big points."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "calm"
+  ]
+ },
+ {
+  "id": "island",
+  "title": {
+   "ko": "무인도 탈출 일기 3D",
+   "en": "Castaway Diary 3D"
+  },
+  "how": {
+   "ko": "나무를 베고, 불을 피우고, 물고기를 잡아 버티세요. 뗏목을 완성하면 탈출! 밤에는 그림자를 조심해요.",
+   "en": "Chop wood, light a fire, catch fish and hold out. Finish the raft to escape, and beware the shadows at night!"
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "quick"
+  ]
+ },
+ {
+  "id": "jelly3",
+  "title": {
+   "ko": "젤리 세 개 모아라",
+   "en": "Jelly Trio"
+  },
+  "how": {
+   "ko": "이웃한 젤리를 바꿔 세 개를 나란히! 네 개면 줄 폭탄, 다섯 개면 무지개 젤리가 생겨요. 주문한 젤리를 모아 다음 판으로!",
+   "en": "Swap neighbours to line up three jellies. Four makes a line blaster, five makes a rainbow. Collect the order to move on!"
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "calm"
+  ]
+ },
+ {
+  "id": "detective",
+  "title": {
+   "ko": "여우 탐정의 심문 수첩 3D",
+   "en": "Detective Fox 3D"
+  },
+  "how": {
+   "ko": "용의자에게 묻고 앞뒤가 안 맞는 말을 찾아내세요. 거짓말하는 건 범인 한 명뿐!",
+   "en": "Question the suspects and catch the story that does not add up. Only the culprit lies!"
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "funny"
+  ]
+ },
+ {
+  "id": "metro",
+  "title": {
+   "ko": "꼬마 지하철 사장님 3D",
+   "en": "Little Metro Boss 3D"
+  },
+  "how": {
+   "ko": "역과 역을 쓱 이어 노선을 만들면 기차가 알아서 달려요. 손님이 넘치기 전에 도시를 이어 주세요!",
+   "en": "Drag between stations to draw lines and the trains run themselves. Keep the growing town moving before a platform overflows!"
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "calm"
+  ]
+ },
+ {
+  "id": "catking",
+  "title": {
+   "ko": "고양이 임금님의 하루 3D",
+   "en": "The Cat King’s Decrees 3D"
+  },
+  "how": {
+   "ko": "신하들의 황당한 부탁에 왼쪽 오른쪽으로 답하세요. 곳간, 백성, 병사, 기운 중 하나라도 넘치거나 바닥나면 쫓겨나요!",
+   "en": "Swipe left or right to answer your court’s silly requests. Let the fish, the people, the guards or your energy run out, or overflow, and you lose the crown!"
+  },
+  "thumb": true,
+  "kinds": [
+   "calm",
+   "funny"
+  ]
+ },
+ {
+  "id": "hedgehog",
+  "title": {
+   "ko": "고슴도치 대 채소 군단 3D",
+   "en": "Hedgehog vs. Veggies 3D"
+  },
+  "how": {
+   "ko": "움직이기만 하면 가시는 저절로 나가요. 보석을 모아 레벨을 올리고 마음에 드는 무기를 골라 5분을 버텨 보세요!",
+   "en": "Just move: your spikes fire by themselves. Gather gems, level up, pick your weapons and survive five minutes!"
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "cannon",
+  "title": {
+   "ko": "수박 대포와 너구리 요새 3D",
+   "en": "Melon Cannon 3D"
+  },
+  "how": {
+   "ko": "대포를 당겨 수박을 쏘고 요새를 와르르! 숨은 너구리를 모두 맞히면 다음 요새로 가요.",
+   "en": "Pull back, fire a melon and bring the fort crashing down! Bop every raccoon to reach the next fort."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "chickdungeon",
+  "title": {
+   "ko": "병아리 기사의 한 걸음 던전 3D",
+   "en": "Chick Knight Dungeon 3D"
+  },
+  "how": {
+   "ko": "내가 한 걸음 움직이면 몬스터도 한 걸음! 빨간 칸은 다음에 맞는 자리예요. 피하고, 베고, 더 깊이 내려가요.",
+   "en": "You take one step, the monsters take one step. Red tiles get hit next, so dodge, strike and go deeper!"
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "funny"
+  ]
+ },
+ {
+  "id": "mergeshop",
+  "title": {
+   "ko": "합쳐 합쳐 요술 가게",
+   "en": "Merge Magic Shop"
+  },
+  "how": {
+   "ko": "같은 것 두 개를 합치면 더 좋은 것으로 변신! 손님이 기다리다 떠나기 전에 주문한 물건을 만들어 주세요.",
+   "en": "Merge two of the same into something better! Make what the customers ordered before they run out of patience."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "calm"
+  ]
+ },
+ {
+  "id": "solitaire",
+  "title": {
+   "ko": "토끼굴 솔리테어",
+   "en": "Burrow Solitaire"
+  },
+  "how": {
+   "ko": "카드를 색을 번갈아 내려 놓고 A부터 K까지 모두 모으세요. 꼭 풀 수 있는 판만 나와요!",
+   "en": "Stack the cards in turning colours and build every suit from ace to king. Every deal can be solved!"
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "calm"
+  ]
+ },
+ {
+  "id": "merchant",
+  "title": {
+   "ko": "떠돌이 상인 오리 3D",
+   "en": "Duck the Merchant 3D"
+  },
+  "how": {
+   "ko": "이 마을에서 싸게 사서 저 마을에서 비싸게! 소문을 잘 듣고 24일 동안 큰 부자가 되어 보세요.",
+   "en": "Buy low here, sell high there! Listen to the rumours and get rich in 24 days."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "funny"
+  ]
+ },
+ {
+  "id": "robocode",
+  "title": {
+   "ko": "꼬마 로봇 코딩 심부름 3D",
+   "en": "Robot Errands 3D"
+  },
+  "how": {
+   "ko": "앞으로, 돌기, 반복! 명령 카드를 줄 세워 로봇에게 별을 모두 줍게 하세요. 놀다 보면 코딩이 늘어요.",
+   "en": "Forward, turn, repeat! Line up command cards so the robot picks up every star. You learn to code while you play."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain"
+  ]
+ },
+ {
+  "id": "puprun",
+  "title": {
+   "ko": "강아지 콩이의 폴짝 모험 3D",
+   "en": "Kong the Pup’s Hop Quest 3D"
+  },
+  "how": {
+   "ko": "달리고 뛰고 밟고! 뼈다귀를 모으며 깃발까지 가요. 갈 때마다 길이 달라져요.",
+   "en": "Run, hop and stomp! Grab bones on the way to the flag. The path is different every time."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "spacecat",
+  "title": {
+   "ko": "우주 고양이 별똥별 작전 3D",
+   "en": "Space Cat Patrol 3D"
+  },
+  "how": {
+   "ko": "끌어서 피하고, 총은 저절로! 힘을 키워 대장 외계인들을 차례로 물리치세요.",
+   "en": "Drag to dodge while you fire by yourself! Power up and take down one alien boss after another."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "sokoban",
+  "title": {
+   "ko": "코끼리 창고지기 3D",
+   "en": "Elephant Warehouse 3D"
+  },
+  "how": {
+   "ko": "상자를 밀어 하트 자리에 놓으세요. 밀 수만 있고 당길 수는 없어요! 쉬운 방부터 아주 어려운 방까지 30개.",
+   "en": "Push every crate onto a heart. You can push but never pull! Thirty rooms, from easy to very hard."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "funny"
+  ]
+ },
+ {
+  "id": "cheesemaze",
+  "title": {
+   "ko": "생쥐의 3D 치즈 미로",
+   "en": "Cheese Maze 3D"
+  },
+  "how": {
+   "ko": "생쥐의 눈으로 미로를 누비며 치즈를 모두 찾으세요. 모퉁이 너머에서 고양이가 어슬렁거려요!",
+   "en": "Run a 3D maze through the eyes of a mouse and find all the cheese. A cat is prowling round the corner!"
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "pool",
+  "title": {
+   "ko": "병아리 포켓볼 3D",
+   "en": "Chick Pool 3D"
+  },
+  "how": {
+   "ko": "노란 병아리 공을 모두 넣고 마지막에 왕관 공! 다섯 동물 친구를 차례로 이기거나, 친구와 둘이 겨뤄요.",
+   "en": "Pot all your chick balls, then the crown ball! Beat five animal rivals in a row, or play a friend on one phone."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "calm",
+   "two"
+  ]
+ },
+ {
+  "id": "skyflight",
+  "title": {
+   "ko": "병아리 조종사의 섬 비행 3D",
+   "en": "Chick Pilot 3D"
+  },
+  "how": {
+   "ko": "작은 비행기를 몰고 입체 섬 위를 날아요. 고리를 이어서 통과하면 시간이 늘어나요!",
+   "en": "Fly a little plane over 3D islands. Every ring you fly through gives you more time!"
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "calm"
+  ]
+ },
+ {
+  "id": "potion",
+  "title": {
+   "ko": "우당탕 마법 물약 가게",
+   "en": "Clatter Potion Shop"
+  },
+  "how": {
+   "ko": "재료를 솥에 끌어 넣고 불을 때서 손님이 주문한 색, 온도, 거품을 맞춰요.",
+   "en": "Drag ingredients into the cauldron and work the fire to match each guest's order."
+  },
+  "thumb": true,
+  "made": "gemini",
+  "kinds": [
+   "brain",
+   "funny"
+  ]
+ },
+ {
+  "id": "bathblast",
+  "title": {
+   "ko": "물총 목욕 대작전 3D",
+   "en": "Bath Blaster 3D"
+  },
+  "how": {
+   "ko": "진흙투성이 동물들이 안아 달라고 달려와요! 물총으로 깨끗이 씻겨 주고 물총을 점점 세게 만드세요.",
+   "en": "Muddy animals are running over for a hug! Wash them clean with your water gun and make it stronger every round."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "bunnydash",
+  "title": {
+   "ko": "토끼 배달부 달리기 3D",
+   "en": "Bunny Dash 3D"
+  },
+  "how": {
+   "ko": "세 갈래 길을 쌩쌩! 옆으로, 위로, 아래로 쓱 밀어 장애물을 피하고 당근을 모으세요.",
+   "en": "Race down three lanes! Swipe left, right, up and down to dodge everything and grab the carrots."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "cube3d",
+  "title": {
+   "ko": "빙글빙글 3D 큐브",
+   "en": "3D Cube Quest"
+  },
+  "how": {
+   "ko": "한 번만 돌리면 되는 큐브부터 차근차근! 진짜처럼 돌아가는 입체 큐브로 단계마다 색을 맞추세요.",
+   "en": "Start with a cube that is one turn away and work your way up. A real 3D cube you turn with your finger!"
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "calm"
+  ]
+ },
+ {
+  "id": "hexvillage",
+  "title": {
+   "ko": "육각 섬마을 만들기",
+   "en": "Hex Island Village"
+  },
+  "how": {
+   "ko": "숲은 숲끼리, 마을은 마을끼리! 육각 땅을 이어 붙여 나만의 섬을 키우는 느긋한 퍼즐이에요.",
+   "en": "Forest to forest, village to village! A calm puzzle where you join hexagons and grow your own island."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "calm"
+  ]
+ },
+ {
+  "id": "jellytower",
+  "title": {
+   "ko": "통통 젤리 나선탑 3D",
+   "en": "Jelly Tower Drop 3D"
+  },
+  "how": {
+   "ko": "탑을 빙글 돌려 젤리를 틈으로 떨어뜨리세요. 세 층을 한 번에 지나면 불타는 젤리가 바닥을 부숴요!",
+   "en": "Spin the tower and drop the jelly through the gaps. Fall three floors at once and the jelly smashes right through!"
+  },
+  "thumb": true,
+  "kinds": [
+   "quick"
+  ]
+ },
+ {
+  "id": "kart3d",
+  "title": {
+   "ko": "동물 카트 그랑프리 3D",
+   "en": "Animal Kart GP 3D"
+  },
+  "how": {
+   "ko": "강아지 레이서가 되어 네 나라를 달려요! 물음표 상자를 먹고 당근 미사일과 바나나로 역전하세요.",
+   "en": "Be the puppy racer on four tracks! Grab the mystery boxes and turn the race with carrot rockets and bananas."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "pianotiles",
+  "title": {
+   "ko": "달토끼 피아노 타일",
+   "en": "Moon Bunny Piano"
+  },
+  "how": {
+   "ko": "내려오는 타일을 차례로 누르면 명곡이 연주돼요. 여덟 곡 가운데 골라 끝까지 이어 보세요!",
+   "en": "Tap the falling tiles in order and play a famous tune. Pick one of eight pieces and keep it going!"
+  },
+  "thumb": true,
+  "kinds": [
+   "quick"
+  ]
+ },
+ {
+  "id": "climb",
+  "title": {
+   "ko": "빌딩 타는 청개구리",
+   "en": "Building Tree Frog"
+  },
+  "how": {
+   "ko": "발을 하나씩 끌어 창틀과 화분을 붙잡고, 차오르는 빗물보다 빨리 올라가요.",
+   "en": "Drag one foot at a time to ledges and pots, and climb faster than the rising rain."
+  },
+  "thumb": true,
+  "made": "gemini",
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "diver",
+  "title": {
+   "ko": "보물 다이버 문어",
+   "en": "Treasure Diver Octopus"
+  },
+  "how": {
+   "ko": "숨이 다하기 전에 보물을 안고 배로 돌아와요. 더 내려갈까요, 올라갈까요?",
+   "en": "Grab treasure and get back to the boat before your air runs out. Deeper, or up?"
+  },
+  "thumb": true,
+  "made": "gemini",
+  "kinds": [
+   "brain",
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "domino",
+  "title": {
+   "ko": "도미노 대작전",
+   "en": "Domino Grand Plan"
+  },
+  "how": {
+   "ko": "손가락으로 길을 그어 도미노를 세우고, 한 번 밀어 종과 풍선과 로켓을 모두 건드려요.",
+   "en": "Draw a line of dominoes, give one push and set off every bell, balloon and rocket."
+  },
+  "thumb": true,
+  "made": "gemini",
+  "kinds": [
+   "brain",
+   "funny"
+  ]
+ },
+ {
+  "id": "airmail",
+  "title": {
+   "ko": "열기구 우체부 펭귄",
+   "en": "Balloon Postman Penguin"
+  },
+  "how": {
+   "ko": "불을 뿜어 높이를 바꾸고 바람을 타며, 지붕과 같은 색 소포를 떨어뜨려요.",
+   "en": "Fire the burner, ride the winds and drop the parcel that matches each roof."
+  },
+  "thumb": true,
+  "made": "gemini",
+  "kinds": [
+   "quick",
+   "calm",
+   "funny"
+  ]
+ },
+ {
+  "id": "blockisle",
+  "title": {
+   "ko": "네모네모 블록 섬 3D",
+   "en": "Block Island 3D"
+  },
+  "how": {
+   "ko": "블록으로 된 섬에서 땅을 파고 보석을 캐요! 시간 안에 보물을 모으거나, 마음대로 집을 지어 보세요.",
+   "en": "Dig into an island made of blocks and mine its gems! Race the clock for treasure, or build whatever you like."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "calm"
+  ]
+ },
+ {
+  "id": "charades",
+  "title": {
+   "ko": "몸으로 말해요",
+   "en": "Act It Out"
+  },
+  "how": {
+   "ko": "폰을 이마에 대면 친구들이 몸으로 설명해요! 두 편으로 나눠 1분 동안 많이 맞히세요.",
+   "en": "Hold the phone to your forehead while friends act out the word! Two teams, one minute each."
+  },
+  "thumb": true,
+  "kinds": [
+   "funny",
+   "two"
+  ]
+ },
+ {
+  "id": "honeybees",
+  "title": {
+   "ko": "꿀벌 마을 키우기 3D",
+   "en": "Honey Village 3D"
+  },
+  "how": {
+   "ko": "꿀벌을 늘리고 새 꽃을 심어 5분 동안 꿀을 산더미처럼 모으세요. 곰이 오면 쫓아내요!",
+   "en": "Hire bees, plant new flowers and pile up honey for five minutes. Shoo the bear away!"
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "calm",
+   "funny"
+  ]
+ },
+ {
+  "id": "pigball",
+  "title": {
+   "ko": "아기 돼지 데굴데굴 3D",
+   "en": "Piglet Ball 3D"
+  },
+  "how": {
+   "ko": "투명한 공에 들어간 아기 돼지를 굴려요! 하늘에 뜬 길에서 떨어지지 말고 결승문까지 가세요.",
+   "en": "Roll a piglet in a bubble ball along paths in the sky. Do not fall off before the goal gate!"
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "calm",
+   "funny"
+  ]
+ },
+ {
+  "id": "panda",
+  "title": {
+   "ko": "줄타기 판다",
+   "en": "Circus Tightrope Panda"
+  },
+  "how": {
+   "ko": "좌우로 끌어 균형을 잡고, 관객이 부탁한 재주를 부리며 줄을 건너요.",
+   "en": "Drag to keep your balance, do the tricks the crowd asks for and cross the wire."
+  },
+  "thumb": true,
+  "made": "gemini",
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "volcano",
+  "title": {
+   "ko": "화산 탈출 아기 공룡",
+   "en": "Volcano Escape Baby Dino"
+  },
+  "how": {
+   "ko": "새총처럼 당겼다 놓아 뛰어오르고, 용암이 닿기 전에 친구들을 구해요.",
+   "en": "Pull back and let go to leap, and rescue your friends before the lava catches you."
+  },
+  "thumb": true,
+  "made": "gemini",
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "beetle",
+  "title": {
+   "ko": "욕심쟁이 쇠똥구리 3D",
+   "en": "Greedy Beetle 3D"
+  },
+  "how": {
+   "ko": "공을 굴리면 뭐든 다 붙어요! 사탕에서 시작해 의자, 자동차, 집까지 붙여 세상에서 제일 큰 공을 만드세요.",
+   "en": "Roll the ball and everything sticks! Start with sweets, then chairs, cars and houses, until your ball is gigantic."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "forklift",
+  "title": {
+   "ko": "꼬마 지게차 3D",
+   "en": "Little Forklift 3D"
+  },
+  "how": {
+   "ko": "지게차를 몰고 높은 선반의 상자를 살살 내려 트럭에 실어요! 길을 막는 병아리에게는 빵빵!",
+   "en": "Drive a forklift, lift crates down from tall shelves and load the trucks. Honk at the chicks in your way!"
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "calm"
+  ]
+ },
+ {
+  "id": "taxi3d",
+  "title": {
+   "ko": "동물 마을 택시 3D",
+   "en": "Animal Town Taxi 3D"
+  },
+  "how": {
+   "ko": "택시를 몰고 동물 마을을 누벼요! 손님을 태우고 빵집, 병원, 바다까지 시간 안에 데려다주세요.",
+   "en": "Race around an animal town in your taxi! Pick up passengers and get them to the bakery, the hospital or the zoo in time."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "carsoccer",
+  "title": {
+   "ko": "동물 자동차 축구 3D",
+   "en": "Animal Car Soccer 3D"
+  },
+  "how": {
+   "ko": "자동차로 커다란 공을 뻥! 혼자서 다섯 팀을 이기거나, 폰 하나로 둘이서 붙어 보세요.",
+   "en": "Ram a giant ball into the goal with your car! Beat five teams on your own, or play a friend on one phone."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny",
+   "two"
+  ]
+ },
+ {
+  "id": "taxi",
+  "title": {
+   "ko": "우주 택시 기사 강아지",
+   "en": "Space Taxi Puppy"
+  },
+  "how": {
+   "ko": "두 분사 단추로 살짝 내려앉아 외계인 손님을 정거장까지 태워 줘요.",
+   "en": "Balance two thrusters, land softly and take alien riders to their stations."
+  },
+  "thumb": true,
+  "made": "gemini",
+  "kinds": [
+   "quick",
+   "calm",
+   "funny"
+  ]
+ },
+ {
+  "id": "archery3d",
+  "title": {
+   "ko": "토끼 궁수의 활쏘기 3D",
+   "en": "Rabbit Archer 3D"
+  },
+  "how": {
+   "ko": "바람을 읽고 활을 당겨 슝! 과녁, 풍선, 수박, 곰 머리 위의 사과까지 맞혀 보세요.",
+   "en": "Read the wind, pull the bow and let go! Hit targets, balloons, melons, even the apple on a bear's head."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "calm"
+  ]
+ },
+ {
+  "id": "kitchen",
+  "title": {
+   "ko": "우당탕 동물 주방 3D",
+   "en": "Crazy Animal Kitchen 3D"
+  },
+  "how": {
+   "ko": "썰고 굽고 끓여서 주문대로 내보내요! 혼자서도, 폰 하나로 둘이서 힘을 합쳐도 좋아요.",
+   "en": "Chop, fry, boil and serve the orders in time! Cook alone, or team up with a friend on one phone."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny",
+   "two"
+  ]
+ },
+ {
+  "id": "tinystar",
+  "title": {
+   "ko": "꼬마 별 지킴이 3D",
+   "en": "Tiny Star Keeper 3D"
+  },
+  "how": {
+   "ko": "작은 별 위를 빙글빙글 걸어 다니며 꽃에 물을 주고, 떨어지는 별똥별을 치워 별을 지키세요!",
+   "en": "Walk around and around a tiny planet, water its flowers and clear the falling meteors to keep it alive!"
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "calm",
+   "funny"
+  ]
+ },
+ {
+  "id": "sneakcat",
+  "title": {
+   "ko": "살금살금 고양이 도둑 3D",
+   "en": "Sneaky Cat 3D"
+  },
+  "how": {
+   "ko": "밤의 저택에서 생선을 몰래 훔쳐요! 개의 눈빛을 피해 살금살금, 급하면 상자를 뒤집어쓰세요.",
+   "en": "Steal the fish from a dark mansion! Tiptoe past the guard dogs, and hide under a box when you must."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "ants",
+  "title": {
+   "ko": "개미 소풍 가는 길",
+   "en": "Ant Picnic Trail"
+  },
+  "how": {
+   "ko": "손가락으로 나뭇잎 다리를 그어 개미들을 수박과 케이크가 있는 곳까지 데려가요.",
+   "en": "Draw leaf bridges and lead the ants to the watermelon and cake."
+  },
+  "thumb": true,
+  "made": "gemini",
+  "kinds": [
+   "brain",
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "pottery",
+  "title": {
+   "ko": "너구리 도자기 공방",
+   "en": "Raccoon Pottery Workshop"
+  },
+  "how": {
+   "ko": "빙글빙글 도는 점토를 손가락으로 밀고 당겨 손님이 원하는 모양으로 빚어요.",
+   "en": "Push and pull the spinning clay into the shape each guest wants."
+  },
+  "thumb": true,
+  "made": "gemini",
+  "kinds": [
+   "calm",
+   "funny"
+  ]
+ },
+ {
+  "id": "coaster3d",
+  "title": {
+   "ko": "나만의 롤러코스터 3D",
+   "en": "My Roller Coaster 3D"
+  },
+  "how": {
+   "ko": "레일을 한 조각씩 이어 롤러코스터를 만들고 직접 타 보세요! 뒤집고, 떨어지고, 마지막은 수영장으로 풍덩!",
+   "en": "Build a roller coaster piece by piece, then ride it! Loops, drops, and a big splash into the pool at the end."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "heli3d",
+  "title": {
+   "ko": "헬리콥터 구조대 3D",
+   "en": "Helicopter Rescue 3D"
+  },
+  "how": {
+   "ko": "물에 잠긴 섬마을을 날며 지붕과 뗏목 위 동물을 줄로 끌어올려요! 불이 나면 물도 뿌려 주세요.",
+   "en": "Fly over flooded islands and winch animals off roofs and rafts! Put out the fires with your water tank too."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "mushking",
+  "title": {
+   "ko": "몽글몽글 버섯 왕국 3D",
+   "en": "Mushroom Kingdoms 3D"
+  },
+  "how": {
+   "ko": "손가락으로 슥 그으면 꼬마 병사들이 우르르! 버섯 마을을 하나씩 차지해 온 숲을 통일하세요.",
+   "en": "Swipe from village to village and send your tiny army marching! Take every mushroom village and rule the whole forest."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "quick"
+  ]
+ },
+ {
+  "id": "icebump",
+  "title": {
+   "ko": "빙판 박치기 대소동 3D",
+   "en": "Ice Bump Party 3D"
+  },
+  "how": {
+   "ko": "얼음판이 하나씩 무너져요! 동물 친구들을 꽝 밀어내고 마지막까지 남으세요. 둘이서도 할 수 있어요.",
+   "en": "The ice is falling apart! Bump the other animals into the sea and be the last one standing. Two can play too."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny",
+   "two"
+  ]
+ },
+ {
+  "id": "drawquiz",
+  "title": {
+   "ko": "쓱쓱 그림 말해요",
+   "en": "Draw It, Guess It"
+  },
+  "how": {
+   "ko": "한 사람이 그리고 친구들이 맞혀요! 흔들리는 붓, 거꾸로 붓, 사라지는 붓까지 요술 붓이 웃겨요.",
+   "en": "One draws, everyone guesses! Magic brushes that wobble, flip or vanish make every picture a laugh."
+  },
+  "thumb": true,
+  "kinds": [
+   "funny",
+   "two"
+  ]
+ },
+ {
+  "id": "sheepmow",
+  "title": {
+   "ko": "냠냠 양과 비밀 정원 3D",
+   "en": "Hungry Sheep Secret Garden 3D"
+  },
+  "how": {
+   "ko": "양이 풀을 뜯으면 숨은 그림이 나타나요! 무슨 그림인지 빨리 맞힐수록 점수가 커요. 털이 자라면 깎아 주세요.",
+   "en": "As the sheep eats the grass, a hidden picture appears! Guess it early for more points, and get a haircut when the wool grows."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "calm",
+   "funny"
+  ]
+ },
+ {
+  "id": "obby3d",
+  "title": {
+   "ko": "우당탕 장애물 대회 3D",
+   "en": "Tumble Animal Race 3D"
+  },
+  "how": {
+   "ko": "동물 열둘이 우르르! 빙글 막대, 흔들 망치, 가짜 문을 지나 왕관을 차지하세요.",
+   "en": "Twelve animals, one crown! Run past spinning bars, swinging hammers and fake doors to win the show."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "vet",
+  "title": {
+   "ko": "꼬마 동물 병원",
+   "en": "Little Animal Hospital"
+  },
+  "how": {
+   "ko": "가시 뽑기, 엑스레이 보기, 안약 넣기까지! 아픈 동물 친구들을 재빨리 치료해 주세요.",
+   "en": "Pull thorns, read X-rays, drip eye drops! Treat every poorly animal before it runs out of patience."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "chess3d",
+  "title": {
+   "ko": "꼬마 왕국 체스 3D",
+   "en": "Little Kingdom Chess 3D"
+  },
+  "how": {
+   "ko": "체스를 몰라도 괜찮아요! 갈 수 있는 칸이 빛나요. 토끼부터 용까지 다섯 상대를 이기거나, 둘이서 대결하세요.",
+   "en": "New to chess? The squares you can use light up. Beat five rivals from rabbit to dragon, or play a friend."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "two"
+  ]
+ },
+ {
+  "id": "fashion",
+  "title": {
+   "ko": "동물 패션쇼 대작전",
+   "en": "Animal Fashion Show"
+  },
+  "how": {
+   "ko": "바닷가, 우주여행, 해적 파티! 주제에 맞게 동물을 꾸미고 까다로운 심사위원의 마음을 사로잡으세요.",
+   "en": "Beach day, space trip, pirate party! Dress your animal for the theme and win over three picky judges."
+  },
+  "thumb": true,
+  "kinds": [
+   "calm",
+   "funny"
+  ]
+ },
+ {
+  "id": "candypush",
+  "title": {
+   "ko": "와르르 사탕 밀기 3D",
+   "en": "Candy Pusher 3D"
+  },
+  "how": {
+   "ko": "사탕을 톡 떨어뜨리면 밀판이 스르륵! 와르르 쏟아지는 사탕과 동물 인형을 모아 보세요.",
+   "en": "Drop a candy and let the shelf push! Tumble piles of candy and little animal toys over the edge."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "calm",
+   "funny"
+  ]
+ },
+ {
+  "id": "sandbox",
+  "title": {
+   "ko": "꼬마 신의 모래 상자",
+   "en": "Little God's Sandbox"
+  },
+  "how": {
+   "ko": "모래, 물, 불, 씨앗을 뿌려 작은 마을의 부탁을 들어줘요. 마음껏 섞어 보는 자유 놀이도 있어요.",
+   "en": "Sprinkle sand, water, fire and seeds to grant a tiny village's wishes, or just mix everything in free play."
+  },
+  "thumb": true,
+  "made": "chatgpt",
+  "kinds": [
+   "brain",
+   "quick"
+  ]
+ },
+ {
+  "id": "skijump",
+  "title": {
+   "ko": "펭귄 스키 점프 3D",
+   "en": "Penguin Ski Jump 3D"
+  },
+  "how": {
+   "ko": "쌩 내려가 끝에서 톡! 몸을 기울여 더 멀리 날고, 땅에 닿기 직전에 예쁘게 착지하세요.",
+   "en": "Race down, tap at the very end to leap, lean to fly further and land neatly at the last moment."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "calm",
+   "funny"
+  ]
+ },
+ {
+  "id": "unscrew",
+  "title": {
+   "ko": "나사 풀어 구해 줘 3D",
+   "en": "Unscrew and Rescue 3D"
+  },
+  "how": {
+   "ko": "겹겹이 막은 판 뒤에 동물이 갇혔어요! 나사를 순서대로 풀어 같은 색 상자에 담고 구해 주세요.",
+   "en": "An animal is stuck behind layers of plates! Take out the screws in the right order and sort them into matching boxes."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "funny"
+  ]
+ },
+ {
+  "id": "moonmine",
+  "title": {
+   "ko": "달토끼 별 광산 3D",
+   "en": "Moon Bunny Star Mine 3D"
+  },
+  "how": {
+   "ko": "토끼들이 별을 캐고 나르는 광산을 키워요. 깊이 팔수록 음악도 풍성해져요. 달의 심장까지 도전!",
+   "en": "Grow a mine where bunnies dig and haul stars. The deeper you go, the richer the music. Reach the heart of the moon!"
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "calm",
+   "funny"
+  ]
+ },
+ {
+  "id": "rhythmland",
+  "title": {
+   "ko": "톡톡 리듬 극장 3D",
+   "en": "Tap Tap Rhythm Theatre 3D"
+  },
+  "how": {
+   "ko": "당근 뽑기, 물개 농구, 개구리 합창, 코끼리 풍선까지! 한 손가락으로 톡톡, 여덟 가지 음악 무대를 열고 내 극장을 키워요.",
+   "en": "Carrot pulling, seal basketball, frog choir, elephant balloons! Play eight musical stages with one finger and grow your own theatre."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "groomer",
+  "title": {
+   "ko": "복슬복슬 털 미용실",
+   "en": "Fluffy Fur Salon"
+  },
+  "how": {
+   "ko": "산더미 같은 털을 바리캉으로 밀어 하트, 별, 토끼 모양으로 다듬고 염색까지 해 줘요.",
+   "en": "Clip mountains of fluff into hearts, stars and bunny ears, then add dye and a bow."
+  },
+  "thumb": true,
+  "made": "chatgpt",
+  "kinds": [
+   "calm",
+   "funny"
+  ]
+ },
+ {
+  "id": "starwalk",
+  "title": {
+   "ko": "빙글빙글 별 산책 3D",
+   "en": "Twirly Star Walk 3D"
+  },
+  "how": {
+   "ko": "빙글 돌다 다음 별돌에 닿는 순간 톡! 신나는 명곡 네 곡이 내 손끝에서 이어져요.",
+   "en": "Spin around and tap the moment you reach the next star stone. Four famous tunes flow from your fingertip."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "calm"
+  ]
+ },
+ {
+  "id": "holecity",
+  "title": {
+   "ko": "꿀꺽 구멍 대소동 3D",
+   "en": "Gulp! Hungry Hole 3D"
+  },
+  "how": {
+   "ko": "작은 구멍이 꽃을 꿀꺽, 자동차를 꿀꺽, 마지막엔 빌딩까지! 먹을수록 커지는 3D 게임.",
+   "en": "Start by gulping flowers, then cars, then whole buildings! The more you eat, the bigger the hole."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "aquarium",
+  "title": {
+   "ko": "반짝반짝 어항 키우기 3D",
+   "en": "Sparkling Aquarium 3D"
+  },
+  "how": {
+   "ko": "먹이를 톡톡 주면 물고기가 자라 진주를 떨어뜨려요. 열두 친구를 모아 나만의 바다를 꾸며 보세요.",
+   "en": "Feed your fish, watch them grow and drop pearls. Collect twelve friends and build your own little sea."
+  },
+  "thumb": true,
+  "kinds": [
+   "calm",
+   "funny"
+  ]
+ },
+ {
+  "id": "songgarden",
+  "title": {
+   "ko": "노래하는 비밀 정원",
+   "en": "The Singing Garden"
+  },
+  "how": {
+   "ko": "꽃과 버섯을 심으면 빛나는 바늘이 지날 때마다 노래해요. 정원이 자랄수록 나만의 곡이 풍성해져요.",
+   "en": "Plant flowers and mushrooms that sing as the glowing hand sweeps by. The bigger the garden, the richer your own song."
+  },
+  "thumb": true,
+  "made": "chatgpt",
+  "kinds": [
+   "brain",
+   "quick",
+   "calm"
+  ]
+ },
+ {
+  "id": "beatrider",
+  "title": {
+   "ko": "둠칫 냥이 비트 라이더 3D",
+   "en": "Beat Rider Kitty 3D"
+  },
+  "how": {
+   "ko": "보드를 탄 고양이가 노래 위를 달려요! 손가락을 밀어 음표를 먹으면 내가 멜로디를 연주해요.",
+   "en": "A kitty rides a hoverboard along the song! Slide to catch the notes and you play the melody yourself."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick"
+  ]
+ },
+ {
+  "id": "antking",
+  "title": {
+   "ko": "영차영차 개미 왕국 3D",
+   "en": "Heave-Ho Ant Kingdom 3D"
+  },
+  "how": {
+   "ko": "작은 개미들이 힘을 모아 쿠키도 수박도 영차! 개미를 늘려 케이크까지 집으로 날라요.",
+   "en": "Tiny ants team up to haul cookies, melons and even a cake. Grow your colony and bring it all home."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "calm",
+   "funny"
+  ]
+ },
+ {
+  "id": "drumbuddy",
+  "title": {
+   "ko": "둥둥 북 치는 숲속 밴드 3D",
+   "en": "Forest Drum Band 3D"
+  },
+  "how": {
+   "ko": "너구리가 치는 박자를 듣고 똑같이 둥둥 딱! 맞힐수록 동물 연주자가 늘어 숲속 잔치가 커져요.",
+   "en": "Listen to the raccoon, then play it back: boom, boom, tak! Each good round brings another musician to the party."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "bearband",
+  "title": {
+   "ko": "꼬마 곰의 행진 악단",
+   "en": "Little Bear's Parade"
+  },
+  "how": {
+   "ko": "박자에 맞춰 톡, 꾹, 쓱! 동물 친구들이 악기를 들고 하나씩 합류해 음악이 점점 풍성해져요.",
+   "en": "Tap, hold and swipe to the beat. Animal friends join with their instruments and the music grows richer."
+  },
+  "thumb": true,
+  "made": "chatgpt",
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "fruitbeat",
+  "title": {
+   "ko": "싹둑싹둑 과일 비트 3D",
+   "en": "Fruit Slice Beat 3D"
+  },
+  "how": {
+   "ko": "날아오는 과일을 화살표 방향으로 쓱! 박자에 맞춰 썰면 멜로디가 터져 나와요.",
+   "en": "Fruit flies at you on the beat. Swipe along the arrow to slice it and set the melody free."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick"
+  ]
+ },
+ {
+  "id": "rhythmtug",
+  "title": {
+   "ko": "영차 리듬 줄다리기 3D",
+   "en": "Rhythm Tug of War 3D"
+  },
+  "how": {
+   "ko": "힘이 아니라 박자로 당겨요! 둘이 마주 앉아, 또는 혼자 다섯 팀과 겨루는 음악 줄다리기.",
+   "en": "Pull with rhythm, not muscle! A musical tug of war for two players, or one against five teams."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny",
+   "two"
+  ]
+ },
+ {
+  "id": "dragonranch",
+  "title": {
+   "ko": "구름 위 꼬마 용 목장",
+   "en": "Cloud Dragon Ranch"
+  },
+  "how": {
+   "ko": "알을 문질러 꼬마 용을 깨우고, 같은 용끼리 합쳐 무지개 용까지 키워요.",
+   "en": "Rub eggs to hatch little dragons, then merge matching pairs all the way up to a rainbow one."
+  },
+  "thumb": true,
+  "made": "chatgpt",
+  "kinds": [
+   "funny"
+  ]
+ },
+ {
+  "id": "planetgrow",
+  "title": {
+   "ko": "나만의 작은 별 키우기 3D",
+   "en": "Grow My Little Planet 3D"
+  },
+  "how": {
+   "ko": "돌덩이 별을 돌려 가며 숲과 바다를 만들어요. 자리를 잘 꾸미면 동물 친구가 이사 오고 노래도 풍성해져요.",
+   "en": "Spin a bare little rock and plant seas and forests. Arrange them well and animals move in, each adding to the song."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "calm",
+   "funny"
+  ]
+ },
+ {
+  "id": "marblebox",
+  "title": {
+   "ko": "구슬 오르골 공방",
+   "en": "Marble Music Workshop"
+  },
+  "how": {
+   "ko": "실로폰 막대를 놓아 구슬이 음표를 지나게 하면, 멜로디가 겹겹이 쌓여 합주가 돼요.",
+   "en": "Place xylophone bars so marbles bounce through the notes. Every solved melody joins the band."
+  },
+  "thumb": true,
+  "made": "chatgpt",
+  "kinds": [
+   "brain",
+   "quick",
+   "calm"
+  ]
+ },
+ {
+  "id": "flipdisc",
+  "title": {
+   "ko": "촤르륵 뒤집기 한 판 3D",
+   "en": "Flip Flip Reversi 3D"
+  },
+  "how": {
+   "ko": "사이에 끼우면 촤르륵 뒤집혀요! 끝까지 모르는 클래식 뒤집기를 혼자서도, 둘이서도.",
+   "en": "Trap a row and watch it flip! The classic turn-the-tables board game, alone or with a friend."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "two"
+  ]
+ },
+ {
+  "id": "forestmart",
+  "title": {
+   "ko": "토끼 사장님의 숲속 마트 3D",
+   "en": "Bunny's Forest Mart 3D"
+  },
+  "how": {
+   "ko": "당근을 따서 등에 쌓고 진열대로! 번 돈으로 사과밭, 빵 굽는 화덕, 일꾼까지 늘려 숲에서 제일 큰 마트를 만들어요.",
+   "en": "Pick carrots, stack them on your back and fill the shelves. Grow from one little stand to the biggest mart in the forest."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "calm",
+   "funny"
+  ]
+ },
+ {
+  "id": "beathero",
+  "title": {
+   "ko": "둥둥 용사 달이의 리듬 모험 3D",
+   "en": "Beat Hero: Rhythm Quest 3D"
+  },
+  "how": {
+   "ko": "박자에 맞춰 칼! 방패! 내가 때릴 때마다 노래가 완성돼요. 다섯 나라를 돌며 동물 악단을 모으고 용사를 키워요.",
+   "en": "Sword! Shield! Every hit plays the song. Cross five lands, gather an animal band and power up your little hero."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "magnetking",
+  "title": {
+   "ko": "자석왕의 고물 행성",
+   "en": "Magnet King's Junk Planets"
+  },
+  "how": {
+   "ko": "자석 모자를 쓴 꼬마 로봇! 나사부터 우주선까지 온몸에 착착 붙여 용광로에 쏟아부으면 더 센 자석이 돼요.",
+   "en": "A little robot with a magnet hat! Pull in screws, cars and rockets, melt them down and power up."
+  },
+  "thumb": true,
+  "made": "chatgpt",
+  "kinds": [
+   "brain",
+   "quick",
+   "calm"
+  ]
+ },
+ {
+  "id": "desertrain",
+  "title": {
+   "ko": "사막에 비를 내려줘",
+   "en": "Bring Rain to the Desert"
+  },
+  "how": {
+   "ko": "모래를 쓱쓱 파서 물길을 내요. 새싹이 깨어나고 아기 낙타가 목욕하면 내 오아시스가 자라요.",
+   "en": "Drag through the sand to guide the rain. Wake the sprouts, bathe a baby camel and grow your oasis."
+  },
+  "thumb": true,
+  "made": "chatgpt",
+  "kinds": [
+   "brain",
+   "calm"
+  ]
+ },
+ {
+  "id": "forgebeats",
+  "title": {
+   "ko": "불꽃 대장간",
+   "en": "Forge of Beats"
+  },
+  "how": {
+   "ko": "꼬마 곰 대장장이와 박자에 맞춰 톡, 꾹, 쓱! 망치 소리가 멜로디가 되고 보물 열두 개가 진열장을 채워요.",
+   "en": "Tap, hold and swipe to the beat with a bear cub smith. Every strike plays the tune and forges a treasure."
+  },
+  "thumb": true,
+  "made": "chatgpt",
+  "kinds": [
+   "quick"
+  ]
+ },
+ {
+  "id": "yesterday",
+  "title": {
+   "ko": "어제의 나와 함께",
+   "en": "Me and Yesterday's Me"
+  },
+  "how": {
+   "ko": "되감기를 누르면 방금 한 움직임을 어제의 내가 그대로 따라 해요. 나와 내가 힘을 모아 다락방 열여덟 곳을 빠져나가요.",
+   "en": "Rewind, and yesterday's you repeats every move. Team up with yourself to escape 18 attic rooms."
+  },
+  "thumb": true,
+  "made": "chatgpt",
+  "kinds": [
+   "brain",
+   "funny"
+  ]
+ },
+ {
+  "id": "pirate3d",
+  "title": {
+   "ko": "토끼 해적의 보물 바다 3D",
+   "en": "Bunny Pirate Treasure Sea 3D"
+  },
+  "how": {
+   "ko": "배를 몰아 섬의 보물을 파내고, 대포와 돛을 키우고, 바다 대장을 물리쳐요! 다섯 바다를 누비는 해적 모험.",
+   "en": "Sail to islands, dig up treasure, build a mightier ship and beat the boss of all five seas!"
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "capybara",
+  "title": {
+   "ko": "카피바라 온천 마을",
+   "en": "Capybara Hot Springs"
+  },
+  "how": {
+   "ko": "손님을 온천에 퐁당! 물을 데우고 등을 뽀득뽀득 밀고 머리에 귤을 쌓아요. 작은 온천이 별빛 마을이 될 때까지.",
+   "en": "Plop guests into the spring, warm the water, scrub backs and stack mandarins. Grow a starlit village."
+  },
+  "thumb": true,
+  "made": "chatgpt",
+  "kinds": [
+   "brain",
+   "calm",
+   "funny"
+  ]
+ },
+ {
+  "id": "temple2",
+  "title": {
+   "ko": "둘이서 보물 사원 탈출 3D",
+   "en": "Temple Escape for Two 3D"
+  },
+  "how": {
+   "ko": "고양이는 용암, 강아지는 물! 발판과 상자, 레버를 나눠 맡아 함께 탈출해요. 친구와 한 화면에서, 혼자면 두 엄지로.",
+   "en": "The cat walks on lava, the dog on water! Share plates, boxes and levers to escape together. Two friends on one screen, or both of your thumbs."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "funny",
+   "two"
+  ]
+ },
+ {
+  "id": "ottersurf",
+  "title": {
+   "ko": "수달 서퍼 파도타기",
+   "en": "Otter Surf"
+  },
+  "how": {
+   "ko": "파도를 타고 내려가 속도를 모은 뒤 하늘로 날아올라요. 빙글 돌고 반듯하게 착지하면 큰 점수! 펠리컨과 하이파이브도 해요.",
+   "en": "Drop down the wave for speed, then fly off the top. Spin, land straight and score big. High-five the pelicans on the way!"
+  },
+  "thumb": true,
+  "made": "gemini",
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "popghost",
+  "title": {
+   "ko": "쏙 들어가는 유령",
+   "en": "Pop-in Ghost"
+  },
+  "how": {
+   "ko": "우산, 고양이, 자전거 속으로 쏙! 밀어서 옮겨 타며 하늘에서 콤보를 이어요. 너구리의 유령 청소기를 조심하세요.",
+   "en": "Pop into umbrellas, cats and bicycles! Swipe to jump from one to the next and keep the combo in the air. Watch out for the raccoon's ghost vacuum."
+  },
+  "thumb": true,
+  "made": "gemini",
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "rocket3d",
+  "title": {
+   "ko": "뚝딱 로켓 공장 3D",
+   "en": "Tiny Rocket Works 3D"
+  },
+  "how": {
+   "ko": "엔진과 연료통을 쌓아 나만의 로켓을 만들고 쏘아 올려요! 구름 섬에서 달, 화성, 별나라까지 얼마나 높이 갈까요?",
+   "en": "Stack engines and tanks into your own rocket, then launch! From cloud island to the Moon, Mars and the land of stars."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "crossing",
+  "title": {
+   "ko": "붕붕 교차로 대장",
+   "en": "Crossing Boss"
+  },
+  "how": {
+   "ko": "차를 톡 치면 멈추고, 다시 톡 치면 출발! 동물 친구들의 차가 부딪히지 않게 보내 주세요. 구급차에게는 길을 비켜 줘요.",
+   "en": "Tap a car to stop it, tap again to go. Keep the animal drivers from bumping, and clear the way for the ambulance!"
+  },
+  "thumb": true,
+  "made": "chatgpt",
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "wakemoon",
+  "title": {
+   "ko": "잠든 달을 깨워라",
+   "en": "Wake the Moon"
+  },
+  "how": {
+   "ko": "등불을 든 고슴도치와 다섯 그림 속을 여행해요. 문지르고 잇고 노래를 따라 하며 잠든 달을 깨워 주세요. 숨은 반딧불이 25마리도 찾아보세요.",
+   "en": "Travel through five living pictures with a hedgehog and its lantern. Rub, join and sing along to wake the moon, and find 25 hidden fireflies."
+  },
+  "thumb": true,
+  "made": "chatgpt",
+  "kinds": [
+   "brain",
+   "calm",
+   "funny"
+  ]
+ },
+ {
+  "id": "songtrain",
+  "title": {
+   "ko": "칙칙폭폭 리듬 기차 3D",
+   "en": "Choo-Choo Rhythm Train 3D"
+  },
+  "how": {
+   "ko": "기차가 달리면 음악이 흘러요! 동물 손님을 태우고, 객차마다 악기를 늘리고, 바다와 사탕 나라를 지나 별나라까지 가요.",
+   "en": "The song plays as your train rolls! Carry animal riders, add a new instrument with every carriage, and ride all the way to Star Land."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "calm",
+   "funny"
+  ]
+ },
+ {
+  "id": "beeflight",
+  "title": {
+   "ko": "붕붕 꿀벌 비행 3D",
+   "en": "Buzzy Bee Flight 3D"
+  },
+  "how": {
+   "ko": "내가 꿀벌이 되어 꽃밭을 날아요! 꽃을 이어서 스치면 노래가 완성되고, 꿀을 모으면 친구 벌이 늘어나요.",
+   "en": "Be the bee! Skim flower after flower to play a song, bring nectar home, and grow a whole swarm of friends."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "toyfactory",
+  "title": {
+   "ko": "노래하는 장난감 공장",
+   "en": "Singing Toy Factory"
+  },
+  "how": {
+   "ko": "벨트 옆에 동물 기계를 놓으면 내 공장이 노래해요. 금빛으로 반짝일 때 톡 치면 장난감 값이 세 배! 같은 기계는 합쳐 보세요.",
+   "en": "Place animal machines along the belt and your factory plays a song. Tap on the golden beat for triple value, and merge matching machines."
+  },
+  "thumb": true,
+  "made": "chatgpt",
+  "kinds": [
+   "brain",
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "peekaboo",
+  "title": {
+   "ko": "빙글빙글 숨바꼭질 마을 3D",
+   "en": "Spin & Seek Village 3D"
+  },
+  "how": {
+   "ko": "작은 마을을 손가락으로 빙글 돌려 숨은 동물 친구를 찾아요! 살짝 들썩이는 곳을 잘 보고 톡 누르세요.",
+   "en": "Spin a tiny village with your finger and find every hidden animal! Watch for the spots that wiggle, then tap."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "funny"
+  ]
+ },
+ {
+  "id": "washday",
+  "title": {
+   "ko": "반짝반짝 물총 청소 3D",
+   "en": "Sparkle Wash 3D"
+  },
+  "how": {
+   "ko": "진흙투성이 장난감을 물줄기로 쓱쓱 씻어요! 닦을수록 알록달록한 색과 노래가 살아나고, 구석까지 닦으면 반짝!",
+   "en": "Blast mud off giant toys! Bright colours and a cheerful tune come back as you wash, right into every last corner."
+  },
+  "thumb": true,
+  "kinds": [
+   "calm",
+   "funny"
+  ]
+ },
+ {
+  "id": "chickparade",
+  "title": {
+   "ko": "삐약삐약 병아리 대행진 3D",
+   "en": "Chick Parade 3D"
+  },
+  "how": {
+   "ko": "한 마리가 백 마리로! 더 많이 불어나는 문을 재빨리 골라 병아리 떼를 키우고, 심술 고양이 대장을 물리치세요.",
+   "en": "One chick becomes a hundred! Pick the gate that grows your flock the most, dodge the traps and chase off the grumpy cat."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "partyisle",
+  "title": {
+   "ko": "왁자지껄 동물 파티 3D",
+   "en": "Animal Party 3D"
+  },
+  "how": {
+   "ko": "휴대폰 하나로 최대 네 명! 단추 하나로 뛰고, 밀고, 부풀리는 여섯 가지 웃긴 대결. 혼자면 컴퓨터 친구들과 컵을 겨뤄요.",
+   "en": "Up to four friends on one phone! One button each, six silly contests. Alone? Take on the computer for the cup."
+  },
+  "thumb": true,
+  "kinds": [
+   "funny",
+   "two"
+  ]
+ }
+]

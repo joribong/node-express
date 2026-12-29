@@ -1,0 +1,1950 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#82c9b0">
+<title>붕붕 교차로 대장</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#203c4e;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+body{display:flex;align-items:center;justify-content:center;overscroll-behavior:none}
+#game{position:relative;width:min(100vw,56.338vh);width:min(100vw,56.338dvh);aspect-ratio:400/710;background:#a6db9c;overflow:hidden;touch-action:none;box-shadow:0 0 75px #0b263b88}
+canvas{display:block;width:100%;height:100%;outline:none;touch-action:none}
+#overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:12px;background:#17364c78;backdrop-filter:blur(4px);z-index:5}
+#overlay.hidden{display:none}
+.card{width:100%;max-height:100%;display:flex;flex-direction:column;overflow:hidden;background:linear-gradient(#fffdf0,#fff0cf);border:3px solid #29485b;border-radius:27px;box-shadow:0 7px 0 #1d384b,0 15px 40px #183d5055;text-align:center;color:#29485b}
+.content{padding:14px 14px 5px;overflow-y:auto;min-height:0;touch-action:pan-y;scrollbar-width:thin}
+.footer{flex:none;padding:10px 14px 17px;background:#fff0cf}
+h1{font-size:clamp(23px,7vw,32px);line-height:1.15;letter-spacing:-1px;margin:5px 0;color:#24465c}
+h2{font-size:19px;margin:7px 0}
+p{font-size:13px;font-weight:750;line-height:1.5;margin:7px 0}
+button{font:inherit;font-weight:900;border:2.5px solid #29485b;border-radius:15px;cursor:pointer;touch-action:manipulation;color:#29485b}
+button:active{transform:translateY(3px);box-shadow:none!important}
+button:disabled{cursor:default}
+.main{width:100%;min-height:47px;padding:10px;background:linear-gradient(#ffe67e,#ffb84d);box-shadow:0 4px 0 #29485b;font-size:18px}
+.secondary{width:100%;min-height:40px;padding:7px;background:#bce8d6;box-shadow:0 3px 0 #29485b;font-size:14px;margin-bottom:10px}
+.buttons{display:flex;gap:8px}
+.buttons button{flex:1;min-width:0}
+.line{display:flex;align-items:center;gap:9px;padding:8px;margin:6px 0;background:#f5eedc;border-radius:14px;font-size:12.5px;line-height:1.4;text-align:left;font-weight:760}
+.badge{display:grid;place-items:center;flex:none;width:29px;height:29px;border-radius:50%;background:#94dcca;border:2px solid #29485b;color:#254f56;font-size:15px;font-weight:950}
+#art{width:100%;height:auto;max-height:160px;object-fit:contain}
+.small{font-size:11px;color:#75828a}
+.big{font-size:40px;line-height:1.2;font-weight:950;color:#e18437;letter-spacing:-1px}
+.row{display:flex;justify-content:space-between;gap:8px;padding:8px 4px;border-bottom:1px dashed #d7c6a5;font-size:14px;font-weight:800;text-align:left}
+.row b{white-space:nowrap}
+.maps{display:flex;flex-direction:column;gap:9px;margin:12px 0}
+.map{display:flex;align-items:center;gap:10px;padding:7px;background:#e3f1dd;box-shadow:0 3px 0 #29485b;text-align:left}
+.map canvas{width:82px;height:62px;flex:none;pointer-events:none}
+.map div{flex:1;min-width:0}
+.map b{display:block;font-size:14px}
+.map small{display:block;font-size:11px;font-weight:750;margin-top:4px;color:#5c7880;line-height:1.35}
+.map.lock{background:#e1e2da;border-color:#a3afb0;box-shadow:0 3px 0 #a3afb0;color:#788b93}
+.map.selected{background:#ffdf8a}
+.shop{display:flex;flex-direction:column;gap:10px;margin:12px 0}
+.shop button{display:flex;align-items:center;gap:9px;padding:10px 8px;background:#fff8e0;box-shadow:0 3px 0 #29485b;text-align:left}
+.shop button.owned{background:#c9eace}
+.shop button.poor{background:#e8e8dc;border-color:#a7b1aa;box-shadow:0 3px 0 #a7b1aa}
+.shop canvas{width:62px;height:56px;flex:none;pointer-events:none}
+.shop div{flex:1}
+.shop b{font-size:14px;display:block}
+.shop small{font-size:11px;line-height:1.35;font-weight:720;display:block;margin:4px 0;color:#66828a}
+.shop strong{font-size:13px;color:#bf782e}
+.save{font-size:11px;font-weight:800;color:#4e917a;margin:5px 0}
+@media(max-height:550px){
+.content{padding-top:6px}.footer{padding:7px 12px 11px}#art{max-height:78px}
+.line{padding:5px;font-size:11px}.main{min-height:40px;font-size:16px}
+h1{font-size:22px}.row{padding:5px}.secondary{min-height:34px;margin-bottom:7px}
+.big{font-size:30px}.map canvas{width:68px;height:49px}
+}
+</style>
+</head>
+<body>
+<div id="game">
+<canvas id="c" width="800" height="1420" tabindex="0"></canvas>
+<div id="overlay">
+<div class="card">
+<div class="content" id="content"></div>
+<div class="footer" id="footer"></div>
+</div>
+</div>
+</div>
+<script>
+"use strict";
+
+const ko=(navigator.language||"en").toLowerCase().startsWith("ko");
+const L=(a,b)=>ko?a:b;
+document.documentElement.lang=ko?"ko":"en";
+document.title=L("붕붕 교차로 대장","Crossing Boss");
+
+const canvas=document.getElementById("c");
+const ctx=canvas.getContext("2d");
+const overlay=document.getElementById("overlay");
+const content=document.getElementById("content");
+const footer=document.getElementById("footer");
+let g=ctx;
+
+const W=400,H=710,TOP=91,BOTTOM=586;
+const TAU=Math.PI*2,PI=Math.PI;
+const INK="#28475b",WHITE="#fffdf0";
+const ROAD="#6b8090",ROAD_EDGE="#4b6579";
+const rand=(a,b)=>a+Math.random()*(b-a);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const mix=(a,b,t)=>a+(b-a)*t;
+const dist=(x,y,a,b)=>Math.hypot(x-a,y-b);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const fmt=n=>Math.floor(n).toLocaleString(ko?"ko-KR":"en-US");
+const vec=a=>({x:Math.cos(a),y:Math.sin(a)});
+const angleDiff=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
+const storageKey="crossing_boss_toy_town_v1";
+
+const mapNames=ko?
+["햇살 네거리","쌍둥이 네거리","빙글 로터리","기차 건널목","달빛 야시장"]:
+["Sunny Crossing","Twin Crossings","Roundabout","Railway Crossing","Moonlight Market"];
+
+const mapTips=ko?
+["첫 교차로에서 안전 운전을 배워요","두 교차로의 흐름을 함께 살펴요","둥근 길로 합류하는 차를 조심해요","경고등이 켜지면 철길을 비워요","등불 아래에서 축제 행렬을 보내요"]:
+["Learn to guide the little cars","Watch both intersections","Give merging traffic enough room","Clear the tracks when lights flash","Guide the lantern festival traffic"];
+
+const unlockCost=[0,35,105,220,390];
+
+const vehicleNames=ko?
+["강아지 꼬마차","코끼리 버스","토끼 스쿠터","아이스크림 트럭","구급차","오리 가족"]:
+["Puppy car","Elephant bus","Bunny scooter","Ice cream truck","Ambulance","Duck family"];
+
+const vehicleTips=ko?
+["차를 톡 누르면 멈추고, 다시 톡 하면 출발!","긴 버스는 꼬리까지 지나간 뒤 출발해요","스쿠터는 빨라요! 조금 일찍 멈춰 주세요","노랫소리 근처의 차들이 느려져요","구급차는 멈추지 않아요! 길을 비워 주세요","오리 앞에서는 차들이 알아서 멈춰요"]:
+["Tap to stop. Tap again to go!","Leave room for the entire bus","Scooters are fast. Stop them early!","Its music slows nearby traffic","Ambulances cannot stop. Clear the way!","Cars stop automatically for ducklings"];
+
+const vehicleColors=["#ef705e","#ffcc62","#78d3cd","#90b9ef","#b092db","#f393b4","#70c989"];
+const shopNames=ko?["폭신폭신 방석","철깅철깅 범퍼","알록달록 가로수"]:["Comfy cushion","Sturdy bumper","Colorful trees"];
+const shopDesc=ko?
+["기다릴 수 있는 시간이 1.5초씩 늘어요","한 판에 충돌 한 번을 더 견뎌요","꽃과 열매가 달린 가로수를 심어요"]:
+["Adds 1.5 seconds of patience per level","Survive one extra collision per run","Plant colorful flowering trees"];
+const prices=[[28,65,125],[90],[55,110,185]];
+const typeLength=[34,62,26,43,42];
+const typeWidth=[22,24,16,24,23];
+const typeSpeed=[1,.77,1.33,.83,1.38];
+const typeCoin=[2,4,3,4,9];
+
+let data={v:1,coins:0,total:0,up:[0,0,0],best:[0,0,0,0,0],map:0,runs:0};
+let saveQueue=Promise.resolve(),saveTimer=0,saveDirty=false,saveText="",saveVersion=0;
+
+let mode="loading",returnMode="title",mapIndex=0;
+let gameActive=false,sent=false,hidden=false;
+let time=0,clock=0,last=performance.now(),wave=1,waveTime=0,rest=false;
+let roads=[],routes=[],cars=[],crashes=[],particles=[],floaters=[],coinFlights=[];
+let ducks=null,train=null,nextDuck=0,nextTrain=0;
+let uid=0,nextSpawn=0,spawnPlan=[],spawnIndex=0;
+let score=0,runCoins=0,passed=0,nearCount=0,ambulances=0,duckCount=0;
+let lives=3,maxLives=3,combo=0,bestCombo=0,lastNear=-10;
+let actions=0,goodActions=0,lastAction=-100,lastTap=-100;
+let introductions=new Set(),pairState=new Map();
+let input=null,selected=-1,keyboard=false;
+let toast="",toastUntil=0,toastColor="#fff1b8";
+let flash=0,shake=0,collisionLock=0,phaseBanner=0;
+let finalResult=null,finishDelay=0,activity=0;
+let demoTarget=null,tutorialStage=0,firstResume=false;
+let music=null,master=null,musicBus=null,muted=false,nextBeat=0,beatIndex=0;
+let lastHorn=-10,lastEngine=-10,nextIceNote=0;
+let mapCache=null;
+const TOTAL_WAVES=7;
+const FIXED=1/90;
+let accumulator=0;
+
+function oval(x,y,rx,ry,c,rot=0,stroke=null,lw=1){
+ g.beginPath();g.ellipse(x,y,Math.max(.01,rx),Math.max(.01,ry),rot,0,TAU);
+ if(c){g.fillStyle=c;g.fill()}
+ if(stroke){g.strokeStyle=stroke;g.lineWidth=lw;g.stroke()}
+}
+function circle(x,y,r,c,stroke=null,lw=1){oval(x,y,r,r,c,0,stroke,lw)}
+function box(x,y,w,h,r,c,stroke=null,lw=1){
+ if(w<=0||h<=0)return;
+ r=Math.max(0,Math.min(r,w/2,h/2));
+ g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);
+ g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();
+ if(c){g.fillStyle=c;g.fill()}
+ if(stroke){g.strokeStyle=stroke;g.lineWidth=lw;g.stroke()}
+}
+function path(p,c,stroke=null,lw=1,close=true){
+ g.beginPath();g.moveTo(p[0],p[1]);
+ for(let i=2;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);
+ if(close)g.closePath();
+ if(c){g.fillStyle=c;g.fill()}
+ if(stroke){g.strokeStyle=stroke;g.lineWidth=lw;g.stroke()}
+}
+function line(x,y,a,b,c,w=2){path([x,y,a,b],null,c,w,false)}
+function curve(x,y,a,b,u,v,c,w=2){
+ g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(a,b,u,v);g.strokeStyle=c;g.lineWidth=w;g.stroke()
+}
+function arc(x,y,r,a,b,c,w=2){
+ g.beginPath();g.arc(x,y,r,a,b);g.strokeStyle=c;g.lineWidth=w;g.stroke()
+}
+function text(s,x,y,size=14,c=INK,align="center",weight=800,max=390){
+ g.font=`${weight} ${size}px system-ui,-apple-system,sans-serif`;
+ g.textAlign=align;g.textBaseline="middle";g.fillStyle=c;g.fillText(String(s),x,y,max)
+}
+function grad(y,h,a,b){
+ let q=g.createLinearGradient(0,y,0,y+h);q.addColorStop(0,a);q.addColorStop(1,b);return q
+}
+function glow(x,y,r,c){
+ let q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,c);q.addColorStop(1,"#ffda7500");circle(x,y,r,q)
+}
+function star(x,y,r,c,n=5,rot=-PI/2){
+ let p=[];for(let i=0;i<n*2;i++){
+ let a=rot+i*PI/n,k=i%2?r*.45:r;p.push(x+Math.cos(a)*k,y+Math.sin(a)*k)
+ }
+ path(p,c)
+}
+function heart(x,y,s,c){
+ g.save();g.translate(x,y);g.scale(s,s);g.beginPath();g.moveTo(0,5);
+ g.bezierCurveTo(-13,-3,-4,-10,0,-4);g.bezierCurveTo(4,-10,13,-3,0,5);
+ g.fillStyle=c;g.fill();g.restore()
+}
+function note(x,y,s,c){
+ g.save();g.translate(x,y);g.scale(s,s);
+ oval(-3,4,4.5,3.2,c,-.4);line(1,3,1,-9,c,2.4);curve(1,-9,9,-6,6,-2,c,2.5);
+ g.restore()
+}
+function coin(x,y,s=1){
+ g.save();g.translate(x,y);g.scale(s,s);
+ circle(0,2,10,"#d58c2f",INK,1.8);circle(0,0,10,"#ffdc65",INK,1.7);
+ circle(0,0,6.8,null,"#e3a234",1.4);star(0,0,5,"#fff5b4");
+ line(-6,-6,-3,-8,"#fffde7",1.5);g.restore()
+}
+function bolt(x,y,s=1){
+ g.save();g.translate(x,y);g.scale(s,s);
+ path([-2,-12,8,-12,2,-2,9,-2,-5,13,-2,3,-9,3],"#ffe266",INK,1.6);g.restore()
+}
+function flower(x,y,s,c){
+ for(let i=0;i<5;i++){
+ let a=i*TAU/5;circle(x+Math.cos(a)*3*s,y+Math.sin(a)*3*s,2.7*s,c)
+ }
+ circle(x,y,2*s,"#ffda6b")
+}
+function tree(x,y,s=1,k=0){
+ g.save();g.translate(x,y);g.scale(s,s);
+ oval(4,8,18,12,"#234d4934");
+ box(-4,1,8,17,3,"#ac7750",INK,1.5);
+ const cs=["#59b879","#83cb6e","#68bd96","#e999a8","#f0b368"];
+ circle(-8,-2,11,cs[k%cs.length],INK,1.8);
+ circle(8,-2,11,cs[k%cs.length],INK,1.8);
+ circle(0,-10,13,cs[k%cs.length],INK,1.8);
+ oval(0,-4,16,13,cs[k%cs.length]);
+ oval(-5,-13,6,3.5,"#ffffff4d",-.4);
+ if(data.up[2]>=1||k>=3){
+ flower(-8,-5,.65,k===3?"#fdf0e3":"#fff3bc");
+ flower(6,-12,.6,"#fff2d7")
+ }
+ if(data.up[2]>=2){circle(10,1,3.2,"#f47d65",INK,.8);circle(-1,-2,3.2,"#ffcc59",INK,.8)}
+ if(data.up[2]>=3)star(1,-22,5,"#fff6a2",4);
+ g.restore()
+}
+function house(x,y,s=1,k=0){
+ let colors=["#ec8066","#68b8cf","#eaad56","#9884ce","#7cb593"];
+ g.save();g.translate(x,y);g.scale(s,s);
+ box(-25,-13,56,46,8,"#2b53452e");
+ box(-27,-21,54,45,6,"#fff0c8",INK,2);
+ box(-23,0,46,21,3,"#ffe2ad");
+ box(-6,5,12,18,3,"#98684d",INK,1.5);
+ circle(2,14,1.3,"#fff0ad");
+ for(let i of [-1,1]){
+ box(i*16-5,3,10,10,2,"#90d5e9",INK,1.4);
+ line(i*16,4,i*16,12,"white",1.2)
+ }
+ box(12,-34,10,17,2,"#c17751",INK,1.7);
+ path([-32,-5,-23,-30,22,-30,32,-5,29,1,-29,1],colors[k%5],INK,2.4);
+ line(-21,-26,20,-26,"#ffffff6b",2.8);
+ for(let i=0;i<3;i++)line(-27+i*2,-9-i*5,27-i*2,-9-i*5,"#713f4325",1.5);
+ for(let i=0;i<6;i++)oval(-25+i*10,0,5,3.5,colors[k%5],0,INK,1);
+ g.restore()
+}
+function fountain(x,y,s=1,animated=true){
+ g.save();g.translate(x,y);g.scale(s,s);
+ circle(3,5,32,"#395b573b");
+ circle(0,0,31,"#e6dcbb",INK,2);
+ circle(0,0,25,"#75cfe5","#568ca5",2);
+ circle(0,0,19,null,"#c5f6f2",1.6);
+ circle(0,0,9,"#f5ebca",INK,1.8);
+ circle(0,-3,6,"#a7e4f0",INK,1.2);
+ let t=animated?clock:0;
+ for(let i=0;i<6;i++){
+ let a=i*TAU/6+t*.24;
+ let r=16+Math.sin(t*3+i)*3;
+ curve(0,-4,Math.cos(a)*10,Math.sin(a)*10-8,Math.cos(a)*r,Math.sin(a)*r,"#e0ffff",1.6);
+ circle(Math.cos(a)*r,Math.sin(a)*r,2.1,"#efffff")
+ }
+ g.restore()
+}
+function lantern(x,y,s=1){
+ g.save();g.translate(x,y);g.scale(s,s);
+ glow(0,0,29,"#ffbd6377");oval(0,0,9,12,"#f47d57",0,INK,1.5);
+ oval(-1,0,5,10,"#ffd576");box(-6,-13,12,4,2,"#683d37");
+ box(-6,9,12,4,2,"#683d37");line(0,13,0,18,"#ffe08a",2);
+ g.restore()
+}
+function stall(x,y,s,k){
+ g.save();g.translate(x,y);g.scale(s,s);
+ box(-27,-14,54,40,4,"#a86c50",INK,2);
+ box(-23,-9,46,24,3,"#ffedbd");
+ box(-26,10,52,9,3,"#b7764e",INK,1.5);
+ for(let i=0;i<5;i++)circle(-17+i*8,6,4,["#fb9e51","#f3df75","#e87e8f","#8ad3b4","#fca869"][i],INK,.8);
+ path([-30,-6,-23,-21,23,-21,30,-6],k?"#eb7969":"#699bc5",INK,2);
+ for(let i=0;i<6;i++)box(-30+i*10,-8,10,9,4,i%2?"#fff0ce":k?"#e67762":"#6396bf",INK,1);
+ lantern(22,0,.62);g.restore()
+}
+function face(k,x,y,s=1,mood=0,blink=false){
+ g.save();g.translate(x,y);g.scale(s,s);g.lineCap="round";
+ let c=["#c89263","#98b4c7","#fff0e6","#f2b476","#f0e7da","#ffdc63"][k];
+ if(k===0){
+ oval(-8,-2,4.5,7,"#8b603e",.27,INK,1.2);
+ oval(8,-2,4.5,7,"#8b603e",-.27,INK,1.2)
+ }else if(k===1){
+ for(let i of [-1,1]){
+ circle(i*8,-1,5.5,c,INK,1.4);circle(i*8,-1,3.5,"#efb6bc")
+ }
+ }else if(k===2){
+ for(let i of [-1,1]){
+ oval(i*4,-9,3.3,7.5,c,i*.17,INK,1.3);
+ oval(i*4,-10,1.5,4.6,"#f3bab6",i*.17)
+ }
+ }else if(k===3){
+ path([-8,-4,-9,-12,-2,-7,3,-7,9,-12,8,-4],c,INK,1.4)
+ }else if(k===4){
+ circle(-6,-6,4.3,"#a88066",INK,1.3);circle(6,-6,4.3,"#a88066",INK,1.3)
+ }
+ oval(0,0,9.5,8.3,c,0,INK,1.45);
+ if(k===0||k===3)oval(0,3,6.6,4.5,"#fff0d5");
+ if(k===4){box(-7,-8,14,4,1.5,"#f5fbff",INK,1);line(-2,-6,2,-6,"#df605a",1.5);line(0,-8,0,-4,"#df605a",1.5)}
+ if(mood>0)oval(0,0,9,7.5,"rgba(255,80,56,"+clamp(mood*.5,0,.55)+")");
+ for(let i of [-1,1]){
+ let xx=i*4;
+ if(blink)curve(xx-1.8,-1,xx,-3,xx+1.8,-1,INK,1.15);
+ else{oval(xx,-1.5,1.3,1.8,INK);circle(xx+.25,-2,.4,"white")}
+ if(mood>.7)line(xx-i*1.7,-3.3,xx+i*1.7,-5,INK,1.2)
+ }
+ if(k===1){
+ curve(0,2,-2,10,3,8,"#638497",3.5);
+ line(1,6,3,6,"#bdd5df",1)
+ }else if(k===5){
+ oval(0,3,4,2,"#f19541",0,"#ae682c",.8)
+ }else{
+ oval(0,1.4,2,1.25,INK);
+ if(mood>.65)curve(-2.5,5,0,2.7,2.5,5,INK,1);
+ else curve(-2.5,3.5,0,6.5,2.5,3.5,INK,1)
+ }
+ oval(-7,2,1.8,1,"#ef9b89");oval(7,2,1.8,1,"#ef9b89");
+ g.restore()
+}
+function iceCream(x,y,s=1){
+ g.save();g.translate(x,y);g.scale(s,s);
+ path([-6,1,6,1,0,13],"#e7a75d",INK,1.3);
+ line(-3,4,2,7,"#a57343",1);line(3,4,-2,7,"#a57343",1);
+ circle(0,-2,7,"#fff0cd",INK,1.4);
+ circle(-3,-4,4.3,"#f8b8c4");circle(3,-5,4,"#a3d9c9");
+ circle(0,-9,2.5,"#ed6855");g.restore()
+}
+
+function freshSave(){return{v:1,coins:0,total:0,up:[0,0,0],best:[0,0,0,0,0],map:0,runs:0}}
+function parseSave(s){
+ try{
+ if(typeof s!=="string"||s.length>20000)return null;
+ let a=JSON.parse(s);
+ if(!a||a.v!==1||!Array.isArray(a.up)||a.up.length!==3||!Array.isArray(a.best)||a.best.length!==5)return null;
+ if(!a.up.every((v,i)=>Number.isInteger(v)&&v>=0&&v<=prices[i].length))return null;
+ if(!a.best.every(v=>Number.isSafeInteger(v)&&v>=0&&v<=1e12))return null;
+ if(![a.coins,a.total,a.runs].every(v=>Number.isSafeInteger(v)&&v>=0&&v<=1e12))return null;
+ if(a.coins>a.total||!Number.isInteger(a.map)||a.map<0||a.map>4||a.total<unlockCost[a.map])return null;
+ return{v:1,coins:a.coins,total:a.total,up:a.up.slice(),best:a.best.slice(),map:a.map,runs:a.runs}
+ }catch(e){return null}
+}
+async function loadProgress(){
+ let a=null;
+ try{
+ if(typeof window.HANPAN?.load==="function"){
+ const s=await window.HANPAN?.load?.();a=parseSave(s)
+ }else a=parseSave(localStorage.getItem(storageKey))
+ }catch(e){
+ try{a=parseSave(localStorage.getItem(storageKey))}catch(err){}
+ }
+ data=a||freshSave();mapIndex=data.map;prepareMap();showTitle()
+}
+function saveProgress(){
+ clearTimeout(saveTimer);saveDirty=false;
+ let raw=JSON.stringify(data),version=++saveVersion;
+ saveText=L("저장 중…","Saving…");
+ try{localStorage.setItem(storageKey,raw)}catch(e){}
+ saveQueue=saveQueue.catch(()=>{}).then(async()=>{
+ let ok=false;
+ try{
+ if(typeof window.HANPAN?.save==="function"){
+ await window.HANPAN?.save?.(raw);ok=true
+ }else{localStorage.setItem(storageKey,raw);ok=true}
+ }catch(e){
+ try{localStorage.setItem(storageKey,raw);ok=true}catch(err){}
+ }
+ if(version===saveVersion){
+ saveText=ok?L("지도와 성장 기록 저장 완료","Maps and upgrades saved"):L("저장할 수 없어요","Saving unavailable");
+ let el=document.getElementById("saveStatus");if(el)el.textContent=saveText
+ }
+ });
+ return saveQueue
+}
+function scheduleSave(){
+ if(saveDirty)return;
+ saveDirty=true;saveTimer=setTimeout(saveProgress,850)
+}
+function openMap(i){return data.total>=unlockCost[i]}
+function unlockedCount(){return unlockCost.filter(v=>data.total>=v).length}
+function shopPrice(i){return prices[i][data.up[i]]??0}
+function buy(i){
+ if(data.up[i]>=prices[i].length)return;
+ let cost=shopPrice(i);
+ if(data.coins<cost){
+ let e=document.getElementById("shopMessage");
+ if(e)e.textContent=L("동전 "+(cost-data.coins)+"개가 더 필요해요.","Need "+(cost-data.coins)+" more coins.");
+ sound("bad");return
+ }
+ data.coins-=cost;data.up[i]++;saveProgress();sound("win");prepareMap();renderShop();
+ let e=document.getElementById("shopMessage");
+ if(e)e.textContent=shopNames[i]+L(" 강화 완료!"," upgraded!")
+}
+
+function initAudio(){
+ try{
+ if(!music){
+ let AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+ music=new AC();master=music.createGain();musicBus=music.createGain();
+ let comp=music.createDynamicsCompressor();comp.threshold.value=-19;comp.ratio.value=5;
+ master.gain.value=muted?0:.57;musicBus.gain.value=.48;
+ musicBus.connect(master);master.connect(comp);comp.connect(music.destination);
+ nextBeat=music.currentTime+.04
+ }
+ if(music.state==="suspended")music.resume().catch(()=>{})
+ }catch(e){music=null}
+}
+function tone(f,t,d,v=.1,type="sine",end=0,bus=null,attack=.008){
+ if(!music||muted||!master)return;
+ t=Math.max(music.currentTime,t);
+ let o=music.createOscillator(),a=music.createGain();
+ o.type=type;o.frequency.setValueAtTime(f,t);
+ if(end>0)o.frequency.exponentialRampToValueAtTime(end,t+d*.85);
+ a.gain.setValueAtTime(.0001,t);
+ a.gain.exponentialRampToValueAtTime(Math.max(.0002,v),t+Math.min(attack,d*.45));
+ a.gain.exponentialRampToValueAtTime(.0001,t+d);
+ o.connect(a);a.connect(bus||master);o.start(t);o.stop(t+d+.035)
+}
+function noise(t,d,v,f,bus=null){
+ if(!music||muted)return;
+ let n=Math.floor(music.sampleRate*d),buffer=music.createBuffer(1,n,music.sampleRate);
+ let a=buffer.getChannelData(0);
+ for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*Math.pow(1-i/n,2);
+ let src=music.createBufferSource(),filter=music.createBiquadFilter(),gain=music.createGain();
+ src.buffer=buffer;filter.type="highpass";filter.frequency.value=f;gain.gain.value=v;
+ src.connect(filter);filter.connect(gain);gain.connect(bus||master);src.start(Math.max(music.currentTime,t))
+}
+function pitch(n){return 261.625565*Math.pow(2,n/12)}
+function piano(n,t,v=.09,bus=null){
+ let f=pitch(n);
+ tone(f,t,.44,v,"triangle",0,bus);
+ tone(f*2,t,.19,v*.23,"sine",0,bus)
+}
+function sound(k){
+ if(!music||muted)return;
+ let t=music.currentTime;
+ if(k==="stop"){tone(460,t,.095,.085,"triangle",245);return}
+ if(k==="go"){tone(320,t,.11,.08,"triangle",570);return}
+ if(k==="boost"){
+ if(clock-lastEngine<.09)return;lastEngine=clock;
+ tone(140,t,.32,.085,"sawtooth",580);tone(260,t,.32,.06,"sine",790);return
+ }
+ if(k==="coin"){piano(16,t,.075);piano(19,t+.07,.065);return}
+ if(k==="near"){
+ let a=[7,9,12,14,16,19,21,24];
+ let n=a[Math.min(a.length-1,combo-1)];
+ piano(n,t,.15);tone(pitch(n+12),t+.04,.29,.065);return
+ }
+ if(k==="horn"){
+ if(clock-lastHorn<.24)return;lastHorn=clock;
+ tone(325,t,.21,.13,"triangle");tone(412,t,.21,.10,"triangle");
+ tone(325,t+.21,.13,.095,"triangle");tone(412,t+.21,.13,.075,"triangle");return
+ }
+ if(k==="crash"){
+ tone(155,t,.34,.21,"triangle",510);
+ tone(570,t+.08,.43,.145,"sine",72);
+ tone(245,t+.12,.31,.11,"triangle",110);
+ noise(t,.16,.09,500);return
+ }
+ if(k==="win"){[0,4,7,9,12,16,19].forEach((n,i)=>piano(n,t+i*.08,.12));return}
+ if(k==="bad"){tone(210,t,.17,.08,"triangle",120);return}
+ if(k==="train"){tone(340,t,.35,.11,"sine");tone(453,t,.35,.08);return}
+ if(k==="duck"){tone(610,t,.12,.055,"triangle",350);tone(650,t+.15,.1,.05,"triangle",410);return}
+ if(k==="tap")tone(610,t,.08,.065,"sine",820)
+}
+function musicScheduler(){
+ if(!music||muted||music.state!=="running"||mode!=="play")return;
+ let now=music.currentTime;
+ if(nextBeat<now-.1)nextBeat=now+.05;
+ const chords=[[0,4,7,11],[-3,0,4,7],[2,5,9,12],[-5,-1,2,5]];
+ const lead=[7,9,12,7,4,7,11,9,12,16,14,9,7,9,4,2,5,9,12,14,17,14,9,5,7,11,14,12,9,7,4,2];
+ while(nextBeat<now+.16){
+ let i=beatIndex%32,t=nextBeat,ch=chords[Math.floor(i/8)],n=lead[i];
+ let sp=.247-wave*.006;
+ if(i%2===0){
+ let bass=[ch[0],ch[2],ch[1],ch[2]][Math.floor(i/2)%4];
+ tone(pitch(bass-12),t,.4,.15,"triangle",pitch(bass-12)*.99,musicBus)
+ }
+ if(i%4===0)tone(135,t,.17,.15,"sine",48,musicBus);
+ if(i%4===2)noise(t,.11,.10,1800,musicBus);
+ if(i%4===1||i%8===6)for(let v of ch.slice(1))piano(v,t,.045,musicBus);
+ if(i%4===0||i%8===5)piano(n+12,t,.063,musicBus);
+ if(wave>=2&&i%2===1)noise(t,.05,.046,5200,musicBus);
+ if(wave>=3&&(i%4===3||i%8===2))tone(pitch(n+12),t,.25,.055,"triangle",0,musicBus);
+ if(wave>=4&&i%4===0){
+ tone(pitch(ch[1]),t,.85,.035,"sine",0,musicBus);
+ tone(pitch(ch[3]),t,.72,.027,"triangle",0,musicBus)
+ }
+ if(wave>=5&&i%8===7)piano(n+19,t,.045,musicBus);
+ if(wave>=6&&i%4===2)tone(pitch(ch[0]-5),t,.18,.05,"sine",0,musicBus);
+ nextBeat+=sp*(i%2===0?1.22:.78);beatIndex++
+ }
+}
+setInterval(musicScheduler,35);
+function toggleSound(){
+ muted=!muted;initAudio();
+ if(master)master.gain.setTargetAtTime(muted?0:.57,music.currentTime,.02);
+ if(!muted&&music){nextBeat=music.currentTime+.04;sound("tap")}
+}
+
+function makePath(points,meta={}){
+ let p=[],length=0;
+ for(let v of points){
+ if(p.length){
+ let last=p[p.length-1],d=dist(last.x,last.y,v.x,v.y);
+ if(d<.001)continue;
+ length+=d
+ }
+ p.push({x:v.x,y:v.y,d:length})
+ }
+ return{p,length,...meta}
+}
+function pointOn(route,s){
+ let p=route.p,n=p.length;
+ s=clamp(s,0,route.length);
+ let lo=0,hi=n-1;
+ while(hi-lo>1){
+ let mid=(lo+hi)>>1;if(p[mid].d<=s)lo=mid;else hi=mid
+ }
+ let a=p[lo],b=p[hi],k=(s-a.d)/Math.max(.001,b.d-a.d);
+ return{x:mix(a.x,b.x,k),y:mix(a.y,b.y,k),a:Math.atan2(b.y-a.y,b.x-a.x)}
+}
+function addSegment(p,a,b,count=12){
+ for(let i=0;i<=count;i++){
+ let k=i/count;p.push({x:mix(a.x,b.x,k),y:mix(a.y,b.y,k)})
+ }
+}
+function addCurve(p,a,b,c,d,count=36){
+ for(let i=0;i<=count;i++){
+ let t=i/count,u=1-t;
+ p.push({x:u*u*u*a.x+3*u*u*t*b.x+3*u*t*t*c.x+t*t*t*d.x,
+ y:u*u*u*a.y+3*u*u*t*b.y+3*u*t*t*c.y+t*t*t*d.y})
+ }
+}
+function plus(p,v,k){return{x:p.x+v.x*k,y:p.y+v.y*k}}
+function lanePoint(center,a,forward,offset=18){
+ return{x:center.x+Math.cos(a)*forward-Math.sin(a)*offset,
+ y:center.y+Math.sin(a)*forward+Math.cos(a)*offset}
+}
+function endpoint(center,a,enter,offset=18){
+ let p=lanePoint(center,a,0,offset),v=vec(a);
+ if(Math.abs(v.x)>.5)p.x=(v.x>0)===enter?-65:465;
+ else p.y=(v.y>0)===enter?TOP-72:BOTTOM+72;
+ return p
+}
+function makeStreetRoute(center,dir,turn,junction){
+ let a=dir*PI/2,b=a+turn*PI/2;
+ let start=endpoint(center,a,true),finish=endpoint(center,b,false);
+ let p=[];
+ if(turn===0)addSegment(p,start,finish,36);
+ else{
+ let d=turn>0?55:76;
+ let from=lanePoint(center,a,-d),to=lanePoint(center,b,d);
+ let radius=turn>0?d-18:d+18;
+ addSegment(p,start,from,16);
+ addCurve(p,from,plus(from,vec(a),radius*.5523),plus(to,vec(b),-radius*.5523),to,40);
+ addSegment(p,to,finish,16)
+ }
+ let route=makePath(p,{dir,turn,junction,center,entry:dir+":"+((dir%2===0)?junction:"V")});
+ let best=Infinity;
+ for(let q of route.p){
+ let d=dist(q.x,q.y,center.x,center.y);
+ if(d<best){best=d;route.cross=q.d}
+ }
+ return route
+}
+function makeRoundRoute(dir,exitCount){
+ let center={x:200,y:338},a=dir*PI/2;
+ let start=endpoint(center,a,true);
+ let from=lanePoint(center,a,-113);
+ let angleIn=a+PI-.50;
+ let r=78;
+ let inPoint={x:200+Math.cos(angleIn)*r,y:338+Math.sin(angleIn)*r};
+ let outDir=(dir+1-(exitCount-1)+8)%4;
+ let b=outDir*PI/2;
+ let angleOut=b+.50;
+ while(angleOut>=angleIn-.12)angleOut-=TAU;
+ let outPoint={x:200+Math.cos(angleOut)*r,y:338+Math.sin(angleOut)*r};
+ let to=lanePoint(center,b,113),end=endpoint(center,b,false);
+ let p=[];
+ addSegment(p,start,from,12);
+ addCurve(p,from,plus(from,vec(a),35),plus(inPoint,vec(angleIn-PI/2),-28),inPoint,25);
+ let n=Math.ceil((angleIn-angleOut)*22);
+ for(let i=0;i<=n;i++){
+ let q=mix(angleIn,angleOut,i/n);
+ p.push({x:200+Math.cos(q)*r,y:338+Math.sin(q)*r})
+ }
+ addCurve(p,outPoint,plus(outPoint,vec(angleOut-PI/2),28),plus(to,vec(b),-35),to,25);
+ addSegment(p,to,end,12);
+ let route=makePath(p,{dir,turn:exitCount,junction:0,center,entry:dir+":R"});
+ route.cross=dist(start.x,start.y,from.x,from.y)+50;
+ return route
+}
+function prepareRoutes(){
+ roads=[];routes=[];
+ if(mapIndex===1)roads=[{x:200,y:231},{x:200,y:450}];
+ else if(mapIndex===3)roads=[{x:200,y:270}];
+ else roads=[{x:200,y:338}];
+ if(mapIndex===2){
+ for(let dir=0;dir<4;dir++)for(let k=1;k<=3;k++)routes.push(makeRoundRoute(dir,k));
+ }else{
+ for(let j=0;j<roads.length;j++){
+ for(let d=0;d<4;d++){
+ for(let turn of [-1,0,1]){
+ if(mapIndex===1&&d%2===1&&turn===0&&j===1)continue;
+ routes.push(makeStreetRoute(roads[j],d,turn,j))
+ }
+ }
+ }
+ }
+}
+function routeFor(dir,j=0,turn=0){
+ let list=routes.filter(r=>r.dir===dir&&r.junction===j&&r.turn===turn);
+ if(!list.length)list=routes.filter(r=>r.dir===dir&&r.turn===turn);
+ if(!list.length)list=routes.filter(r=>r.dir===dir);
+ return pick(list)
+}
+function chooseRoute(){
+ let dir=Math.floor(Math.random()*4),j=mapIndex===1?Math.floor(Math.random()*2):0;
+ let turn=mapIndex===2?pick([1,2,2,3]):Math.random()<.40?pick([-1,1]):0;
+ return routeFor(dir,j,turn)
+}
+
+function drawCrosswalk(x,y,vertical){
+ g.save();g.translate(x,y);if(vertical)g.rotate(PI/2);
+ for(let i=-3;i<=3;i++)box(-10,i*9-2.5,20,5,1.4,"#f5f1dcbf");
+ g.restore()
+}
+function drawRoad(x1,y1,x2,y2){
+ line(x1,y1,x2,y2,"#e1d6b6",99);
+ line(x1,y1,x2,y2,ROAD_EDGE,85);
+ line(x1,y1,x2,y2,ROAD,78);
+ g.save();g.setLineDash([13,12]);line(x1,y1,x2,y2,"#f8dd9e",2.2);g.restore()
+}
+function roadMarks(c){
+ let x=c.x,y=c.y;
+ box(x-41,y-41,82,82,3,ROAD);
+ for(let i of [-1,1]){
+ drawCrosswalk(x+i*59,y,false);drawCrosswalk(x,y+i*59,true);
+ line(x+i*72,y+i*2,x+i*72,y+i*35,"#f2edda",2);
+ line(x-i*35,y+i*72,x-i*2,y+i*72,"#f2edda",2)
+ }
+ for(let i of [-1,1])for(let j of [-1,1])circle(x+i*45,y+j*45,3.5,"#f4d78c","#a88b59",1)
+}
+function deterministic(seed){
+ let n=seed>>>0;
+ return()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296}
+}
+function drawGround(){
+ let rng=deterministic(9187+mapIndex*517);
+ g.fillStyle=mapIndex===4?"#6a9a89":mapIndex===3?"#acd990":"#a9db9b";
+ g.fillRect(0,0,W,H);
+ for(let i=0;i<185;i++){
+ let x=rng()*400,y=TOP+rng()*(BOTTOM-TOP);
+ oval(x,y,2+rng()*5,1+rng()*2,"#5eac7650",rng()*PI);
+ if(i%8===0)flower(x,y,.6,i%3?"#fff0b6":"#f5b8ae")
+ }
+ for(let i=0;i<12;i++){
+ let x=i%2===0?0:400,y=TOP+Math.floor(i/2)*96;
+ box(x-26,y,52,45,12,"#7bc29666")
+ }
+ if(mapIndex===2){
+ drawRoad(-80,338,480,338);drawRoad(200,TOP-100,200,BOTTOM+100);
+ circle(200,338,122,"#e7ddbb");circle(200,338,112,ROAD_EDGE);
+ circle(200,338,108,ROAD);circle(200,338,53,ROAD_EDGE);
+ circle(200,338,49,"#e8dfc3");circle(200,338,43,"#87ce8c");
+ for(let d=0;d<4;d++){
+ let a=d*PI/2;
+ let x=200+Math.cos(a)*131,y=338+Math.sin(a)*131;
+ drawCrosswalk(x,y,d%2===1);
+ let q=a+.8;
+ g.save();g.translate(200+Math.cos(q)*79,338+Math.sin(q)*79);g.rotate(q-PI/2);
+ path([9,0,-4,-5,-4,5],"#f8ebbd");g.restore()
+ }
+ }else{
+ drawRoad(200,TOP-100,200,BOTTOM+100);
+ for(let c of roads)drawRoad(-90,c.y,490,c.y);
+ for(let c of roads)roadMarks(c);
+ }
+ if(mapIndex===1){
+ let places=[[55,132],[344,139],[55,337],[346,338],[55,542],[345,545]];
+ places.forEach((p,i)=>house(p[0],p[1],.88,i));
+ for(let y of [171,294,377,506])for(let x of [114,286])tree(x,y,.75,(y+x)%3)
+ }else if(mapIndex===3){
+ for(let p of [[54,155,0],[347,158,1],[63,519,3],[341,527,2]])house(p[0],p[1],1.05,p[2]);
+ for(let x of [21,110,290,376])for(let y of [196,350,482])tree(x,y,.82,Math.floor(x)%3);
+ box(-10,391,420,60,0,"#c5ae8c");
+ for(let x=-12;x<420;x+=15)box(x,393,8,55,2,"#8a6d54");
+ line(-20,404,420,404,"#3c5260",6);line(-20,438,420,438,"#3c5260",6);
+ line(-20,403,420,403,"#b6c5c8",2);line(-20,437,420,437,"#b6c5c8",2);
+ for(let y of [378,463])line(162,y,238,y,"#fff2d3",3);
+ }else if(mapIndex===4){
+ for(let j=0;j<4;j++){
+ let y=[145,230,444,535][j];
+ for(let x of [54,346])stall(x,y,.95,(j+x)%3===0);
+ }
+ for(let i=0;i<6;i++){
+ let y=115+i*80;
+ tree(111,y,.62,3);tree(289,y,.62,4)
+ }
+ }else{
+ let off=mapIndex===2?16:0;
+ for(let p of [[55,150,0],[343,155,1],[60,530,3],[340,526,2]]){
+ house(p[0],p[1],1.08,p[2])
+ }
+ for(let x of [28,108,292,372]){
+ for(let y of [218-off,458+off])tree(x,y,.83,Math.floor(rng()*3))
+ }
+ if(mapIndex===0){
+ fountain(76,258,.76,false);fountain(321,419,.75,false);
+ tree(109,407,.72,2);tree(288,268,.72,1)
+ }
+ }
+ if(data.up[2]>0){
+ for(let i=0;i<9;i++){
+ let y=114+i*55;
+ if(roads.some(c=>Math.abs(c.y-y)<53)||mapIndex===3&&Math.abs(y-421)<47)continue;
+ tree(13,y,.65,i%2?3:4);tree(388,y,.63,i%2?4:3)
+ }
+ }
+ if(mapIndex===4){
+ g.fillStyle="#1b305353";g.fillRect(0,TOP,400,BOTTOM-TOP);
+ for(let x of [24,130,270,376]){
+ for(let y of [128,210,281,398,476,554]){
+ if(Math.abs(y-338)<48)continue;
+ lantern(x,y,.78)
+ }
+ }
+ for(let y of [113,560]){
+ curve(0,y,200,y+36,400,y,"#384455",2);
+ for(let i=0;i<9;i++){
+ let u=(i+.5)/9;lantern(400*u,y+72*u*(1-u),.57)
+ }
+ }
+ }
+}
+function prepareMap(){
+ prepareRoutes();
+ mapCache=document.createElement("canvas");mapCache.width=800;mapCache.height=1420;
+ let old=g;g=mapCache.getContext("2d");g.scale(2,2);g.lineCap="round";g.lineJoin="round";
+ drawGround();g=old
+}
+
+function vehicleBase(k,c,t,stopped=false){
+ let len=typeLength[k],w=typeWidth[k],h=len/2;
+ for(let a of [-1,1])for(let b of [-1,1]){
+ box(a*(h-7)-4,b*(w/2-1)-2.3,8,4.6,2,"#263d4e",INK,1)
+ }
+ if(k===2){
+ box(-13,-4,26,8,4,"#405866",INK,1.5);
+ oval(0,0,10,7,c,0,INK,1.6);
+ line(6,-8,6,8,INK,2.5);circle(9,0,3.5,"#fff3ae",INK,1.1);
+ box(-12,-5,8,10,3,"#795e55",INK,1.4)
+ }else{
+ box(-h,-w/2,len,w,6,c,INK,2.1);
+ box(-h+2,-w/2+2,len-4,w-4,5,"#ffffff20");
+ if(k===1){
+ box(-h+4,-w/2+3,len-9,w-6,4,"#f3a94b",INK,1.2);
+ for(let x=-h+7;x<h-13;x+=10){
+ box(x,-w/2+3,7,6,2,"#9cdeed",INK,.9);
+ box(x,w/2-9,7,6,2,"#98d8e8",INK,.9)
+ }
+ box(-13,-5,22,10,3,"#ffe798",INK,1);
+ line(-9,-2,4,-2,"#d8ac58",1.2);line(-9,2,4,2,"#d8ac58",1.2)
+ }else if(k===3){
+ box(-h+2,-w/2+2,23,w-4,4,"#ffb2c5",INK,1.3);
+ for(let i=0;i<4;i++)box(-h+4+i*5,-w/2+3,3,w-6,1,"#fff2d5");
+ iceCream(-9,0,.68)
+ }else if(k===4){
+ box(-h+3,-w/2+3,21,w-6,4,"#fffaf0",INK,1.1);
+ line(-16,0,-6,0,"#e65d5b",4);line(-11,-5,-11,5,"#e65d5b",4);
+ box(1,-w/2+2,5,w-4,2,"#8395a3",INK,1);
+ box(1,-w/2+2,5,8,1,Math.sin(t*19)>0?"#ff5e59":"#efbeb4");
+ box(1,0,5,9,1,Math.sin(t*19)<0?"#62bcff":"#b3d7ef")
+ }else{
+ box(-h+5,-w/2+3,len-10,w-6,5,"#9cd8e3",INK,1.3);
+ box(-h+9,-w/2+3,len-20,w-6,4,c,INK,1);
+ line(-4,-6,-4,6,"#ffffff66",1.8)
+ }
+ if(k!==1)box(h-9,-w/2+4,6,w-8,2,"#9adbe7",INK,.9);
+ for(let b of [-1,1]){
+ box(h-3,b*(w/2-5)-2,3,4,1.4,"#fff3a4",INK,.65);
+ box(-h,b*(w/2-5)-2,3,4,1.2,stopped?"#ff3c3c":"#bf5147",INK,.6)
+ }
+ line(-h+5,-w/2+1.5,h-6,-w/2+1.5,"#ffffff72",1.3)
+ }
+}
+function carArt(k,x,y,a,c,s=1,t=0,mood=0,stopped=false,spin=0){
+ g.save();g.translate(x,y);
+ let len=typeLength[k],w=typeWidth[k];
+ g.save();g.translate(2.5,4);g.rotate(a+spin);g.scale(s,s);
+ box(-len/2,-w/2,len,w,6,"#183b4d48");g.restore();
+ g.save();g.rotate(a+spin);g.scale(s,s);vehicleBase(k,c,t,stopped);g.restore();
+ let fx=k===1?17:k===3||k===4?10:k===2?0:2;
+ let p=vec(a+spin);
+ g.save();g.translate(p.x*fx*s,p.y*fx*s);
+ if(spin)g.rotate(spin);
+ face(k,0,-1.8*s,(k===2?.74:.87)*s,mood,Math.sin(t*1.54+k*3)>.997);
+ g.restore();g.restore()
+}
+function drawCar(o){
+ let p=o.pos,x=p.x,y=p.y;
+ if(x< -55||x>455||y<TOP-55||y>BOTTOM+55)return;
+ let d=vec(p.a);
+ if(o.k===3){
+ g.save();g.globalAlpha=.14+.035*Math.sin(clock*5);
+ circle(x,y,76,"#ffa8d6");
+ circle(x,y,76,null,"#fff1ff",2);g.restore();
+ for(let j=0;j<3;j++){
+ let a=clock*1.5+j*TAU/3;
+ note(x+Math.cos(a)*35,y+Math.sin(a)*30,.65,"#ffe0f1")
+ }
+ }
+ if(o.k===4){
+ let on=Math.sin(clock*18)>0;
+ glow(x,y,32,on?"#ff6b6988":"#69b8ff88");
+ if(Math.floor(clock*5)%2===0){
+ g.save();g.translate(x,y);g.rotate(p.a);
+ path([25,-4,34,0,25,4],null,"#fff4a9",2.5,false);g.restore()
+ }
+ }
+ if(o.boost>0){
+ for(let i=-1;i<=1;i++){
+ let a=o.len/2+4;
+ line(x-d.x*a-d.y*i*5,y-d.y*a+d.x*i*5,
+ x-d.x*(a+12+i*3)-d.y*i*5,y-d.y*(a+12+i*3)+d.x*i*5,"#fff2a7",2.3)
+ }
+ }
+ let mood=clamp(o.wait/o.patience,0,1);
+ carArt(o.k,x,y,p.a,o.color,1,clock+o.phase,mood,o.stop||o.queued);
+ if(o.stop||o.queued||o.wait>.35){
+ let yy=y-(Math.abs(d.y)*o.len/2+16);
+ if(yy<TOP+13)yy=y+o.len/2+18;
+ let xx=clamp(x,15,385);
+ g.save();g.translate(xx,yy);
+ circle(0,0,12.5,mood>.75?"#ff9e86":"#fff5d9",INK,1.5);
+ face(o.k,0,.8,.72,mood);
+ arc(0,0,14,-PI/2,-PI/2+TAU*clamp(mood,.01,1),mood>.72?"#f1504c":"#ffbf55",2.7);
+ if(o.stop){box(7,-11,8,11,3,"#f26d61",INK,1);line(10,-8,10,-3,"white",1.4);line(13,-8,13,-3,"white",1.4)}
+ g.restore()
+ }
+ if(o.forced>0){text("!",x+14,y-17,19,"#fff3ac")}
+ if(keyboard&&o.id===selected){
+ circle(x,y,o.len*.5+8,null,"#fff2a1",2.5);
+ circle(x,y,o.len*.5+11,null,"#315974",1)
+ }
+}
+function drawDuck(x,y,s,t){
+ g.save();g.translate(x,y);g.scale(s,s);
+ oval(1,7,9,4,"#253c4330");
+ for(let i of [-1,1])oval(i*4,6+Math.sin(t*12+i)*1.5,3,1.7,"#ef9e45");
+ oval(0,2,8,7,"#ffdb65",0,INK,1.2);
+ face(5,0,-4,.74,0,false);g.restore()
+}
+function drawDucks(){
+ if(!ducks)return;
+ let d=ducks;
+ for(let i=0;i<4;i++){
+ let y=d.y-i*d.dir*13;
+ let x=d.x+Math.sin(clock*6+i)*2;
+ drawDuck(x,y,i===0?1:.68,clock+i)
+ }
+ if(d.age<1.6){
+ box(d.x-22,d.y-28,44,17,8,"#fff3bb",INK,1.3);
+ text("♪ ♪",d.x,d.y-19,11,INK)
+ }
+}
+function trainFront(){
+ if(!train)return -1000;
+ return train.dir>0?-75+(train.age-2.8)*148:475-(train.age-2.8)*148
+}
+function drawRail(){
+ if(mapIndex!==3)return;
+ let warning=!!train;
+ for(let side of [-1,1]){
+ let x=side===-1?148:252,y=side===-1?374:467;
+ box(x-10,y-9,20,18,5,"#354953",INK,1.7);
+ circle(x-4,y,3.4,warning&&Math.sin(clock*16)>0?"#ff624b":"#874a46");
+ circle(x+4,y,3.4,warning&&Math.sin(clock*16)<=0?"#ff624b":"#874a46");
+ let sign=side===-1?1:-1;
+ let a=warning?clamp(train.age/.9,0,1):0;
+ g.save();g.translate(x+sign*4,y+side*8);
+ g.rotate(side*(1-a)*.94);
+ line(0,0,sign*43,0,INK,7);line(0,0,sign*43,0,"#fff2d3",5);
+ for(let i=0;i<3;i++)line(sign*(i*14+2),0,sign*(i*14+8),0,"#ed6659",5);
+ g.restore()
+ }
+ if(!train)return;
+ let f=trainFront();
+ if(train.age<2.8){
+ box(104,404,192,34,14,"#ffdd75",INK,2);
+ text(L("기차! ","TRAIN! ")+Math.ceil(2.8-train.age),200,421,16,INK)
+ }
+ for(let i=0;i<8;i++){
+ let x=f-train.dir*i*60;
+ if(x< -58||x>458)continue;
+ g.save();g.translate(x,421);g.scale(train.dir,1);
+ box(-29,-17,58,39,7,"#283f4d58");
+ box(-28,-18,56,36,7,i===0?"#ed7657":i%2?"#79b8d5":"#f1c05f",INK,2.3);
+ box(-23,-13,46,26,5,i===0?"#ffd6a3":"#e0ece7",INK,1.3);
+ for(let j=0;j<3;j++)box(-18+j*13,-9,10,18,2,"#5b8497",INK,1);
+ if(i===0){circle(20,0,6,"#fff2ae",INK,1.3);box(-20,-12,9,24,2,"#c87854",INK,1)}
+ g.restore()
+ }
+}
+
+function newCar(k,route,s=0,speedOverride=0){
+ let speed=(78+(wave-1)*7.6)*typeSpeed[k];
+ let p=pointOn(route,s);
+ return{id:++uid,k,route,s,pos:p,prev:p,
+ len:typeLength[k],w:typeWidth[k],base:speedOverride||speed,v:speedOverride||speed,
+ color:k===1?"#ffcc5e":k===3?"#ffe9cf":k===4?"#fffdf4":pick(vehicleColors),
+ stop:false,queued:false,wait:0,patience:5.2+data.up[0]*1.5+(k===1?1:0),
+ boost:0,boostCD:0,forced:0,phase:rand(0,TAU),horn:false,
+ touched:false,helped:false,stoppedFor:0,entered:false,alive:true,
+ lastToggle:-10,near:false,age:0,duckWait:false,slow:false}
+}
+function availableStart(o){
+ for(let b of cars){
+ let d=dist(o.pos.x,o.pos.y,b.pos.x,b.pos.y);
+ if(d<(o.len+b.len)/2+17&&Math.cos(o.pos.a-b.pos.a)>.67)return false;
+ if(d<22)return false
+ }
+ return true
+}
+function introduce(k){
+ if(introductions.has(k))return;
+ introductions.add(k);notify(vehicleNames[k]+" · "+vehicleTips[k],3.3);
+ sound("tap")
+}
+function spawnCar(k,route,s=0,speedOverride=0){
+ let o=newCar(k,route,s,speedOverride);
+ if(!availableStart(o))return null;
+ cars.push(o);
+ if(k!==0)introduce(k);
+ if(selected<0)selected=o.id;
+ return o
+}
+function spawnPair(){
+ let j=mapIndex===1?Math.floor(Math.random()*2):0;
+ let d1=pick([0,2]),d2=pick([1,3]);
+ if(wave===1&&spawnIndex===0){d1=0;d2=1;j=0}
+ let a=routeFor(d1,j,mapIndex===2?2:0);
+ let b=routeFor(d2,j,mapIndex===2?2:0);
+ let speed=wave===1?66:78+(wave-1)*7;
+ if(mapIndex===2){
+ let aa=spawnCar(0,a,25,speed);
+ let bb=spawnCar(0,b,20,speed*1.15);
+ if(!demoTarget&&aa)demoTarget=aa.id;
+ return
+ }
+ let center=roads[j];
+ let pointA=lanePoint(center,d1*PI/2,0);
+ let pointB=lanePoint(center,d2*PI/2,0);
+ let crossing={x:pointB.x,y:pointA.y};
+ let firstA=a.p[0],firstB=b.p[0];
+ let da=dist(firstA.x,firstA.y,crossing.x,crossing.y);
+ let db=dist(firstB.x,firstB.y,crossing.x,crossing.y);
+ let space=Math.max(65,Math.min(da-12,db-12,190));
+ let aa=spawnCar(0,a,Math.max(0,da-space),speed);
+ let bb=spawnCar(0,b,Math.max(0,db-space),speed);
+ if(!aa&&bb)demoTarget=bb.id;
+ if(aa&&wave===1&&tutorialStage<2)demoTarget=aa.id
+}
+function randomType(){
+ let r=Math.random();
+ if(wave===1)return 0;
+ if(wave===2)return r<.30?1:0;
+ if(wave===3)return r<.21?1:r<.43?2:0;
+ if(wave===4)return r<.19?1:r<.40?2:r<.53?3:0;
+ return r<.18?1:r<.36?2:r<.49?3:r<.58?4:0
+}
+function planWave(){
+ spawnPlan=[];spawnIndex=0;
+ if(wave===1){
+ for(let t of [.25,5.45,10.65,15.8])spawnPlan.push({t,pair:true})
+ }else{
+ let t=.25;
+ let first=true;
+ while(t<19.5){
+ let pair=!first&&Math.random()<(wave>=6?.19:.11);
+ let k=first&&wave<=5?wave-1:randomType();
+ spawnPlan.push({t,pair,k});
+ t+=pair?2.1:rand(1.12,1.65)*Math.max(.61,1-(wave-2)*.07);
+ first=false
+ }
+ }
+ if(mapIndex===3)nextTrain=wave===1?12:rand(4,10);
+ nextDuck=wave>=5?rand(8,13):999
+}
+function processSpawns(){
+ while(spawnIndex<spawnPlan.length&&waveTime>=spawnPlan[spawnIndex].t){
+ let p=spawnPlan[spawnIndex];
+ if(cars.length<25){
+ if(p.pair)spawnPair();
+ else{
+ let r=chooseRoute(),k=p.k;
+ if(k===4&&cars.some(c=>c.k===4))k=0;
+ let created=spawnCar(k,r);
+ if(!created){
+ for(let i=0;i<5&&!created;i++)created=spawnCar(k,chooseRoute())
+ }
+ }
+ }
+ spawnIndex++
+ }
+ if(waveTime>=nextDuck&&!ducks){
+ createDucks();nextDuck=999
+ }
+ if(mapIndex===3&&waveTime>=nextTrain&&!train){
+ train={age:0,dir:Math.random()<.5?-1:1,horn:0};
+ nextTrain=999;notify(L("기차가 와요! 철길 앞에서 정지!","Train coming! Stop before the tracks!"),3);
+ sound("train")
+ }
+}
+function createDucks(){
+ let center=pick(roads),x=mapIndex===2?331:center.x+(Math.random()<.5?-59:59);
+ let dir=Math.random()<.5?1:-1;
+ ducks={x,y:center.y-dir*53,centerY:center.y,dir,age:0};
+ introduce(5);sound("duck")
+}
+function updateSpecial(dt){
+ if(ducks){
+ let d=ducks;d.age+=dt;
+ let direction=d.dir,advance=30*dt;
+ let proposed=d.y+direction*advance;
+ let blocked=cars.some(c=>{
+ if(!c.alive)return false;
+ return Math.abs(c.pos.x-d.x)<c.len*.55+7&&Math.abs(c.pos.y-proposed)<c.w*.5+7&&Math.abs(Math.cos(c.pos.a))>.65
+ });
+ if(!blocked||d.age>8)d.y=proposed;
+ if((d.y-d.centerY)*direction>100||d.age>10){
+ if(activity>0){duckCount++;award(35,3,d.x,d.centerY,L("오리 통과!","Ducks safe!"))}
+ ducks=null
+ }
+ }
+ if(train){
+ train.age+=dt;
+ if(train.age<2.8&&train.age>=train.horn){
+ sound("train");train.horn+=.7
+ }
+ let f=trainFront();
+ if((train.dir>0&&f>920)||(train.dir<0&&f< -520))train=null
+ }
+ if(time>=nextIceNote&&cars.some(o=>o.k===3)){
+ nextIceNote=time+.47;
+ if(music&&!muted){
+ let n=[12,16,19,16,14,19,21,19][Math.floor(time/.47)%8];
+ piano(n,music.currentTime,.068)
+ }
+ }
+}
+function vehicleGap(a,b){
+ let dx=b.pos.x-a.pos.x,dy=b.pos.y-a.pos.y;
+ let ad=vec(a.pos.a),bd=vec(b.pos.a);
+ let along=dx*ad.x+dy*ad.y;
+ let side=Math.abs(dx*ad.y-dy*ad.x);
+ let align=ad.x*bd.x+ad.y*bd.y;
+ let reach=Math.abs(align)*b.len*.5+Math.abs(ad.x*bd.y-ad.y*bd.x)*b.w*.5;
+ return {along,side,align,gap:along-a.len*.5-reach}
+}
+function sameFlow(a,b){
+ let v=vehicleGap(a,b);
+ if(v.along<=0)return false;
+ if(a.route===b.route&&a.s<b.s)return true;
+ return v.align>.83&&v.side<(a.w+b.w)*.5+3
+}
+function separation(a,b){
+ let dx=b.pos.x-a.pos.x,dy=b.pos.y-a.pos.y;
+ let ca=Math.cos(a.pos.a),sa=Math.sin(a.pos.a);
+ let cb=Math.cos(b.pos.a),sb=Math.sin(b.pos.a);
+ let cross=Math.abs(ca*sb-sa*cb),dot=Math.abs(ca*cb+sa*sb);
+ let al=a.len*.5,aw=a.w*.5,bl=b.len*.5,bw=b.w*.5;
+ return Math.max(
+ Math.abs(dx*ca+dy*sa)-al-bl*dot-bw*cross,
+ Math.abs(-dx*sa+dy*ca)-aw-bl*cross-bw*dot,
+ Math.abs(dx*cb+dy*sb)-bl-al*dot-aw*cross,
+ Math.abs(-dx*sb+dy*cb)-bw-al*cross-aw*dot
+ )
+}
+function duckShouldStop(o){
+ if(!ducks)return false;
+ let d=ducks,dir=vec(o.pos.a);
+ if(Math.abs(dir.x)<.65)return false;
+ let ahead=(d.x-o.pos.x)*dir.x+(d.centerY-o.pos.y)*dir.y;
+ if(Math.abs(o.pos.y-d.centerY)>36)return false;
+ let remaining=ahead-o.len/2;
+ return remaining>0&&remaining<52
+}
+function iceSlow(o){
+ if(o.k===3||o.k===4)return false;
+ for(let b of cars){
+ if(b.k===3&&b.alive&&dist(o.pos.x,o.pos.y,b.pos.x,b.pos.y)<76)return true
+ }
+ return false
+}
+function carVisible(o){
+ return o.pos.x>0&&o.pos.x<400&&o.pos.y>TOP&&o.pos.y<BOTTOM
+}
+function updateCar(o,dt){
+ o.age+=dt;
+ o.boost=Math.max(0,o.boost-dt);o.boostCD=Math.max(0,o.boostCD-dt);o.forced=Math.max(0,o.forced-dt);
+ o.prev=o.pos;
+ let desired=o.base*(o.boost>0?1.88:1);
+ o.slow=iceSlow(o);
+ if(o.slow)desired*=.57;
+ o.duckWait=duckShouldStop(o);
+ let manual=o.stop&&o.forced<=0&&o.k!==4;
+ if(manual||o.duckWait)desired=0;
+ let aheadGap=Infinity,frontSpeed=0;
+ for(let b of cars){
+ if(b===o||!b.alive)continue;
+ if(dist(o.pos.x,o.pos.y,b.pos.x,b.pos.y)>130)continue;
+ if(o.route===b.route&&b.s>o.s){
+ let gap=b.s-o.s-(o.len+b.len)*.5;
+ if(gap<aheadGap){aheadGap=gap;frontSpeed=b.v}
+ }else if(sameFlow(o,b)){
+ let v=vehicleGap(o,b);
+ if(v.gap<aheadGap){aheadGap=v.gap;frontSpeed=b.v}
+ }
+ }
+ let safe=8+o.v*.08;
+ o.queued=aheadGap<safe+12||o.duckWait;
+ if(aheadGap<safe+26){
+ let maxV=Math.max(0,frontSpeed+(aheadGap-safe)*4);
+ desired=Math.min(desired,maxV)
+ }
+ if(aheadGap<6)desired=0;
+ if(o.duckWait)desired=0;
+ let braking=desired<o.v;
+ if(manual||o.duckWait)o.v=0;
+ else o.v+=clamp(desired-o.v,-dt*(braking?740:250),dt*280);
+ o.v=Math.max(0,o.v);
+ let step=o.v*dt;
+ if(Number.isFinite(aheadGap))step=Math.min(step,Math.max(0,aheadGap-5));
+ if(o.duckWait)step=0;
+ if(o.stop&&o.k!==4)o.stoppedFor+=dt;
+ if((manual||o.queued)&&o.v<12){
+ o.wait+=dt*(o.duckWait?1.27:1);
+ if(o.wait>o.patience*.79&&!o.horn){
+ sound("horn");o.horn=true
+ }
+ if(o.wait>=o.patience&&o.k!==4){
+ o.stop=false;o.forced=1.35;o.wait=0;o.horn=false;
+ sound("horn");floatText(o.pos.x,o.pos.y-23,L("빵!","HONK!"),"#fff1a2",15)
+ }
+ }else{
+ o.wait=Math.max(0,o.wait-dt*1.8);if(o.wait<.3)o.horn=false
+ }
+ let newS=o.s+step;
+ let newP=pointOn(o.route,newS);
+ let oldP=o.pos;
+ o.pos=newP;
+ for(let b of cars){
+ if(b===o||!b.alive)continue;
+ if(dist(newP.x,newP.y,b.pos.x,b.pos.y)>82)continue;
+ let diff=Math.abs(angleDiff(newP.a,b.pos.a));
+ let same=(o.route===b.route)||(diff<.67);
+ if(!same)continue;
+ let along=(b.pos.x-newP.x)*Math.cos(newP.a)+(b.pos.y-newP.y)*Math.sin(newP.a);
+ if(along>0&&separation(o,b)<3){
+ o.pos=oldP;newS=o.s;o.v=0;o.queued=true;break
+ }
+ }
+ o.s=newS;
+ if(carVisible(o))o.entered=true;
+ if(o.s>=o.route.length-.01){
+ o.alive=false;safeExit(o)
+ }
+}
+function addCoins(n){
+ if(n<=0)return;
+ let old=unlockedCount();data.coins+=n;data.total+=n;runCoins+=n;
+ scheduleSave();
+ if(unlockedCount()>old){
+ notify(L("새 지도 열림! ","New map! ")+mapNames[unlockedCount()-1],3);
+ sound("win")
+ }
+}
+function award(points,coins,x,y,label=""){
+ score+=Math.max(0,Math.floor(points));
+ addCoins(coins);
+ x=clamp(x,30,370);y=clamp(y,TOP+25,BOTTOM-25);
+ if(coins>0){
+ for(let i=0;i<Math.min(4,coins);i++){
+ coinFlights.push({x,y,age:-i*.055,life:.68,dx:rand(-28,28)})
+ }
+ sound("coin")
+ }
+ if(label)floatText(x,y,label,"#fff0a0",15)
+}
+function safeExit(o){
+ if(!o.entered)return;
+ passed++;combo=Math.max(0,combo);
+ let active=activity>0||o.touched||o.helped;
+ if(!active)return;
+ let c=typeCoin[o.k];
+ let points=[35,65,46,62,160][o.k];
+ if(o.boost>0&&o.touched)points+=12;
+ if(o.k===4){
+ ambulances++;notify(L("구급차 무사 통과! +160","Ambulance safe! +160"),1.7);sound("win")
+ }
+ if(o.stoppedFor>o.patience*.9)points=Math.floor(points*.74);
+ let x=clamp(o.pos.x,30,370),y=clamp(o.pos.y,TOP+22,BOTTOM-25);
+ award(points,c,x,y,"+"+points)
+}
+function nearBonus(a,b,x,y){
+ if(activity<=0||(!a.touched&&!b.touched&&time-lastAction>4))return;
+ if(time-lastNear<3.8)combo++;else combo=1;
+ lastNear=time;bestCombo=Math.max(bestCombo,combo);nearCount++;
+ let p=70+Math.min(combo,10)*15;
+ score+=p;addCoins(1);
+ floatText(x,y-15,L("아슬아슬! ","So close! ")+"+"+p,"#fff48e",17);
+ burst(x,y,"#fff39c",12,1);sound("near")
+}
+function crash(a,b=null,rail=false){
+ if(!a.alive||(b&&!b.alive))return;
+ let x=b?(a.pos.x+b.pos.x)/2:a.pos.x;
+ let y=b?(a.pos.y+b.pos.y)/2:a.pos.y;
+ let victims=b?[a,b]:[a];
+ for(let i=0;i<victims.length;i++){
+ let o=victims[i];o.alive=false;
+ let d=vec(o.pos.a);
+ crashes.push({k:o.k,color:o.color,x:o.pos.x,y:o.pos.y,a:o.pos.a,
+ vx:-d.x*92-d.y*(i?48:-48),vy:-d.y*92+d.x*(i?48:-48),
+ spin:(i?1:-1)*rand(7,10),age:0,life:1.16,phase:o.phase})
+ }
+ if(collisionLock<=0){
+ lives--;collisionLock=.52;combo=0;
+ shake=.32;flash=.34;sound("crash");
+ burst(x,y,"#ffda6d",22,1);burst(x,y,"#fff9d7",12,0);
+ floatText(x,y-30,L("뿌용!","BOING!"),"#fff0a0",23);
+ notify(rail?L("철길이 닫혔어요!","The crossing is closed!"):L("앗! 다음에는 조금 더 천천히","Oops! Give them a little more room"),1.7,"#ffd3be")
+ }
+ if(lives<=0&&mode==="play"){
+ mode="ending";finishDelay=1.25;input=null
+ }
+}
+function collisionChecks(){
+ let seen=new Set();
+ for(let i=0;i<cars.length;i++){
+ let a=cars[i];if(!a.alive)continue;
+ if(train&&train.age>=2.8){
+ let f=trainFront(),back=f-train.dir*420;
+ let min=Math.min(f,back)-29,max=Math.max(f,back)+29;
+ if(a.pos.x>=min&&a.pos.x<=max&&Math.abs(a.pos.y-421)<16+a.len*.44&&Math.abs(Math.sin(a.pos.a))>.5){
+ crash(a,null,true);continue
+ }
+ }
+ for(let j=i+1;j<cars.length;j++){
+ let b=cars[j];if(!a.alive||!b.alive)continue;
+ let r=dist(a.pos.x,a.pos.y,b.pos.x,b.pos.y);
+ if(r>90)continue;
+ let key=Math.min(a.id,b.id)+":"+Math.max(a.id,b.id);
+ let gap=separation(a,b);
+ let alignment=Math.cos(a.pos.a-b.pos.a);
+ if(gap<-.2){
+ if(a.route===b.route||alignment>.87){
+ let v=vehicleGap(a,b),rear=v.along>0?a:b;
+ let front=rear===a?b:a;
+ rear.s=Math.max(0,rear.s-Math.abs(gap)-3);
+ rear.pos=pointOn(rear.route,rear.s);rear.v=0;rear.queued=true;
+ if(separation(rear,front)<-1){
+ rear.s=Math.max(0,rear.s-5);rear.pos=pointOn(rear.route,rear.s)
+ }
+ continue
+ }
+ crash(a,b);continue
+ }
+ if(alignment>.8||alignment<-.93||!carVisible(a)||!carVisible(b))continue;
+ if(a.v<8&&b.v<8)continue;
+ seen.add(key);
+ let p=pairState.get(key);
+ if(!p){
+ p={a,b,min:999,last:gap,done:false,x:0,y:0};pairState.set(key,p)
+ }
+ if(gap<p.min){p.min=gap;p.x=(a.pos.x+b.pos.x)/2;p.y=(a.pos.y+b.pos.y)/2}
+ if(!p.done&&p.min>=0&&p.min<6.2&&gap>p.min+5&&gap>p.last){
+ p.done=true;nearBonus(a,b,p.x,p.y)
+ }
+ p.last=gap
+ }
+ }
+ for(let [k,p] of pairState){
+ if(!p.a.alive||!p.b.alive){pairState.delete(k);continue}
+ if(!seen.has(k)&&dist(p.a.pos.x,p.a.pos.y,p.b.pos.x,p.b.pos.y)>88)pairState.delete(k)
+ }
+}
+function notify(s,d=2.4,c="#fff2bb"){
+ toast=s;toastUntil=clock+d;toastColor=c
+}
+function burst(x,y,c,n=12,kind=0){
+ for(let i=0;i<n;i++){
+ let a=rand(0,TAU),v=rand(40,165);
+ particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-25,c,
+ age:0,life:rand(.35,.88),r:rand(2,5.5),kind,rot:rand(0,TAU)})
+ }
+ if(particles.length>230)particles.splice(0,particles.length-230)
+}
+function floatText(x,y,s,c="#fff2aa",size=16){
+ floaters.push({x:clamp(x,48,352),y:clamp(y,TOP+24,BOTTOM-10),s,c,size,age:0,life:1.12});
+ if(floaters.length>28)floaters.shift()
+}
+function updateEffects(dt){
+ shake=Math.max(0,shake-dt);flash=Math.max(0,flash-dt);
+ phaseBanner=Math.max(0,phaseBanner-dt);collisionLock=Math.max(0,collisionLock-dt);
+ for(let p of particles){
+ p.age+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=165*dt;p.rot+=dt*5
+ }
+ particles=particles.filter(p=>p.age<p.life);
+ for(let p of floaters){p.age+=dt;p.y-=26*dt}
+ floaters=floaters.filter(p=>p.age<p.life);
+ for(let p of coinFlights)p.age+=dt;
+ coinFlights=coinFlights.filter(p=>p.age<p.life);
+ for(let p of crashes){p.age+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=Math.exp(-1.3*dt);p.vy*=Math.exp(-1.3*dt)}
+ crashes=crashes.filter(p=>p.age<p.life)
+}
+function updateSimulation(dt){
+ if(mode!=="play")return;
+ time+=dt;waveTime+=dt;
+ activity=Math.max(0,activity-dt);
+ if(!rest){
+ processSpawns();
+ if(waveTime>=20){
+ rest=true;waveTime=0;phaseBanner=1;
+ notify(L("잠깐 숨 고르기!","Take a little breather!"),2.7);sound("win")
+ }
+ }else if(waveTime>=3){
+ if(wave>=TOTAL_WAVES){
+ finish();return
+ }
+ wave++;rest=false;waveTime=0;phaseBanner=1.35;planWave();
+ notify(L("물결 ","Wave ")+wave+" / "+TOTAL_WAVES,1.5)
+ }
+ updateSpecial(dt);
+ for(let o of cars)if(o.alive)updateCar(o,dt);
+ collisionChecks();
+ cars=cars.filter(o=>o.alive);
+ if(!cars.some(o=>o.id===selected))selected=cars.length?cars[0].id:-1;
+ updateEffects(dt)
+}
+function begin(){
+ initAudio();mapIndex=data.map;prepareMap();
+ mode="play";gameActive=true;sent=false;time=0;wave=1;waveTime=0;rest=false;
+ cars=[];particles=[];crashes=[];coinFlights=[];floaters=[];pairState.clear();
+ ducks=null;train=null;uid=0;input=null;selected=-1;keyboard=false;
+ score=0;runCoins=0;passed=0;nearCount=0;ambulances=0;duckCount=0;
+ maxLives=3+data.up[1];lives=maxLives;combo=0;bestCombo=0;
+ lastAction=-100;lastTap=-100;lastNear=-10;activity=0;actions=0;goodActions=0;
+ shake=0;flash=0;collisionLock=0;phaseBanner=0;finishDelay=0;
+ introductions=new Set([0]);demoTarget=null;tutorialStage=0;firstResume=false;
+ nextIceNote=0;accumulator=0;beatIndex=0;
+ if(music)nextBeat=music.currentTime+.04;
+ planWave();overlay.classList.add("hidden");canvas.focus();last=performance.now();
+ notify(vehicleTips[0],4.4);sound("tap")
+}
+function currentScore(){
+ if(goodActions===0)return 0;
+ return Math.max(0,Math.floor(score))
+}
+function finish(){
+ if(sent||!gameActive)return;
+ sent=true;gameActive=false;mode="end";input=null;
+ let final=currentScore();
+ let won=lives>0&&wave===TOTAL_WAVES;
+ if(won&&goodActions>0)final+=lives*150;
+ let record=final>data.best[mapIndex];
+ data.best[mapIndex]=Math.max(data.best[mapIndex],final);
+ data.runs++;saveProgress();
+ finalResult={score:final,won,record,passed,nearCount,ambulances,duckCount,runCoins,bestCombo,wave,seconds:Math.round(time),map:mapIndex};
+ if(won)sound("win");
+ showEnd();
+ try{window.HANPAN?.score(final)}catch(e){}
+}
+
+function drawEffects(){
+ g.save();
+ for(let o of crashes){
+ let k=o.age/o.life;
+ g.globalAlpha=clamp(1-k*k,0,1);
+ carArt(o.k,o.x,o.y-Math.sin(k*PI)*29,o.a,o.color,1-k*.43,clock+o.phase,0,false,o.age*o.spin);
+ for(let i=0;i<3;i++){
+ let a=clock*5+i*TAU/3;
+ star(o.x+Math.cos(a)*19,o.y-27+Math.sin(a)*8,5,"#ffe77a",5,a)
+ }
+ }
+ for(let p of particles){
+ g.globalAlpha=1-p.age/p.life;
+ if(p.kind)star(p.x,p.y,p.r,p.c,5,p.rot);
+ else circle(p.x,p.y,p.r,p.c)
+ }
+ for(let p of floaters){
+ g.globalAlpha=clamp((p.life-p.age)*3,0,1);
+ text(p.s,p.x+1.2,p.y+1.5,p.size,INK,"center",950,250);
+ text(p.s,p.x,p.y,p.size,p.c,"center",950,250)
+ }
+ g.restore()
+}
+function drawCoins(){
+ for(let p of coinFlights){
+ if(p.age<0)continue;
+ let k=p.age/p.life;
+ let x=mix(p.x,248,k*k)+Math.sin(k*PI)*p.dx;
+ let y=mix(p.y,28,k*k)-Math.sin(k*PI)*44;
+ g.save();g.translate(x,y);g.scale(.35+.65*Math.abs(Math.cos(k*TAU*2)),1);
+ coin(0,0,.72);g.restore()
+ }
+}
+function drawSound(x,y){
+ box(x-16,y-16,32,32,10,"#fff3d5",INK,1.8);
+ path([x-10,y-4,x-5,y-4,x+1,y-9,x+1,y+9,x-5,y+4,x-10,y+4],INK);
+ if(muted){line(x+5,y-5,x+11,y+5,"#e16c59",2);line(x+11,y-5,x+5,y+5,"#e16c59",2)}
+ else{curve(x+4,y-6,x+12,y,x+4,y+6,INK,2);curve(x+4,y-3,x+8,y,x+4,y+3,INK,1.6)}
+}
+function drawHUD(){
+ box(0,0,400,91,0,"#28485e");
+ box(8,8,43,41,13,"#446a80","#63899b",1.5);
+ box(22,19,5,18,2,"#fff1be");box(32,19,5,18,2,"#fff1be");
+ box(58,8,159,41,13,"#375c74");
+ star(75,28,10,"#ffda62");
+ text(fmt(currentScore()),92,24,18,"#fff2ce","left",950,117);
+ text(L("안전 통과 ","Passed ")+passed,92,40,10,"#bde2e9","left");
+ box(224,8,125,41,13,"#375c74");
+ coin(243,28,.9);text(fmt(data.coins),260,24,16,"#ffea9c","left",900,83);
+ text("+"+runCoins,260,40,10,"#bce4d7","left");
+ drawSound(375,28);
+ for(let i=0;i<maxLives;i++){
+ let x=21+i*23;
+ heart(x,68,1.35,i<lives?"#ff8279":"#526e80");
+ if(i<lives)oval(x-3,64,2.3,1.4,"#ffc2ae",-.5)
+ }
+ let x=113;
+ text(L("물결 ","Wave ")+wave+"/"+TOTAL_WAVES,x,68,13,"#fff4cc","left");
+ let remaining=rest?3-waveTime:20-waveTime;
+ box(198,58,151,20,10,"#173649");
+ box(201,61,145*clamp(remaining/(rest?3:20),0,1),14,7,rest?"#ffd576":"#77d7ad");
+ text(Math.max(0,Math.ceil(remaining))+"s",273,68,11,"white");
+ if(combo>1&&time-lastNear<4)text("×"+combo,375,68,14,"#ffe27b");
+ else text("♪",375,68,15,"#b9e3da");
+}
+function drawBottom(){
+ box(0,586,400,124,0,"#28485e");
+ box(9,593,382,36,13,"#375c73","#557b8c",1.3);
+ let s=clock<toastUntil?toast:rest?L("다음 물결을 준비하세요","Get ready for the next wave"):
+ mapIndex===3&&train?L("기차 경고! 철길을 비워 주세요","Train warning! Clear the tracks"):
+ wave===1?L("톡 멈춤 · 다시 톡 출발 · 앞으로 쓱 가속","Tap to stop or go · Swipe forward to boost"):
+ L("빨간 얼굴이 되면 빵! 스스로 출발해요","Red faces mean an automatic HONK and GO!");
+ text(s,200,611,12.3,clock<toastUntil?toastColor:"#fff1bd","center",850,365);
+ let labels=ko?["톡! 멈춤","다시 출발","앞으로 쓱"]:["Tap to stop","Tap to go","Swipe ahead"];
+ for(let i=0;i<3;i++){
+ let x=9+i*130;
+ box(x,639,122,59,15,"#17384a");
+ box(x,635,122,59,15,["#f9c4ac","#bee9ce","#ffdf8b"][i],INK,1.8);
+ let xx=x+61;
+ if(i===0){
+ circle(xx,653,12,"#e66e59",INK,1.6);
+ box(xx-5,647,3.5,12,1,"white");box(xx+1.5,647,3.5,12,1,"white")
+ }else if(i===1){
+ circle(xx,653,12,"#58b87b",INK,1.6);
+ path([xx-4,647,xx+6,653,xx-4,659],"white")
+ }else{
+ for(let j=0;j<2;j++)path([xx-11+j*11,646,xx-3+j*11,653,xx-11+j*11,660],null,"#c87e2e",3,false)
+ }
+ text(labels[i],xx,680,12,INK,"center",900,112)
+ }
+}
+function drawHand(x,y,a=0){
+ g.save();g.translate(x,y);g.rotate(a);
+ box(-7,-5,24,24,9,"#fff0ce",INK,1.8);
+ box(-6,-24,8,25,4,"#fff0ce",INK,1.8);
+ for(let i=0;i<3;i++)box(1+i*5,-9+i*2,6,14,3,"#fff0ce",INK,1.3);
+ oval(-9,6,5,9,"#fff0ce",-.6,INK,1.4);g.restore()
+}
+function drawTutorial(){
+ if(wave!==1||rest||time>18||tutorialStage>=2)return;
+ let o=cars.find(v=>v.id===demoTarget);
+ if(!o||!carVisible(o))o=cars.find(v=>carVisible(v)&&v.k===0);
+ if(!o)return;
+ let x=o.pos.x,y=o.pos.y;
+ if(input)return;
+ let k=(clock*1.3)%1;
+ circle(x,y,21+k*10,null,"#fffad4",2.5);
+ if(o.stop){
+ let p=cars.find(v=>v!==o&&Math.abs(Math.cos(v.pos.a-o.pos.a))<.4);
+ if(p&&dist(p.pos.x,p.pos.y,200,roads[0].y)<65)return
+ }
+ drawHand(x+7,y+27+Math.sin(clock*7)*3,-.23);
+ let label=o.stop?L("다시 톡!","Tap again!"):L("톡!","Tap!");
+ let yy=y<147?y+54:y-34;
+ box(x-33,yy-10,66,21,10,"#fff1ae",INK,1.4);text(label,x,yy,12,INK)
+}
+function drawGameplay(){
+ if(!mapCache)return;
+ g.save();g.beginPath();g.rect(0,TOP,W,BOTTOM-TOP);g.clip();
+ g.translate(Math.sin(clock*69)*shake*4,Math.cos(clock*83)*shake*3);
+ g.drawImage(mapCache,0,0,W,H);
+ if(mapIndex===2)fountain(200,338,1.02);
+ if(mapIndex===0){fountain(76,258,.76);fountain(321,419,.75)}
+ if(mapIndex===4){
+ for(let i=0;i<15;i++){
+ let x=20+(i*71)%360,y=110+(i*43)%451;
+ g.save();g.globalAlpha=.4+.3*Math.sin(clock*2+i);star(x,y,2.2,"#fff1a3",4);g.restore()
+ }
+ }
+ for(let o of cars)drawCar(o);
+ drawDucks();drawRail();drawEffects();
+ if(input){
+ let c=cars.find(o=>o.id===input.id);
+ if(c){
+ circle(c.pos.x,c.pos.y,c.len*.5+9,null,"#fff6a8",2.5);
+ if(dist(input.x,input.y,input.sx,input.sy)>10){
+ line(input.sx,input.sy,input.x,input.y,"#fff1a7",4);
+ let a=Math.atan2(input.y-input.sy,input.x-input.sx);
+ g.save();g.translate(input.x,input.y);g.rotate(a);
+ path([8,0,-5,-6,-5,6],"#fff1a7",INK,1.2);g.restore()
+ }
+ }
+ }
+ drawTutorial();
+ if(rest){
+ let n=Math.max(1,Math.ceil(3-waveTime));
+ box(105,302,190,69,20,"#fff7e5eb",INK,2.5);
+ text(wave===TOTAL_WAVES?L("운전 완료!","All clear!"):L("잠깐 휴식","Little break"),200,324,18,INK);
+ text(n,200,350,22,"#e78b43")
+ }else if(phaseBanner>0){
+ g.save();g.globalAlpha=clamp(phaseBanner*1.8,0,1);
+ box(124,113,152,32,15,"#fff1b5",INK,2);
+ text(L("물결 ","WAVE ")+wave,200,129,16,INK);g.restore()
+ }
+ g.restore();
+ drawHUD();drawBottom();drawCoins();
+ if(flash>0){
+ g.save();g.globalAlpha=flash*.35;g.fillStyle="#ff9a86";g.fillRect(0,TOP,400,BOTTOM-TOP);g.restore()
+ }
+}
+
+function carAt(x,y){
+ let best=null,bd=Infinity;
+ for(let o of cars){
+ if(!o.alive)continue;
+ let a=o.pos.a,dx=x-o.pos.x,dy=y-o.pos.y;
+ let along=Math.abs(dx*Math.cos(a)+dy*Math.sin(a));
+ let side=Math.abs(-dx*Math.sin(a)+dy*Math.cos(a));
+ let rx=o.len/2+15,ry=o.w/2+15;
+ let metric=(along/rx)**2+(side/ry)**2;
+ if(metric<=1.2&&metric<bd){bd=metric;best=o}
+ }
+ return best
+}
+function controlled(o,boost=false){
+ if(!o||!o.alive||mode!=="play")return;
+ selected=o.id;
+ if(o.k===4){
+ sound("horn");notify(L("구급차는 멈추지 않아요!","Ambulances cannot stop!"),1.45);
+ return
+ }
+ if(o.forced>0){
+ notify(L("빵! 잠깐은 멈출 수 없어요","HONK! Cannot stop just yet"),1.15);return
+ }
+ if(time-o.lastToggle<.17)return;
+ if(boost&&o.boostCD>0)return;
+ if(time-lastTap<.09)return;
+ lastTap=time;o.lastToggle=time;actions++;
+ if(boost){
+ o.stop=false;o.boost=1.08;o.boostCD=2.4;o.wait=Math.max(0,o.wait-.5);
+ sound("boost");burst(o.pos.x,o.pos.y,"#ffec9f",8,1);
+ }else{
+ o.stop=!o.stop;o.boost=0;
+ if(o.stop){o.v=0;sound("stop")}
+ else{sound("go");o.wait=Math.max(0,o.wait-.9)}
+ }
+ let meaningful=false;
+ if(!o.touched||time-o.lastUseful>.8){
+ meaningful=true;o.lastUseful=time
+ }
+ if(meaningful){
+ goodActions++;activity=Math.min(11,Math.max(activity,6.8));
+ lastAction=time
+ }
+ o.touched=true;
+ for(let b of cars){
+ if(b===o)continue;
+ let distance=dist(o.pos.x,o.pos.y,b.pos.x,b.pos.y);
+ if(distance<205&&Math.abs(Math.cos(o.pos.a-b.pos.a))<.85)b.helped=true
+ }
+ if(wave===1){
+ if(o.stop&&tutorialStage===0){
+ tutorialStage=1;demoTarget=o.id;
+ notify(L("좋아요! 다른 차가 지나가면 다시 톡!","Nice! Tap again after the other car passes"),3.2)
+ }else if(!o.stop&&tutorialStage===1&&o.id===demoTarget){
+ tutorialStage=2;firstResume=true;
+ notify(L("잘했어요! 앞으로 쓱 밀면 가속해요","Great! Swipe forward for a speed boost"),3.4)
+ }
+ }
+}
+function point(e){
+ let r=canvas.getBoundingClientRect();
+ return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}
+}
+function pointerDown(p,id){
+ if(mode!=="play"||input)return;
+ if(p.x<57&&p.y<55){pauseGame();return}
+ if(p.x>352&&p.y<56){toggleSound();return}
+ if(p.y>632){
+ let o=cars.find(v=>v.id===selected);
+ if(!o||!carVisible(o)){
+ notify(L("먼저 도로 위 차를 선택하세요","Select a car on the road first"),1.4);return
+ }
+ let k=Math.floor((p.x-7)/130);
+ if(k===0&&!o.stop)controlled(o);
+ if(k===1&&o.stop)controlled(o);
+ if(k===2)controlled(o,true);
+ return
+ }
+ if(p.y<TOP||p.y>BOTTOM)return;
+ let o=carAt(p.x,p.y);
+ if(!o)return;
+ selected=o.id;
+ input={id:o.id,pid:id,sx:p.x,sy:p.y,x:p.x,y:p.y,a:o.pos.a,t:clock}
+}
+function pointerMove(p,id){
+ if(!input||input.pid!==id)return;
+ input.x=p.x;input.y=p.y
+}
+function pointerUp(p,id,cancel=false){
+ if(!input||input.pid!==id)return;
+ let h=input;input=null;
+ if(cancel||mode!=="play")return;
+ let o=cars.find(v=>v.id===h.id);if(!o)return;
+ let dx=p.x-h.sx,dy=p.y-h.sy,d=Math.hypot(dx,dy);
+ let along=dx*Math.cos(h.a)+dy*Math.sin(h.a);
+ if(d>20&&along>d*.52){controlled(o,true);return}
+ if(d<24)controlled(o,false);
+ else notify(L("차가 달리는 방향으로 밀어 주세요","Swipe in the car's direction"),1.4)
+}
+canvas.addEventListener("pointerdown",e=>{
+ e.preventDefault();keyboard=false;initAudio();canvas.focus();
+ try{canvas.setPointerCapture(e.pointerId)}catch(err){}
+ pointerDown(point(e),e.pointerId)
+});
+canvas.addEventListener("pointermove",e=>{if(input){e.preventDefault();pointerMove(point(e),e.pointerId)}});
+canvas.addEventListener("pointerup",e=>pointerUp(point(e),e.pointerId));
+canvas.addEventListener("pointercancel",e=>pointerUp(point(e),e.pointerId,true));
+canvas.addEventListener("lostpointercapture",e=>{if(input&&input.pid===e.pointerId)input=null});
+canvas.addEventListener("contextmenu",e=>e.preventDefault());
+window.addEventListener("keydown",e=>{
+ let k=e.key.toLowerCase();
+ if(["arrowup","arrowdown","arrowleft","arrowright"," ","enter","tab","escape","m","shift","b"].includes(k))e.preventDefault();
+ if(e.repeat)return;
+ if(k==="m"){toggleSound();return}
+ if(k==="escape"){
+ if(mode==="play")pauseGame();
+ else if(mode==="pause")resumeGame();
+ else if(mode==="maps"||mode==="shop")closePanel();
+ return
+ }
+ if(k==="enter"){
+ if(mode==="title"||mode==="end"){begin();return}
+ if(mode==="pause"){resumeGame();return}
+ }
+ if(mode!=="play")return;
+ initAudio();keyboard=true;
+ let list=cars.filter(o=>carVisible(o)).sort((a,b)=>a.id-b.id);
+ if(!list.length)return;
+ let n=list.findIndex(o=>o.id===selected);
+ if(k==="tab"||k==="arrowright"||k==="arrowdown"){
+ selected=list[(n+1)%list.length].id
+ }else if(k==="arrowleft"||k==="arrowup"){
+ selected=list[(n-1+list.length)%list.length].id
+ }else if(k===" "||k==="enter")controlled(list[Math.max(0,n)],false);
+ else if(k==="shift"||k==="b")controlled(list[Math.max(0,n)],true)
+});
+window.addEventListener("blur",()=>{input=null});
+
+function modal(body,foot){
+ overlay.classList.remove("hidden");content.innerHTML=body;footer.innerHTML=foot;
+ content.scrollTop=0;input=null
+}
+function bind(id,fn){let e=document.getElementById(id);if(e)e.onclick=fn}
+function artCanvas(el,w,h,fn){
+ el.width=w*2;el.height=h*2;
+ let old=g;g=el.getContext("2d");g.scale(2,2);g.lineCap="round";g.lineJoin="round";
+ fn();g=old
+}
+function drawTitleArt(result=false){
+ let el=document.getElementById("art");if(!el)return;
+ let h=result?116:153;
+ artCanvas(el,320,h,()=>{
+ box(3,3,314,h-6,20,"#a9dfaa",INK,2.5);
+ g.save();g.beginPath();g.rect(6,6,308,h-12);g.clip();
+ let y=h*.55;
+ line(6,y,315,y,"#e6dcba",64);line(6,y,315,y,ROAD,54);
+ line(159,3,159,h-3,"#e6dcba",64);line(159,3,159,h-3,ROAD,54);
+ g.save();g.setLineDash([10,7]);
+ line(6,y,315,y,"#fff2bd",1.7);line(159,3,159,h-3,"#fff2bd",1.7);g.restore();
+ box(132,y-26,54,52,0,ROAD);
+ for(let i=0;i<5;i++){
+ box(111,y-20+i*9,13,5,1,"#fff2d8");
+ box(193,y-20+i*9,13,5,1,"#fff2d8")
+ }
+ house(44,25,.58,0);house(273,h-18,.65,1);
+ tree(87,25,.68,1);tree(235,18,.71,3);tree(41,h-19,.72,2);
+ carArt(0,71,y+13,0,"#f0745e",1.48,.5);
+ carArt(1,250,y-13,PI,"#ffd56b",1.2,.3);
+ carArt(2,171,y-37,-PI/2,"#91dacf",1.1,.1);
+ carArt(3,145,y+39,PI/2,"#ffdecd",1.15,.8);
+ if(result)star(160,y,24,"#ffe17b");
+ else{
+ circle(159,y,18,"#fff6d9",INK,2.5);
+ face(0,159,y,1.52,0,true);
+ box(145,y-17,28,7,3,"#5e91b1",INK,1.4);
+ star(159,y-14,4,"#ffe37d")
+ }
+ for(let i=0;i<3;i++)drawDuck(209+i*12,h-20,.6,.3+i);
+ g.restore()
+ })
+}
+function drawMapThumbnail(el,i){
+ artCanvas(el,82,62,()=>{
+ box(1,1,80,60,10,i===4?"#497575":"#a7dda0",INK,1.5);
+ g.save();g.beginPath();g.rect(3,3,76,56);g.clip();
+ line(41,0,41,65,ROAD,14);
+ if(i===1){
+ line(0,18,83,18,ROAD,14);line(0,44,83,44,ROAD,14)
+ }else{
+ line(0,i===3?20:31,83,i===3?20:31,ROAD,14)
+ }
+ if(i===2){
+ circle(41,31,23,ROAD);circle(41,31,11,"#9dd780");fountain(41,31,.28,false)
+ }
+ if(i===3){
+ line(0,41,82,41,"#826b50",9);
+ line(0,38,82,38,INK,1.5);line(0,44,82,44,INK,1.5);
+ box(8,36,25,10,3,"#e87c60",INK,1.2)
+ }
+ if(i===4){
+ for(let x of [12,68])for(let y of [11,49])lantern(x,y,.47)
+ }else{
+ tree(10,10,.35,1);tree(70,51,.35,0);
+ }
+ carArt(0,25,i===1?19:31,0,"#f47a65",.47,.4);
+ g.restore()
+ })
+}
+function drawShopArt(el,i){
+ artCanvas(el,62,56,()=>{
+ if(i===0){
+ box(8,16,46,31,12,"#db897e",INK,2);
+ box(8,11,46,31,12,"#f5b3a5",INK,2);
+ for(let x of [20,42])for(let y of [20,33])circle(x,y,2.3,"#d87d73");
+ heart(31,26,.9,"#fff0d6")
+ }else if(i===1){
+ box(7,17,48,24,8,"#7898ae",INK,2.5);
+ box(11,16,40,15,5,"#c2d8e1",INK,1.4);
+ for(let j=0;j<4;j++)line(16+j*9,19,20+j*9,27,"#7895a4",3);
+ star(31,36,8,"#ffdb66")
+ }else{
+ tree(23,31,1.03,3);tree(42,35,.75,4);flower(11,47,.9,"#fff1a5")
+ }
+ })
+}
+function showTitle(){
+ mode="title";gameActive=false;
+ modal(
+ `<h1>${L("붕붕 교차로 대장","Crossing Boss")}</h1>
+ <canvas id="art"></canvas>
+ <div class="line"><span class="badge">1</span>${L("차를 톡 누르면 정지, 다시 톡 누르면 출발!","Tap a car to stop it. Tap again to go!")}</div>
+ <div class="line"><span class="badge">2</span>${L("달리는 방향으로 쓱 밀면 잠깐 가속해요.","Swipe forward for a quick burst of speed.")}</div>
+ <div class="line"><span class="badge">3</span>${L("얼굴이 빨개지면 빵! 기다리던 차가 출발해요.","Red faces mean HONK! Waiting cars will move.")}</div>
+ <p>${L("7개의 물결 · 지도 5개 · 동물 친구 6종","7 waves · 5 maps · 6 animal friends")}</p>
+ <p>${L("선택한 지도 ","Map ")}${mapNames[mapIndex]}</p>
+ <p>${L("동전 ","Coins ")}${fmt(data.coins)}　·　${L("최고 ","Best ")}${fmt(data.best[mapIndex])}</p>
+ <p class="small">${L("방향키 선택 · 스페이스 정지/출발 · B 가속","Arrows select · Space stops/goes · B boosts")}</p>
+ <div class="save" id="saveStatus">${saveText}</div>`,
+ `<div class="buttons"><button class="secondary" id="maps">${L("지도 고르기","Maps")} ${unlockedCount()}/5</button>
+ <button class="secondary" id="shop">${L("상점","Shop")}</button></div>
+ <button class="main" id="start">${L("교통 대장 출동!","Start directing!")}</button>`
+ );
+ drawTitleArt();bind("maps",()=>showMaps("title"));bind("shop",()=>showShop("title"));bind("start",begin)
+}
+function showMaps(origin){
+ returnMode=origin;mode="maps";initAudio();
+ modal(
+ `<h1>${L("장난감 마을 지도","Toy town maps")}</h1>
+ <p>${L("지금까지 모은 동전 ","Lifetime coins ")}${fmt(data.total)}</p>
+ <p class="small">${L("동전을 사용해도 열린 지도는 그대로 남아요.","Spending coins never locks a map again.")}</p>
+ <div class="maps" id="mapGrid"></div>`,
+ `<button class="main" id="back">${L("돌아가기","Back")}</button>`
+ );
+ let grid=document.getElementById("mapGrid");
+ for(let i=0;i<5;i++){
+ let open=openMap(i);
+ let b=document.createElement("button");b.className="map"+(!open?" lock":i===mapIndex?" selected":"");
+ let a=document.createElement("canvas");b.appendChild(a);
+ let div=document.createElement("div");
+ div.innerHTML=`<b>${i+1}. ${mapNames[i]}${i===mapIndex?" ✓":""}</b>
+ <small>${open?mapTips[i]:L("누적 동전 "+unlockCost[i]+"개에 열림","Unlock at "+unlockCost[i]+" lifetime coins")}</small>
+ <small>${open?L("최고 ","Best ")+fmt(data.best[i]):L("앞으로 ","Need ")+fmt(unlockCost[i]-data.total)+L("개"," more")}</small>`;
+ b.appendChild(div);b.disabled=!open;
+ b.onclick=()=>{
+ if(!openMap(i))return;
+ data.map=i;mapIndex=i;prepareMap();saveProgress();sound("win");
+ if(origin==="end")showTitle();else closePanel()
+ };
+ grid.appendChild(b);drawMapThumbnail(a,i)
+ }
+ bind("back",closePanel)
+}
+function renderShop(){
+ let grid=document.getElementById("shopGrid");if(!grid)return;grid.innerHTML="";
+ for(let i=0;i<3;i++){
+ let b=document.createElement("button"),owned=data.up[i]>=prices[i].length,cost=shopPrice(i);
+ b.className=owned?"owned":data.coins<cost?"poor":"";
+ let a=document.createElement("canvas");b.appendChild(a);
+ let d=document.createElement("div");
+ d.innerHTML=`<b>${shopNames[i]} ${data.up[i]}/${prices[i].length}</b>
+ <small>${shopDesc[i]}</small><strong>${owned?L("완성 ✓","Complete ✓"):L("동전 ","Coins ")+fmt(cost)}</strong>`;
+ b.appendChild(d);b.disabled=owned;b.onclick=()=>buy(i);grid.appendChild(b);drawShopArt(a,i)
+ }
+ let e=document.getElementById("balance");if(e)e.textContent=L("보유 동전 ","Your coins ")+fmt(data.coins)
+}
+function showShop(origin){
+ returnMode=origin;mode="shop";initAudio();
+ modal(
+ `<h1>${L("붕붕 상점","Toy town shop")}</h1>
+ <p id="balance"></p>
+ <p class="small" id="shopMessage">${L("강화한 물건은 다음 판에도 계속 사용해요.","Upgrades stay with you on future runs.")}</p>
+ <div id="shopGrid" class="shop"></div>
+ <div class="save" id="saveStatus">${saveText}</div>`,
+ `<button class="main" id="back">${L("돌아가기","Back")}</button>`
+ );
+ renderShop();bind("back",closePanel)
+}
+function closePanel(){
+ sound("tap");
+ if(returnMode==="end")showEnd();else showTitle()
+}
+function pauseGame(){
+ if(mode!=="play")return;
+ mode="pause";input=null;
+ modal(
+ `<h1>${L("잠깐 정차!","Pit stop!")}</h1>
+ <canvas id="art"></canvas>
+ <p>${mapNames[mapIndex]} · ${L("물결 ","Wave ")}${wave}/${TOTAL_WAVES}</p>
+ <div class="row"><span>${L("현재 점수","Score")}</span><b>${fmt(currentScore())}</b></div>
+ <div class="row"><span>${L("안전 통과","Safe crossings")}</span><b>${passed}</b></div>
+ <div class="row"><span>${L("아슬아슬","Close calls")}</span><b>${nearCount}</b></div>
+ <p class="small">${L("차를 톡 눌러 정지하거나 다시 출발시켜요.","Tap cars to stop or restart them.")}</p>`,
+ `<button class="secondary" id="finish">${L("그만하기","Finish run")}</button>
+ <button class="main" id="resume">${L("계속하기","Resume")}</button>`
+ );
+ drawTitleArt();bind("finish",finish);bind("resume",resumeGame)
+}
+function resumeGame(){
+ if(!gameActive)return;
+ mode="play";overlay.classList.add("hidden");last=performance.now();accumulator=0;canvas.focus();
+ if(music){music.resume().catch(()=>{});nextBeat=music.currentTime+.05}
+}
+function showEnd(){
+ mode="end";let r=finalResult;if(!r){showTitle();return}
+ let next=unlockCost.find(v=>v>data.total);
+ modal(
+ `<h1>${r.won?L("완벽한 교통 대장!","Town traffic hero!"):r.record?L("새로운 최고 기록!","New high score!"):L("오늘도 수고했어요!","Thanks, crossing boss!")}</h1>
+ <div class="big">${fmt(r.score)}</div>
+ <p>${L("최종 점수","FINAL SCORE")}</p>
+ <canvas id="art"></canvas>
+ <p>${mapNames[r.map]} · ${L("물결 ","Wave ")}${r.wave}/${TOTAL_WAVES}</p>
+ <div class="row"><span>${L("안전하게 지나간 차","Safe crossings")}</span><b>${r.passed}</b></div>
+ <div class="row"><span>${L("아슬아슬 보너스","Close calls")}</span><b>${r.nearCount}</b></div>
+ <div class="row"><span>${L("최고 연속 기록","Best combo")}</span><b>×${r.bestCombo}</b></div>
+ <div class="row"><span>${L("구급차 통과","Ambulances through")}</span><b>${r.ambulances}</b></div>
+ <div class="row"><span>${L("오리 가족 보호","Duck families helped")}</span><b>${r.duckCount}</b></div>
+ <div class="row"><span>${L("이번 판 동전","Coins earned")}</span><b>+${fmt(r.runCoins)}</b></div>
+ <div class="row"><span>${L("보유 동전","Coin balance")}</span><b>${fmt(data.coins)}</b></div>
+ <div class="row"><span>${L("지도 최고 점수","Map best")}</span><b>${fmt(data.best[r.map])}</b></div>
+ <p>${next!==undefined?L("동전 "+fmt(next-data.total)+"개를 더 모으면 새 지도!","Collect "+fmt(next-data.total)+" more coins for a new map!"):L("모든 장난감 마을이 열렸어요!","All toy towns unlocked!")}</p>
+ <div class="save" id="saveStatus">${saveText}</div>`,
+ `<div class="buttons"><button class="secondary" id="maps">${L("지도 고르기","Maps")}</button>
+ <button class="secondary" id="shop">${L("상점","Shop")}</button></div>
+ <button class="main" id="again">${L("다시 하기","Play again")}</button>`
+ );
+ drawTitleArt(true);bind("again",begin);bind("maps",()=>showMaps("end"));bind("shop",()=>showShop("end"))
+}
+function drawBackdrop(){
+ if(mapCache)g.drawImage(mapCache,0,0,W,H);
+ else{g.fillStyle="#a9dbaa";g.fillRect(0,0,W,H)}
+ let y=roads.length?roads[0].y:338;
+ for(let i=0;i<4;i++){
+ let x=((clock*38+i*135)%540)-70;
+ carArt(i,x,y+18,0,vehicleColors[i],1,clock+i)
+ }
+ box(0,0,400,TOP,0,"#29485b");box(0,BOTTOM,400,710-BOTTOM,0,"#29485b");
+ for(let i=0;i<9;i++)star(20+i*45,654+Math.sin(clock+i)*10,4,"#ffe5a2",4)
+}
+document.addEventListener("visibilitychange",()=>{
+ hidden=document.hidden;input=null;
+ if(hidden){
+ if(saveDirty)saveProgress();
+ if(mode==="play")pauseGame();
+ if(music)music.suspend().catch(()=>{})
+ }else{
+ last=performance.now();accumulator=0;
+ if(music){music.resume().catch(()=>{});nextBeat=music.currentTime+.05}
+ }
+});
+window.addEventListener("pagehide",()=>{if(saveDirty)saveProgress()});
+function frame(now){
+ let real=Math.max(0,(now-last)/1000);last=now;
+ if(hidden){requestAnimationFrame(frame);return}
+ clock+=real;
+ if(mode==="play"){
+ accumulator+=Math.min(.2,real);
+ while(accumulator>=FIXED&&mode==="play"){
+ updateSimulation(FIXED);accumulator-=FIXED
+ }
+ }else if(mode==="ending"){
+ let dt=Math.min(.06,real);finishDelay-=dt;updateEffects(dt);
+ if(finishDelay<=0)finish()
+ }
+ g=ctx;g.setTransform(2,0,0,2,0,0);g.globalAlpha=1;g.lineCap="round";g.lineJoin="round";
+ if(mode==="play"||mode==="pause"||mode==="ending")drawGameplay();
+ else drawBackdrop();
+ requestAnimationFrame(frame)
+}
+
+content.innerHTML=`<h1>${L("붕붕 교차로 대장","Crossing Boss")}</h1><p>${L("장난감 마을을 준비하고 있어요…","Getting the toy town ready…")}</p>`;
+footer.innerHTML=`<button class="main" disabled>${L("불러오는 중…","Loading…")}</button>`;
+loadProgress();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
