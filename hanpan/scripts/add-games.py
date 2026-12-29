@@ -32,3 +32,14 @@ for d in sorted(pathlib.Path(sys.argv[1]).iterdir()):
     games[slug] = {'id': slug, 'title': meta['title'], 'how': meta['description'], 'thumb': True, **({'made': meta['made']} if meta.get('made') else {}),
                    'kinds': [k for k, v in KINDS.items() if v & set(meta.get('tags', []))]}
 book.write_text(json.dumps(list(games.values()), ensure_ascii=False, indent=1) + '\n')
+
+# 우리 틀로 만든 게임은 시작 화면이 모두 같은 모양입니다. 그림을 위로 올려 제목과 겹치지 않게 하고, 시작 단추를 크게 만듭니다.
+LOOK = """<style id="start-look">body:has(>#ov) canvas{transition:transform .3s ease-out}body:has(>#ov:not([hidden])):not(:has(#h1:not(:empty))) canvas{transform:translateY(-13vh)}
+body #ov h1{text-shadow:0 0 6px var(--kb),0 0 14px var(--kb),0 0 24px var(--kb)}
+body #ov #play{min-width:min(74%,300px);min-height:58px;font-size:22px;border-radius:18px;background:#ffcb2e;color:#2a1c3a;border:3px solid #2a1c3a;box-shadow:0 5px 0 #2a1c3a}body #ov #play:active{transform:translateY(3px);box-shadow:0 2px 0 #2a1c3a}</style>
+<script>addEventListener('load',()=>document.body.style.setProperty('--kb',getComputedStyle(document.body).backgroundColor))</script>
+"""
+for f in sorted((root / 'games').glob('*.html')):
+    code = f.read_text()
+    if '#ov{position:fixed' in code and 'id="start-look"' not in code and '</head>' in code:
+        f.write_text(code.replace('</head>', LOOK + '</head>', 1))

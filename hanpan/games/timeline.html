@@ -1,5 +1,9 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>뭐가 먼저였지?</title></head><body>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>뭐가 먼저였지?</title><style id="start-look">body:has(>#ov) canvas{transition:transform .3s ease-out}body:has(>#ov:not([hidden])):not(:has(#h1:not(:empty))) canvas{transform:translateY(-13vh)}
+body #ov h1{text-shadow:0 0 6px var(--kb),0 0 14px var(--kb),0 0 24px var(--kb)}
+body #ov #play{min-width:min(74%,300px);min-height:58px;font-size:22px;border-radius:18px;background:#ffcb2e;color:#2a1c3a;border:3px solid #2a1c3a;box-shadow:0 5px 0 #2a1c3a}body #ov #play:active{transform:translateY(3px);box-shadow:0 2px 0 #2a1c3a}</style>
+<script>addEventListener('load',()=>document.body.style.setProperty('--kb',getComputedStyle(document.body).backgroundColor))</script>
+</head><body>
 <script>
 /* Shared frame for every small game: 360x600 stage, start and end screens, two languages, sound, score. */
 const KIT=(()=>{

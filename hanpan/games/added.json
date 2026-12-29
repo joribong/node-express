@@ -3780,5 +3780,21 @@
    "quick",
    "funny"
   ]
+ },
+ {
+  "id": "peekaboo",
+  "title": {
+   "ko": "빙글빙글 숨바꼭질 마을 3D",
+   "en": "Spin & Seek Village 3D"
+  },
+  "how": {
+   "ko": "작은 마을을 손가락으로 빙글 돌려 숨은 동물 친구를 찾아요! 살짝 들썩이는 곳을 잘 보고 톡 누르세요.",
+   "en": "Spin a tiny village with your finger and find every hidden animal! Watch for the spots that wiggle, then tap."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "funny"
+  ]
  }
 ]
