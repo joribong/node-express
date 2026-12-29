@@ -2,6 +2,7 @@
 window.LINES = {
   capybara: ["퐁당 담그고 뽀득 밀기", "Soak, scrub and stack"],
   pirate3d: ["보물 캐서 배 키우기", "Dig treasure, grow your ship"],
+  songtrain: ["달리면 노래가 나오는 기차", "A train that plays as it rolls"],
   rocket3d: ["부품 쌓아 별나라까지 발사", "Stack parts, reach the stars"],
   crossing: ["톡톡 멈춰 차들 무사히 보내기", "Tap to stop, keep cars safe"],
   wakemoon: ["그림책 속 퍼즐로 달 깨우기", "Storybook puzzles, sleepy moon"],

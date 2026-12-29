@@ -3729,5 +3729,22 @@
    "calm",
    "funny"
   ]
+ },
+ {
+  "id": "songtrain",
+  "title": {
+   "ko": "칙칙폭폭 리듬 기차 3D",
+   "en": "Choo-Choo Rhythm Train 3D"
+  },
+  "how": {
+   "ko": "기차가 달리면 음악이 흘러요! 동물 손님을 태우고, 객차마다 악기를 늘리고, 바다와 사탕 나라를 지나 별나라까지 가요.",
+   "en": "The song plays as your train rolls! Carry animal riders, add a new instrument with every carriage, and ride all the way to Star Land."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "calm",
+   "funny"
+  ]
  }
 ]
