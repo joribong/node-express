@@ -38,11 +38,12 @@
   const setPick = async (id, v) => { await A.call('POST', '/picks', { id, v }); toast(v > 0 ? w.pkFunOk : v < 0 ? w.pkDullOk : w.pkUndo); };
   async function toSort(games, not) { const seen = new Set((await A.call('GET', '/picks')).picks.map(p => p.id)), left = games.filter(g => !seen.has(g.id) && g.id !== not); if (left.length) A.go('/g/' + left[Math.floor(Math.random() * left.length)].id); else { toast(w.pkDone); A.go('/'); } }
   async function marks(games) {
-    let list; try { list = (await A.call('GET', '/picks')).picks; } catch { return null; }
+    let list, use; try { ({ picks: list, usage: use = [] } = await A.call('GET', '/picks')); } catch { return null; }
     const fun = list.filter(p => p.v > 0), dull = list.filter(p => p.v < 0), seen = new Set(list.map(p => p.id)), left = games.filter(g => !seen.has(g.id)).length;
     const line = (p, label) => h('li', {}, link('/g/' + p.id, {}, t(p.title)), btn(label, async () => { try { await setPick(p.id, 0); route(); } catch (e) { wrong(e); } }, 'text'));
     return h('section', { class: 'mypick', id: 'mypick' }, h('h2', {}, w.pkT), h('p', {}, w.pkCount(fun.length, dull.length, left)), btn(w.pkGo, () => toSort(games).catch(wrong), 'btn yellow', { id: 'sort' }),
-      dull.length ? h('details', {}, h('summary', {}, w.pkHidden(dull.length)), h('ul', { class: 'mine' }, dull.map(p => line(p, w.pkBack)))) : null, fun.length ? h('details', {}, h('summary', {}, w.pkFuns(fun.length)), h('ul', { class: 'mine' }, fun.map(p => line(p, w.pkCancel)))) : null);
+      dull.length ? h('details', {}, h('summary', {}, w.pkHidden(dull.length)), h('ul', { class: 'mine' }, dull.map(p => line(p, w.pkBack)))) : null, fun.length ? h('details', {}, h('summary', {}, w.pkFuns(fun.length)), h('ul', { class: 'mine' }, fun.map(p => line(p, w.pkCancel)))) : null,
+      use.length ? h('details', {}, h('summary', {}, w.pkUse), h('ul', { class: 'mine' }, use.map(u => h('li', {}, link('/g/' + u.id, {}, t(u.title)), h('small', {}, w.pkUsed(u.started, u.finished, u.again, u.liked)))))) : null);
   }
   async function judge(id) {
     let now; try { now = (await A.call('GET', '/picks')).picks.find(p => p.id === id)?.v || 0; } catch { return null; }

@@ -91,6 +91,7 @@ test('주인만 게임을 고르고, 별로인 게임은 목록에서만 빠집�
   assert.ok(!(await ids()).includes('omok')); assert.notEqual((await v.api('GET', '/home')).daily, day);
   assert.equal((await v('GET', '/raw/omok')).status, 200);
   await v.api('POST', '/picks', { id: 'omok', v: 1 }, key); assert.equal((await ids())[0], 'omok');
+  assert.ok(Array.isArray((await v.api('GET', '/picks', null, key)).usage));
   await v.api('POST', '/picks', { id: 'omok', v: 0 }, key); assert.equal((await v.api('GET', '/picks', null, key)).picks.length, 1);
   assert.equal((await v.api('POST', '/picks', { id: 'nope', v: 1 }, key)).status, 404);
 });

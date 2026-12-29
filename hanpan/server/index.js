@@ -66,7 +66,7 @@ api.use(limit('api', 300), sameSite, (req, res, next) => { res.set('Cache-Contro
 api.get('/admin', limit('admin', 30), admin, J(async () => ({ games: await S.queue() })));
 api.get('/admin/code/:id', admin, J(async req => ({ code: await S.anyCode(req.params.id) })));
 api.post('/admin/review', admin, small, J(req => S.review(req.body.id, req.body.ok === true)));
-api.get('/picks', limit('picks', 60), picker, J(async () => ({ picks: await S.picks() })));
+api.get('/picks', limit('picks', 60), picker, J(async () => ({ picks: await S.picks(), usage: await S.usage() })));
 api.post('/picks', limit('picks', 60), picker, small, J(req => S.setPick(req.body.id, req.body.v)));
 api.get('/duel/:id', J(req => S.readDuel(req.params.id)));
 api.use(who);
@@ -95,7 +95,7 @@ const show = (req, res, title, about, status = 200, thumb = null) => {
   res.status(status).set({ 'Cache-Control': 'no-cache', Vary: 'Accept-Language' }).type('html').send(page.replace(/\{\{(\w+)\}\}/g, (_, k) => esc({ lang: l, title, about, url: cfg.siteUrl + req.path, image: cfg.siteUrl + (thumb ? `/thumb/${thumb}.jpg` : '/card.jpg'), contact: cfg.contact }[k] ?? '')));
 };
 const plain = (req, res) => { const w = WORDS[langOf(req)]; show(req, res, w.name + ' · ' + w.slogan, w.about); };
-app.get(['/', '/new', '/rules'], plain);
+app.get(['/', '/new', '/rules', '/album'], plain);
 app.get('/g/:id', wrap(async (req, res) => {
   const l = langOf(req), w = WORDS[l];
   try { const { game: g } = await S.game(req.params.id, await known(req) || { id: '00000000-0000-0000-0000-000000000000' }); show(req, res, pick(g.title, l) + ' · ' + w.name, pick(g.how, l) || w.about, 200, g.thumb && g.id); }

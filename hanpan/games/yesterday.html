@@ -1,0 +1,1622 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#24304b">
+<title>어제의 나와 함께</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#151f33;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+body{display:flex;align-items:center;justify-content:center;overscroll-behavior:none}
+#game{position:relative;width:min(100vw,56.338vh);width:min(100vw,56.338dvh);aspect-ratio:400/710;background:#34415d;overflow:hidden;touch-action:none;box-shadow:0 0 75px #07101f99}
+canvas{display:block;width:100%;height:100%;outline:none;touch-action:none}
+#overlay{position:absolute;inset:0;z-index:5;padding:12px;display:flex;align-items:center;justify-content:center;background:#101b33a6;backdrop-filter:blur(4px)}
+#overlay.hidden{display:none}
+.card{display:flex;flex-direction:column;max-height:100%;width:100%;overflow:hidden;background:linear-gradient(#fff8e8,#f5e1c1);color:#3b3c50;border:4px solid #28364c;border-radius:27px;box-shadow:0 7px 0 #182338,0 15px 35px #09112055;text-align:center}
+.content{padding:14px 14px 5px;overflow-y:auto;min-height:0;touch-action:pan-y;scrollbar-width:thin}
+.footer{flex:none;padding:10px 14px 16px;background:#f5e4c8}
+h1{font-size:clamp(23px,6.8vw,32px);line-height:1.18;letter-spacing:-1px;margin:5px 0;color:#2d4059}
+h2{font-size:21px;margin:6px 0;color:#344660}
+p{font-size:13px;line-height:1.5;font-weight:740;margin:7px 0}
+button{font:inherit;font-weight:900;border:2.5px solid #2d4055;border-radius:15px;cursor:pointer;color:#2d4055;touch-action:manipulation}
+button:active{transform:translateY(3px);box-shadow:none!important}
+button:disabled{opacity:.46;cursor:default}
+.main{width:100%;min-height:47px;padding:10px;background:linear-gradient(#ffe587,#f7b849);box-shadow:0 4px 0 #344459;font-size:18px}
+.secondary{width:100%;min-height:40px;padding:7px;background:#b9dfdc;box-shadow:0 3px 0 #344459;font-size:14px;margin-bottom:10px}
+.buttons{display:flex;gap:8px}
+.buttons button{flex:1;min-width:0;font-size:13px}
+.line{display:flex;align-items:center;gap:9px;padding:8px;margin:6px 0;background:#fffaf0;border-radius:14px;font-size:12.5px;font-weight:760;line-height:1.4;text-align:left}
+.badge{display:grid;place-items:center;flex:none;width:29px;height:29px;border-radius:50%;background:#a5d9db;border:2px solid #344a5a;font-size:16px;font-weight:950}
+#art{width:100%;height:auto;max-height:160px;object-fit:contain}
+.small{font-size:11px;color:#777483}
+.big{font-size:39px;line-height:1.2;font-weight:950;color:#c77a38;letter-spacing:-1px}
+.row{display:flex;justify-content:space-between;gap:10px;padding:8px 5px;border-bottom:1px dashed #cdbb9c;font-size:14px;font-weight:800}
+.rooms{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:12px 0}
+.rooms button{min-height:58px;font-size:17px;padding:5px 2px;background:#fbf3dd;box-shadow:0 3px 0 #34465b;line-height:1.2}
+.rooms button.done{background:#bfe4d7}
+.rooms button.current{background:#ffe293}
+.rooms small{display:block;font-size:14px;color:#d98c32;letter-spacing:1px;margin-top:3px}
+.stars{font-size:38px;color:#eda83c;letter-spacing:5px;text-shadow:0 3px #b16b35;margin:8px 0}
+.hint{font-weight:800;font-size:15px;line-height:1.65;padding:14px;background:#fff9e9;border:2px dashed #c69a65;border-radius:15px;text-align:left;margin:12px 0}
+.save{font-size:11px;font-weight:750;color:#5d8879;margin:5px 0}
+@media(max-height:550px){
+.content{padding-top:6px}.footer{padding:7px 12px 11px}#art{max-height:82px}
+.line{padding:5px;font-size:11px}.main{min-height:40px;font-size:16px}
+h1{font-size:22px}.row{padding:5px}.secondary{min-height:34px;margin-bottom:7px}
+.rooms{gap:6px}.rooms button{min-height:46px;font-size:15px}.big{font-size:30px}
+}
+</style>
+</head>
+<body>
+<div id="game">
+<canvas id="c" width="800" height="1420" tabindex="0"></canvas>
+<div id="overlay">
+<div class="card">
+<div id="content" class="content"></div>
+<div id="footer" class="footer"></div>
+</div>
+</div>
+</div>
+<script>
+"use strict";
+
+const ko=(navigator.language||"en").toLowerCase().startsWith("ko");
+const L=(a,b)=>ko?a:b;
+document.documentElement.lang=ko?"ko":"en";
+document.title=L("어제의 나와 함께","Me and Yesterday's Me");
+
+const canvas=document.getElementById("c");
+const ctx=canvas.getContext("2d");
+const overlay=document.getElementById("overlay");
+const content=document.getElementById("content");
+const footer=document.getElementById("footer");
+let g=ctx;
+
+const W=400,H=710,TAU=Math.PI*2;
+const INK="#29364d",CREAM="#fff4d4";
+const FLOOR=472,SPAWN=58,EXIT=355;
+const FPS=60,DT=1/FPS,LENGTH=600;
+const SPEED=180,GRAVITY=1440,JUMP=520;
+const HEAD=36,MAX_ECHO=3;
+const COLORS=["#71e1e0","#c5a2ff","#ffabd1"];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const mix=(a,b,t)=>a+(b-a)*t;
+const rand=(a,b)=>a+Math.random()*(b-a);
+const dist=(x,y,a,b)=>Math.hypot(x-a,y-b);
+const fmt=n=>Math.floor(n).toLocaleString(ko?"ko-KR":"en-US");
+const pad=n=>String(n).padStart(2,"0");
+
+const FALLBACK_KEY="me_yesterday_cat_progress_v2";
+let progress={v:2,stars:Array(18).fill(0),best:0};
+let saveChain=Promise.resolve(),saveStatus="",saveVersion=0;
+
+let mode="loading",roomIndex=0,room=null;
+let sim=null,echoes=[],record=[],tick=0,accumulator=0;
+let clock=0,last=performance.now(),hidden=false;
+let rewinds=0,roomTime=0,sessionTime=0,hintUsed=false;
+let sessionClears=0,newStars=0,timePoints=0;
+let sessionActive=false,sent=false,finalScore=0;
+let completedThisRound=new Set(),resultInfo=null;
+let input=null,keys=new Set(),jumpBuffer=0;
+let rewindAnim=0,rewindType="",rewindPath=[],rewindGhost=false;
+let particles=[],floating=[],shake=0,flash=0;
+let toast="",toastUntil=0,deathTimer=0;
+let soundOn=true,audio=null,master=null,bus=null,nextBeat=0,beatIndex=0;
+let lastStepSound=0,wasOpen=false,previousMask=0;
+let previousMode="title",selectionOrigin="title";
+let validation=[],verified=false;
+let showDemo=false,demoFrame=0,demoLoop=0;
+let previewSolution=null;
+
+const rain=Array.from({length:42},()=>({
+ x:rand(0,140),y:rand(0,150),v:rand(65,155),s:rand(4,13)
+}));
+const grain=Array.from({length:90},()=>({
+ x:rand(0,400),y:rand(95,525),w:rand(8,65),a:rand(.03,.10)
+}));
+const motes=Array.from({length:22},()=>({
+ x:rand(20,380),y:rand(140,450),p:rand(0,TAU),r:rand(.6,1.7)
+}));
+
+/*
+  Every level uses the same fixed-step player physics.
+  Its solution script is simulated at startup using that physics.
+  Coordinates are feet positions measured from the floor.
+  p: pressure plates
+  e: exit platform elevation
+  k: fish key [x,elevation]
+  s: one-way shelves [left,right,elevation]
+  m: moving lift [center,base height,amplitude,half width]
+  l: laser shield station
+  b: box relay
+  a: number of permitted rewinds for three stars
+  plan: ordered movement recordings and the final route
+*/
+const walk=x=>[x,0];
+const hop=x=>[x,1];
+const wait=n=>[null,n];
+const rooms=[
+ {
+ name:L("첫 번째 어제","The First Yesterday"),
+ p:[112],e:0,a:1,
+ tip:L("초록 발판에 서서 되감기를 눌러요.","Stand on the green plate and rewind."),
+ hint:L("112 위치의 초록 발판 위에 멈춰 되감으세요. 어제의 내가 발판을 밟는 동안 오른쪽 문으로 걸어가세요.","Stop on the green plate and rewind. Walk to the door while yesterday's cat holds it down."),
+ plan:[[walk(112)],[walk(355)]]
+ },
+ {
+ name:L("빗방울 한 칸","A Rainy Step"),
+ p:[28],e:55,a:1,
+ tip:L("위로 쓱 밀면 점프해요.","Swipe up to jump."),
+ hint:L("왼쪽 발판에서 되감은 다음 오른쪽으로 가세요. 문 앞 나무턱 가까이에서 오른쪽 위로 점프하세요.","Rewind on the left plate. Walk right and jump onto the wooden ledge near the door."),
+ plan:[[walk(28)],[walk(277),hop(355)]]
+ },
+ {
+ name:L("물고기 열쇠","The Fish Key"),
+ p:[104],e:0,k:[217,91],a:1,
+ tip:L("지금의 내가 물고기 열쇠를 모아요.","Collect the fish key with your present self."),
+ hint:L("첫 분신을 초록 발판에 남겨요. 그다음 165 근처부터 오른쪽으로 점프해 공중의 물고기 열쇠를 챙기세요.","Leave an echo on the plate. Jump right from just before the fish to collect it in midair."),
+ plan:[[walk(104)],[walk(165),hop(260),walk(355)]]
+ },
+ {
+ name:L("둥실둥실 발판","Floating Floor"),
+ p:[40],e:132,m:[247,66,12,41],a:1,
+ tip:L("움직이는 발판을 타고 한 번 더 점프!","Ride the lift and jump again!"),
+ hint:L("왼쪽 발판에서 되감으세요. 190 근처에서 움직이는 발판 위로 점프한 뒤, 발판 위에서 문으로 다시 점프하세요.","Rewind on the left plate. Jump onto the lift from its left side, then jump again toward the door."),
+ plan:[[walk(40)],[walk(190),hop(247),hop(355)]]
+ },
+ {
+ name:L("두 개의 약속","Two Promises"),
+ p:[28,157],e:0,a:2,
+ tip:L("두 번 되감으면 분신도 둘이 돼요.","Two rewinds make two echoes."),
+ hint:L("첫 번째 고양이는 맨 왼쪽 발판에, 두 번째는 가운데 발판에 남기세요. 세 번째 고양이로 문까지 걸어가세요.","Leave one echo on the far-left plate and the next on the middle plate. Walk to the door on your third loop."),
+ plan:[[walk(28)],[walk(157)],[walk(355)]]
+ },
+ {
+ name:L("빛을 가리는 친구","A Friend in the Light"),
+ p:[],e:0,l:167,a:1,
+ tip:L("분신이 파란 방패 위에 서면 빛을 막아요.","An echo on the blue shield blocks the laser."),
+ hint:L("레이저 바로 왼쪽의 파란 방패에 서서 되감으세요. 투명한 고양이가 빛을 막으면 문으로 달려가세요.","Stop on the blue shield just before the laser and rewind. Cross once your echo blocks the beam."),
+ plan:[[walk(167)],[walk(355)]]
+ },
+ {
+ name:L("어깨를 빌려줘","A Shoulder to Stand On"),
+ p:[],e:114,a:1,
+ tip:L("분신의 머리 위에도 올라설 수 있어요.","You can stand on an echo's head."),
+ hint:L("높은 문 왼쪽의 작은 고양이 표시 위에 분신을 남겨요. 200 근처에서 분신 머리로 점프하고 다시 문으로 뛰세요.","Leave an echo on the cat marker below the ledge. Jump onto its head from the left, then jump to the door."),
+ marks:[260],
+ plan:[[walk(260)],[walk(198),hop(260),hop(355)]]
+ },
+ {
+ name:L("어제의 택배","Yesterday's Parcel"),
+ p:[],e:0,b:true,a:1,
+ tip:L("상자를 든 어제의 나에게 다가가 받아요.","Approach your echo to receive its box."),
+ hint:L("먼저 왼쪽 상자를 주워 가운데 보라색 원까지 옮기고 되감으세요. 다음 고양이로 같은 장소에 가면 상자를 받아요. 오른쪽 보라색 받침대까지 옮기세요.","Pick up the box on the left, carry it to the purple circle, then rewind. Meet your echo there to take the box and carry it to the purple dock."),
+ plan:[[walk(24),walk(178)],[walk(178),wait(32),walk(355)]]
+ },
+ {
+ name:L("달빛 계단","Moonlit Stairs"),
+ p:[29,142],e:119,k:[240,79],s:[[201,279,62]],a:2,
+ tip:L("분신 둘과 함께 열쇠를 찾아요.","Find the key with two echoes."),
+ hint:L("왼쪽과 가운데 발판에 차례로 분신을 남기세요. 가운데 나무 선반으로 점프해 열쇠를 얻고, 다시 문으로 점프하세요.","Record an echo on each plate. Jump onto the middle shelf to take the key and jump again to the exit."),
+ plan:[[walk(29)],[walk(142)],[walk(170),hop(240),hop(355)]]
+ },
+ {
+ name:L("따뜻한 방패","A Warm Shield"),
+ p:[32],e:58,l:197,k:[256,84],a:2,
+ tip:L("스위치와 방패에 각각 분신이 필요해요.","Leave one echo on each station."),
+ hint:L("첫 분신을 왼쪽 초록 발판에, 둘째를 파란 방패에 남겨요. 208 근처에서 오른쪽 위로 뛰어 물고기를 얻고 문턱으로 점프하세요.","Leave the first echo on the left plate and the second on the shield. Jump through the key, then onto the exit ledge."),
+ plan:[[walk(32)],[walk(197)],[walk(208),hop(284),hop(355)]]
+ },
+ {
+ name:L("고양이 배달부","Cat Couriers"),
+ p:[112],e:55,b:true,a:2,
+ tip:L("상자를 넘겨주고 다른 분신은 스위치로!","Pass the box and hold the switch."),
+ hint:L("먼저 112의 초록 발판을 기록하세요. 두 번째 순환에서 왼쪽 상자를 보라색 원으로 옮기고 되감으세요. 마지막으로 상자를 넘겨받아 받침대에 놓고 문으로 점프하세요.","Record the green plate first. In the next loop bring the left box to the purple circle. Rewind, receive the box, walk to its dock and jump to the door."),
+ plan:[[walk(112)],[walk(24),walk(178)],[walk(178),wait(33),walk(290),hop(355)]]
+ },
+ {
+ name:L("나란히 셋","Three in a Row"),
+ p:[24,124,231],e:55,a:3,
+ tip:L("세 분신이 세 개의 발판을 맡아요.","Three echoes for three plates."),
+ hint:L("왼쪽, 가운데, 오른쪽 발판에 한 마리씩 남기세요. 네 번째 고양이가 오른쪽 문 앞에서 점프하면 돼요.","Leave an echo on each plate from left to right. Jump to the door with your fourth cat."),
+ plan:[[walk(24)],[walk(124)],[walk(231)],[walk(280),hop(355)]]
+ },
+ {
+ name:L("두 층짜리 어제","A Two-Story Yesterday"),
+ p:[],e:144,marks:[257],a:2,
+ tip:L("분신 위에 또 다른 분신을 올려요.","Stack an echo on top of another."),
+ hint:L("문 왼쪽 고양이 표시에 첫 분신을 남겨요. 그 머리에 점프해 멈춘 뒤 다시 되감으세요. 두 층 높이의 분신 위로 점프한 다음 문으로 점프하세요.","Leave one echo on the cat marker. Land on its head and rewind again. Jump onto the two-cat tower, then leap to the exit."),
+ plan:[[walk(257)],[walk(195),hop(257)],[walk(195),hop(257),hop(355)]]
+ },
+ {
+ name:L("비 오는 승강장","Rainy Station"),
+ p:[28],l:150,e:137,m:[247,68,12,42],k:[247,89],a:2,
+ tip:L("빛을 막고 움직이는 발판에 올라요.","Block the light and ride the lift."),
+ hint:L("왼쪽 스위치와 방패에 분신을 남겨요. 방패를 지난 뒤 발판으로 점프해 열쇠를 줍고, 발판에서 다시 뛰세요.","Leave echoes on the plate and shield. Cross the beam, jump onto the lift for the key and leap to the exit."),
+ plan:[[walk(28)],[walk(150)],[walk(189),hop(247),hop(355)]]
+ },
+ {
+ name:L("별빛 우체국","Starlight Post"),
+ p:[116],l:217,e:0,b:true,a:3,
+ tip:L("스위치, 방패, 상자 전달을 나눠 맡아요.","Split the switch, shield and delivery jobs."),
+ hint:L("첫 분신은 초록 발판, 둘째는 파란 방패에 두세요. 세 번째는 왼쪽 상자를 보라색 원까지 옮겨요. 마지막 고양이가 상자를 받아 오른쪽으로 배달하세요.","Record the plate and shield first. Use your third echo to carry the box to the purple circle. Receive it and deliver it to the right."),
+ plan:[[walk(116)],[walk(217)],[walk(24),walk(178)],[walk(178),wait(35),walk(355)]]
+ },
+ {
+ name:L("높은 창가","The High Window"),
+ p:[29],e:144,k:[257,94],marks:[257],a:3,
+ tip:L("한 분신은 스위치, 두 분신은 탑!","One holds the plate. Two make a tower!"),
+ hint:L("왼쪽 스위치를 먼저 기록하세요. 두 번째 분신을 고양이 표시에 남기고, 그 위에 올라서 세 번째 분신을 기록하세요. 탑 위에서 열쇠를 얻고 문으로 점프하세요.","Record the left plate. Leave the second echo on the cat marker, then record a third on its head. Jump onto the tower for the key and leap to the door."),
+ plan:[[walk(29)],[walk(257)],[walk(195),hop(257)],[walk(195),hop(257),hop(355)]]
+ },
+ {
+ name:L("빛 너머의 탑","Tower Beyond the Light"),
+ p:[],l:142,e:144,marks:[257],k:[211,88],a:3,
+ tip:L("레이저를 막고 분신 탑을 완성해요.","Shield the beam and build an echo tower."),
+ hint:L("파란 방패부터 기록하세요. 문 아래에 두 층짜리 분신 탑을 만드세요. 마지막 고양이는 165 부근에서 물고기를 향해 점프하고 탑으로 다시 올라가세요.","Record the shield, then build a two-echo tower beneath the door. On the final loop jump through the fish first and climb the tower."),
+ plan:[[walk(142)],[walk(257)],[walk(195),hop(257)],[walk(163),hop(227),walk(195),hop(257),hop(355)]]
+ },
+ {
+ name:L("오늘과 내일 사이","Between Today and Tomorrow"),
+ p:[105],l:213,b:true,e:117,k:[257,85],s:[[230,294,57]],a:3,
+ tip:L("세 명의 어제와 함께 마지막 문을 열어요.","Open the final door with three yesterdays."),
+ hint:L("초록 스위치, 파란 방패, 상자 전달 순으로 분신을 기록하세요. 상자를 받아 오른쪽 받침대에 먼저 배달해요. 왼쪽으로 조금 돌아와 선반으로 점프하고 물고기를 얻은 뒤 마지막 문으로 뛰세요.","Record the plate, shield and box delivery in that order. Receive the box and deliver it to the dock. Walk back left, jump onto the shelf to collect the fish and leap to the last door."),
+ plan:[[walk(105)],[walk(213)],[walk(24),walk(178)],[walk(178),wait(35),walk(290),walk(194),hop(257),hop(355)]]
+ }
+];
+
+function oval(x,y,rx,ry,c,rot=0,stroke=null,lw=1){
+ g.beginPath();g.ellipse(x,y,Math.max(.01,rx),Math.max(.01,ry),rot,0,TAU);
+ if(c){g.fillStyle=c;g.fill()}
+ if(stroke){g.strokeStyle=stroke;g.lineWidth=lw;g.stroke()}
+}
+function circle(x,y,r,c,stroke=null,lw=1){oval(x,y,r,r,c,0,stroke,lw)}
+function box(x,y,w,h,r,c,stroke=null,lw=1){
+ if(w<=0||h<=0)return;
+ r=Math.min(r,w/2,h/2);
+ g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);
+ g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();
+ if(c){g.fillStyle=c;g.fill()}
+ if(stroke){g.strokeStyle=stroke;g.lineWidth=lw;g.stroke()}
+}
+function path(a,c,stroke=null,lw=1,close=true){
+ g.beginPath();g.moveTo(a[0],a[1]);
+ for(let i=2;i<a.length;i+=2)g.lineTo(a[i],a[i+1]);
+ if(close)g.closePath();
+ if(c){g.fillStyle=c;g.fill()}
+ if(stroke){g.strokeStyle=stroke;g.lineWidth=lw;g.stroke()}
+}
+function line(x,y,a,b,c,w=2){path([x,y,a,b],null,c,w,false)}
+function curve(x,y,a,b,u,v,c,w=2){
+ g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(a,b,u,v);g.strokeStyle=c;g.lineWidth=w;g.stroke()
+}
+function arc(x,y,r,a,b,c,w=2){
+ g.beginPath();g.arc(x,y,r,a,b);g.strokeStyle=c;g.lineWidth=w;g.stroke()
+}
+function text(s,x,y,size=14,c=INK,align="center",weight=800,max=390){
+ g.fillStyle=c;g.font=`${weight} ${size}px system-ui,-apple-system,sans-serif`;
+ g.textAlign=align;g.textBaseline="middle";g.fillText(String(s),x,y,max)
+}
+function gradient(y,h,a,b){
+ let q=g.createLinearGradient(0,y,0,y+h);q.addColorStop(0,a);q.addColorStop(1,b);return q
+}
+function star(x,y,r,c,n=5,rot=-Math.PI/2){
+ let p=[];
+ for(let i=0;i<n*2;i++){
+ let a=rot+i*Math.PI/n,k=i%2?r*.45:r;p.push(x+Math.cos(a)*k,y+Math.sin(a)*k)
+ }
+ path(p,c)
+}
+function heart(x,y,s,c){
+ g.save();g.translate(x,y);g.scale(s,s);
+ g.beginPath();g.moveTo(0,5);g.bezierCurveTo(-13,-3,-4,-10,0,-4);
+ g.bezierCurveTo(4,-10,13,-3,0,5);g.fillStyle=c;g.fill();g.restore()
+}
+function glow(x,y,r,c){
+ let q=g.createRadialGradient(x,y,0,x,y,r);
+ q.addColorStop(0,c);q.addColorStop(1,"#ffcb7000");
+ circle(x,y,r,q)
+}
+function fish(x,y,s=1,rot=0){
+ g.save();g.translate(x,y);g.rotate(rot);g.scale(s,s);
+ path([-7,0,-16,-8,-16,8],"#ffac58",INK,2);
+ oval(0,0,11,7,"#ffcf65",0,INK,2);
+ path([-3,-6,0,-10,5,-5],"#f69c51",INK,1.3);
+ circle(5,-1,2,INK);circle(5.5,-1.6,.65,"white");
+ curve(-3,-4,-6,0,-3,4,"#d8873f",1.4);
+ circle(13,1,5,null,"#ffe589",2.5);
+ line(16,4,23,10,INK,4);line(16,4,23,10,"#ffd973",2);
+ line(20,7,23,4,"#ffdd76",2);g.restore()
+}
+function crate(x,y,s=1,light=false){
+ g.save();g.translate(x,y);g.scale(s,s);
+ box(-13,-13,26,26,4,light?"#dfc1ee":"#d6a06a",INK,2.3);
+ box(-9,-9,18,18,2,light?"#af8bc9":"#b88050");
+ line(-9,-9,9,9,"#f1ca8d",4);line(-9,9,9,-9,"#f1ca8d",4);
+ box(-13,-13,26,26,4,null,INK,2);
+ for(let a of [-9,9])for(let b of [-9,9])circle(a,b,1.3,"#79546a");
+ star(0,0,5.5,"#fff2ad",4);g.restore()
+}
+function cat(x,y,s,dir,t,run=0,air=0,squash=0,echo=-1,happy=false,carry=false){
+ g.save();g.translate(x,y);g.scale(s*dir,s);
+ g.scale(1+squash*.19,1-squash*.2);
+ let ghost=echo>=0;
+ let coat=ghost?COLORS[echo%3]:"#ffcb4f";
+ let rim=ghost?"#e3ffff":INK;
+ let fur=ghost?"#d6f3f4":"#ffeed1";
+ let tail=Math.sin(t*5)*3+run*2;
+ g.lineCap="round";g.lineJoin="round";
+ g.beginPath();g.moveTo(-7,-10);g.bezierCurveTo(-24,-7,-25,-24-tail,-17,-22-tail);
+ g.strokeStyle=rim;g.lineWidth=7;g.stroke();
+ g.strokeStyle=ghost?coat:"#e5ad76";g.lineWidth=4;g.stroke();
+ let st=Math.sin(t*13)*run*3;
+ for(let k of [-1,1]){
+ let yy=-3+k*st-(air?2:0);
+ box(k*6-5,yy-3,10,6,3,ghost?"#557a98":"#e47b48",rim,1.8)
+ }
+ path([-9,-22,-13,-7,-9,-5,0,-7,10,-5,13,-7,9,-22],coat,rim,2);
+ line(0,-18,0,-8,ghost?"#7dbec7":"#d49b34",1.2);
+ circle(3,-13,1.2,"#fff9c4");
+ let ey=Math.sin(t*3)*.9;
+ path([-13,-25,-13,-38+ey,-4,-31,5,-31,13,-38-ey,14,-23],coat,rim,2);
+ oval(0,-24,16,13,coat,0,rim,2.2);
+ path([-10,-28,-10,-34+ey,-4,-29],ghost?"#91cae2":"#f4a087");
+ path([6,-29,11,-34-ey,11,-26],ghost?"#91cae2":"#f4a087");
+ oval(1,-23,12,9.5,fur,0,ghost?"#53869a":"#b87945",1.25);
+ for(let k of [-1,1]){
+ let xx=1+k*5;
+ if(happy||Math.sin(t*1.6)>.995)curve(xx-2.3,-22,xx,-26,xx+2.3,-22,INK,1.7);
+ else{oval(xx,-24,1.8,2.8,INK);circle(xx+.4,-25,.6,"white")}
+ }
+ oval(-7,-20,2.6,1.25,"#f6a69d");oval(9,-20,2.6,1.25,"#f6a69d");
+ path([-.7,-21,2.8,-21,1,-19],"#ad635a");
+ curve(1,-19,-1,-16,-3,-19,INK,1);curve(1,-19,3,-16,5,-19,INK,1);
+ for(let k of [-1,1]){
+ line(k*10,-21,k*15,-22,rim,1);line(k*10,-19,k*15,-18,rim,1)
+ }
+ path([-14,-30,-5,-35,6,-35,17,-30,13,-28,-11,-28],coat,rim,1.6);
+ line(-8,-31,1,-33,"#fff4a6",1.4);
+ oval(10,-12,3.5,5.5,coat,carry?-.8:-.2,rim,1.5);
+ if(carry)crate(13,-15,.63,true);
+ if(ghost){
+ g.save();g.translate(0,-46);g.scale(dir,1);
+ circle(0,0,7,coat,"#efffff",1.3);text(echo+1,0,.4,9,INK);g.restore()
+ }
+ g.restore()
+}
+
+function freshProgress(){return{v:2,stars:Array(18).fill(0),best:0}}
+function parseProgress(s){
+ try{
+ if(typeof s!=="string"||s.length>20000)return null;
+ let a=JSON.parse(s);
+ if(!a||a.v!==2||!Array.isArray(a.stars)||a.stars.length!==18)return null;
+ if(!a.stars.every(n=>Number.isInteger(n)&&n>=0&&n<=3))return null;
+ if(!Number.isSafeInteger(a.best)||a.best<0||a.best>1000000000)return null;
+ return {v:2,stars:a.stars.slice(),best:a.best}
+ }catch(e){return null}
+}
+async function loadProgress(){
+ let data=null;
+ try{
+ if(typeof window.HANPAN?.load==="function"){
+ const s=await window.HANPAN?.load?.();data=parseProgress(s)
+ }else data=parseProgress(localStorage.getItem(FALLBACK_KEY))
+ }catch(e){
+ try{data=parseProgress(localStorage.getItem(FALLBACK_KEY))}catch(err){}
+ }
+ progress=data||freshProgress();
+ showTitle()
+}
+function saveProgress(){
+ let raw=JSON.stringify(progress),version=++saveVersion;
+ saveStatus=L("저장 중…","Saving…");
+ try{localStorage.setItem(FALLBACK_KEY,raw)}catch(e){}
+ saveChain=saveChain.catch(()=>{}).then(async()=>{
+ let ok=false;
+ try{
+ if(typeof window.HANPAN?.save==="function"){
+ await window.HANPAN?.save?.(raw);ok=true
+ }else{localStorage.setItem(FALLBACK_KEY,raw);ok=true}
+ }catch(e){
+ try{localStorage.setItem(FALLBACK_KEY,raw);ok=true}catch(err){}
+ }
+ if(version===saveVersion){
+ saveStatus=ok?L("별과 방 기록 저장 완료","Room and star progress saved"):L("저장할 수 없어요","Saving unavailable");
+ let el=document.getElementById("saveStatus");if(el)el.textContent=saveStatus
+ }
+ });
+ return saveChain
+}
+function allStars(){return progress.stars.reduce((a,b)=>a+b,0)}
+function roomOpen(i){return i===0||progress.stars[i]>0||progress.stars[i-1]>0}
+function nextUncleared(){
+ let i=progress.stars.findIndex((n,i)=>n===0&&roomOpen(i));return i<0?0:i
+}
+
+function initAudio(){
+ try{
+ if(!audio){
+ let AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+ audio=new AC();master=audio.createGain();bus=audio.createGain();
+ let comp=audio.createDynamicsCompressor();
+ comp.threshold.value=-18;comp.ratio.value=4;
+ master.gain.value=soundOn?.58:0;bus.gain.value=.58;
+ bus.connect(master);master.connect(comp);comp.connect(audio.destination);
+ nextBeat=audio.currentTime+.05
+ }
+ if(audio.state==="suspended")audio.resume().catch(()=>{})
+ }catch(e){audio=null}
+}
+function tone(f,t,d,v=.1,type="sine",end=0,dest=null,reverse=false){
+ if(!audio||!master||!soundOn)return;
+ t=Math.max(t,audio.currentTime);
+ let o=audio.createOscillator(),a=audio.createGain();
+ o.type=type;o.frequency.setValueAtTime(f,t);
+ if(end>0)o.frequency.exponentialRampToValueAtTime(end,t+d*.9);
+ a.gain.setValueAtTime(.0001,t);
+ if(reverse){
+ a.gain.exponentialRampToValueAtTime(Math.max(.0002,v),t+d*.82);
+ a.gain.exponentialRampToValueAtTime(.0001,t+d)
+ }else{
+ a.gain.exponentialRampToValueAtTime(Math.max(.0002,v),t+.008);
+ a.gain.exponentialRampToValueAtTime(.0001,t+d)
+ }
+ o.connect(a);a.connect(dest||master);o.start(t);o.stop(t+d+.025)
+}
+function pitch(n){
+ let scale=[0,2,4,7,9];return 261.625565*Math.pow(2,(scale[((n%5)+5)%5]+12*Math.floor(n/5))/12)
+}
+const melody=[0,2,3,5,4,2,1,3,2,4,5,7,5,3,2,1,0,3,4,6,5,4,2,3,1,2,4,5,3,2,1,0];
+function bell(n,t,v=.11,dest=null){
+ tone(pitch(n),t,.64,v,"sine",0,dest);
+ tone(pitch(n)*2,t,.24,v*.25,"sine",0,dest)
+}
+function sound(k){
+ if(!audio||!soundOn)return;
+ let t=audio.currentTime;
+ if(k==="jump"){tone(310,t,.13,.105,"triangle",630);return}
+ if(k==="land"){tone(136,t,.095,.075,"sine",65);return}
+ if(k==="plate"){tone(410,t,.08,.08,"triangle",270);bell(3,t+.035,.06);return}
+ if(k==="key"){[3,5,7,9].forEach((n,i)=>bell(n,t+i*.065,.12));return}
+ if(k==="box"){tone(160,t,.1,.1,"triangle",90);tone(460,t+.05,.13,.065);return}
+ if(k==="hurt"){tone(620,t,.24,.12,"triangle",135);return}
+ if(k==="clear"){[0,2,3,5,7,8,10].forEach((n,i)=>bell(n,t+i*.09,.13));return}
+ if(k==="tap"){tone(600,t,.085,.065,"sine",820);return}
+ if(k==="rewind"){
+ for(let i=0;i<9;i++){
+ let n=melody[((beatIndex-i-1)%32+32)%32];
+ tone(pitch(n+3),t+i*.046,.18,.09,"sine",pitch(n),null,true)
+ }
+ tone(1300,t,.48,.065,"triangle",145,null,true);
+ }
+}
+function resetMusic(){
+ if(!audio)return;
+ if(bus){try{bus.disconnect()}catch(e){}}
+ bus=audio.createGain();bus.gain.value=.58;bus.connect(master);
+ nextBeat=audio.currentTime+.04;beatIndex=0
+}
+function scheduleMusic(){
+ if(!audio||!soundOn||audio.state!=="running"||mode!=="play")return;
+ let now=audio.currentTime;
+ if(nextBeat<now-.08)nextBeat=now+.03;
+ while(nextBeat<now+.13){
+ let i=beatIndex%32,t=nextBeat,n=melody[i],layers=echoes.length;
+ if(i%4===0){
+ tone(pitch([0,3,2,0][Math.floor(i/8)])*.5,t,1.1,.038,"sine",0,bus)
+ }
+ if(i%4===2)bell(n,t,.038,bus);
+ if(layers>=1&&i%2===0){
+ tone(i%4===0?1040:790,t,.044,.062,"triangle",460,bus)
+ }
+ if(layers>=2){
+ if(i%2===0||i%8===5)bell(n+5,t,.057,bus)
+ }
+ if(layers>=3&&i%4===0){
+ tone(pitch([0,0,3,2,0,4,3,2][Math.floor(i/4)])*.5,t,.52,.13,"triangle",0,bus);
+ tone(115,t,.15,.055,"sine",47,bus)
+ }
+ beatIndex++;nextBeat+=.25
+ }
+}
+setInterval(scheduleMusic,35);
+function toggleSound(){
+ soundOn=!soundOn;initAudio();
+ if(audio&&master)master.gain.setTargetAtTime(soundOn?.58:0,audio.currentTime,.02);
+ if(soundOn){resetMusic();sound("tap")}
+}
+
+function createSim(){
+ return{
+ x:SPAWN,y:FLOOR,vx:0,vy:0,dir:1,ground:true,
+ support:"floor",coyote:6,buffer:0,squash:0,walk:0,
+ key:false,carrying:false,delivered:false,passed:false,
+ sourceTaken:false,dead:false,won:false,open:false,
+ mask:0,shield:false,boxSource:-1
+ }
+}
+function snapshot(s){
+ return{x:s.x,y:s.y,dir:s.dir,walk:s.walk,ground:s.ground,
+ squash:s.squash,carry:s.carrying,passed:s.passed}
+}
+function frameAt(tape,t){
+ return tape[Math.min(Math.max(0,t),tape.length-1)]
+}
+function echoStates(tapes,t){
+ return tapes.map(a=>frameAt(a,t))
+}
+function liftHeight(r,t){
+ if(!r.m)return 0;
+ return r.m[1]+Math.sin(t/60*TAU/3.4)*r.m[2]
+}
+function surfaces(r,t,ghosts){
+ let a=[{l:0,r:400,y:FLOOR,id:"floor"}];
+ if(r.e>0)a.push({l:313,r:400,y:FLOOR-r.e,id:"exit"});
+ if(r.s)for(let i=0;i<r.s.length;i++){
+ let b=r.s[i];a.push({l:b[0],r:b[1],y:FLOOR-b[2],id:"s"+i})
+ }
+ if(r.m)a.push({l:r.m[0]-r.m[3],r:r.m[0]+r.m[3],y:FLOOR-liftHeight(r,t),id:"lift"});
+ for(let i=0;i<ghosts.length;i++){
+ let q=ghosts[i];a.push({l:q.x-14,r:q.x+14,y:q.y-HEAD,id:"g"+i})
+ }
+ return a
+}
+function standingOn(p,x){
+ return Math.abs(p.x-x)<=19&&Math.abs(p.y-FLOOR)<6&&p.ground
+}
+function plateMask(r,s,ghosts){
+ let a=0;
+ for(let i=0;i<r.p.length;i++){
+ let x=r.p[i];
+ if(standingOn(s,x)||ghosts.some(q=>standingOn(q,x)))a|=1<<i
+ }
+ return a
+}
+function shieldOn(r,ghosts){
+ return !r.l||ghosts.some(q=>standingOn(q,r.l))
+}
+function passageOpen(r,s){
+ return s.mask===((1<<r.p.length)-1)&&s.shield&&(!r.k||s.key)&&(!r.b||s.delivered)
+}
+function boxCarrier(tapes){
+ for(let i=tapes.length-1;i>=0;i--){
+ let a=tapes[i];
+ if(a.some(f=>f.carry))return i
+ }
+ return -1
+}
+function setBoxSource(s,tapes){
+ s.boxSource=boxCarrier(tapes)
+}
+function physicsStep(r,s,tapes,t,dir,jump,events=null){
+ if(s.dead||s.won)return;
+ const ghosts=echoStates(tapes,t);
+ const oldGhosts=echoStates(tapes,Math.max(0,t-1));
+ let emit=k=>{if(events)events.push(k)};
+ if(s.ground&&s.support==="lift"){
+ s.y-=liftHeight(r,t)-liftHeight(r,Math.max(0,t-1))
+ }
+ if(s.ground&&s.support[0]==="g"){
+ let i=Number(s.support.slice(1));
+ if(ghosts[i]&&oldGhosts[i]){
+ s.x+=ghosts[i].x-oldGhosts[i].x;s.y+=ghosts[i].y-oldGhosts[i].y
+ }
+ }
+ if(jump)s.buffer=8;
+ else s.buffer=Math.max(0,s.buffer-1);
+ if(s.ground)s.coyote=6;
+ else s.coyote=Math.max(0,s.coyote-1);
+ if(s.buffer>0&&s.coyote>0){
+ s.vy=-JUMP;s.ground=false;s.coyote=0;s.buffer=0;s.support="";emit("jump")
+ }
+ let oldX=s.x,oldY=s.y;
+ let wasGround=s.ground;
+ s.vx=dir*SPEED;
+ if(dir)s.dir=dir<0?-1:1;
+ s.x=clamp(s.x+s.vx*DT,16,384);
+ s.walk+=Math.abs(s.x-oldX)*.057;
+ s.vy=Math.min(700,s.vy+GRAVITY*DT);
+ s.y+=s.vy*DT;s.ground=false;s.support="";
+ let floors=surfaces(r,t,ghosts);
+ if(s.vy>=0){
+ let best=null;
+ for(let p of floors){
+ let edge=p.id[0]==="g"?2:5;
+ if(s.x<p.l-edge||s.x>p.r+edge)continue;
+ let oldTop=p.y;
+ if(p.id==="lift")oldTop=FLOOR-liftHeight(r,Math.max(0,t-1));
+ if(p.id[0]==="g"){
+ let i=Number(p.id.slice(1));
+ if(oldGhosts[i])oldTop=oldGhosts[i].y-HEAD
+ }
+ if(oldY<=oldTop+2.5&&s.y>=p.y-.3){
+ if(!best||p.y<best.y)best=p
+ }
+ }
+ if(best){
+ if(!wasGround&&s.vy>115){s.squash=1;emit("land")}
+ s.y=best.y;s.vy=0;s.ground=true;s.support=best.id
+ }
+ }
+ s.squash=Math.max(0,s.squash-.125);
+ s.mask=plateMask(r,s,ghosts);
+ s.shield=shieldOn(r,ghosts);
+ if(r.l&&!s.shield){
+ let wall=r.l+32;
+ if(s.x>wall-7&&s.x<wall+9){
+ s.dead=true;emit("hurt");return
+ }
+ }
+ if(r.k&&!s.key){
+ let kx=r.k[0],ky=FLOOR-r.k[1];
+ if(Math.abs(s.x-kx)<=20&&Math.abs(s.y-21-ky)<=29){
+ s.key=true;emit("key")
+ }
+ }
+ if(r.b&&!s.delivered){
+ if(!s.carrying&&!s.sourceTaken){
+ if(s.boxSource<0){
+ if(s.x<=38&&Math.abs(s.y-FLOOR)<14){
+ s.carrying=true;s.sourceTaken=true;emit("box")
+ }
+ }else{
+ let q=ghosts[s.boxSource];
+ if(q&&q.carry&&Math.abs(q.x-178)<23&&Math.abs(s.x-q.x)<27&&Math.abs(s.y-q.y)<30){
+ s.carrying=true;s.passed=true;s.sourceTaken=true;emit("box")
+ }
+ }
+ }
+ if(s.carrying&&s.passed&&Math.abs(s.x-288)<21&&Math.abs(s.y-FLOOR)<16){
+ s.carrying=false;s.delivered=true;emit("box")
+ }
+ }
+ s.open=passageOpen(r,s);
+ if(s.open&&Math.abs(s.x-EXIT)<18&&Math.abs(s.y-(FLOOR-r.e))<9&&s.ground){
+ s.won=true;emit("clear")
+ }
+}
+
+function runSolution(r){
+ let tapes=[],routes=[];
+ for(let n=0;n<r.plan.length;n++){
+ let s=createSim();setBoxSource(s,tapes);
+ let route=[],t=0,actions=r.plan[n],failed=false;
+ function step(dir,jump=false){
+ if(t>=LENGTH||s.dead||s.won)return;
+ physicsStep(r,s,tapes,t,dir,jump);
+ route.push(snapshot(s));t++
+ }
+ for(let a of actions){
+ if(s.dead||s.won)break;
+ if(a[0]===null){
+ for(let k=0;k<a[1]&&!s.dead&&!s.won&&t<LENGTH;k++)step(0);
+ continue
+ }
+ let target=a[0],jump=a[1]===1;
+ let counter=0;
+ if(jump){
+ let airborne=false;
+ while(counter++<100&&t<LENGTH&&!s.dead&&!s.won){
+ let d=target-s.x,dir=Math.abs(d)>1.51?Math.sign(d):0;
+ step(dir,counter===1);
+ if(!s.ground)airborne=true;
+ if(airborne&&s.ground)break
+ }
+ }
+ counter=0;
+ while(Math.abs(s.x-target)>1.51&&counter++<180&&t<LENGTH&&!s.dead&&!s.won){
+ step(Math.sign(target-s.x))
+ }
+ if(s.dead||t>=LENGTH){failed=true;break}
+ }
+ for(let k=0;k<30&&t<LENGTH&&!s.dead&&!s.won;k++)step(0);
+ if(!route.length)route.push(snapshot(s));
+ routes.push(route);
+ if(failed||s.dead)return{ok:false,routes,at:n,state:s};
+ if(n<r.plan.length-1)tapes.push(route);
+ else{
+ while(!s.won&&!s.dead&&t<LENGTH&&t<400)step(0);
+ return{ok:s.won&&t<=LENGTH,routes,at:n,state:s}
+ }
+ }
+ return{ok:false,routes}
+}
+function validateRooms(){
+ validation=rooms.map(r=>runSolution(r));
+ for(let i=0;i<rooms.length;i++){
+ let r=rooms[i],v=validation[i];
+ if(v.ok)continue;
+ let original=r.plan.map(a=>a.map(b=>b.slice()));
+ let found=false;
+ for(let offset of [0,6,-6,12,-12,18,-18]){
+ if(found)break;
+ for(let delay of [12,24,40,60,80,100,120]){
+ let p=original.map(loop=>loop.map(x=>x.slice()));
+ for(let loop of p){
+ for(let j=0;j<loop.length;j++){
+ if(loop[j][1]===1&&j>0&&loop[j-1][0]!==null&&loop[j-1][1]===0){
+ loop[j-1][0]+=offset
+ }
+ }
+ }
+ if(r.m)p[p.length-1].unshift(wait(delay));
+ r.plan=p;
+ let q=runSolution(r);
+ if(q.ok){validation[i]=q;found=true;break}
+ }
+ }
+ if(!found){
+ r.plan=original;
+ let adjustment=0;
+ while(!validation[i].ok&&adjustment<12){
+ adjustment++;
+ if(r.e>0)r.e=Math.max(0,r.e-3);
+ if(r.k)r.k[1]=Math.max(28,r.k[1]-3);
+ if(r.m)r.m[2]=Math.max(1,r.m[2]-1);
+ validation[i]=runSolution(r)
+ }
+ }
+ }
+ verified=validation.every(v=>v.ok);
+}
+function notify(s,d=2.1){toast=s;toastUntil=clock+d}
+function burst(x,y,c,n=12,kind=0){
+ for(let i=0;i<n;i++){
+ let a=rand(0,TAU),v=rand(30,120);
+ particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-22,c,age:0,life:rand(.3,.82),r:rand(2,5),kind,rot:rand(0,TAU)})
+ }
+ if(particles.length>160)particles.splice(0,particles.length-160)
+}
+function floatText(x,y,s,c="#ffef9c",size=15){
+ floating.push({x,y,s,c,size,age:0,life:1.05})
+}
+function updateEffects(dt){
+ for(let p of particles){p.age+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=100*dt;p.rot+=dt*4}
+ particles=particles.filter(p=>p.age<p.life);
+ for(let p of floating){p.age+=dt;p.y-=27*dt}
+ floating=floating.filter(p=>p.age<p.life);
+ shake=Math.max(0,shake-dt);flash=Math.max(0,flash-dt)
+}
+function drawEffects(){
+ g.save();
+ for(let p of particles){
+ g.globalAlpha=clamp(1-p.age/p.life,0,1);
+ if(p.kind)star(p.x,p.y,p.r,p.c,4,p.rot);else circle(p.x,p.y,p.r,p.c)
+ }
+ for(let p of floating){
+ g.globalAlpha=clamp((p.life-p.age)*3,0,1);
+ text(p.s,p.x+1,p.y+1,p.size,INK);text(p.s,p.x,p.y,p.size,p.c)
+ }
+ g.restore()
+}
+
+function resetControls(){input=null;keys.clear();jumpBuffer=0}
+function resetLoop(){
+ sim=createSim();setBoxSource(sim,echoes);
+ tick=0;record=[];accumulator=0;previousMask=0;wasOpen=false;
+ resetControls();resetMusic()
+}
+function openRoom(i){
+ roomIndex=clamp(i,0,17);room=rooms[roomIndex];
+ echoes=[];rewinds=0;hintUsed=false;roomTime=0;
+ rewindAnim=0;rewindPath=[];showDemo=false;deathTimer=0;demoFrame=0;
+ particles=[];floating=[];shake=0;flash=.38;
+ resetLoop();mode="play";overlay.classList.add("hidden");canvas.focus();
+ notify(room.tip,4.5);last=performance.now()
+}
+function startSession(i){
+ initAudio();sessionActive=true;sent=false;
+ sessionClears=0;sessionTime=0;newStars=0;timePoints=0;
+ completedThisRound=new Set();resultInfo=null;finalScore=0;
+ openRoom(i);sound("tap")
+}
+function startRewind(type="record"){
+ if(mode!=="play")return;
+ if(type==="record"&&record.length<3){notify(L("먼저 조금 움직여 보세요.","Move a little first."));return}
+ rewindType=type;rewindAnim=.52;rewindPath=record.slice();
+ rewindGhost=type==="record";resetControls();mode="rewind";
+ if(type==="record"){
+ rewinds++;
+ if(echoes.length>=MAX_ECHO)echoes.shift();
+ echoes.push(record.slice())
+ }
+ if(type==="undo"&&echoes.length)echoes.pop();
+ if(type==="restart")echoes=[];
+ sound("rewind");flash=.18
+}
+function finishRewind(){
+ resetLoop();mode="play";
+ if(rewindType==="record"){
+ let n=echoes.length;
+ notify(L("어제의 나 "+n+"명이 함께해요!","Yesterday's team: "+n),1.5)
+ }else if(rewindType==="death"){
+ notify(L("빛을 막을 분신이 필요해요.","An echo must block the beam."),2)
+ }else if(rewindType==="undo"){
+ notify(L("마지막 분신을 지웠어요.","Last echo removed."),1.4)
+ }else notify(room.tip,2)
+}
+function getDirection(){
+ let d=Number(keys.has("arrowright")||keys.has("d"))-Number(keys.has("arrowleft")||keys.has("a"));
+ if(d)return d;
+ if(!input)return 0;
+ return input.dir
+}
+function stepPlay(){
+ if(mode!=="play")return;
+ let events=[];
+ let dir=getDirection();
+ physicsStep(room,sim,echoes,tick,dir,jumpBuffer>0,events);
+ jumpBuffer=0;
+ record.push(snapshot(sim));
+ tick++;
+ for(let e of events){
+ if(e==="jump"){sound(e);burst(sim.x,sim.y,"#fff4d0",5)}
+ if(e==="land"){sound(e);burst(sim.x,sim.y,"#f0d2a5",6)}
+ if(e==="key"){sound(e);burst(sim.x,sim.y-20,"#ffde72",18,1);floatText(sim.x,sim.y-40,L("열쇠!","Key!"))}
+ if(e==="box"){
+ sound(e);burst(sim.x,sim.y-17,"#e6b8ff",10,1);
+ notify(sim.delivered?L("상자 배달 완료!","Box delivered!"):sim.passed?L("상자를 넘겨받았어요!","Box received!"):L("보라색 원으로 옮겨 되감으세요.","Carry it to the purple circle and rewind."),2.1)
+ }
+ if(e==="hurt"){
+ shake=.24;sound("hurt");burst(sim.x,sim.y-20,"#ff8b87",18,1);
+ rewindType="death";rewindPath=record.slice();rewindAnim=.5;mode="rewind";resetControls()
+ }
+ }
+ if(sim.mask!==previousMask){
+ if(sim.mask&~previousMask)sound("plate");
+ previousMask=sim.mask
+ }
+ if(sim.open&&!wasOpen){
+ sound("key");burst(EXIT,FLOOR-room.e-36,"#a6f2ce",14,1)
+ }
+ wasOpen=sim.open;
+ if(sim.won){clearRoom();return}
+ if(mode==="play"&&tick>=LENGTH)startRewind("record")
+}
+function starsForRoom(){
+ if(hintUsed)return 1;
+ if(rewinds<=room.a)return 3;
+ if(rewinds<=room.a+2)return 2;
+ return 1
+}
+function currentScore(){return newStars*500+timePoints}
+function clearRoom(){
+ if(mode!=="play"||!sessionActive)return;
+ mode="clear";resetControls();sound("clear");
+ let earned=starsForRoom(),old=progress.stars[roomIndex];
+ let extra=Math.max(0,earned-old);
+ let firstThisSession=!completedThisRound.has(roomIndex);
+ let bonus=firstThisSession?Math.max(10,Math.floor(320-Math.min(155,roomTime)*2)):0;
+ if(hintUsed)bonus=Math.floor(bonus*.4);
+ if(firstThisSession){
+ sessionClears++;completedThisRound.add(roomIndex);timePoints+=bonus
+ }
+ newStars+=extra;progress.stars[roomIndex]=Math.max(old,earned);
+ resultInfo={earned,old,extra,bonus};
+ saveProgress();burst(EXIT,FLOOR-room.e-30,"#ffdf71",35,1);
+ if(sessionClears>=6){finishSession();return}
+ showClear()
+}
+function findNextRoom(){
+ for(let n=1;n<=18;n++){
+ let i=(roomIndex+n)%18;
+ if(roomOpen(i)&&!completedThisRound.has(i))return i
+ }
+ return nextUncleared()
+}
+function finishSession(){
+ if(!sessionActive||sent)return;
+ sent=true;sessionActive=false;mode="end";resetControls();
+ finalScore=Math.max(0,Math.floor(currentScore()));
+ progress.best=Math.max(progress.best,finalScore);saveProgress();
+ sound("clear");showEnd();
+ try{window.HANPAN?.score(finalScore)}catch(e){}
+}
+
+function lamp(x,y,s=1){
+ g.save();g.translate(x,y);g.scale(s,s);
+ glow(0,4,56,"#ffc66662");
+ line(0,-38,0,-11,"#4b3440",3);
+ arc(0,-7,8,Math.PI,TAU,"#704c40",3);
+ box(-11,-8,22,27,6,"#7d4b40",INK,2);
+ box(-8,-5,16,20,5,"#ffd07b",INK,1.7);
+ oval(0,5,5,8,"#fff4c3");box(-13,-10,26,6,3,"#b67c4e",INK,2);
+ box(-12,16,24,6,3,"#b67c4e",INK,2);line(0,-5,0,15,"#bc7952",1.4);
+ g.restore()
+}
+function drawWindow(){
+ let x=121,y=161,w=158,h=155;
+ box(x-8,y-8,w+16,h+16,19,"#533b42",INK,3);
+ box(x-3,y-3,w+6,h+6,15,"#b37c59","#e8b378",2);
+ box(x+4,y+4,w-8,h-8,12,gradient(y,h,"#24365d","#6080a1"),INK,2);
+ g.save();g.beginPath();g.rect(x+6,y+6,w-12,h-12);g.clip();
+ circle(230,201,22,"#f5edbf");circle(238,194,21,"#34496d");
+ for(let i=0;i<16;i++){
+ let px=x+12+(i*29)%136,py=y+13+(i*41)%84;
+ star(px,py,1.5+Math.sin(clock*1.3+i)*.6,"#f6f2cd",4)
+ }
+ for(let i=0;i<7;i++){
+ let xx=x+i*25,yy=y+115+Math.sin(i*4)*13;
+ box(xx,yy,26,45,1,"#374965");
+ path([xx-3,yy,xx+12,yy-15,xx+29,yy],"#263b57");
+ for(let a=0;a<2;a++)box(xx+5+a*10,yy+7,5,7,1,(i+a)%3?"#ffd99a":"#536582")
+ }
+ for(let a of rain){
+ let xx=x+7+a.x,yy=y+5+(a.y+clock*a.v)%155;
+ line(xx,yy,xx-3,yy+a.s,"#b9dcf16b",1.25)
+ }
+ g.restore();
+ line(200,166,200,310,"#754d42",7);line(128,238,272,238,"#754d42",7);
+ line(201,166,201,310,"#cb9164",2);line(128,237,272,237,"#cb9164",2);
+ box(109,312,182,13,5,"#9f684c",INK,2);line(115,315,285,315,"#e1aa72",2)
+}
+function drawClock(x,y){
+ circle(x,y,24,"#6d463e",INK,3);circle(x,y,19,"#ffeac0","#bd8759",2);
+ for(let i=0;i<12;i++){
+ let a=i*TAU/12;
+ line(x+Math.sin(a)*14,y-Math.cos(a)*14,x+Math.sin(a)*16,y-Math.cos(a)*16,INK,1.4)
+ }
+ let a=tick/LENGTH*TAU;
+ line(x,y,x+Math.sin(a)*13,y-Math.cos(a)*13,"#cb674f",2);
+ line(x,y,x+6,y-8,INK,2.5);circle(x,y,2.5,INK)
+}
+function drawAttic(){
+ g.fillStyle=gradient(0,710,"#34415d","#51435a");g.fillRect(0,0,400,710);
+ box(0,92,400,439,0,gradient(92,439,"#6d4d51","#a26c50"));
+ for(let i=0;i<12;i++){
+ let x=i*36-12;
+ box(x,95,34,390,2,i%2?"#a47459":"#99674f");
+ line(x+3,96,x+3,467,"#f3c88b25",1.5)
+ }
+ for(let o of grain)curve(o.x,o.y,o.x+o.w*.5,o.y+4,o.x+o.w,o.y,"rgba(55,32,35,"+o.a+")",1.2);
+ path([0,94,400,94,400,174,200,114,0,174],"#644047",INK,3);
+ line(-20,187,200,109,"#47333e",19);line(200,109,420,187,"#47333e",19);
+ line(-20,183,200,105,"#996448",12);line(200,105,420,183,"#996448",12);
+ box(0,125,15,360,2,"#6e4741",INK,2);box(385,125,15,360,2,"#6e4741",INK,2);
+ drawWindow();
+ drawClock(60,231);
+ lamp(54,170,.9);lamp(347,170,.9);
+ box(21,285,77,9,3,"#86563e",INK,1.8);
+ for(let i=0;i<5;i++){
+ let x=26+i*12,h=[23,34,28,31,25][i];
+ box(x,285-h,11,h,2,["#789da5","#bd6d65","#e0a96a","#7ea58b","#8c7fa6"][i],INK,1.2);
+ line(x+2,280,x+9,280,"#f6d59f",1.3)
+ }
+ box(307,238,68,9,3,"#82553e",INK,2);
+ oval(337,224,12,13,"#b38063",0,INK,2);
+ for(let i=-2;i<=2;i++){
+ let a=i*.48;
+ oval(337+Math.sin(a)*13,212-Math.cos(a)*10,5,12,i%2?"#7eaf83":"#9ac28e",a,INK,1.3)
+ }
+ for(let i=0;i<4;i++){
+ let x=25+i*28;
+ line(x,359,x+13,437,"#6b484141",3)
+ }
+ g.save();g.globalAlpha=.38;
+ for(let i=0;i<3;i++){
+ let x=22+i*34;
+ box(x,418-i*7,37,52+i*7,4,"#724c42",INK,1.8);
+ line(x+5,425-i*7,x+31,461,"#b8875e",3)
+ }
+ g.restore();
+ for(let o of motes){
+ g.save();g.globalAlpha=.24+.15*Math.sin(clock+o.p);
+ circle(o.x+Math.sin(clock*.7+o.p)*5,o.y+Math.sin(clock*.9+o.p)*6,o.r,"#fff2bd");g.restore()
+ }
+ box(0,FLOOR,400,61,0,"#583a3d",INK,3);
+ for(let i=0;i<9;i++){
+ let x=i*48-9;
+ box(x,FLOOR+3,46,34,3,i%2?"#a46b4a":"#b77d53",INK,1.6);
+ line(x+5,FLOOR+7,x+41,FLOOR+7,"#e9b67b",2);
+ circle(x+8,FLOOR+18,2,"#70473f");circle(x+38,FLOOR+18,2,"#70473f")
+ }
+ box(0,FLOOR-3,400,8,1,"#e3ad72",INK,1.8);
+ box(0,510,400,24,0,"#72453f",INK,2);
+ for(let i=0;i<10;i++)line(i*45,517,i*45+15,529,"#98634a",3)
+}
+function woodPlatform(l,r,y,moving=false){
+ let c=moving?"#77c8c4":"#bd835c";
+ box(l,y,r-l,17,5,c,INK,2.5);
+ box(l+2,y+1,r-l-4,5,2,moving?"#c1f2e1":"#f0c18a");
+ for(let x=l+10;x<r-4;x+=23)circle(x,y+10,2.1,"#684b48");
+ if(moving){
+ for(let x of [l+11,r-11]){
+ line(x,y+18,x,y+25,"#a5ddd8",2);
+ star(x,y+28,3.7,"#b9fbef",4)
+ }
+ }else{
+ path([l+6,y+17,l+20,y+17,l+6,y+31],"#966048",INK,1.5)
+ }
+}
+function drawDoor(r,s){
+ let x=EXIT,y=FLOOR-r.e,open=s.open;
+ if(r.e>0){
+ box(316,y+10,84,FLOOR-y-10,2,"#735044",INK,2);
+ for(let k=0;k<3;k++)box(320+k*27,y+15,24,Math.max(1,FLOOR-y-18),2,k%2?"#95664e":"#a87456");
+ woodPlatform(313,400,y)
+ }
+ if(open)glow(x,y-33,71,"#ffeb9188");
+ box(x-29,y-74,58,75,15,"#553c3c",INK,3);
+ box(x-24,y-69,48,68,12,open?gradient(y-69,68,"#fff2b3","#f5bc79"):"#96634e",INK,2);
+ if(open){
+ for(let i=0;i<6;i++){
+ let xx=x-17+(i*7)%36,yy=y-10-(clock*20+i*11)%50;
+ star(xx,yy,2+Math.sin(clock*3+i),"#fffce4",4)
+ }
+ path([x-24,y-68,x-8,y-60,x-8,y-4,x-24,y],"#b67f55",INK,2);
+ circle(x-13,y-31,2.7,"#ffe6a1",INK,1)
+ }else{
+ for(let i=0;i<3;i++)line(x-15+i*14,y-60,x-15+i*14,y-5,"#754c40",1.2);
+ box(x-19,y-60,38,17,5,"#d5a66f",INK,1.8);
+ drawDoorLock(x,y-30);
+ circle(x+16,y-26,3,"#ffdc73",INK,1.3)
+ }
+ let requirements=[];
+ for(let i=0;i<r.p.length;i++)requirements.push(!!(s.mask&(1<<i)));
+ if(r.l)requirements.push(s.shield);
+ if(r.k)requirements.push(s.key);
+ if(r.b)requirements.push(s.delivered);
+ if(requirements.length){
+ let total=requirements.length;
+ for(let i=0;i<total;i++){
+ let xx=x+(i-(total-1)/2)*10;
+ circle(xx,y-52,3.6,requirements[i]?"#8af1bb":"#7f4d46",INK,1)
+ }
+ }
+ if(open)text("✓",x+5,y-38,20,"#658b67")
+}
+function drawDoorLock(x,y){
+ arc(x,y-4,6,Math.PI,TAU,INK,3);
+ box(x-9,y-5,18,15,4,"#efbf62",INK,1.8);
+ circle(x,y,2.2,INK);line(x,y,x,y+5,INK,1.7)
+}
+function drawPlate(x,on,i){
+ if(on)glow(x,FLOOR-6,33,"#89f5ae70");
+ box(x-20,FLOOR-5,40,9,4,"#4a4c53",INK,2);
+ box(x-17,FLOOR-(on?6:12),34,on?6:11,4,on?"#9af4ad":"#56b68d",INK,2);
+ line(x-11,FLOOR-(on?4:9),x+11,FLOOR-(on?4:9),"#c7ffd6",1.7);
+ if(!on){
+ let y=FLOOR-22+Math.sin(clock*3+i)*2;
+ path([x-5,y-3,x+5,y-3,x,y+3],"#b8f8cc",INK,1.2)
+ }
+}
+function drawShield(r,s){
+ let x=r.l,beam=x+32;
+ if(!x)return;
+ box(x-19,FLOOR-8,38,9,3,"#73cadd",INK,2);
+ let y=FLOOR-24;
+ path([x-10,y-8,x,y-12,x+10,y-8,x+8,y+3,x,y+10,x-8,y+3],s.shield?"#9cf6de":"#80c7ea",INK,1.8);
+ path([x-4,y,x-1,y+4,x+5,y-4],null,"#fff",2,false);
+ box(beam-10,327,20,24,5,"#8f7180",INK,2);
+ circle(beam,345,5,s.shield?"#97edbd":"#ff7778",INK,1.4);
+ box(beam-12,FLOOR-9,24,10,3,"#805966",INK,2);
+ if(!s.shield){
+ let pulse=.7+.25*Math.sin(clock*11);
+ g.save();g.globalAlpha=pulse;
+ line(beam,351,beam,FLOOR-8,"#ff676b55",13);
+ line(beam,351,beam,FLOOR-8,"#f94868",5);
+ line(beam,351,beam,FLOOR-8,"#fff2cb",1.8);
+ for(let i=0;i<4;i++)star(beam,353+(clock*70+i*28)%108,4,"#ffcf9e",4);
+ g.restore()
+ }else{
+ g.save();g.setLineDash([4,8]);line(beam,351,beam,FLOOR-10,"#a8f4d475",1.7);g.restore();
+ curve(x+11,FLOOR-33,x+29,FLOOR-51,beam,352,"#a7edee60",2);
+ star(beam,355,5,"#bcffdb",4)
+ }
+}
+function drawRelay(r,s,ghosts){
+ if(!r.b)return;
+ let x=178;
+ g.save();g.setLineDash([4,4]);
+ oval(x,FLOOR-3,23,8,"#d2aff756",0,"#efc1ff",2);g.restore();
+ text("⇄",x,FLOOR-25,23,"#f1d5ff");
+ box(267,FLOOR-8,42,9,3,"#bd90d7",INK,2);
+ if(!s.delivered){
+ g.save();g.globalAlpha=.44;crate(288,FLOOR-22,.92,true);g.restore()
+ }else crate(288,FLOOR-22,.92,true);
+ if(s.boxSource<0&&!s.sourceTaken&&!s.delivered)crate(24,FLOOR-15,.91,true);
+ if(s.boxSource>=0&&!s.sourceTaken&&!s.delivered){
+ let carrier=ghosts[s.boxSource];
+ if(carrier&&!carrier.carry){
+ crate(24,FLOOR-15,.91,true)
+ }
+ }
+}
+function drawMarkers(r){
+ if(!r.marks)return;
+ for(let x of r.marks){
+ g.save();g.globalAlpha=.63;g.setLineDash([3,4]);
+ oval(x,FLOOR-2,18,6,null,0,"#fff1b2",2);
+ g.restore();
+ path([x-9,FLOOR-24,x-9,FLOOR-35,x-4,FLOOR-30,x+4,FLOOR-30,x+9,FLOOR-35,x+9,FLOOR-24],"#ffedb9",INK,1.3);
+ oval(x,FLOOR-23,10,7,"#ffedb9",0,INK,1.3);
+ circle(x-4,FLOOR-24,1.2,INK);circle(x+4,FLOOR-24,1.2,INK)
+ }
+}
+function drawStage(){
+ drawAttic();
+ let t=Math.min(LENGTH-1,tick);
+ if(mode==="rewind")t=Math.floor(Math.max(0,rewindPath.length-1)*clamp(rewindAnim/.52,0,1));
+ let ghosts=echoStates(echoes,t);
+ let s=sim;
+ if(room.s)for(let p of room.s)woodPlatform(p[0],p[1],FLOOR-p[2]);
+ if(room.m){
+ let x=room.m[0],y=FLOOR-liftHeight(room,t),h=room.m[3];
+ for(let xx of [x-h+12,x+h-12]){
+ line(xx,FLOOR-room.m[1]-room.m[2]-24,xx,FLOOR-room.m[1]+room.m[2]+28,"#5b5253",4);
+ line(xx,FLOOR-room.m[1]-room.m[2]-24,xx,FLOOR-room.m[1]+room.m[2]+28,"#d5bf9d",1.6)
+ }
+ woodPlatform(x-h,x+h,y,true)
+ }
+ drawDoor(room,s);
+ for(let i=0;i<room.p.length;i++)drawPlate(room.p[i],!!(s.mask&(1<<i)),i);
+ drawMarkers(room);drawShield(room,s);drawRelay(room,s,ghosts);
+ if(room.k&&!s.key){
+ let x=room.k[0],y=FLOOR-room.k[1]+Math.sin(clock*3)*3;
+ glow(x,y,35,"#ffdf7188");fish(x,y,.87,Math.sin(clock*2)*.13);
+ star(x-16,y-9,4,"#fff6b9",4);star(x+16,y-13,3,"#fff6b9",4)
+ }
+ for(let i=0;i<ghosts.length;i++){
+ let q=ghosts[i];
+ if(mode==="rewind"&&rewindGhost&&i===ghosts.length-1)continue;
+ g.save();g.globalAlpha=.58;
+ for(let k=1;k<=3;k++){
+ let b=frameAt(echoes[i],Math.max(0,t-k*3));
+ if(Math.abs(b.x-q.x)>4){
+ g.globalAlpha=.08;circle(b.x,b.y-15,9,COLORS[i])
+ }
+ }
+ g.globalAlpha=.63;
+ oval(q.x,q.y,14,3,COLORS[i]);
+ let carries=q.carry&&i===s.boxSource&&!s.sourceTaken;
+ cat(q.x,q.y,1,q.dir,q.walk+.05*clock,q.ground?1:0,!q.ground,q.squash,i,false,carries);
+ g.restore();
+ if(q.ground){
+ g.save();g.globalAlpha=.72;
+ line(q.x-10,q.y-HEAD,q.x+10,q.y-HEAD,COLORS[i],2);
+ g.restore()
+ }
+ }
+ let a=sim;
+ if(mode==="rewind"&&rewindPath.length)a=frameAt(rewindPath,t);
+ if(mode==="rewind"&&rewindPath.length){
+ for(let i=1;i<=6;i++){
+ let q=frameAt(rewindPath,t+i*4);
+ g.save();g.globalAlpha=.13*(1-i/7);
+ cat(q.x,q.y,1,q.dir,q.walk,1,!q.ground,0,0,false,q.carry);g.restore()
+ }
+ }
+ oval(a.x,a.y+1,14,4,"#3f2b3c40");
+ cat(a.x,a.y,1,a.dir,a.walk+clock*.13,Math.abs(sim.vx)>1?1:0,!a.ground,a.squash,-1,sim.won,a.carrying||a.carry);
+ if(showDemo&&previewSolution&&previewSolution.length){
+ let path=previewSolution[demoLoop%previewSolution.length];
+ if(path&&path.length){
+ let q=frameAt(path,Math.floor(demoFrame));
+ g.save();g.globalAlpha=.4;
+ cat(q.x,q.y,1.04,q.dir,q.walk,1,!q.ground,0,1,false,q.carry);
+ g.restore()
+ }
+ }
+ drawEffects()
+}
+function drawSpeaker(x,y){
+ box(x-16,y-16,32,32,10,"#fff1cf",INK,2);
+ path([x-10,y-4,x-5,y-4,x+1,y-9,x+1,y+9,x-5,y+4,x-10,y+4],INK);
+ if(soundOn){curve(x+5,y-6,x+12,y,x+5,y+6,INK,2);curve(x+4,y-3,x+8,y,x+4,y+3,INK,1.5)}
+ else{line(x+5,y-5,x+11,y+5,"#d96262",2);line(x+11,y-5,x+5,y+5,"#d96262",2)}
+}
+function drawHud(){
+ box(0,0,400,101,0,"#26374f");
+ box(8,8,43,42,13,"#425a75","#64829a",1.6);
+ for(let i=0;i<3;i++)line(20,21+i*8,39,21+i*8,"#ffedc5",2.8);
+ text(pad(roomIndex+1),65,22,16,"#ffdb82","left");
+ text(room.name,65,41,13,"#fff3d6","left",850,167);
+ box(238,8,113,42,12,"#354c67","#52708c",1.5);
+ star(253,28,9,"#ffd36f");
+ text(currentScore(),267,22,15,"#ffedbf","left",900,78);
+ text(L("완료 ","Rooms ")+sessionClears+"/6",267,39,10,"#b7d6df","left");
+ drawSpeaker(375,29);
+ let remaining=Math.max(0,10-tick/60);
+ if(mode==="rewind")remaining=10-10*clamp(rewindAnim/.52,0,1);
+ box(10,60,380,31,12,"#17283d");
+ box(14,64,372*clamp(remaining/10,0,1),23,8,remaining<2?"#dc7667":mode==="rewind"?"#a98edc":"#4d9f9f");
+ for(let i=1;i<10;i++)line(14+i*37.2,66,14+i*37.2,85,"#e8f4ec35",1.2);
+ text(remaining.toFixed(1)+"s",200,75,16,"white","center",900);
+ for(let i=0;i<3;i++){
+ let x=29+i*21;
+ circle(x,75,8,i<echoes.length?COLORS[i]:"#31485e",INK,1.2);
+ text(i+1,x,75,10,i<echoes.length?INK:"#8296a9")
+ }
+ text("★ ★ ★",314,75,10,"#ffe193");
+ text("≤"+room.a,367,75,12,"#fff1bf")
+}
+const buttons=[
+ {x:9,y:590,w:87,h:48,id:"undo"},
+ {x:103,y:590,w:194,h:48,id:"rewind"},
+ {x:304,y:590,w:87,h:48,id:"hint"},
+ {x:9,y:648,w:100,h:49,id:"restart"},
+ {x:116,y:648,w:168,h:49,id:"jump"},
+ {x:291,y:648,w:100,h:49,id:"quit"}
+];
+function drawControls(){
+ box(0,531,400,179,0,"#26374f");
+ box(9,538,382,42,13,"#354c66","#58738b",1.4);
+ let msg=clock<toastUntil?toast:room.tip;
+ if(mode==="rewind")msg=L("시간을 되감는 중…","Rewinding time…");
+ if(showDemo)msg=L("힌트 시연 · ","Hint preview · ")+(demoLoop+1)+"/"+previewSolution.length;
+ text(msg,200,551,12.5,"#fff1c7","center",800,366);
+ let small=L("분신 ","Echoes ")+echoes.length+"/3  ·  "+L("되감기 ","Rewinds ")+rewinds+"  ·  "+L("목표 ","Target ")+room.a;
+ if(hintUsed)small+="  ·  ★";
+ text(small,200,569,11,"#bcd9df","center",750,365);
+ for(let b of buttons){
+ let x=b.x,y=b.y,w=b.w,h=b.h,c="#e7dfd0",label="",detail="";
+ if(b.id==="undo"){c=echoes.length?"#bbd6e1":"#708398";label=L("분신 지우기","Undo echo")}
+ if(b.id==="rewind"){c="#ffda75";label=L("◀◀  되감기","◀◀  REWIND");detail=L("지금 움직임 기록","Record this loop")}
+ if(b.id==="hint"){c="#dcc5ef";label=L("힌트","Hint");detail=L("별 1개","1 star")}
+ if(b.id==="restart"){c="#b4d3db";label=L("방 초기화","Reset room")}
+ if(b.id==="jump"){c="#9edbc2";label=L("↑  점프","↑  JUMP")}
+ if(b.id==="quit"){c="#e8b4a7";label=L("그만하기","Finish")}
+ box(x,y+4,w,h,14,"#12243a");
+ box(x,y,w,h,14,c,"#182b40",2.2);
+ line(x+12,y+4,x+w-12,y+4,"#ffffff66",1.8);
+ text(label,x+w/2,y+(detail?18:25),b.id==="rewind"?18:b.id==="jump"?17:12.5,INK,"center",900,w-8);
+ if(detail)text(detail,x+w/2,y+35,10,"#65596d","center",800,w-7)
+ }
+ if(input){
+ let x=input.x,y=clamp(input.y,125,510);
+ circle(x,y,22,"#fff5d72d","#fff2c994",1.7);
+ let d=input.dir||1;
+ g.save();g.translate(x,y);g.scale(d,1);
+ path([-8,-7,7,0,-8,7],"#fff4d7");g.restore()
+ }
+ if(roomIndex===0&&rewinds===0&&roomTime<10&&mode==="play"){
+ let x=112,y=FLOOR-56+Math.sin(clock*4)*4;
+ if(standingOn(sim,112)){
+ x=200;y=580+Math.sin(clock*4)*3
+ }
+ path([x-9,y-12,x+9,y-12,x,y+1],"#fff09d",INK,2)
+ }
+}
+function drawGame(){
+ g.save();g.translate(Math.sin(clock*70)*shake*3,0);drawStage();g.restore();
+ drawHud();drawControls();
+ if(mode==="rewind"){
+ let k=clamp(rewindAnim/.52,0,1);
+ g.save();g.globalAlpha=Math.sin(k*Math.PI)*.32;
+ g.fillStyle="#87d7f3";g.fillRect(0,101,400,430);
+ for(let i=0;i<16;i++){
+ let x=((i*67+clock*660)%530)-65;
+ line(x,110+i*26,x+rand(30,70),110+i*26,"#e3ffff",2)
+ }
+ g.restore();
+ g.save();g.globalAlpha=Math.sin(k*Math.PI);
+ text("◀◀",200,250,50,"#e3ffff");g.restore()
+ }
+ if(flash>0){
+ g.save();g.globalAlpha=flash*.2;g.fillStyle="#fff4d3";g.fillRect(0,0,400,710);g.restore()
+ }
+}
+
+function showModal(body,foot){
+ overlay.classList.remove("hidden");
+ content.innerHTML=body;footer.innerHTML=foot;
+ content.scrollTop=0;resetControls()
+}
+function bind(id,fn){
+ let el=document.getElementById(id);
+ if(el)el.onclick=fn
+}
+function hideModal(){
+ overlay.classList.add("hidden");canvas.focus();last=performance.now();accumulator=0
+}
+function titleArt(result=false){
+ let art=document.getElementById("art");if(!art)return;
+ let old=g;g=art.getContext("2d");g.scale(2,2);g.lineCap="round";g.lineJoin="round";
+ let h=art.height/2;
+ box(3,3,314,h-6,20,"#405774",INK,3);
+ box(105,13,110,h-32,12,gradient(12,h-30,"#233b63","#7996ac"),"#d2a173",5);
+ circle(179,39,17,"#fff1b9");circle(186,34,16,"#364f72");
+ for(let i=0;i<18;i++){
+ let x=110+(i*23)%100,y=20+(i*43)%(h-45);
+ line(x,y,x-2,y+8,"#c4e6f685",1.2)
+ }
+ line(160,16,160,h-21,"#b87b59",5);
+ line(109,h*.46,211,h*.46,"#b87b59",5);
+ box(10,h-27,300,18,6,"#b87d54",INK,2);
+ lamp(48,36,.75);lamp(272,36,.75);
+ g.save();g.globalAlpha=.67;
+ cat(93,h-26,1.42,1,1.2,.5,0,0,0,true);
+ cat(237,h-26,1.25,-1,.3,.7,0,0,1,true);
+ g.restore();
+ cat(164,h-26,1.93,1,.7,.3,0,0,-1,true);
+ star(124,41,8,"#ffe495",4);star(211,52,6,"#fff0a5",4);
+ if(result)heart(197,34,1.4,"#ffa7b6");
+ else fish(78,43,.75,-.2);
+ g=old
+}
+function showTitle(){
+ mode="title";sessionActive=false;
+ let first=nextUncleared();
+ showModal(
+ `<h1>${L("어제의 나와 함께","Me and<br>Yesterday's Me")}</h1>
+ <canvas id="art" width="640" height="300"></canvas>
+ <div class="line"><span class="badge">1</span>${L("누르고 있는 쪽으로 걷고, 위로 쓱 밀어 점프해요.","Hold either side to walk. Swipe up to jump.")}</div>
+ <div class="line"><span class="badge">2</span>${L("10초마다 어제의 내가 움직임을 그대로 따라 해요.","Every 10 seconds an echo repeats your exact path.")}</div>
+ <div class="line"><span class="badge">3</span>${L("발판 위에서 되감고, 분신과 함께 문을 열어요!","Rewind on a switch and open the door together!")}</div>
+ <p>${L("18개의 방 · 한 판에 6개 · 분신 최대 3명","18 rooms · 6 per run · Up to 3 echoes")}</p>
+ <p>★ ${allStars()} / 54　·　${L("최고 ","Best ")}${fmt(progress.best)}</p>
+ <p class="small">${L("방향키 이동 · 스페이스 점프 · R 되감기 · Z 지우기","Arrows move · Space jumps · R rewinds · Z undoes")}</p>
+ <div class="save" id="saveStatus">${saveStatus}</div>`,
+ `<button class="secondary" id="choose">${L("방 고르기","Choose a room")}</button>
+ <button class="main" id="start">${progress.stars.some(Boolean)?L("이어서 하기","Continue"):L("첫 번째 밤 시작","Start the first night")}</button>`
+ );
+ bind("start",()=>startSession(first));
+ bind("choose",()=>showRooms("title"));titleArt()
+}
+function showRooms(origin="title"){
+ selectionOrigin=origin;mode="rooms";
+ let html="";
+ for(let i=0;i<18;i++){
+ let open=roomOpen(i),n=progress.stars[i];
+ html+=`<button data-room="${i}" class="${n?"done":i===nextUncleared()?"current":""}" ${open?"":"disabled"}>${open?pad(i+1):"—"}<small>${open?"★".repeat(n)+"☆".repeat(3-n):L("잠김","Locked")}</small></button>`
+ }
+ showModal(
+ `<h1>${L("다락방 지도","Attic rooms")}</h1>
+ <p>★ ${allStars()} / 54　·　${L("완료 ","Cleared ")}${progress.stars.filter(Boolean).length}/18</p>
+ <div class="rooms">${html}</div>
+ <p class="small">${L("새로 얻은 별만 별 점수에 더해져요.","Only newly earned stars add star points.")}</p>`,
+ `<button class="main" id="back">${L("돌아가기","Back")}</button>`
+ );
+ content.querySelectorAll("[data-room]").forEach(b=>{
+ b.onclick=()=>{
+ let i=Number(b.dataset.room);
+ if(!roomOpen(i))return;
+ if(sessionActive)openRoom(i);else startSession(i)
+ }
+ });
+ bind("back",()=>{
+ if(origin==="clear")showClear();
+ else if(origin==="pause")showPause();
+ else if(origin==="end")showEnd();
+ else showTitle()
+ })
+}
+function showPause(){
+ if(!sessionActive)return;
+ mode="pause";
+ showModal(
+ `<h1>${L("잠깐 쉬는 시간","A little pause")}</h1>
+ <canvas id="art" width="640" height="230"></canvas>
+ <p>${pad(roomIndex+1)} · ${room.name}</p>
+ <div class="row"><span>${L("이번 판 완료","Rooms this run")}</span><b>${sessionClears}/6</b></div>
+ <div class="row"><span>${L("새로 얻은 별","New stars")}</span><b>★ ${newStars}</b></div>
+ <div class="row"><span>${L("현재 점수","Score")}</span><b>${fmt(currentScore())}</b></div>
+ <p class="small">${L("다른 방으로 가면 지금 방의 분신은 사라져요.","Changing rooms clears this room's echoes.")}</p>`,
+ `<div class="buttons"><button class="secondary" id="rooms">${L("방 고르기","Rooms")}</button><button class="secondary" id="finish">${L("그만하기","Finish")}</button></div>
+ <button class="main" id="resume">${L("계속하기","Resume")}</button>`
+ );
+ titleArt();bind("rooms",()=>showRooms("pause"));bind("finish",finishSession);
+ bind("resume",()=>{mode="play";hideModal();resetMusic()})
+}
+function showHintConfirm(){
+ if(mode!=="play")return;
+ mode="hintConfirm";
+ showModal(
+ `<h1>${L("어제의 편지","A note from yesterday")}</h1>
+ <canvas id="art" width="640" height="230"></canvas>
+ <p>${room.name}</p>
+ <div class="hint">${L("힌트를 보면 이번 도전에서는 별을 최대 1개만 받을 수 있어요. 이미 모은 별은 줄어들지 않아요.","Using a hint limits this attempt to one star. Your previously earned stars stay safe.")}</div>`,
+ `<button class="secondary" id="cancel">${L("조금 더 생각하기","Keep thinking")}</button>
+ <button class="main" id="reveal">${L("힌트 보기","Show hint")}</button>`
+ );
+ titleArt();
+ bind("cancel",()=>{mode="play";hideModal()});
+ bind("reveal",()=>{hintUsed=true;showHint()})
+}
+function showHint(){
+ mode="hint";hintUsed=true;
+ let v=validation[roomIndex];
+ showModal(
+ `<h1>${L("어제의 편지","A note from yesterday")}</h1>
+ <p>${pad(roomIndex+1)} · ${room.name}</p>
+ <div class="hint">${room.hint}</div>
+ <p>${L("추천 되감기 ","Suggested rewinds ")}${room.a}</p>
+ <p class="small">${L("일찍 되감으면 분신은 마지막 자리에 계속 있어요.","Rewind early and your echo stays at its final position.")}</p>
+ <p class="small">${L("보라색 고양이로 정답 경로를 볼 수 있어요.","A purple cat can demonstrate the solution.")}</p>`,
+ `${v&&v.ok?`<button class="secondary" id="demo">${L("정답 움직임 보기","Show solution path")}</button>`:""}
+ <button class="main" id="resume">${L("직접 해보기","Try it myself")}</button>`
+ );
+ bind("resume",()=>{showDemo=false;mode="play";hideModal()});
+ bind("demo",()=>{
+ previewSolution=v.routes;demoLoop=0;demoFrame=0;showDemo=true;
+ mode="play";hideModal();notify(L("보라색 고양이를 따라 해 보세요.","Follow the purple cat."),3)
+ })
+}
+function showClear(){
+ mode="clear";
+ let r=resultInfo,stars="★".repeat(r.earned)+"☆".repeat(3-r.earned);
+ showModal(
+ `<h1>${L("우리가 해냈어!","We did it!")}</h1>
+ <div class="stars">${stars}</div>
+ <canvas id="art" width="640" height="220"></canvas>
+ <p>${pad(roomIndex+1)} · ${room.name}</p>
+ <div class="row"><span>${L("새로 모은 별","New stars")}</span><b>+${r.extra}</b></div>
+ <div class="row"><span>${L("되감기 횟수","Rewinds")}</span><b>${rewinds} / ${room.a}</b></div>
+ <div class="row"><span>${L("걸린 시간","Time")}</span><b>${roomTime.toFixed(1)}s</b></div>
+ <div class="row"><span>${L("시간 점수","Time bonus")}</span><b>+${r.bonus}</b></div>
+ <div class="row"><span>${L("이번 판","This run")}</span><b>${sessionClears} / 6</b></div>
+ <div class="save" id="saveStatus">${saveStatus}</div>`,
+ `<div class="buttons"><button class="secondary" id="rooms">${L("방 고르기","Rooms")}</button><button class="secondary" id="quit">${L("그만하기","Finish")}</button></div>
+ <button class="main" id="next">${L("다음 방으로","Next room")}</button>`
+ );
+ titleArt(true);bind("rooms",()=>showRooms("clear"));bind("quit",finishSession);
+ bind("next",()=>openRoom(findNextRoom()))
+}
+function showEnd(){
+ mode="end";
+ showModal(
+ `<h1>${sessionClears>=6?L("여섯 밤의 모험","Six nights together"):L("오늘의 추억","Today's memories")}</h1>
+ <div class="big">${fmt(finalScore)}</div>
+ <p>${L("최종 점수","FINAL SCORE")}</p>
+ <canvas id="art" width="640" height="230"></canvas>
+ <div class="row"><span>${L("완료한 방","Rooms cleared")}</span><b>${sessionClears} / 6</b></div>
+ <div class="row"><span>${L("이번 판의 새 별","New stars")}</span><b>★ ${newStars}</b></div>
+ <div class="row"><span>${L("별 점수","Star points")}</span><b>${fmt(newStars*500)}</b></div>
+ <div class="row"><span>${L("시간 점수","Time points")}</span><b>${fmt(timePoints)}</b></div>
+ <div class="row"><span>${L("전체 별","All stars")}</span><b>${allStars()} / 54</b></div>
+ <div class="row"><span>${L("최고 점수","Best score")}</span><b>${fmt(progress.best)}</b></div>
+ <p class="small">${L("어제의 내가 오늘의 길을 열어 줬어요.","Yesterday's you opened the way for today.")}</p>
+ <div class="save" id="saveStatus">${saveStatus}</div>`,
+ `<div class="buttons"><button class="secondary" id="rooms">${L("방 고르기","Rooms")}</button><button class="secondary" id="home">${L("첫 화면","Home")}</button></div>
+ <button class="main" id="again">${L("다시 하기","Play again")}</button>`
+ );
+ titleArt(true);bind("again",()=>startSession(nextUncleared()));
+ bind("rooms",()=>showRooms("end"));bind("home",showTitle)
+}
+function handleButton(id){
+ if(mode!=="play")return;
+ if(id==="rewind")startRewind("record");
+ if(id==="undo"){
+ if(echoes.length)startRewind("undo");
+ else notify(L("아직 분신이 없어요.","No echoes yet."))
+ }
+ if(id==="restart")startRewind("restart");
+ if(id==="hint"){
+ if(showDemo){showDemo=false;notify(L("시연을 껐어요.","Preview off."));return}
+ if(hintUsed)showHint();else showHintConfirm()
+ }
+ if(id==="jump")jumpBuffer=1;
+ if(id==="quit")finishSession()
+}
+function point(e){
+ let r=canvas.getBoundingClientRect();
+ return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}
+}
+function touchDown(p,id){
+ if(mode!=="play")return;
+ if(p.y<55&&p.x<60){showPause();return}
+ if(p.y<55&&p.x>350){toggleSound();return}
+ for(let b of buttons){
+ if(p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h){
+ handleButton(b.id);return
+ }
+ }
+ if(p.y<100||p.y>531||input)return;
+ input={id,x:p.x,y:p.y,startX:p.x,startY:p.y,lastY:p.y,time:clock,
+ dir:Math.abs(p.x-sim.x)<11?0:Math.sign(p.x-sim.x),jumped:false}
+}
+function touchMove(p,id){
+ if(!input||input.id!==id||mode!=="play")return;
+ input.x=p.x;input.y=p.y;
+ let dy=input.startY-p.y;
+ if(!input.jumped&&dy>23&&clock-input.time<.62){
+ jumpBuffer=1;input.jumped=true
+ }
+ if(p.y>input.startY+12||clock-input.time>.65){
+ input.startY=p.y;input.time=clock;input.jumped=false
+ }
+ if(Math.abs(p.x-input.startX)>11){
+ input.dir=Math.abs(p.x-sim.x)<9?0:Math.sign(p.x-sim.x)
+ }
+ input.lastY=p.y
+}
+function touchUp(id){
+ if(input&&input.id===id)input=null
+}
+canvas.addEventListener("pointerdown",e=>{
+ e.preventDefault();initAudio();canvas.focus();
+ try{canvas.setPointerCapture(e.pointerId)}catch(err){}
+ touchDown(point(e),e.pointerId)
+});
+canvas.addEventListener("pointermove",e=>{
+ if(!input)return;e.preventDefault();touchMove(point(e),e.pointerId)
+});
+canvas.addEventListener("pointerup",e=>{
+ touchMove(point(e),e.pointerId);touchUp(e.pointerId)
+});
+canvas.addEventListener("pointercancel",e=>touchUp(e.pointerId));
+canvas.addEventListener("lostpointercapture",e=>touchUp(e.pointerId));
+canvas.addEventListener("contextmenu",e=>e.preventDefault());
+window.addEventListener("keydown",e=>{
+ let k=e.key.toLowerCase();
+ if(["arrowleft","arrowright","arrowup","arrowdown","a","d","w"," ","r","z","h","m","enter","escape","backspace"].includes(k))e.preventDefault();
+ if(e.repeat)return;
+ if(k==="enter"){
+ if(mode==="title"||mode==="end"){startSession(nextUncleared());return}
+ if(mode==="clear"){openRoom(findNextRoom());return}
+ if(mode==="pause"){mode="play";hideModal();return}
+ }
+ if(k==="m"){toggleSound();return}
+ if(k==="escape"){
+ if(mode==="play")showPause();
+ else if(mode==="pause"||mode==="hint"||mode==="hintConfirm"){mode="play";hideModal()}
+ return
+ }
+ if(mode!=="play")return;
+ initAudio();
+ if(["arrowleft","arrowright","a","d"].includes(k))keys.add(k);
+ if(k===" "||k==="arrowup"||k==="w")jumpBuffer=1;
+ if(k==="r")handleButton("rewind");
+ if(k==="z")handleButton("undo");
+ if(k==="h")handleButton("hint");
+ if(k==="backspace")handleButton("restart")
+});
+window.addEventListener("keyup",e=>keys.delete(e.key.toLowerCase()));
+window.addEventListener("blur",resetControls);
+document.addEventListener("visibilitychange",()=>{
+ hidden=document.hidden;resetControls();
+ if(hidden){
+ if(audio)audio.suspend().catch(()=>{})
+ }else{
+ last=performance.now();accumulator=0;
+ if(audio){audio.resume().catch(()=>{});nextBeat=audio.currentTime+.05}
+ }
+});
+
+function drawBackground(){
+ drawAttic();
+ for(let i=0;i<3;i++){
+ g.save();g.globalAlpha=.42;
+ cat(82+i*110,FLOOR,1.1,i%2?-1:1,clock+i,1,0,0,i,true);g.restore()
+ }
+ cat(202,FLOOR,1.5,1,clock,.2,0,0,-1,true);
+ box(0,531,400,179,0,"#253950");
+ for(let i=0;i<13;i++)star(20+i*32,580+Math.sin(clock+i)*27,3,"#ffe398",4)
+}
+function frame(now){
+ let real=Math.max(0,(now-last)/1000);last=now;
+ if(hidden){requestAnimationFrame(frame);return}
+ let dt=Math.min(real,.08);clock+=real;
+ if(mode==="play"){
+ roomTime+=dt;sessionTime+=dt;accumulator+=dt;
+ while(accumulator>=DT&&mode==="play"){
+ accumulator-=DT;stepPlay()
+ }
+ if(showDemo&&previewSolution){
+ demoFrame+=dt*60;
+ let a=previewSolution[demoLoop];
+ if(a&&demoFrame>a.length+38){
+ demoFrame=0;demoLoop++;
+ if(demoLoop>=previewSolution.length){showDemo=false;demoLoop=0;notify(L("이제 직접 해 보세요!","Now try it yourself!"),2)}
+ }
+ }
+ }else if(mode==="rewind"){
+ rewindAnim-=dt;sessionTime+=dt;roomTime+=dt;
+ if(rewindAnim<=0)finishRewind()
+ }
+ updateEffects(dt);
+ g=ctx;g.setTransform(2,0,0,2,0,0);g.globalAlpha=1;g.lineCap="round";g.lineJoin="round";
+ if(room&&sim&&!["title","loading"].includes(mode))drawGame();else drawBackground();
+ requestAnimationFrame(frame)
+}
+
+content.innerHTML=`<h1>${L("어제의 나와 함께","Me and Yesterday's Me")}</h1><p>${L("빗소리를 들으며 방을 준비하고 있어요…","Preparing the attic rooms…")}</p>`;
+footer.innerHTML=`<button class="main" disabled>${L("불러오는 중…","Loading…")}</button>`;
+validateRooms();
+loadProgress();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

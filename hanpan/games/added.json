@@ -3575,5 +3575,22 @@
   "kinds": [
    "quick"
   ]
+ },
+ {
+  "id": "yesterday",
+  "title": {
+   "ko": "어제의 나와 함께",
+   "en": "Me and Yesterday's Me"
+  },
+  "how": {
+   "ko": "되감기를 누르면 방금 한 움직임을 어제의 내가 그대로 따라 해요. 나와 내가 힘을 모아 다락방 열여덟 곳을 빠져나가요.",
+   "en": "Rewind, and yesterday's you repeats every move. Team up with yourself to escape 18 attic rooms."
+  },
+  "thumb": true,
+  "made": "chatgpt",
+  "kinds": [
+   "brain",
+   "funny"
+  ]
  }
 ]

@@ -21,6 +21,9 @@ const CARD = `g.id, g.kind, g.thumb, g.kinds, g.title, g.how, g.made_with as mad
 
 // 주인이 '별로예요'로 고른 게임은 지우지 않고 목록, 오늘의 한 판, 다음 게임에서만 뺍니다. 링크로는 그대로 열립니다.
 const SHOWN = `g.status = 'live' and not exists (select 1 from picks k where k.game = g.id and k.v = -1)`;
+// 고르는 사람이 볼 숫자: 시작한 사람, 한 판을 끝낸 사람, 여러 번 한 사람. 누가 했는지는 담지 않습니다.
+const usage = () => q(`select g.id, g.title, count(*)::int as started, count(*) filter (where exists (select 1 from scores s where s.game = p.game and s.person = p.person))::int as finished, count(*) filter (where p.n > 1)::int as again, count(*) filter (where p.liked)::int as liked
+  from plays p join games g on g.id = p.game where g.status = 'live' group by g.id, g.title order by started desc, finished desc limit 30`);
 const picks = () => q('select k.game as id, k.v, g.title from picks k join games g on g.id = k.game order by k.at desc');
 async function setPick(id, v) {
   if (![1, -1, 0].includes(v)) throw fail(400, 'pick');
@@ -162,4 +165,4 @@ async function review(id, ok) {
 }
 const anyCode = async id => (await q('select code from games where id = $1', [String(id)]))[0]?.code;
 
-module.exports = { fail, mac, person, newPerson, home, game, code, play, score, like, rename, next, duel, readDuel, report, draft, publish, remove, queue, review, anyCode, picks, setPick };
+module.exports = { fail, mac, person, newPerson, home, game, code, play, score, like, rename, next, duel, readDuel, report, draft, publish, remove, queue, review, anyCode, picks, usage, setPick };

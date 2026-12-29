@@ -1,5 +1,6 @@
 // 카드에 붙는 한 줄: 손으로 무엇을 하는 게임인지. [한국어, 영어]
 window.LINES = {
+  yesterday: ["어제의 나와 문 열기", "Team up with your past self"],
   forgebeats: ["박자에 맞춰 망치질", "Hammer on the beat"],
   desertrain: ["모래를 파서 물길 내기", "Dig a path for the rain"],
   honeybees: ["꽃을 심어 꿀 모으기", "Plant flowers for honey"],
