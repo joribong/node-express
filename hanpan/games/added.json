@@ -1231,8 +1231,8 @@
  {
   "id": "snowduel",
   "title": {
-   "ko": "둘이서 눈싸움",
-   "en": "Snowball Duel"
+   "ko": "둘이서 눈싸움 3D",
+   "en": "Snowball Duel 3D"
   },
   "how": {
    "ko": "눈벽 뒤에 숨었다가 고개를 내밀고 휙! 친구와 한 휴대폰에서, 혼자라면 눈사람 로봇과 겨뤄요.",
@@ -1407,8 +1407,8 @@
  {
   "id": "acorn",
   "title": {
-   "ko": "도토리 줄 끊기",
-   "en": "Snip the Acorn"
+   "ko": "도토리 줄 끊기 3D",
+   "en": "Snip the Acorn 3D"
   },
   "how": {
    "ko": "흔들리는 줄을 딱 맞는 순간에 싹둑! 별을 모으며 배고픈 다람쥐 입에 도토리를 넣어 주세요.",
@@ -1574,8 +1574,8 @@
  {
   "id": "homerun",
   "title": {
-   "ko": "홈런 고양이",
-   "en": "Home Run Cat"
+   "ko": "홈런 고양이 3D",
+   "en": "Home Run Cat 3D"
   },
   "how": {
    "ko": "직구, 느린 공, 휘는 공, 사라지는 공까지! 딱 맞는 순간에 휘둘러 달까지 날려 버리세요.",
@@ -1786,8 +1786,8 @@
  {
   "id": "garden",
   "title": {
-   "ko": "해 지기 전 텃밭",
-   "en": "Sundown Garden"
+   "ko": "해 지기 전 텃밭 3D",
+   "en": "Sundown Garden 3D"
   },
   "how": {
    "ko": "심고, 물 주고, 쓱쓱 거두고! 번 돈으로 밭을 넓혀 해가 지기 전까지 최고의 농부가 되세요.",
@@ -1935,8 +1935,8 @@
  {
   "id": "yut",
   "title": {
-   "ko": "윷 한 판",
-   "en": "Yut Sticks"
+   "ko": "윷 한 판 3D",
+   "en": "Yut Sticks 3D"
   },
   "how": {
    "ko": "윷을 던져 말 두 개를 먼저 내보내세요. 지름길, 업기, 잡기까지! 토끼, 여우, 호랑이가 차례로 기다려요.",
@@ -2131,8 +2131,8 @@
  {
   "id": "spelltower",
   "title": {
-   "ko": "꼬마 마법사의 카드 탑",
-   "en": "Little Wizard’s Card Tower"
+   "ko": "꼬마 마법사의 카드 탑 3D",
+   "en": "Little Wizard’s Card Tower 3D"
   },
   "how": {
    "ko": "이길 때마다 새 마법 카드를 골라 나만의 카드 묶음을 만들어요. 아홉 층을 올라 용을 만나세요!",
@@ -2165,8 +2165,8 @@
  {
   "id": "factory",
   "title": {
-   "ko": "꼬마 공장 컨베이어",
-   "en": "Tiny Conveyor Factory"
+   "ko": "꼬마 공장 컨베이어 3D",
+   "en": "Tiny Conveyor Factory 3D"
   },
   "how": {
    "ko": "재료가 기계를 순서대로 지나도록 벨트를 그려 주세요. 빵은 굽고, 딸기 얹고, 포장까지!",
@@ -2245,8 +2245,8 @@
  {
   "id": "detective",
   "title": {
-   "ko": "여우 탐정의 심문 수첩",
-   "en": "Detective Fox"
+   "ko": "여우 탐정의 심문 수첩 3D",
+   "en": "Detective Fox 3D"
   },
   "how": {
    "ko": "용의자에게 묻고 앞뒤가 안 맞는 말을 찾아내세요. 거짓말하는 건 범인 한 명뿐!",
@@ -2261,8 +2261,8 @@
  {
   "id": "metro",
   "title": {
-   "ko": "꼬마 지하철 사장님",
-   "en": "Little Metro Boss"
+   "ko": "꼬마 지하철 사장님 3D",
+   "en": "Little Metro Boss 3D"
   },
   "how": {
    "ko": "역과 역을 쓱 이어 노선을 만들면 기차가 알아서 달려요. 손님이 넘치기 전에 도시를 이어 주세요!",
@@ -2277,8 +2277,8 @@
  {
   "id": "catking",
   "title": {
-   "ko": "고양이 임금님의 하루",
-   "en": "The Cat King’s Decrees"
+   "ko": "고양이 임금님의 하루 3D",
+   "en": "The Cat King’s Decrees 3D"
   },
   "how": {
    "ko": "신하들의 황당한 부탁에 왼쪽 오른쪽으로 답하세요. 곳간, 백성, 병사, 기운 중 하나라도 넘치거나 바닥나면 쫓겨나요!",
@@ -2309,8 +2309,8 @@
  {
   "id": "cannon",
   "title": {
-   "ko": "수박 대포와 너구리 요새",
-   "en": "Melon Cannon"
+   "ko": "수박 대포와 너구리 요새 3D",
+   "en": "Melon Cannon 3D"
   },
   "how": {
    "ko": "대포를 당겨 수박을 쏘고 요새를 와르르! 숨은 너구리를 모두 맞히면 다음 요새로 가요.",
@@ -2374,8 +2374,8 @@
  {
   "id": "merchant",
   "title": {
-   "ko": "떠돌이 상인 오리",
-   "en": "Duck the Merchant"
+   "ko": "떠돌이 상인 오리 3D",
+   "en": "Duck the Merchant 3D"
   },
   "how": {
    "ko": "이 마을에서 싸게 사서 저 마을에서 비싸게! 소문을 잘 듣고 24일 동안 큰 부자가 되어 보세요.",
@@ -2390,8 +2390,8 @@
  {
   "id": "robocode",
   "title": {
-   "ko": "꼬마 로봇 코딩 심부름",
-   "en": "Robot Errands"
+   "ko": "꼬마 로봇 코딩 심부름 3D",
+   "en": "Robot Errands 3D"
   },
   "how": {
    "ko": "앞으로, 돌기, 반복! 명령 카드를 줄 세워 로봇에게 별을 모두 줍게 하세요. 놀다 보면 코딩이 늘어요.",
@@ -2405,8 +2405,8 @@
  {
   "id": "puprun",
   "title": {
-   "ko": "강아지 콩이의 폴짝 모험",
-   "en": "Kong the Pup’s Hop Quest"
+   "ko": "강아지 콩이의 폴짝 모험 3D",
+   "en": "Kong the Pup’s Hop Quest 3D"
   },
   "how": {
    "ko": "달리고 뛰고 밟고! 뼈다귀를 모으며 깃발까지 가요. 갈 때마다 길이 달라져요.",
@@ -2421,8 +2421,8 @@
  {
   "id": "spacecat",
   "title": {
-   "ko": "우주 고양이 별똥별 작전",
-   "en": "Space Cat Patrol"
+   "ko": "우주 고양이 별똥별 작전 3D",
+   "en": "Space Cat Patrol 3D"
   },
   "how": {
    "ko": "끌어서 피하고, 총은 저절로! 힘을 키워 대장 외계인들을 차례로 물리치세요.",
@@ -2437,8 +2437,8 @@
  {
   "id": "sokoban",
   "title": {
-   "ko": "코끼리 창고지기",
-   "en": "Elephant Warehouse"
+   "ko": "코끼리 창고지기 3D",
+   "en": "Elephant Warehouse 3D"
   },
   "how": {
    "ko": "상자를 밀어 하트 자리에 놓으세요. 밀 수만 있고 당길 수는 없어요! 쉬운 방부터 아주 어려운 방까지 30개.",
@@ -2469,8 +2469,8 @@
  {
   "id": "pool",
   "title": {
-   "ko": "병아리 포켓볼",
-   "en": "Chick Pool"
+   "ko": "병아리 포켓볼 3D",
+   "en": "Chick Pool 3D"
   },
   "how": {
    "ko": "노란 병아리 공을 모두 넣고 마지막에 왕관 공! 다섯 동물 친구를 차례로 이기거나, 친구와 둘이 겨뤄요.",

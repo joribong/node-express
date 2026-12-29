@@ -590,7 +590,7 @@
   const I18N = IS_KO ? {
     title: '수달 서퍼 파도타기',
     how1: '위아래 드래그로 파도 타기 (아래로 내려가면 가속!)',
-    how2: '속도 모아 파도 위 점프! 좌우 스와이프 회전 · 위로 그랩',
+    how2: '공중에서 옆으로 밀면 회전, 위로 밀면 그랩!',
     how3: '파도 기울기에 맞춰 착지하고 배럴 터널을 통과해요',
     boardTitle: '서핑보드 컬렉션',
     endBoardTitle: '조개 코인으로 보드 선택',
@@ -3310,7 +3310,7 @@
     // Teaching hint callout during calm first 11 seconds
     if (game.mode === 'play' && game.time < 11.5) {
       ctx.save();
-      const hintText = game.time < 6.2 ? I18N.hintCarve : I18N.hintJump;
+      const hintText = otter.inAir ? (IS_KO ? '옆으로 밀어 회전! 위로 밀어 그랩!' : 'Swipe sideways to spin, up to grab!') : (game.time < 6.2 ? I18N.hintCarve : I18N.hintJump);
       ctx.font = '900 13.5px "Pretendard", "Malgun Gothic", sans-serif';
       ctx.textAlign = 'center';
       const tw = ctx.measureText(hintText).width + 24;

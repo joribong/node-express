@@ -285,7 +285,7 @@
     title: '쏙 들어가는 유령',
     r1: '밀어서 지나가는 물체 속으로 쏙!',
     r2: '톡 누르거나 꾹 눌러 물체 능력 사용!',
-    r3: '6초마다 들키니 너구리를 피해 갈아타세요!',
+    r3: '한 몸엔 6초까지만! 너구리가 쫓아와요!',
     start: '시작하기',
     endBadge: '한판 종료!',
     newBest: '최고 기록 달성!',
@@ -2593,7 +2593,7 @@ class SoundEngine {
       const bw = Math.min(W - 28, tw + 28);
       const bh = 36;
       const bx = Math.max(14, Math.min(W - bw - 14, player.x - bw * 0.45));
-      const by = Math.max(66, player.y - 98);
+      const by = Math.max(66, player.y - 145);
       drawRoundRect(bx, by, bw, bh, 14);
       ctx.fillStyle = '#FFF8EC';
       ctx.fill();
