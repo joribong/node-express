@@ -3796,5 +3796,21 @@
    "brain",
    "funny"
   ]
+ },
+ {
+  "id": "washday",
+  "title": {
+   "ko": "반짝반짝 물총 청소 3D",
+   "en": "Sparkle Wash 3D"
+  },
+  "how": {
+   "ko": "진흙투성이 장난감을 물줄기로 쓱쓱 씻어요! 닦을수록 알록달록한 색과 노래가 살아나고, 구석까지 닦으면 반짝!",
+   "en": "Blast mud off giant toys! Bright colours and a cheerful tune come back as you wash, right into every last corner."
+  },
+  "thumb": true,
+  "kinds": [
+   "calm",
+   "funny"
+  ]
  }
 ]
