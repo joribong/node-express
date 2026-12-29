@@ -50,7 +50,7 @@ window.LINES = {
   bowling: ["공을 휘어 튕겨 싹쓸이", "Curve a shot for strikes"],
   dino: ["모래를 비벼 뼈 찾기", "Rub away sand for bones"],
   sketch: ["얼굴을 외워 따라 그리기", "Draw a face from memory"],
-  fishing: ["깊이 내렸다 끌어올리기", "Dive deep and reel in"],
+  fishing: ["깊이 내려 황금 고래까지", "Dive deep for the golden whale"],
   hamster: ["꾹 눌러 볼 가득 씨앗", "Hold to stuff your cheeks"],
   haircut: ["점선 따라 한 번에 싹둑", "Snip along the dots"],
   croc: ["안 물리게 이빨 톡", "Pick a tooth and pray"],

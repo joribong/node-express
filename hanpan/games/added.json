@@ -745,12 +745,12 @@
  {
   "id": "fishing",
   "title": {
-   "ko": "깊은 바다 낚시",
-   "en": "Deep Drop"
+   "ko": "고양이 선장의 깊은 바다 낚시 3D",
+   "en": "Captain Cat's Deep Fishing 3D"
   },
   "how": {
-   "ko": "물고기를 피해 깊이 내려간 다음, 올라오면서 싹쓸이! 저 밑에는 뭐가 살까요?",
-   "en": "Dodge every fish on the way down, then grab them all on the way up. What lives at the very bottom?"
+   "ko": "물고기를 피해 깊이깊이 내려간 다음, 올라오며 싹쓸이! 하늘로 튀어 오른 물고기를 손가락으로 잡아 전설의 황금 고래까지 도감을 채워요.",
+   "en": "Dodge fish on the way down, hook them all on the way up, then swipe them out of the sky! Fill your album, right down to the golden whale."
   },
   "thumb": true,
   "kinds": [
