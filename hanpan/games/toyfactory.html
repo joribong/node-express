@@ -1,0 +1,1771 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#315064">
+<title>노래하는 장난감 공장</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#20394b;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+body{display:flex;align-items:center;justify-content:center;overscroll-behavior:none}
+#game{position:relative;width:min(100vw,55.556vh);width:min(100vw,55.556dvh);aspect-ratio:400/720;overflow:hidden;background:#e7bf87;touch-action:none;box-shadow:0 0 80px #0c243a88}
+canvas{display:block;width:100%;height:100%;outline:none;touch-action:none}
+#overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:12px;background:#142e4380;backdrop-filter:blur(4px);z-index:5}
+#overlay.hidden{display:none}
+.card{width:100%;max-height:100%;display:flex;flex-direction:column;overflow:hidden;border-radius:27px;border:3px solid #29485b;background:linear-gradient(#fffbed,#ffedca);box-shadow:0 7px 0 #1d394c,0 17px 40px #162c4550;text-align:center;color:#314b57}
+.content{min-height:0;overflow-y:auto;touch-action:pan-y;scrollbar-width:thin;padding:14px 14px 5px}
+.footer{flex:none;padding:10px 14px 17px;background:#ffedcd}
+h1{font-size:clamp(22px,6.8vw,32px);line-height:1.16;margin:5px 0;color:#27485b;letter-spacing:-1px}
+h2{font-size:19px;margin:8px 0}
+p{font-size:13px;font-weight:750;line-height:1.48;margin:7px 0}
+button{font:inherit;font-weight:900;border:2.5px solid #29485b;border-radius:15px;cursor:pointer;color:#29485b;touch-action:manipulation}
+button:active{transform:translateY(3px);box-shadow:none!important}
+button:disabled{cursor:default}
+.main{width:100%;min-height:47px;padding:10px;background:linear-gradient(#ffe680,#ffb84b);box-shadow:0 4px 0 #29485b;font-size:18px}
+.secondary{width:100%;min-height:40px;padding:7px;background:#bce8d8;box-shadow:0 3px 0 #29485b;font-size:14px;margin-bottom:10px}
+.buttons{display:flex;gap:8px}
+.buttons button{flex:1;min-width:0}
+.line{display:flex;align-items:center;gap:9px;padding:8px;margin:6px 0;background:#f6efdd;border-radius:14px;font-size:12.5px;font-weight:760;line-height:1.4;text-align:left}
+.badge{display:grid;place-items:center;flex:none;width:29px;height:29px;border-radius:50%;background:#9bdcca;border:2px solid #29485b;font-size:15px;font-weight:950}
+#art{width:100%;height:auto;max-height:155px;object-fit:contain}
+.small{font-size:11px;color:#7e817b}
+.big{font-size:39px;font-weight:950;line-height:1.2;color:#dc7b35;letter-spacing:-1px}
+.row{display:flex;justify-content:space-between;gap:8px;padding:8px 4px;border-bottom:1px dashed #d8c4a5;font-size:13px;font-weight:800;text-align:left}
+.row b{white-space:nowrap}
+.toylist{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.toylist button{display:flex;align-items:center;gap:9px;padding:7px;text-align:left;background:#fff7dc;box-shadow:0 3px 0 #29485b}
+.toylist button.owned{background:#d8efda}
+.toylist button.active{background:#ffe18a}
+.toylist button.locked{background:#e8e5da;border-color:#a5b0ad;box-shadow:0 3px 0 #a5b0ad}
+.toylist canvas{width:63px;height:57px;flex:none;pointer-events:none}
+.toylist div{flex:1;min-width:0}
+.toylist b{display:block;font-size:14px}
+.toylist small{display:block;font-size:11px;font-weight:740;line-height:1.35;color:#638087;margin:3px 0}
+.toylist strong{font-size:12px;color:#b77430}
+.guide{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:8px 0}
+.guide div{border-radius:13px;background:#fff8e7;padding:6px;font-size:11px;font-weight:800}
+.guide canvas{height:57px;width:100%;object-fit:contain}
+.save{font-size:11px;color:#568f7a;font-weight:800;margin:5px 0}
+#equalizer{height:38px;display:flex;align-items:end;justify-content:center;gap:4px;margin:7px 0}
+#equalizer i{display:block;width:8px;border-radius:6px;transition:height .08s}
+@media(max-height:550px){
+.content{padding-top:6px}.footer{padding:7px 12px 11px}#art{max-height:78px}
+.line{padding:5px;font-size:11px}.main{min-height:40px;font-size:16px}
+h1{font-size:22px}.row{padding:5px}.secondary{min-height:34px;margin-bottom:7px}
+.big{font-size:30px}.toylist canvas{width:50px;height:46px}
+}
+</style>
+</head>
+<body>
+<div id="game">
+<canvas id="c" width="800" height="1440" tabindex="0"></canvas>
+<div id="overlay">
+<div class="card">
+<div class="content" id="content"></div>
+<div class="footer" id="footer"></div>
+</div>
+</div>
+</div>
+<script>
+"use strict";
+
+const ko=(navigator.language||"en").toLowerCase().startsWith("ko");
+const L=(a,b)=>ko?a:b;
+document.documentElement.lang=ko?"ko":"en";
+document.title=L("노래하는 장난감 공장","Singing Toy Factory");
+
+const canvas=document.getElementById("c");
+const ctx=canvas.getContext("2d");
+const overlay=document.getElementById("overlay");
+const content=document.getElementById("content");
+const footer=document.getElementById("footer");
+let g=ctx;
+
+const W=400,H=720,TAU=Math.PI*2,PI=Math.PI;
+const INK="#294658",CREAM="#fff4d7";
+const rand=(a,b)=>a+Math.random()*(b-a);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const mix=(a,b,t)=>a+(b-a)*t;
+const dist=(x,y,a,b)=>Math.hypot(x-a,y-b);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const fmt=n=>Math.floor(n).toLocaleString(ko?"ko-KR":"en-US");
+const storageKey="singing_toy_factory_v2";
+
+const machineNames=ko?
+["망치 곰","톱질 비버","붓 고양이","풍선 개구리","태엽 생쥐","리본 토끼","불꽃 용"]:
+["Hammer bear","Saw beaver","Painter cat","Balloon frog","Clockwork mouse","Ribbon bunny","Firework dragon"];
+
+const shortNames=ko?
+["곰","비버","고양이","개구리","생쥐","토끼","용"]:
+["Bear","Beaver","Cat","Frog","Mouse","Bunny","Dragon"];
+
+const instruments=ko?
+["북","셰이커","실로폰","베이스","오르골","종","화음"]:
+["Drum","Shaker","Xylophone","Bass","Music box","Bell","Chords"];
+
+const toyNames=ko?
+["나무 오리","태엽 로봇","회전목마","오르골 성","불꽃 로켓"]:
+["Wooden duck","Wind-up robot","Carousel","Music castle","Rocket"];
+
+const machineColors=["#ec9867","#d7a16a","#ef8fa6","#77c88b","#a693d7","#73b9de","#f0bd54"];
+const animalColors=["#bc8355","#a87952","#f0ae72","#7bce75","#b0afbf","#f9eee0","#73c8a5"];
+const machinePrices=[8,12,20,32,48,68,100];
+const toyPrices=[0,42,115,235,420];
+const toyNeeds=[2,3,4,5,6];
+const toyValues=[8,15,26,43,68];
+const speedCosts=[45,100,195,330,520];
+const MAX_LEVEL=3;
+const SLOT_COUNT=16;
+const DURATION=240;
+const PERFECT_WINDOW=.145;
+
+let data={v:2,coins:30,machines:Array(16).fill(null),unlocked:2,toys:[true,false,false,false,false],toy:0,speed:0,best:0,days:0};
+let saveQueue=Promise.resolve(),saveTimer=0,saveDirty=false,saveText="",saveVersion=0;
+let mode="loading",returnMode="title",active=false,sent=false,hidden=false;
+let clock=0,last=performance.now(),elapsed=0,finalScore=0;
+let earned=0,spent=0,sold=0,perfects=0,misses=0,combo=0,bestCombo=0,merges=0;
+let orderWins=0,orderMoney=0,festivalCount=0,startingCoins=0;
+let made=[0,0,0,0,0],actions=0,lastAction=-100,activeUntil=0;
+let slots=[],products=[],particles=[],floaters=[],coinFlights=[],shipments=[];
+let drag=null,selectedMachine=0,hover=-1,keyboard=false,cursor=0;
+let machineId=0,productId=0,sceneCache=null;
+let toast="",toastUntil=0,tutorial=0,buttonPulse=0,boxPulse=0,flash=0;
+let order=null,nextOrder=26,festival=false,nextFestival=90,festivalEnd=0;
+let audio=null,master=null,musicBus=null,fxBus=null,muted=false;
+let nextStep=0,stepNo=0,visualStep=-1,visualAt=0,visualDuration=.46;
+let timeline=[],hitWindows=[],beatPulse=0,musicStart=0,fallbackTime=0;
+let lastTap=-1,lastCoin=-1,finalStart=0,finalEnd=0,finalPlaying=false;
+let resultStats=null,startingLayout=null;
+let pausedAt=0;
+
+const dust=Array.from({length:34},()=>({x:rand(0,W),y:rand(95,520),s:rand(.6,1.6),p:rand(0,TAU)}));
+
+function oval(x,y,rx,ry,c,rot=0,stroke=null,lw=1){
+ g.beginPath();g.ellipse(x,y,Math.max(.01,rx),Math.max(.01,ry),rot,0,TAU);
+ if(c){g.fillStyle=c;g.fill()}
+ if(stroke){g.strokeStyle=stroke;g.lineWidth=lw;g.stroke()}
+}
+function circle(x,y,r,c,stroke=null,lw=1){oval(x,y,r,r,c,0,stroke,lw)}
+function box(x,y,w,h,r,c,stroke=null,lw=1){
+ if(w<=0||h<=0)return;
+ r=Math.max(0,Math.min(r,w/2,h/2));
+ g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);
+ g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);
+ g.closePath();
+ if(c){g.fillStyle=c;g.fill()}
+ if(stroke){g.strokeStyle=stroke;g.lineWidth=lw;g.stroke()}
+}
+function path(a,c,stroke=null,lw=1,close=true){
+ g.beginPath();g.moveTo(a[0],a[1]);
+ for(let i=2;i<a.length;i+=2)g.lineTo(a[i],a[i+1]);
+ if(close)g.closePath();
+ if(c){g.fillStyle=c;g.fill()}
+ if(stroke){g.strokeStyle=stroke;g.lineWidth=lw;g.stroke()}
+}
+function line(x,y,a,b,c,w=2){path([x,y,a,b],null,c,w,false)}
+function curve(x,y,a,b,u,v,c,w=2){
+ g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(a,b,u,v);
+ g.strokeStyle=c;g.lineWidth=w;g.stroke()
+}
+function arc(x,y,r,a,b,c,w=2){
+ g.beginPath();g.arc(x,y,r,a,b);g.strokeStyle=c;g.lineWidth=w;g.stroke()
+}
+function text(s,x,y,size=14,c=INK,align="center",weight=800,max=390){
+ g.font=`${weight} ${size}px system-ui,-apple-system,sans-serif`;
+ g.textAlign=align;g.textBaseline="middle";g.fillStyle=c;g.fillText(String(s),x,y,max)
+}
+function grad(y,h,a,b){
+ let q=g.createLinearGradient(0,y,0,y+h);q.addColorStop(0,a);q.addColorStop(1,b);return q
+}
+function glow(x,y,r,c){
+ let q=g.createRadialGradient(x,y,0,x,y,r);
+ q.addColorStop(0,c);q.addColorStop(1,"#ffdc7700");circle(x,y,r,q)
+}
+function star(x,y,r,c,n=5,rot=-PI/2){
+ let p=[];for(let i=0;i<n*2;i++){
+ let a=rot+i*PI/n,k=i%2?r*.45:r;
+ p.push(x+Math.cos(a)*k,y+Math.sin(a)*k)
+ }
+ path(p,c)
+}
+function heart(x,y,s,c){
+ g.save();g.translate(x,y);g.scale(s,s);
+ g.beginPath();g.moveTo(0,5);g.bezierCurveTo(-13,-3,-4,-10,0,-4);
+ g.bezierCurveTo(4,-10,13,-3,0,5);g.fillStyle=c;g.fill();g.restore()
+}
+function note(x,y,s,c,double=false){
+ g.save();g.translate(x,y);g.scale(s,s);
+ oval(-3,4,4.5,3.2,c,-.4);line(1,3,1,-9,c,2.4);
+ if(double){
+ line(1,-9,10,-12,c,3);line(10,-12,10,0,c,2.3);
+ oval(6,1,4.5,3.2,c,-.4)
+ }else curve(1,-9,9,-6,6,-2,c,2.5);
+ g.restore()
+}
+function coin(x,y,s=1){
+ g.save();g.translate(x,y);g.scale(s,s);
+ circle(0,2,10,"#d68d35",INK,1.7);circle(0,0,10,"#ffda62",INK,1.7);
+ circle(0,0,6.7,null,"#e5a333",1.4);star(0,0,5,"#fff7af");
+ line(-6,-6,-3,-8,"#fffdf0",1.5);g.restore()
+}
+function gear(x,y,r,a,c="#e9b867"){
+ g.save();g.translate(x,y);g.rotate(a);
+ for(let i=0;i<10;i++){g.rotate(TAU/10);box(-r*.14,-r*1.1,r*.28,r*.42,1.5,c,INK,1)}
+ circle(0,0,r*.85,c,INK,1.5);circle(0,0,r*.5,"#9a744e",INK,1.1);circle(0,0,r*.23,"#f7deb1",INK,1);
+ g.restore()
+}
+function screw(x,y,r=3.4){
+ circle(x,y+1,r+.5,"#80583c");circle(x,y,r,"#d6b98a",INK,1);
+ line(x-r*.55,y+r*.45,x+r*.55,y-r*.45,"#856749",1.1)
+}
+function ribbon(x,y,s=1,c="#ef7585"){
+ g.save();g.translate(x,y);g.scale(s,s);
+ path([-2,1,-7,12,-1,9,3,12,3,2],c,INK,1.2);
+ path([2,1,7,12,10,7,13,9,8,-1],c,INK,1.2);
+ oval(-7,-1,8,5,c,.45,INK,1.5);oval(7,-1,8,5,c,-.45,INK,1.5);
+ circle(0,0,4,"#ffb0b4",INK,1.3);g.restore()
+}
+function windKey(x,y,s=1,a=0){
+ g.save();g.translate(x,y);g.rotate(a);g.scale(s,s);
+ line(0,0,0,-10,INK,4);line(0,0,0,-10,"#e7bd62",2);
+ for(let i of [-1,1]){
+ circle(i*4,-11,4.8,"#f5ce76",INK,1.5);
+ circle(i*4,-11,2.1,"#b5864d")
+ }
+ g.restore()
+}
+function block(x,y,s=1){
+ g.save();g.translate(x,y);g.scale(s,s);
+ path([-12,-4,0,-11,12,-4,0,3],"#ffe0a0",INK,1.5);
+ path([-12,-4,0,3,0,14,-12,7],"#ce9057",INK,1.5);
+ path([0,3,12,-4,12,7,0,14],"#eab16c",INK,1.5);
+ line(-8,-4,-1,-8,"#bc8750",1.1);
+ line(3,5,9,1,"#c98549",1.1);g.restore()
+}
+function toy(k,x,y,s=1,a=0,progress=1){
+ g.save();g.translate(x,y);g.scale(s,s);g.lineJoin="round";
+ if(progress<=0){block(0,0,1);g.restore();return}
+ if(progress<.42){
+ block(0,1,1.05);box(-7,-12,14,8,3,"#e4b578",INK,1.5);
+ circle(-4,-8,1.3,"#a87843");circle(4,-8,1.3,"#a87843");
+ g.restore();return
+ }
+ let wood=progress<.73;
+ let red=wood?"#cd9862":"#ed7464";
+ let yellow=wood?"#e9bd83":"#ffdc61";
+ let blue=wood?"#d4a16a":"#76bdcf";
+ let white=wood?"#f0ca92":"#fff4d6";
+ if(k===0){
+ for(let i of [-1,1])circle(i*8,11,4,"#765445",INK,1.4);
+ box(-15,7,30,5,2,"#d8854a",INK,1.4);
+ oval(-2,0,14,9,yellow,0,INK,1.8);
+ path([-12,0,-19,-6,-16,3],yellow,INK,1.4);
+ circle(6,-8,9,yellow,INK,1.8);
+ oval(14,-6,5,2.8,"#ee9250",0,INK,1);
+ circle(8,-10,1.7,INK);
+ oval(-5,0,7,4,"#f0b346",-.3);
+ if(!wood)circle(4,-4,2,"#f59b86")
+ }else if(k===1){
+ windKey(0,-10,.7,Math.sin(a)*.2);
+ for(let i of [-1,1]){
+ box(i*6-3,8,6,7,2,red,INK,1.4);
+ line(i*9,1,i*14,6,INK,5);circle(i*14,7,3,red,INK,1.4)
+ }
+ box(-10,-2,20,14,4,blue,INK,1.8);circle(0,5,3,yellow,INK,1);
+ box(-12,-14,24,15,4,white,INK,1.8);
+ box(-9,-11,18,8,3,INK);
+ for(let i of [-1,1])circle(i*4,-7,1.7,"#a6f4e4")
+ }else if(k===2){
+ oval(0,12,18,5,red,0,INK,1.5);
+ oval(0,9,17,4,yellow,0,INK,1.5);
+ line(0,-12,0,10,INK,3);
+ for(let i=0;i<3;i++){
+ let xx=Math.sin(a+i*TAU/3)*12;
+ line(xx,-9,xx,8,"#a36d3c",1.4);
+ oval(xx,3,5,3,i%2?white:blue,0,INK,1);
+ circle(xx+3,0,2.5,white,INK,.8)
+ }
+ path([-18,-7,0,-21,18,-7],red,INK,1.8);
+ path([-8,-7,0,-20,7,-7],yellow,INK,1);
+ oval(0,-7,18,3,white,0,INK,1.4);star(0,-22,4,yellow)
+ }else if(k===3){
+ box(-15,-4,30,18,3,white,INK,1.7);
+ for(let i=-1;i<=1;i++){
+ let xx=i*12,h=i===0?20:13;
+ box(xx-5,-h,10,h+11,2,blue,INK,1.3);
+ path([xx-8,-h,xx,-h-9,xx+8,-h],red,INK,1.4);
+ box(xx-2,-h+3,4,6,2,yellow,INK,.8)
+ }
+ box(-4,4,8,10,3,"#936b57",INK,1.2);star(0,-28,4,yellow)
+ }else{
+ path([-7,-1,-16,11,-15,16,-5,12,5,12,15,16,16,11,7,-1],red,INK,1.7);
+ path([-5,12,0,21+Math.sin(a*5)*3,5,12],yellow,INK,1.3);
+ oval(0,-2,10,19,white,0,INK,1.9);
+ path([-9,-12,0,-24,9,-12],red,INK,1.6);
+ circle(0,-3,6,blue,INK,1.5);circle(-2,-5,2,"#fff");
+ box(-8,8,16,5,2,red,INK,1.2)
+ }
+ if(progress>=1){
+ star(15,-15,3.6,"#fff8b5",4);
+ if(k===0)ribbon(-9,-6,.4)
+ }
+ g.restore()
+}
+function animal(k,x,y,s=1,t=0,happy=false,asleep=false){
+ g.save();g.translate(x,y);g.scale(s,s);
+ let c=animalColors[k],light=["#e9bb89","#deb181","#ffdfb3","#d5e89b","#e8dce3","#fff9ed","#d5eda7"][k];
+ let bob=Math.sin(t*3)*.8;
+ g.translate(0,bob);
+ if(k===0||k===1||k===4){
+ for(let i of [-1,1]){
+ circle(i*10,-9,k===4?7:5.6,c,INK,1.7);
+ circle(i*10,-9,k===4?4.5:3,k===4?"#eeafba":"#e5ab81")
+ }
+ }
+ if(k===2){
+ path([-13,-4,-13,-19,-3,-11,4,-11,13,-19,13,-4],c,INK,1.8);
+ path([-10,-10,-11,-15,-6,-11],"#f4a197");
+ path([10,-10,11,-15,6,-11],"#f4a197")
+ }
+ if(k===3){
+ for(let i of [-1,1]){
+ circle(i*8,-11,6,c,INK,1.6);circle(i*8,-11,3.8,"#f8f9db")
+ }
+ }
+ if(k===5){
+ for(let i of [-1,1]){
+ oval(i*6,-16,4.5,10,c,i*(.18+Math.sin(t*3)*.045),INK,1.6);
+ oval(i*6,-16,2.3,7,"#f0b1b0",i*.18)
+ }
+ }
+ if(k===6){
+ path([-10,-6,-17,-17,-8,-14,-5,-23,1,-15,8,-21,10,-10], "#ffce67",INK,1.6);
+ path([-15,-2,-21,-11,-9,-7],c,INK,1.4);
+ path([15,-2,21,-11,9,-7],c,INK,1.4)
+ }
+ oval(0,6,12,10,c,0,INK,1.8);
+ oval(0,7,8,7,light);
+ oval(0,-2,14,12,c,0,INK,1.9);
+ if(k===0||k===1||k===4||k===6)oval(0,2,9,6,light);
+ for(let i of [-1,1]){
+ let xx=i*(k===3?8:5.7),yy=k===3?-11:-4;
+ if(asleep)line(xx-2.3,yy,xx+2.3,yy,INK,1.5);
+ else if(happy)curve(xx-2.4,yy+1,xx,yy-3,xx+2.4,yy+1,INK,1.6);
+ else{oval(xx,yy,1.8,2.4,INK);circle(xx+.45,yy-.8,.65,"white")}
+ oval(i*9,1,2.8,1.5,"#ec8f8199")
+ }
+ if(k===3)curve(-5,-1,0,4,5,-1,INK,1.5);
+ else{
+ oval(0,0,k===0?3.3:2.3,1.8,k===4?"#db8787":INK);
+ curve(-3,3,0,6,3,3,INK,1.2)
+ }
+ if(k===1){
+ box(-3,2,6,5,1,"#fff8df",INK,1);line(0,2,0,7,INK,.7)
+ }
+ if(k===2||k===4){
+ for(let i of [-1,1]){
+ line(i*8,2,i*15,0,INK,.9);line(i*8,4,i*15,5,INK,.9)
+ }
+ }
+ if(k===0){
+ box(-12,-15,24,5,2,"#f5ab43",INK,1.4);
+ arc(0,-14,9,PI,TAU,"#ffdc61",5);line(0,-22,0,-15,"#d98f35",1.4)
+ }
+ if(k===2)ribbon(9,-12,.48,"#ef7585");
+ if(k===5)ribbon(0,9,.52,"#e76f83");
+ for(let i of [-1,1])oval(i*10,10,4.2,3.2,c,0,INK,1.2);
+ g.restore()
+}
+function machineArt(k,x,y,s=1,level=1,pulse=0,sleep=false,t=0){
+ g.save();g.translate(x,y);g.scale(s,s);
+ let c=machineColors[k];
+ oval(1,18,25,8,"#4e3f353e");
+ box(-22,-5,44,29,8,"#805d47",INK,2);
+ box(-22,-9,44,27,8,c,INK,2.2);
+ box(-18,-5,36,16,5,"#fff0d6",INK,1.4);
+ for(let i=0;i<3;i++)line(-9+i*9,9,-6+i*9,9,"#967454",1.8);
+ screw(-17,14,2);screw(17,14,2);
+ if(level>=2){
+ box(-23,16,46,5,2,"#f6d36a",INK,1.2);
+ gear(-18,5,6,t*1.6,"#ffe18b")
+ }
+ if(level===3){
+ star(19,-14,8,"#ffe371");star(-19,-14,5,"#fff0a0",4)
+ }
+ g.save();g.translate(0,-5-pulse*4);
+ g.rotate(Math.sin(t*4+k)*.025+pulse*.045);
+ animal(k,0,-1,.98+level*.027,t,pulse>.35,sleep);
+ g.restore();
+ g.save();g.translate(12,3);g.rotate(-.45+pulse*.95);
+ if(k===0){
+ line(0,7,0,-12,INK,4.5);line(0,7,0,-12,"#be824c",2.6);
+ box(-8,-16,16,9,2,"#84aab5",INK,1.6);line(-5,-13,4,-13,"#d4eeee",1.5)
+ }else if(k===1){
+ g.translate(pulse*7,0);
+ path([-14,1,-11,-6,7,-4,7,3,4,1,1,4,-2,2,-5,4,-8,2,-11,4],"#c8e2de",INK,1.2);
+ box(6,-6,8,11,2,"#d88757",INK,1.3);box(8,-3,4,5,1,"#fff2cb")
+ }else if(k===2){
+ line(0,10,0,-8,INK,4);line(0,10,0,-8,"#e6a548",2);
+ path([-4,-8,0,-17,4,-8,3,-4,-3,-4],"#e87593",INK,1.4)
+ }else if(k===3){
+ curve(0,9,8,3,3,-6,INK,1.3);
+ oval(3,-11,6+pulse*3,8+pulse*3,"#f7858b",0,INK,1.4);circle(0,-14,1.7,"#ffead6")
+ }else if(k===4)windKey(0,7,.95,t*1.8+pulse*2);
+ else if(k===5)ribbon(1,-2,.75,"#f16e80");
+ else{
+ line(0,8,3,-8,INK,2.6);star(4,-11,7+pulse*4,"#ffe368");star(4,-11,3,"#fff9d5",4)
+ }
+ g.restore();
+ if(level>1){
+ for(let i=0;i<level;i++)star((i-(level-1)/2)*9,17,4,"#fff6ac")
+ }
+ g.restore()
+}
+function shippingBox(x,y,s=1,open=0){
+ g.save();g.translate(x,y);g.scale(s,s);
+ oval(0,17,32,7,"#59433333");
+ path([-26,-8,0,-19,26,-8,0,5],"#745338",INK,1.8);
+ path([-26,-8,0,5,0,27,-26,13],"#cd9054",INK,1.8);
+ path([0,5,26,-8,26,13,0,27],"#efb66c",INK,1.8);
+ path([-26,-8,-34,-17-open*7,-8,-6-open*7,0,5],"#f5ca85",INK,1.4);
+ path([26,-8,34,-17-open*7,8,-6-open*7,0,5],"#ffdc96",INK,1.4);
+ box(-19,2,11,9,2,"#fff2c7",INK,.9);star(-13.5,6.5,3,"#ed9f43");
+ line(8,4,8,22,"#f9dfa6",4);g.restore()
+}
+
+function freshData(){return{v:2,coins:30,machines:Array(16).fill(null),unlocked:2,toys:[true,false,false,false,false],toy:0,speed:0,best:0,days:0}}
+function parseData(s){
+ try{
+ if(typeof s!=="string"||s.length>20000)return null;
+ let a=JSON.parse(s);
+ if(!a||a.v!==2||!Array.isArray(a.machines)||a.machines.length!==16)return null;
+ if(!Number.isInteger(a.unlocked)||a.unlocked<2||a.unlocked>7)return null;
+ if(!a.machines.every(m=>m===null||(m&&Number.isInteger(m.k)&&m.k>=0&&m.k<a.unlocked&&Number.isInteger(m.l)&&m.l>=1&&m.l<=3)))return null;
+ if(!Array.isArray(a.toys)||a.toys.length!==5||!a.toys.every(v=>typeof v==="boolean")||!a.toys[0])return null;
+ if(!Number.isInteger(a.toy)||a.toy<0||a.toy>4||!a.toys[a.toy])return null;
+ if(!Number.isInteger(a.speed)||a.speed<0||a.speed>speedCosts.length)return null;
+ if(![a.coins,a.best,a.days].every(v=>Number.isSafeInteger(v)&&v>=0&&v<=1e12))return null;
+ return{v:2,coins:a.coins,machines:a.machines.map(m=>m?{k:m.k,l:m.l}:null),unlocked:a.unlocked,toys:a.toys.slice(),toy:a.toy,speed:a.speed,best:a.best,days:a.days}
+ }catch(e){return null}
+}
+async function loadProgress(){
+ let a=null;
+ try{
+ if(typeof window.HANPAN?.load==="function"){
+ const s=await window.HANPAN?.load?.();a=parseData(s)
+ }else a=parseData(localStorage.getItem(storageKey))
+ }catch(e){
+ try{a=parseData(localStorage.getItem(storageKey))}catch(err){}
+ }
+ data=a||freshData();showTitle()
+}
+function syncMachines(){
+ if(slots.length===16)data.machines=slots.map(s=>s.m?{k:s.m.k,l:s.m.l}:null)
+}
+function saveProgress(){
+ clearTimeout(saveTimer);saveDirty=false;
+ if(active)syncMachines();
+ let raw=JSON.stringify(data),version=++saveVersion;
+ saveText=L("저장 중…","Saving…");
+ try{localStorage.setItem(storageKey,raw)}catch(e){}
+ saveQueue=saveQueue.catch(()=>{}).then(async()=>{
+ let ok=false;
+ try{
+ if(typeof window.HANPAN?.save==="function"){
+ await window.HANPAN?.save?.(raw);ok=true
+ }else{localStorage.setItem(storageKey,raw);ok=true}
+ }catch(e){
+ try{localStorage.setItem(storageKey,raw);ok=true}catch(err){}
+ }
+ if(version===saveVersion){
+ saveText=ok?L("공장과 동전 저장 완료","Factory and coins saved"):L("저장할 수 없어요","Saving unavailable");
+ let e=document.getElementById("saveStatus");if(e)e.textContent=saveText
+ }
+ });
+ return saveQueue
+}
+function scheduleSave(){
+ if(saveDirty)return;
+ saveDirty=true;saveTimer=setTimeout(saveProgress,800)
+}
+function countMachines(){
+ return active?slots.filter(s=>s.m).length:data.machines.filter(Boolean).length
+}
+function power(){
+ return active?slots.reduce((a,s)=>a+(s.m?s.m.l:0),0):data.machines.reduce((a,m)=>a+(m?m.l:0),0)
+}
+function makeMachine(k,l=1){
+ return{id:++machineId,k,l,rest:0,pulse:0,dance:0,lastHit:-10,perfect:0}
+}
+
+function initAudio(){
+ try{
+ if(!audio){
+ let AC=window.AudioContext||window.webkitAudioContext;
+ if(!AC)return;
+ audio=new AC();master=audio.createGain();musicBus=audio.createGain();fxBus=audio.createGain();
+ let compressor=audio.createDynamicsCompressor();
+ compressor.threshold.value=-19;compressor.ratio.value=5;
+ master.gain.value=muted?0:.64;
+ musicBus.gain.value=.72;fxBus.gain.value=.78;
+ musicBus.connect(master);fxBus.connect(master);master.connect(compressor);compressor.connect(audio.destination)
+ }
+ if(audio.state==="suspended")audio.resume().catch(()=>{})
+ }catch(e){audio=null}
+}
+function audioTime(){
+ if(audio&&audio.state==="running")return audio.currentTime;
+ return fallbackTime
+}
+function replaceMusicBus(){
+ if(!audio)return;
+ try{musicBus.disconnect()}catch(e){}
+ musicBus=audio.createGain();musicBus.gain.value=.72;musicBus.connect(master)
+}
+function tone(f,t,d,v=.1,type="sine",end=0,bus=null,attack=.007){
+ if(!audio||muted||!master||!Number.isFinite(f))return;
+ t=Math.max(audio.currentTime,t);
+ let o=audio.createOscillator(),a=audio.createGain();
+ o.type=type;o.frequency.setValueAtTime(f,t);
+ if(end>0)o.frequency.exponentialRampToValueAtTime(end,t+d*.8);
+ a.gain.setValueAtTime(.0001,t);
+ a.gain.exponentialRampToValueAtTime(Math.max(.0002,v),t+Math.min(attack,d*.4));
+ a.gain.exponentialRampToValueAtTime(.0001,t+d);
+ o.connect(a);a.connect(bus||fxBus);o.start(t);o.stop(t+d+.03)
+}
+let noiseBuffer=null;
+function noise(t,d,v,f,bus=null){
+ if(!audio||muted)return;
+ if(!noiseBuffer){
+ noiseBuffer=audio.createBuffer(1,Math.floor(audio.sampleRate*.4),audio.sampleRate);
+ let samples=noiseBuffer.getChannelData(0);
+ for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1
+ }
+ t=Math.max(audio.currentTime,t);
+ let src=audio.createBufferSource(),filter=audio.createBiquadFilter(),gain=audio.createGain();
+ src.buffer=noiseBuffer;filter.type="highpass";filter.frequency.value=f;
+ gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(v,t+.004);
+ gain.gain.exponentialRampToValueAtTime(.0001,t+d);
+ src.connect(filter);filter.connect(gain);gain.connect(bus||fxBus);src.start(t);src.stop(t+d+.01)
+}
+function pitch(n){
+ const scale=[0,2,4,7,9];return 261.625565*Math.pow(2,(scale[((n%5)+5)%5]+12*Math.floor(n/5))/12)
+}
+const phrase=[0,2,4,3,1,3,5,4,2,0,3,4,6,5,2,1];
+function voice(k,level,slot,t,gain=1){
+ if(!audio||muted)return;
+ let n=phrase[(slot+16)%16],f=pitch(n),v=gain*(1+.1*(level-1));
+ let b=musicBus;
+ if(k===0){
+ tone(165,t,.26,.24*v,"sine",48,b);
+ tone(92,t,.17,.12*v,"triangle",60,b);
+ noise(t,.05,.09*v,460,b)
+ }else if(k===1){
+ noise(t,.15,.21*v,4100,b);
+ noise(t+.055,.09,.085*v,6200,b);
+ tone(360,t,.085,.024*v,"triangle",230,b)
+ }else if(k===2){
+ tone(f*2,t,.46,.16*v,"sine",0,b);
+ tone(f*4,t,.15,.037*v,"sine",0,b);
+ tone(f,t,.28,.045*v,"triangle",0,b)
+ }else if(k===3){
+ tone(f*.5,t,.52,.19*v,"triangle",f*.5*.998,b);
+ tone(f,t,.24,.065*v,"sine",0,b)
+ }else if(k===4){
+ tone(f*2,t,.83,.105*v,"sine",0,b);
+ tone(f*4,t,.27,.035*v,"sine",0,b);
+ tone(f*3,t,.23,.018*v,"sine",0,b)
+ }else if(k===5){
+ tone(f*2,t,1.05,.105*v,"sine",0,b);
+ tone(f*4,t,.58,.038*v,"sine",0,b);
+ tone(f*6,t,.21,.012*v,"sine",0,b)
+ }else{
+ for(let j of [0,2,4])tone(pitch(n+j),t,.78,.068*v,"triangle",0,b,.025);
+ tone(f*.5,t,.55,.06*v,"sine",0,b)
+ }
+ if(level>=2){
+ if(k===0)tone(220,t+.035,.12,.065*v,"triangle",85,b);
+ else if(k===1)noise(t+.115,.09,.09*v,5400,b);
+ else tone(pitch(n+5),t+.042,.39,.047*v,"sine",0,b)
+ }
+ if(level>=3){
+ if(k===0||k===1)noise(t+.18,.09,.065*v,2600,b);
+ else tone(pitch(n+7),t+.09,.55,.038*v,"sine",0,b)
+ }
+}
+function sound(k){
+ if(!audio||muted)return;
+ let t=audio.currentTime;
+ if(k==="place"){tone(240,t,.1,.09,"triangle",125);tone(520,t+.04,.15,.07);return}
+ if(k==="perfect"){
+ let n=[5,7,8,9,10,12][Math.min(5,combo-1)]||5;
+ tone(pitch(n),t,.28,.105);tone(pitch(n+2),t+.055,.27,.08);return
+ }
+ if(k==="coin"){
+ if(clock-lastCoin<.065)return;lastCoin=clock;
+ tone(1120,t,.16,.075);tone(1480,t+.065,.19,.057);return
+ }
+ if(k==="bad"){tone(225,t,.23,.075,"triangle",105);return}
+ if(k==="ship"){tone(310,t,.16,.12,"sine",85);noise(t,.1,.04,680);return}
+ if(k==="merge"||k==="festival"||k==="buy"){
+ let a=k==="festival"?[0,2,4,5,7,9,10,12]:[0,2,4,5,7];
+ a.forEach((n,i)=>tone(pitch(n),t+i*.07,.38,.1,"triangle"));return
+ }
+ if(k==="tap")tone(570,t,.08,.05,"sine",770)
+}
+function toggleSound(){
+ muted=!muted;initAudio();
+ if(master)master.gain.setTargetAtTime(muted?0:.64,audio.currentTime,.02);
+ if(!muted)sound("tap")
+}
+function stepDuration(){
+ return [.46,.415,.375,.34,.31,.28][data.speed]
+}
+function playBeat(step,t,events,fest){
+ if(!audio||muted)return;
+ let i=step%16;
+ if(i%4===0)tone(94,t,.16,.046,"sine",53,musicBus);
+ if(i%4===2)tone(pitch(0),t,.28,.021,"triangle",0,musicBus);
+ if(i%2===0)tone(1050,t,.037,.018,"sine",610,musicBus);
+ for(let e of events)voice(e.k,e.level,e.slot,t,fest?.82:1);
+ if(fest){
+ let k=i%7;
+ voice(k,2,i,t,.53);
+ if(i%4===0){
+ for(let v of [0,2,4])tone(pitch(v),t,.79,.038,"triangle",0,musicBus);
+ noise(t,.12,.055,3600,musicBus)
+ }
+ }
+}
+function schedule(){
+ if(mode!=="play")return;
+ let now=audioTime();
+ if(nextStep<now-.5)nextStep=now+.035;
+ while(nextStep<now+.18){
+ let step=stepNo++,duration=stepDuration(),events=[];
+ if(step%8===0){
+ let toyType=data.toy;
+ let p={id:++productId,k:toyType,birth:step,stage:0,value:0,sequence:[],perfect:false,perfectHits:0,
+ dispatched:false,alive:true,touched:false,failed:false,createdAt:nextStep};
+ products.push(p)
+ }
+ for(let p of products){
+ if(!p.alive||p.dispatched)continue;
+ let age=step-p.birth;
+ if(age<0)continue;
+ if(age===16){
+ events.push({type:"ship",product:p,t:nextStep});p.dispatched=true;continue
+ }
+ if(age>=16)continue;
+ let slot=age,m=slots[slot].m;
+ if(m&&m.rest<=0){
+ let e={type:"machine",product:p,slot,m,k:m.k,level:m.l,t:nextStep,hit:false,applied:false,cancelled:false};
+ events.push(e);hitWindows.push(e)
+ }
+ }
+ playBeat(step,nextStep,events.filter(e=>e.type==="machine"),festival);
+ timeline.push({step,t:nextStep,duration,events});
+ nextStep+=duration
+ }
+}
+setInterval(schedule,30);
+
+function makeSlots(){
+ slots=[];
+ const xs=[111,170,230,289];
+ const ys=[218,277,337,396];
+ for(let i=0;i<16;i++){
+ let x,y,bx,by;
+ if(i<4){x=xs[i];y=145;bx=x;by=191}
+ else if(i<8){x=353;y=ys[i-4];bx=309;by=y}
+ else if(i<12){x=xs[11-i];y=470;bx=x;by=423}
+ else{x=47;y=ys[15-i];bx=91;by=y}
+ let saved=data.machines[i];
+ slots.push({i,x,y,bx,by,m:saved?makeMachine(saved.k,saved.l):null})
+ }
+}
+function beltPoint(u){
+ let i=Math.floor(u),k=u-i;
+ i=((i%16)+16)%16;
+ let a=slots[i],b=slots[(i+1)%16];
+ if(!a||!b)return{x:200,y:300};
+ if(i===3||i===7||i===11||i===15){
+ let cx=i===3||i===7?309:91;
+ let cy=i===3||i===15?191:423;
+ let q=1-k;
+ return{x:q*q*a.bx+2*q*k*cx+k*k*b.bx,y:q*q*a.by+2*q*k*cy+k*k*b.by}
+ }
+ return{x:mix(a.bx,b.bx,k),y:mix(a.by,b.by,k)}
+}
+function productPosition(p){
+ let now=audioTime(),f=clamp((now-visualAt)/visualDuration,0,1);
+ return beltPoint(visualStep-p.birth+f)
+}
+function machineAt(x,y,r=32){
+ let best=-1,bd=r;
+ for(let s of slots){
+ let d=dist(x,y,s.x,s.y);
+ if(d<bd){best=s.i;bd=d}
+ }
+ return best
+}
+function markActive(){
+ actions++;lastAction=elapsed;activeUntil=elapsed+13
+}
+function notify(s,d=2.5){toast=s;toastUntil=clock+d}
+function burst(x,y,c,n=12,kind="star"){
+ for(let i=0;i<n;i++){
+ let a=rand(0,TAU),v=rand(22,110);
+ particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-25,c,age:0,life:rand(.35,.94),r:rand(2.2,5.5),kind,rot:rand(0,TAU)})
+ }
+ if(particles.length>230)particles.splice(0,particles.length-230)
+}
+function floatText(x,y,s,c="#fff3a0",size=16){
+ floaters.push({x,y,s,c,size,age:0,life:1.04});
+ if(floaters.length>24)floaters.shift()
+}
+function earn(n,x,y){
+ n=Math.max(0,Math.floor(n));if(!n)return;
+ earned+=n;data.coins+=n;
+ for(let i=0;i<Math.min(10,Math.ceil(n/5)+1);i++){
+ coinFlights.push({x:x+rand(-12,12),y:y+rand(-5,5),age:-i*.047,life:.78,drift:rand(-56,56),height:rand(28,70)})
+ }
+ floatText(x,y-20,"+"+fmt(n),"#fff09a",20);sound("coin");scheduleSave()
+}
+function unlockCheck(){
+ let old=data.unlocked;
+ let thresholds=[0,0,1,3,6,10,15];
+ while(data.unlocked<7&&sold>=thresholds[data.unlocked])data.unlocked++;
+ if(data.unlocked>old){
+ let k=data.unlocked-1;
+ notify(L("새 친구! ","New friend! ")+machineNames[k]+" · "+instruments[k],3.5);
+ burst(200,535,machineColors[k],22);sound("buy");scheduleSave()
+ }
+}
+function placeMachine(k,i){
+ if(mode!=="play"||i<0||i>=16||k<0||k>=data.unlocked)return false;
+ let s=slots[i],price=machinePrices[k];
+ if(s.m){notify(L("빈자리에 기계를 놓아 주세요","Place the machine on an empty pad"));return false}
+ if(data.coins<price){
+ notify(L("동전 "+(price-data.coins)+"개가 더 필요해요","Need "+(price-data.coins)+" more coins"));sound("bad");return false
+ }
+ data.coins-=price;spent+=price;
+ s.m=makeMachine(k);s.m.pulse=1;
+ markActive();syncMachines();scheduleSave();
+ burst(s.x,s.y,machineColors[k],12);sound("place");
+ if(audio)voice(k,1,i,audio.currentTime,.55);
+ if(countMachines()===1){
+ tutorial=1;selectedMachine=1;
+ notify(L("이번에는 비버를 다른 빈자리에 놓아요!","Place the beaver on another empty pad!"),4)
+ }else if(countMachines()===2&&tutorial<2){
+ tutorial=2;selectedMachine=-1;
+ notify(L("빛나는 기계를 박자에 맞춰 톡!","Tap a glowing machine on the beat!"),4)
+ }else{
+ selectedMachine=-1;
+ notify(machineNames[k]+" · "+instruments[k],1.6)
+ }
+ return true
+}
+function moveMachine(from,to){
+ if(from===to||from<0||to<0||from>=16||to>=16)return;
+ let a=slots[from],b=slots[to];if(!a.m)return;
+ if(b.m&&a.m.k===b.m.k&&a.m.l===b.m.l&&a.m.l<MAX_LEVEL){
+ let k=a.m.k,l=a.m.l+1;
+ b.m=makeMachine(k,l);a.m=null;b.m.pulse=1;b.m.dance=1.1;
+ merges++;burst(b.x,b.y,"#ffe57d",24);burst(b.x,b.y,machineColors[k],12);
+ floatText(b.x,b.y-20,L("합체! ","Merge! ")+"★"+l,"#fff39c",18);
+ sound("merge");notify(L("더 풍성한 소리! 생산력도 올랐어요","Richer sound and more crafting power!"),2.4)
+ }else{
+ let t=a.m;a.m=b.m;b.m=t;
+ b.m.pulse=.8;sound("place");burst(b.x,b.y,"#fff5bd",7);
+ if(a.m)notify(L("두 기계의 자리를 바꿨어요","Machines swapped"),1.6)
+ }
+ markActive();syncMachines();scheduleSave()
+}
+function buySpeed(){
+ if(data.speed>=speedCosts.length){notify(L("벨트가 최고 속도예요!","Maximum belt speed!"));return}
+ let cost=speedCosts[data.speed];
+ if(data.coins<cost){notify(L("동전 "+(cost-data.coins)+"개가 더 필요해요","Need "+(cost-data.coins)+" more coins"));sound("bad");return}
+ data.coins-=cost;spent+=cost;data.speed++;markActive();sound("buy");saveProgress();
+ notify(L("벨트 속도 상승! ","Faster belt! ")+Math.round(60/stepDuration())+" BPM",2.4)
+}
+function buyToy(k){
+ if(k<0||k>4)return;
+ if(!data.toys[k]){
+ if(data.coins<toyPrices[k]){
+ let el=document.getElementById("toyMessage");
+ if(el)el.textContent=L("동전 "+(toyPrices[k]-data.coins)+"개가 더 필요해요","Need "+(toyPrices[k]-data.coins)+" more coins");
+ sound("bad");return
+ }
+ data.coins-=toyPrices[k];if(active)spent+=toyPrices[k];
+ data.toys[k]=true;sound("buy")
+ }
+ data.toy=k;saveProgress();renderToyShop();
+ let el=document.getElementById("toyMessage");
+ if(el)el.textContent=power()<toyNeeds[k]?
+ L("생산력이 부족해요. 기계를 추가하거나 합쳐 주세요.","Add or merge machines to increase crafting power."):
+ L("다음 나무토막부터 생산해요!","Production starts with the next block!")
+}
+function generateOrder(){
+ let available=slots.filter(s=>s.m).map(s=>s.m.k);
+ if(available.length<2){nextOrder=elapsed+8;return}
+ let possible=data.toys.map((v,i)=>v&&power()>=toyNeeds[i]?i:-1).filter(v=>v>=0);
+ if(!possible.length){nextOrder=elapsed+8;return}
+ let type=possible.includes(data.toy)&&Math.random()<.7?data.toy:pick(possible);
+ let seq=[];
+ let existing=[...new Set(available)];
+ let n=Math.min(elapsed<65?2:3,existing.length);
+ if(n<2){
+ let alt=[0,1].find(v=>v!==existing[0]);
+ if(alt!==undefined)existing.push(alt);
+ n=2
+ }
+ let required=existing.slice();
+ if(Math.random()<.52&&existing.length>=2)required.sort(()=>Math.random()-.5);
+ seq=required.slice(0,n);
+ let target=elapsed<80?2:3;
+ order={toy:type,seq,target,done:0,reward:34+seq.length*12+type*9,expires:elapsed+46};
+ notify(L("손님 주문서가 도착했어요!","A customer order has arrived!"),2.5);
+ sound("buy")
+}
+function matchesOrder(p){
+ if(!order||p.k!==order.toy)return false;
+ let at=0;
+ for(let k of p.sequence)if(k===order.seq[at])at++;
+ return at===order.seq.length
+}
+function ship(p){
+ if(!p.alive)return;
+ let origin=beltPoint(15.8);p.alive=false;
+ if(p.stage<toyNeeds[p.k]){
+ burst(origin.x,origin.y,"#e7c596",6,"dust");
+ if(clock>toastUntil)notify(L("기계가 부족해요! 나무는 다시 사용해요","Not enough machines. Recycling the wood."),2);
+ return
+ }
+ let activeProduction=actions>0&&elapsed<=activeUntil;
+ let base=toyValues[p.k]+p.value;
+ let total=base*(p.perfect?3:1);
+ if(festival)total=Math.round(total*1.5);
+ if(!activeProduction)total=0;
+ shipments.push({x:origin.x,y:origin.y,k:p.k,age:0,life:.56,perfect:p.perfect,total});
+ boxPulse=1;sound("ship");
+ if(total>0){
+ sold++;made[p.k]++;earn(total,200,349);
+ if(p.perfect)floatText(245,339,"×3","#ffefd0",21);
+ unlockCheck();
+ if(order&&matchesOrder(p)){
+ order.done++;
+ if(order.done>=order.target){
+ let bonus=order.reward;orderMoney+=bonus;orderWins++;
+ earn(bonus,199,101);burst(202,108,"#fff09a",27);
+ sound("merge");notify(L("주문 완료! +","Order complete! +")+bonus,3);
+ order=null;nextOrder=elapsed+rand(14,20)
+ }
+ }
+ }else if(clock>toastUntil){
+ notify(L("반짝이는 기계를 눌러 공장을 깨워요","Tap on the beat to wake the factory"),2.4)
+ }
+}
+function applyEvent(e){
+ if(e.type==="ship"){ship(e.product);return}
+ if(e.type!=="machine"||e.applied)return;
+ e.applied=true;
+ let p=e.product,m=e.m,s=slots[e.slot];
+ if(!p.alive||s.m!==m||m.rest>0){
+ e.cancelled=true;return
+ }
+ p.stage+=m.l;p.value+=Math.max(0,m.l-1)*2;
+ p.sequence.push(m.k);m.pulse=1;
+ let pos=beltPoint(e.slot);
+ burst(pos.x,pos.y,machineColors[m.k],4,"dust");
+ particles.push({x:s.x,y:s.y-14,vx:rand(-13,13),vy:-36,age:0,life:.75,r:.7,kind:"note",c:machineColors[m.k],rot:0});
+ if(e.hit){p.perfect=true;p.perfectHits++;p.touched=true}
+ if(m.k===6){burst(s.x,s.y-16,"#ffdd73",13);burst(s.x,s.y-10,"#ff9db8",7)}
+}
+function processTimeline(){
+ let now=audioTime();
+ while(timeline.length&&timeline[0].t<=now+.004){
+ let e=timeline.shift();
+ visualStep=e.step;visualAt=e.t;visualDuration=e.duration;beatPulse=1;
+ for(let a of e.events)applyEvent(a)
+ }
+ hitWindows=hitWindows.filter(e=>now-e.t<.27&&!e.cancelled);
+ products=products.filter(p=>p.alive)
+}
+function hitMachine(i){
+ if(mode!=="play"||i<0||i>=16)return;
+ let s=slots[i],m=s.m;if(!m)return;
+ if(m.rest>0)return;
+ let now=audioTime();
+ if(now-lastTap<.075)return;
+ lastTap=now;
+ schedule();processTimeline();
+ let candidate=null,smallest=Infinity;
+ for(let e of hitWindows){
+ if(e.slot!==i||e.m!==m||e.cancelled||e.hit||!e.product.alive)continue;
+ let delta=Math.abs(e.t-now);
+ if(delta<=PERFECT_WINDOW&&delta<smallest){candidate=e;smallest=delta}
+ }
+ if(candidate){
+ candidate.hit=true;
+ if(candidate.applied){candidate.product.perfect=true;candidate.product.perfectHits++;candidate.product.touched=true}
+ m.lastHit=now;m.dance=.7;m.perfect=.55;m.pulse=1;
+ perfects++;combo++;bestCombo=Math.max(bestCombo,combo);markActive();
+ burst(s.x,s.y-4,"#fff19a",15);burst(s.x,s.y-7,"#ffbb99",5,"heart");
+ floatText(s.x,s.y-23,L("완벽!","Perfect!"),"#fff29a",19);
+ sound("perfect");tutorial=Math.max(3,tutorial);
+ if(perfects===1)notify(L("완벽! 이번 장난감은 세 배 가격!","Perfect! This toy is worth triple!"),2.6)
+ }else{
+ m.rest=1.7;m.pulse=0;combo=0;misses++;
+ sound("bad");floatText(s.x,s.y-20,L("잠깐 휴식","Resting"),"#fff2dd",13);
+ for(let e of hitWindows)if(e.m===m&&!e.applied)e.cancelled=true;
+ if(misses<=2)notify(L("금빛으로 반짝이는 순간에만 톡!","Tap only when a machine glows gold!"),2)
+ }
+}
+function nearBeat(i){
+ let now=audioTime(),best=999;
+ for(let e of hitWindows){
+ if(e.slot!==i||e.hit||e.cancelled||!e.product.alive||e.m!==slots[i].m)continue;
+ let d=e.t-now;if(d>=-PERFECT_WINDOW&&d<best)best=d
+ }
+ return best
+}
+function updateEffects(dt){
+ beatPulse=Math.max(0,beatPulse-dt*4);
+ boxPulse=Math.max(0,boxPulse-dt*3);
+ flash=Math.max(0,flash-dt);buttonPulse=Math.max(0,buttonPulse-dt);
+ for(let s of slots)if(s.m){
+ let m=s.m;m.rest=Math.max(0,m.rest-dt);m.pulse=Math.max(0,m.pulse-dt*5);
+ m.dance=Math.max(0,m.dance-dt);m.perfect=Math.max(0,m.perfect-dt)
+ }
+ for(let p of particles){
+ p.age+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;
+ p.vy+=(p.kind==="note"||p.kind==="heart"?8:124)*dt;
+ p.rot+=dt*4
+ }
+ particles=particles.filter(p=>p.age<p.life);
+ for(let p of floaters){p.age+=dt;p.y-=24*dt}
+ floaters=floaters.filter(p=>p.age<p.life);
+ for(let p of coinFlights)p.age+=dt;
+ coinFlights=coinFlights.filter(p=>p.age<p.life);
+ for(let p of shipments)p.age+=dt;
+ shipments=shipments.filter(p=>p.age<p.life)
+}
+function startFestival(){
+ festival=true;festivalCount++;festivalEnd=nextFestival+15;nextFestival+=90;
+ flash=.8;sound("festival");
+ notify(L("축제 시작! 모든 장난감 가격 1.5배!","Festival! All toys sell for 1.5×!"),3.3);
+ for(let i=0;i<5;i++)burst(60+i*70,160+rand(0,200),machineColors[i],13)
+}
+function update(dt){
+ elapsed+=dt;
+ if(elapsed>=DURATION){elapsed=DURATION;finish();return}
+ if(!festival&&elapsed>=nextFestival)startFestival();
+ if(festival&&elapsed>=festivalEnd){
+ festival=false;notify(L("즐거운 축제가 끝났어요","The festival has ended"),2)
+ }
+ if(festival&&Math.random()<dt*5){
+ burst(rand(25,375),rand(125,465),pick(machineColors),6)
+ }
+ schedule();processTimeline();updateEffects(dt);
+ if(!order&&elapsed>=nextOrder&&elapsed<222)generateOrder();
+ if(order&&elapsed>=order.expires){
+ order=null;nextOrder=elapsed+10;
+ notify(L("다음 주문을 기다려요","A new order will come soon"),1.8)
+ }
+ if(tutorial<2&&countMachines()>=2)tutorial=2
+}
+function startGame(){
+ initAudio();replaceMusicBus();
+ mode="play";active=true;sent=false;elapsed=0;earned=0;spent=0;sold=0;
+ perfects=0;misses=0;combo=0;bestCombo=0;merges=0;orderWins=0;orderMoney=0;
+ festivalCount=0;startingCoins=data.coins;made=[0,0,0,0,0];actions=0;activeUntil=0;lastAction=-100;
+ machineId=0;productId=0;timeline=[];hitWindows=[];products=[];particles=[];
+ floaters=[];coinFlights=[];shipments=[];drag=null;hover=-1;
+ order=null;nextOrder=26;festival=false;nextFestival=90;festivalEnd=0;
+ keyboard=false;cursor=0;flash=.25;boxPulse=0;beatPulse=0;toastUntil=0;
+ finalPlaying=false;lastTap=-1;lastCoin=-1;fallbackTime=0;
+ makeSlots();startingLayout=JSON.stringify(data.machines);
+ let n=countMachines();
+ if(n<2&&data.coins<8*(2-n))data.coins=8*(2-n);
+ if(n===0&&data.coins<20)data.coins=20;
+ if(n===1&&data.coins<12)data.coins=12;
+ selectedMachine=n===0?0:n===1?1:-1;
+ tutorial=Math.min(2,n);
+ nextStep=audioTime()+.38;musicStart=nextStep;
+ stepNo=0;visualStep=-1;visualAt=nextStep;visualDuration=stepDuration();
+ overlay.classList.add("hidden");canvas.focus();last=performance.now();
+ if(n===0)notify(L("아래 망치 곰을 골라 반짝이는 빈자리에 놓아요","Place the hammer bear on a glowing empty pad"),5);
+ else if(n===1)notify(L("두 번째 기계를 놓아 노래를 시작해요","Add a second machine to start the song"),4);
+ else notify(L("반짝이는 기계를 박자에 맞춰 톡!","Tap a glowing machine on the beat!"),4);
+ sound("tap")
+}
+
+function drawFactoryBackground(){
+ g.fillStyle=grad(0,H,"#f4d5a1","#d69c68");g.fillRect(0,0,W,H);
+ for(let i=0;i<11;i++){
+ let x=i*41-25;
+ box(x,90,39,440,4,i%2?"#edc58d":"#e7b87e");
+ line(x+4,95,x+4,525,"#fff1c44d",2)
+ }
+ let seed=61237;
+ function rng(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+ for(let i=0;i<145;i++){
+ let x=rng()*400,y=95+rng()*432;
+ curve(x,y,x+rng()*16,y+3,x+rng()*31,y,"#9e653921",1.3)
+ }
+ box(4,103,392,412,24,"#bc8459","#9a6d4a",3);
+ box(9,108,382,401,20,"#f1d2a1","#fce5b9",2);
+ box(15,114,370,388,18,"#e7bd83","#c79866",2);
+ for(let i=0;i<12;i++){
+ let y=128+i*33;
+ line(18,y,382,y,"#b7834625",1.2)
+ }
+ for(let i=0;i<55;i++){
+ let x=19+rng()*360,y=119+rng()*372;
+ curve(x,y,x+8,y-2,x+20,y,"#8f5d331b",1)
+ }
+ for(let p of [[24,124],[376,124],[24,492],[376,492]])screw(p[0],p[1],5);
+ for(let p of [[51,151],[350,151],[51,466],[350,466]]){
+ gear(p[0],p[1],20,.3,"#d7a667")
+ }
+ box(116,217,168,180,21,"#b99064","#9c7655",2);
+ box(120,220,160,172,19,"#fff1cf","#f9e0a9",2);
+ box(128,228,144,156,15,"#bde1ce","#8ab8a8",2);
+ for(let i=0;i<8;i++){
+ line(136,237+i*19,264,237+i*19,"#ffffff37",1.2)
+ }
+ for(let p of [[132,232],[268,232],[132,380],[268,380]])screw(p[0],p[1],3)
+}
+function buildCache(){
+ sceneCache=document.createElement("canvas");sceneCache.width=800;sceneCache.height=1440;
+ let old=g;g=sceneCache.getContext("2d");g.scale(2,2);g.lineCap="round";g.lineJoin="round";
+ drawFactoryBackground();g=old
+}
+function beltOutline(x,y,w,h,r,c,lw){
+ box(x,y,w,h,r,null,c,lw)
+}
+function drawBelt(){
+ beltOutline(91,196,218,232,24,"#76573e",37);
+ beltOutline(91,191,218,232,24,INK,37);
+ beltOutline(91,191,218,232,24,"#78909a",32);
+ beltOutline(91,191,218,232,24,"#435d6d",25);
+ let f=mode==="play"?clamp((audioTime()-visualAt)/visualDuration,0,1):clock%1;
+ for(let i=0;i<64;i++){
+ let u=i*.25+f*.25*4;
+ let p=beltPoint(u),q=beltPoint(u+.016);
+ let a=Math.atan2(q.y-p.y,q.x-p.x);
+ g.save();g.translate(p.x,p.y);g.rotate(a);
+ box(-5.9,-10.5,11.8,21,2.7,i%2?"#607986":"#68828d","#344e61",1);
+ line(-3,-8,-3,8,"#91a8ac",1.2);
+ if(i%8===0)path([-2,-4,3,0,-2,4],null,"#d0dbcb",1.7,false);
+ g.restore()
+ }
+ for(let i=0;i<16;i++){
+ let p=beltPoint(i);
+ circle(p.x,p.y,2.1,"#e7d6ab")
+ }
+ for(let p of [[101,201],[299,201],[299,413],[101,413]]){
+ gear(p[0],p[1],8,clock*1.4,"#eaba63")
+ }
+}
+function drawSlot(s){
+ let x=s.x,y=s.y,m=s.m;
+ let empty=!m;
+ let chosen=hover===s.i||(keyboard&&cursor===s.i);
+ let target=empty&&selectedMachine>=0;
+ let hint=(tutorial===0&&s.i===0)||(tutorial===1&&s.i===4);
+ if(target||chosen||hint){
+ let pulse=.5+.5*Math.sin(clock*5+s.i*.3);
+ circle(x,y,27+pulse*2,chosen?"#fff4a3":"#ffeda16b");
+ circle(x,y,26+pulse*2,null,chosen?"#ffffff":"#fff2a2",2)
+ }
+ if(empty){
+ box(x-22,y-16,44,40,11,"#ac8059");
+ box(x-22,y-20,44,40,11,target?"#f9e8bd":"#e1bf8d","#9f7755",1.8);
+ g.save();g.setLineDash([3,3]);box(x-17,y-15,34,30,8,null,target?"#b38d4a":"#b18a60",1.5);g.restore();
+ line(x-6,y,x+6,y,target?"#988147":"#a7835d",3);
+ line(x,y-6,x,y+6,target?"#988147":"#a7835d",3);
+ return
+ }
+ let gap=nearBeat(s.i);
+ let hit=gap>=-PERFECT_WINDOW&&gap<=PERFECT_WINDOW;
+ if(hit||m.perfect>0){
+ glow(x,y,43,"#ffec78ed");
+ circle(x,y,27+Math.sin(clock*14)*2,null,"#fff7a1",3.2);
+ for(let i=0;i<4;i++){
+ let a=i*PI/2+clock*2;
+ star(x+Math.cos(a)*27,y+Math.sin(a)*25,4.8,"#fffacd",4)
+ }
+ }
+ if(m.dance>0){
+ g.save();g.translate(x,y);g.rotate(Math.sin(clock*24)*.11);
+ machineArt(m.k,0,-Math.sin(m.dance*PI)*3,1,m.l,m.pulse,false,clock+s.i);g.restore()
+ }else{
+ g.save();
+ if(drag&&drag.kind==="machine"&&drag.from===s.i&&drag.moved)g.globalAlpha=.34;
+ if(m.rest>0)g.globalAlpha=.58;
+ machineArt(m.k,x,y,1,m.l,m.pulse,m.rest>0,clock+s.i);
+ g.restore()
+ }
+ if(m.rest>0){
+ box(x-17,y-8,34,19,8,"#355267cc");
+ text(m.rest.toFixed(1),x,y+1,11,"white");
+ text("z",x+13,y-23,12,"#fff3de")
+ }
+ if(keyboard&&cursor===s.i)circle(x,y,28,null,"#fff9d5",2.6);
+ let d=Math.atan2(s.by-y,s.bx-x);
+ let extension=4+m.pulse*9;
+ let ax=x+Math.cos(d)*20,ay=y+Math.sin(d)*20;
+ line(ax,ay,ax+Math.cos(d)*extension,ay+Math.sin(d)*extension,INK,5);
+ line(ax,ay,ax+Math.cos(d)*extension,ay+Math.sin(d)*extension,"#e6bd7a",2.5)
+}
+function drawProducts(){
+ for(let p of products){
+ if(!p.alive||p.birth>visualStep)continue;
+ let pos=productPosition(p);
+ let stage=clamp(p.stage/toyNeeds[p.k],0,1);
+ oval(pos.x+1,pos.y+8,13,5,"#132f4145");
+ if(p.perfect){
+ glow(pos.x,pos.y,23,"#fff3a2d0");
+ star(pos.x+9,pos.y-10,5,"#fff6b8",4)
+ }
+ toy(p.k,pos.x,pos.y-2,.69,clock*2,stage);
+ if(p.perfect){
+ box(pos.x-10,pos.y+10,20,11,5,"#f7bf4d",INK,1);
+ text("×3",pos.x,pos.y+15.5,8,INK)
+ }else if(stage<1){
+ box(pos.x-10,pos.y+12,20,3,1.5,"#284354");
+ box(pos.x-10,pos.y+12,20*stage,3,1.5,"#ffdc6d")
+ }
+ }
+}
+function drawCenter(){
+ let x=200;
+ text(toyNames[data.toy],x,244,14,"#355f58","center",900,135);
+ let prod=power(),need=toyNeeds[data.toy];
+ box(140,257,120,19,9,"#426c65");
+ text(L("생산력 ","Power ")+prod+" / "+need,x,266,11,prod>=need?"#fff4c9":"#ffc0aa");
+ let t=clock;
+ toy(data.toy,x,302+Math.sin(t*2.7)*2,1.32,t*1.4,1);
+ if(prod>=need){
+ star(166,291,4+Math.sin(t*3),"#fff8bd",4);
+ star(234,309,4+Math.cos(t*3),"#fff8bd",4)
+ }
+ shippingBox(x,345+boxPulse*3,.91,boxPulse);
+ for(let p of shipments){
+ let k=clamp(p.age/p.life,0,1);
+ let xx=mix(p.x,200,k),yy=mix(p.y,345,k)-Math.sin(k*PI)*47;
+ toy(p.k,xx,yy,.67*(1-k*.65),clock,1)
+ }
+ text(L("완성 ","Made ")+sold,x,377,11,"#37665e");
+ if(actions===0&&countMachines()>=2&&elapsed>4){
+ box(134,284,132,38,10,"#315663d9");
+ text(L("박자에 맞춰 톡!","Tap on the beat!"),200,303,12,"#ffed9d","center",900,126)
+ }else if(actions>0&&elapsed>activeUntil){
+ box(134,284,132,38,10,"#315663d9");
+ text(L("공장을 깨워요!","Wake the factory!"),200,303,12,"#ffed9d","center",900,126)
+ }
+}
+function drawFestival(){
+ if(!festival)return;
+ g.save();
+ g.globalAlpha=.12+.06*Math.sin(clock*8);
+ g.fillStyle="#ffeb7a";g.fillRect(0,103,400,411);g.restore();
+ for(let i=0;i<28;i++){
+ let u=i/28,a=u*TAU;
+ let x=200+Math.cos(a)*188,y=307+Math.sin(a)*197;
+ let c=machineColors[(i+Math.floor(clock*3))%7];
+ glow(x,y,15,c+"aa");circle(x,y,4.2,c,INK,1);
+ circle(x-1,y-1,1.5,"white")
+ }
+}
+function drawOrder(){
+ box(7,57,386,46,14,"#fff3d6","#9f774c",1.6);
+ if(festival){
+ box(11,61,378,38,11,"#f5b75e");
+ star(29,80,11,"#fff5b5");star(371,80,11,"#fff5b5");
+ text(L("축제!  ×1.5","FESTIVAL!  ×1.5"),167,80,17,INK);
+ text(Math.ceil(festivalEnd-elapsed)+"s",327,80,16,"#81532b");
+ return
+ }
+ if(!order){
+ if(countMachines()<2){
+ text(L("기계 두 개를 놓아 첫 오리를 만들어요","Place two machines to make your first duck"),200,80,13,"#7b603b","center",850,367)
+ }else{
+ let wait=Math.max(0,Math.ceil(nextOrder-elapsed));
+ if(elapsed>222)text(L("마지막 장난감을 완성해요!","Finish your last toys!"),200,80,14,"#7b603b");
+ else{
+ text(L("다음 주문 ","Next order ")+wait+"s",95,79,12,"#7b603b");
+ let left=Math.max(0,Math.ceil(nextFestival-elapsed));
+ if(nextFestival<240)text(L("다음 축제 ","Festival in ")+left+"s",288,79,12,"#8f6b40");
+ else text(L("공장 합주 중 ♪","Factory concert ♪"),287,79,12,"#8f6b40")
+ }
+ }
+ return
+ }
+ toy(order.toy,31,79,.77,clock,1);
+ text(order.done+"/"+order.target,60,79,13,INK);
+ let start=order.seq.length===3?101:115;
+ for(let j=0;j<order.seq.length;j++){
+ let k=order.seq[j],x=start+j*53;
+ circle(x,76,15,machineColors[k]+"48");
+ animal(k,x,79,.71,clock,false);
+ if(j<order.seq.length-1)text("›",x+27,78,20,"#af8053")
+ }
+ coin(278,75,.68);text("+"+order.reward,294,75,13,"#ad6d2f","left");
+ text(Math.max(0,Math.ceil(order.expires-elapsed))+"s",369,78,12,"#9c614d");
+ box(88,94,166,4,2,"#d8c29e");box(88,94,166*order.done/order.target,4,2,"#66ba92")
+}
+function drawSound(x,y){
+ box(x-16,y-16,32,32,10,"#fff0c9",INK,1.8);
+ path([x-10,y-4,x-5,y-4,x+1,y-9,x+1,y+9,x-5,y+4,x-10,y+4],INK);
+ if(muted){
+ line(x+5,y-5,x+11,y+5,"#d55c58",2);line(x+11,y-5,x+5,y+5,"#d55c58",2)
+ }else{
+ curve(x+4,y-6,x+12,y,x+4,y+6,INK,2);curve(x+4,y-3,x+8,y,x+4,y+3,INK,1.5)
+ }
+}
+function drawHUD(){
+ box(0,0,400,55,0,"#29495d");
+ box(7,7,40,40,12,"#456c80","#688b9c",1.3);
+ box(20,18,4,17,2,"#ffedbb");box(30,18,4,17,2,"#ffedbb");
+ box(53,7,108,40,12,"#3c6073");
+ coin(69,26,.83);text(fmt(data.coins),84,23,15,"#ffedaa","left",900,71);
+ text(L("보유 동전","COINS"),84,38,9,"#c4dee0","left");
+ let left=Math.max(0,Math.ceil(240-elapsed));
+ box(167,7,79,40,12,"#183d50");
+ text(Math.floor(left/60)+":"+String(left%60).padStart(2,"0"),206,27,19,left<30?"#ffc18c":"#fff0c5");
+ box(252,7,97,40,12,"#3b6074");
+ text(fmt(earned),300,22,16,"#fff0c7","center",950,90);
+ text(L("오늘 번 돈","EARNED"),300,38,9,"#c4e4e1");
+ drawSound(375,27);
+ box(0,51,400,4,2,"#1a374a");
+ box(0,51,400*(1-elapsed/DURATION),4,2,festival?"#ffe079":"#83dcb3");
+ drawOrder()
+}
+function drawBottom(){
+ box(0,514,400,206,0,"#29495d");
+ box(8,521,384,30,12,"#3b6074","#618395",1.3);
+ let msg=clock<toastUntil?toast:
+ countMachines()<2?L("아래 동물을 고르고 빈자리를 눌러요","Choose a machine, then tap an empty pad"):
+ power()<toyNeeds[data.toy]?L("기계를 추가하거나 같은 기계끼리 합쳐요","Add machines or merge matching ones"):
+ selectedMachine>=0?machineNames[selectedMachine]+" · "+instruments[selectedMachine]:
+ L("금빛에 톡! · 같은 기계끼리 끌어 합체","Tap on gold · Drag matching machines to merge");
+ text(msg,200,536,12.2,"#fff0be","center",830,369);
+ let f=clamp((audioTime()-visualAt)/visualDuration,0,1);
+ for(let i=0;i<16;i++){
+ let x=14+i*23.7;
+ let current=((visualStep%16)+16)%16===i;
+ let c=slots[i].m?machineColors[slots[i].m.k]:"#426476";
+ box(x,558,18,8,4,current?"#fff2b5":c);
+ if(current)circle(x+9,562,4+beatPulse*2,"#fffbdc")
+ }
+ if(visualStep>=0){
+ let i=((visualStep%16)+16)%16;
+ circle(23+i*23.7+f*20,572,2.4,"#ffe183")
+ }
+ for(let i=0;i<7;i++){
+ let x=5+i*56,y=578,w=53,h=77;
+ let locked=i>=data.unlocked,sel=selectedMachine===i;
+ let can=data.coins>=machinePrices[i];
+ box(x,y+3,w,h,11,"#173749");
+ box(x,y,w,h,11,locked?"#658192":sel?"#ffe38a":can?"#fff0d1":"#d8dfda",sel?"#ffb844":INK,sel?2.6:1.5);
+ g.save();
+ if(locked)g.globalAlpha=.42;
+ animal(i,x+w/2,y+23,.88,clock+i,sel);
+ g.restore();
+ text(shortNames[i],x+w/2,y+45,ko?10.8:10,locked?"#c3d5da":INK,"center",900,w-3);
+ if(locked){
+ let thresholds=[0,0,1,3,6,10,15];
+ text(L("완성 ","Make ")+thresholds[i],x+w/2,y+63,9,"#fff1c4","center",800,w-2)
+ }else{
+ coin(x+16,y+63,.54);
+ text(machinePrices[i],x+26,y+63,11,can?"#a86a2c":"#7d8684","left",900,25)
+ }
+ }
+ let controls=[
+ {x:7,w:122,c:"#b0e0ce",a:L("장난감 변경","Toys"),b:toyNames[data.toy]},
+ {x:135,w:130,c:"#ffdd86",a:L("벨트 속도","Belt speed")+" "+(data.speed+1),b:data.speed<5?L("동전 ","Coins ")+speedCosts[data.speed]:"MAX"},
+ {x:271,w:122,c:"#d2c4eb",a:L("주문서","Order"),b:order?order.done+"/"+order.target:L("사용법","How to play")}
+ ];
+ for(let r of controls){
+ box(r.x,666,r.w,45,12,"#163549");
+ box(r.x,663,r.w,45,12,r.c,INK,1.6);
+ text(r.a,r.x+r.w/2,677,12,INK,"center",900,r.w-5);
+ text(r.b,r.x+r.w/2,695,11,"#5d6370","center",760,r.w-6)
+ }
+}
+function drawEffects(){
+ g.save();
+ for(let p of particles){
+ g.globalAlpha=clamp(1-p.age/p.life,0,1);
+ if(p.kind==="note")note(p.x,p.y,p.r,p.c);
+ else if(p.kind==="heart")heart(p.x,p.y,p.r*.15,p.c);
+ else if(p.kind==="dust")circle(p.x,p.y,p.r*.65,p.c);
+ else star(p.x,p.y,p.r,p.c,4,p.rot)
+ }
+ g.globalAlpha=1;
+ for(let p of coinFlights){
+ if(p.age<0)continue;
+ let k=p.age/p.life,t=k*k;
+ let x=mix(p.x,69,t)+Math.sin(k*PI)*p.drift;
+ let y=mix(p.y,26,t)-Math.sin(k*PI)*p.height;
+ g.save();g.translate(x,y);g.scale(.35+.65*Math.abs(Math.cos(k*TAU*2)),1);coin(0,0,.7);g.restore()
+ }
+ for(let p of floaters){
+ g.globalAlpha=clamp((p.life-p.age)*3,0,1);
+ let x=clamp(p.x,42,358);
+ text(p.s,x+1,p.y+1,p.size,INK,"center",950,190);
+ text(p.s,x,p.y,p.size,p.c,"center",950,190)
+ }
+ g.restore()
+}
+function drawHand(x,y){
+ g.save();g.translate(x,y);g.rotate(-.25);
+ box(-6,-5,23,24,9,"#fff0ce",INK,1.7);
+ box(-6,-23,8,25,4,"#fff0ce",INK,1.7);
+ for(let i=0;i<3;i++)box(1+i*5,-9+i*2,6,14,3,"#fff0ce",INK,1.2);
+ oval(-9,5,5,9,"#fff0ce",-.6,INK,1.5);g.restore()
+}
+function drawTutorial(){
+ if(drag||elapsed>30)return;
+ if(tutorial<2){
+ let i=tutorial===0?0:4;
+ if(slots[i].m)i=slots.findIndex(s=>!s.m);
+ if(i<0)return;
+ let s=slots[i],q=(clock*.7)%1;
+ let k=q*q*(3-2*q);
+ let type=tutorial===0?0:1;
+ if(selectedMachine===type)drawHand(s.x+5,s.y+25+Math.sin(clock*5)*4);
+ else drawHand(mix(31+type*56,s.x,k),mix(616,s.y,k)+16)
+ }else if(tutorial===2){
+ let e=hitWindows.find(v=>!v.hit&&!v.cancelled&&Math.abs(v.t-audioTime())<.17);
+ if(e){let s=slots[e.slot];drawHand(s.x+7,s.y+30)}
+ }
+}
+function drawGame(){
+ g.drawImage(sceneCache,0,0,400,720);
+ drawFestival();drawBelt();drawCenter();
+ for(let d of dust){
+ g.save();g.globalAlpha=.2+.18*Math.sin(clock*1.4+d.p);
+ star(d.x+Math.sin(clock*.3+d.p)*4,d.y,d.s+1,"#fffade",4);g.restore()
+ }
+ for(let s of slots){
+ g.save();g.translate(s.x,s.y);
+ let dx=s.bx-s.x,dy=s.by-s.y;
+ line(0,0,dx,dy,"#a07550",10);line(0,0,dx,dy,"#d7aa70",6);g.restore()
+ }
+ drawProducts();
+ for(let s of slots)drawSlot(s);
+ drawHUD();drawBottom();drawEffects();drawTutorial();
+ if(drag&&drag.moved){
+ let m=drag.kind==="machine"?slots[drag.from].m:null;
+ if(drag.kind==="buy"||m){
+ let k=m?m.k:drag.k,l=m?m.l:1;
+ g.save();g.globalAlpha=.94;
+ machineArt(k,drag.x,drag.y-10,1.14,l,.25,false,clock);g.restore()
+ }
+ }
+ if(flash>0){g.save();g.globalAlpha=flash*.16;g.fillStyle="#fff6bc";g.fillRect(0,0,W,H);g.restore()}
+}
+
+function point(e){
+ let r=canvas.getBoundingClientRect();
+ return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}
+}
+function stopDrag(){drag=null;hover=-1}
+function pointerDown(p,id){
+ if(mode!=="play"||drag)return;
+ if(p.y<54&&p.x<53){pauseGame();return}
+ if(p.y<54&&p.x>350){toggleSound();return}
+ if(p.y>=57&&p.y<105){showGuide();return}
+ if(p.y>=660){
+ if(p.x<133)showToyShop("play");
+ else if(p.x<269)buySpeed();
+ else showGuide();
+ return
+ }
+ if(p.y>=575&&p.y<658){
+ let k=Math.floor((p.x-4)/56);
+ if(k<0||k>6)return;
+ if(k>=data.unlocked){
+ let thresholds=[0,0,1,3,6,10,15];
+ notify(L("장난감 "+thresholds[k]+"개를 완성하면 열려요","Make "+thresholds[k]+" toys to unlock"));sound("bad");return
+ }
+ selectedMachine=k;drag={kind:"buy",id,k,x:p.x,y:p.y,sx:p.x,sy:p.y,moved:false};
+ sound("tap");return
+ }
+ let i=machineAt(p.x,p.y);
+ if(i<0){
+ if(p.x>118&&p.x<282&&p.y>217&&p.y<395)showToyShop("play");
+ return
+ }
+ cursor=i;
+ if(!slots[i].m){
+ if(selectedMachine>=0)placeMachine(selectedMachine,i);
+ else notify(L("아래 기계를 먼저 골라 주세요","Choose a machine below first"));
+ return
+ }
+ drag={kind:"machine",id,from:i,x:p.x,y:p.y,sx:p.x,sy:p.y,moved:false,downTime:audioTime()};
+ let gap=nearBeat(i);
+ if(Math.abs(gap)<=PERFECT_WINDOW){
+ hitMachine(i);drag.hit=true
+ }
+}
+function pointerMove(p,id){
+ if(!drag||drag.id!==id)return;
+ drag.x=p.x;drag.y=p.y;
+ if(dist(p.x,p.y,drag.sx,drag.sy)>10)drag.moved=true;
+ if(drag.moved)hover=machineAt(p.x,p.y,40)
+}
+function pointerUp(p,id,cancel=false){
+ if(!drag||drag.id!==id)return;
+ let d=drag;stopDrag();if(cancel||mode!=="play")return;
+ let i=machineAt(p.x,p.y,40);
+ if(d.kind==="buy"){
+ if(d.moved&&i>=0)placeMachine(d.k,i);
+ else if(!d.moved)notify(machineNames[d.k]+" · "+instruments[d.k],1.6);
+ return
+ }
+ if(d.kind==="machine"){
+ if(d.moved&&i>=0&&i!==d.from)moveMachine(d.from,i);
+ else if(!d.moved&&!d.hit)hitMachine(d.from)
+ }
+}
+canvas.addEventListener("pointerdown",e=>{
+ e.preventDefault();keyboard=false;initAudio();canvas.focus();
+ try{canvas.setPointerCapture(e.pointerId)}catch(err){}
+ pointerDown(point(e),e.pointerId)
+});
+canvas.addEventListener("pointermove",e=>{
+ if(!drag)return;e.preventDefault();pointerMove(point(e),e.pointerId)
+});
+canvas.addEventListener("pointerup",e=>pointerUp(point(e),e.pointerId));
+canvas.addEventListener("pointercancel",e=>pointerUp(point(e),e.pointerId,true));
+canvas.addEventListener("lostpointercapture",e=>{if(drag&&drag.id===e.pointerId)stopDrag()});
+canvas.addEventListener("contextmenu",e=>e.preventDefault());
+let keyCarry=-1;
+window.addEventListener("keydown",e=>{
+ let k=e.key.toLowerCase();
+ if(["arrowup","arrowdown","arrowleft","arrowright"," ","enter","escape","m","b","t","h","v","tab","1","2","3","4","5","6","7"].includes(k))e.preventDefault();
+ if(e.repeat)return;
+ if(k==="m"){toggleSound();return}
+ if(k==="escape"){
+ if(mode==="play")pauseGame();
+ else if(mode==="pause")resumeGame();
+ else if(mode==="toys"||mode==="guide")closePanel();
+ return
+ }
+ if(k==="enter"){
+ if(mode==="title"||mode==="end"){startGame();return}
+ if(mode==="pause"){resumeGame();return}
+ }
+ if(mode!=="play")return;
+ initAudio();keyboard=true;
+ if(k==="arrowright"||k==="arrowdown"||k==="tab")cursor=(cursor+1)%16;
+ if(k==="arrowleft"||k==="arrowup")cursor=(cursor+15)%16;
+ if(/^[1-7]$/.test(k)){
+ let n=Number(k)-1;if(n<data.unlocked){selectedMachine=n;sound("tap")}
+ }
+ if(k===" "||k==="enter"){
+ if(keyCarry>=0){moveMachine(keyCarry,cursor);keyCarry=-1}
+ else if(slots[cursor].m)hitMachine(cursor);
+ else if(selectedMachine>=0)placeMachine(selectedMachine,cursor)
+ }
+ if(k==="v"){
+ if(keyCarry>=0){moveMachine(keyCarry,cursor);keyCarry=-1}
+ else if(slots[cursor].m){keyCarry=cursor;notify(L("옮길 자리를 골라 V를 눌러요","Choose a pad and press V"))}
+ }
+ if(k==="b")buySpeed();
+ if(k==="t")showToyShop("play");
+ if(k==="h")showGuide()
+});
+window.addEventListener("blur",stopDrag);
+
+function modal(body,foot){
+ overlay.classList.remove("hidden");content.innerHTML=body;footer.innerHTML=foot;
+ content.scrollTop=0;stopDrag()
+}
+function bind(id,fn){let el=document.getElementById(id);if(el)el.onclick=fn}
+function smallArt(el,w,h,fn){
+ el.width=w*2;el.height=h*2;let old=g;
+ g=el.getContext("2d");g.scale(2,2);g.lineCap="round";g.lineJoin="round";fn();g=old
+}
+function titleArt(result=false){
+ let a=document.getElementById("art");if(!a)return;
+ let h=result?113:151;
+ smallArt(a,320,h,()=>{
+ box(3,3,314,h-6,20,"#e8bd85",INK,2.5);
+ box(10,10,300,h-20,15,"#f7d9a5","#fff0c2",1.7);
+ gear(38,33,19,.3,"#d8a76a");gear(282,h-30,20,.5,"#d5a261");
+ let y=h*.58;
+ box(32,y,256,30,13,INK);
+ box(34,y+3,252,22,10,"#64808d");
+ for(let i=0;i<16;i++)box(40+i*15.2,y+5,12,18,3,"#89a3a9",INK,1);
+ machineArt(0,74,y-21,.97,2,.2,false,.3);
+ machineArt(2,160,y-26,1.08,2,.4,false,.7);
+ machineArt(5,246,y-23,.98,2,.2,false,1);
+ toy(0,53,y+13,.8,.5,1);
+ toy(1,116,y+12,.83,.2,1);
+ toy(2,185,y+10,.8,.5,1);
+ toy(4,254,y+12,.78,.5,1);
+ note(117,23,.91,"#e77870",true);note(204,31,.92,"#619c8a");
+ star(39,h-24,6,"#fff9c2",4);star(274,29,8,"#fff6ac",4);
+ if(result)heart(160,18,1.15,"#f58c88")
+ })
+}
+function showTitle(){
+ mode="title";active=false;
+ let machines=data.machines.filter(Boolean).length;
+ modal(
+ `<h1>${L("노래하는 장난감 공장","Singing Toy Factory")}</h1>
+ <canvas id="art"></canvas>
+ <div class="line"><span class="badge">1</span>${L("동물 기계를 골라 벨트 옆 빈자리에 놓아요.","Choose an animal machine and place it by the belt.")}</div>
+ <div class="line"><span class="badge">2</span>${L("금빛으로 반짝일 때 톡! 장난감 가격이 세 배!","Tap on the golden beat to triple a toy's value!")}</div>
+ <div class="line"><span class="badge">3</span>${L("기계를 끌어 자리를 바꾸고, 같은 단계끼리 합쳐요.","Drag machines to rearrange or merge matching levels.")}</div>
+ <p>${L("4분 · 동물 기계 7종 · 장난감 5종","4 minutes · 7 machines · 5 toys")}</p>
+ <p>${L("동전 ","Coins ")}${fmt(data.coins)}　·　${L("기계 ","Machines ")}${machines}/16</p>
+ <p class="small">${L("최고 점수 ","Best ")}${fmt(data.best)}　·　${L("운영한 날 ","Days ")}${data.days}</p>
+ <p class="small">${L("방향키 선택 · 스페이스 작동 · 1~7 기계 · V 이동","Arrows select · Space plays · 1–7 machines · V moves")}</p>
+ <div class="save" id="saveStatus">${saveText}</div>`,
+ `<div class="buttons"><button class="secondary" id="toys">${L("장난감 상점","Toy shop")}</button><button class="secondary" id="guide">${L("기계 도감","Machine guide")}</button></div>
+ <button class="main" id="start">${machines?L("공장 다시 열기","Open my factory"):L("첫 장난감 만들기","Make my first toy")}</button>`
+ );
+ titleArt();bind("start",startGame);bind("toys",()=>showToyShop("title"));bind("guide",()=>showGuide("title"))
+}
+function pauseAudioClock(){
+ pausedAt=audioTime();
+ if(audio&&audio.state==="running")audio.suspend().catch(()=>{})
+}
+function resumeAudioClock(){
+ if(audio){
+ let before=audio.currentTime;
+ audio.resume().catch(()=>{});
+ let delta=before-pausedAt;
+ if(Math.abs(delta)>.002){
+ nextStep+=delta;visualAt+=delta;
+ for(let e of timeline){e.t+=delta;for(let a of e.events)a.t+=delta}
+ for(let e of hitWindows)if(e.applied)e.t+=delta
+ }
+ }
+ last=performance.now()
+}
+function pauseGame(){
+ if(mode!=="play")return;
+ pauseAudioClock();mode="pause";
+ modal(
+ `<h1>${L("잠깐 쉬는 시간","Tea break")}</h1>
+ <canvas id="art"></canvas>
+ <div class="row"><span>${L("오늘 번 돈","Today's earnings")}</span><b>${fmt(earned)}</b></div>
+ <div class="row"><span>${L("완성한 장난감","Toys made")}</span><b>${sold}</b></div>
+ <div class="row"><span>${L("완벽한 박자","Perfect beats")}</span><b>${perfects}</b></div>
+ <div class="row"><span>${L("주문 완료","Orders filled")}</span><b>${orderWins}</b></div>
+ <p class="small">${L("공장 배치와 동전은 다음 판에 이어져요.","Your layout and coins carry over to the next run.")}</p>`,
+ `<button class="secondary" id="finish">${L("오늘 영업 마치기","End today's shift")}</button>
+ <button class="main" id="resume">${L("계속 만들기","Keep making toys")}</button>`
+ );
+ titleArt(true);bind("finish",finish);bind("resume",resumeGame)
+}
+function resumeGame(){
+ if(!active)return;
+ mode="play";overlay.classList.add("hidden");resumeAudioClock();canvas.focus()
+}
+function showToyShop(origin){
+ returnMode=origin;
+ if(origin==="play")pauseAudioClock();
+ mode="toys";
+ modal(
+ `<h1>${L("장난감 설계실","Toy design studio")}</h1>
+ <p id="balance"></p>
+ <p id="toyMessage" class="small">${L("기계의 별 단계 합계가 생산력이에요.","Crafting power is the sum of machine levels.")}</p>
+ <div class="toylist" id="toyList"></div>
+ <div class="save" id="saveStatus">${saveText}</div>`,
+ `<button class="main" id="close">${L("돌아가기","Back")}</button>`
+ );
+ renderToyShop();bind("close",closePanel)
+}
+function renderToyShop(){
+ let list=document.getElementById("toyList");if(!list)return;
+ list.innerHTML="";
+ for(let i=0;i<5;i++){
+ let b=document.createElement("button");
+ let owned=data.toys[i],chosen=data.toy===i;
+ b.className=chosen?"active":owned?"owned":data.coins<toyPrices[i]?"locked":"";
+ let a=document.createElement("canvas");b.appendChild(a);
+ let d=document.createElement("div");
+ d.innerHTML=`<b>${toyNames[i]}${chosen?" ✓":""}</b>
+ <small>${L("생산력 ","Power ")}${toyNeeds[i]} · ${L("기본 가격 ","Base value ")}${toyValues[i]}</small>
+ <strong>${chosen?L("생산 중","In production"):owned?L("선택하기","Select"):L("동전 ","Coins ")+fmt(toyPrices[i])}</strong>`;
+ b.appendChild(d);b.onclick=()=>buyToy(i);list.appendChild(b);
+ smallArt(a,63,57,()=>{toy(i,31,31,1.12,.7,1)})
+ }
+ let e=document.getElementById("balance");
+ if(e)e.textContent=L("보유 동전 ","Coins ")+fmt(data.coins)+" · "+L("현재 생산력 ","Power ")+power()
+}
+function showGuide(origin=null){
+ returnMode=origin||mode;
+ if(returnMode==="play")pauseAudioClock();
+ mode="guide";
+ let orderHTML="";
+ if(order&&active){
+ orderHTML=`<div class="line"><span class="badge">♪</span><div>
+ <b>${toyNames[order.toy]} ${order.done}/${order.target} · +${order.reward}</b><br>
+ ${order.seq.map(k=>instruments[k]).join(" → ")}<br>
+ ${L("왼쪽 위부터 시계 방향으로 이 순서가 나오게 놓아요. 중간에 다른 기계가 있어도 돼요.","Arrange this sequence clockwise from the upper left. Other machines may appear between them.")}</div></div>`
+ }
+ modal(
+ `<h1>${L("동물 악단 도감","Machine orchestra")}</h1>
+ ${orderHTML}
+ <div class="guide" id="guideGrid"></div>
+ <div class="line"><span class="badge">♪</span>${L("나무토막은 왼쪽 위에서 출발해 시계 방향으로 한 바퀴 돌아요.","Blocks start at the upper left and travel clockwise.")}</div>
+ <div class="line"><span class="badge">×3</span>${L("한 장난감에서 한 번만 완벽해도 가격이 세 배예요. 다른 순간에 누르면 1.7초 쉬어요.","One perfect tap triples that toy's value. A mistimed tap rests the machine for 1.7 seconds.")}</div>
+ <div class="line"><span class="badge">★</span>${L("같은 동물, 같은 단계 두 개를 합치면 최대 3단계까지 자라요.","Merge identical machines of the same level, up to level 3.")}</div>
+ <p class="small">${L("13초 동안 아무 활동도 없으면 판매가 쉬어요. 박자에 맞춰 톡 치면 다시 시작해요.","Sales pause after 13 seconds of inactivity. A perfect beat wakes the factory.")}</p>`,
+ `<button class="main" id="close">${L("돌아가기","Back")}</button>`
+ );
+ let grid=document.getElementById("guideGrid");
+ for(let i=0;i<7;i++){
+ let d=document.createElement("div"),a=document.createElement("canvas");
+ d.appendChild(a);let t=document.createElement("span");t.textContent=machineNames[i]+" · "+instruments[i];d.appendChild(t);grid.appendChild(d);
+ smallArt(a,130,60,()=>{machineArt(i,65,32,.95,1,.2,false,.3)})
+ }
+ bind("close",closePanel)
+}
+function closePanel(){
+ if(returnMode==="play")resumeGame();
+ else if(returnMode==="end")showEnd();
+ else showTitle()
+}
+function playFinalSong(){
+ initAudio();
+ if(!audio||muted)return;
+ replaceMusicBus();
+ let t=audio.currentTime+.12;
+ let duration=stepDuration();
+ finalStart=t;finalEnd=t+duration*32+1.15;finalPlaying=true;
+ let arrangement=data.machines;
+ for(let i=0;i<32;i++){
+ let k=i%16,m=arrangement[k],at=t+i*duration;
+ let events=m?[{k:m.k,level:m.l,slot:k}]:[];
+ playBeat(i,at,events,false);
+ if(i>=16&&m&&m.l>=2){
+ tone(pitch(phrase[k]+5),at+duration*.5,.33,.045,"sine",0,musicBus)
+ }
+ }
+ let end=t+32*duration;
+ if(arrangement.some(Boolean)){
+ for(let i of [0,2,4,5])tone(pitch(i),end,.96,.065,"triangle",0,musicBus)
+ }
+}
+function finish(){
+ if(sent||!active)return;
+ sent=true;
+ if(mode==="pause"&&audio)audio.resume().catch(()=>{});
+ syncMachines();active=false;mode="end";stopDrag();
+ finalScore=Math.floor(earned);
+ let record=finalScore>data.best;
+ data.best=Math.max(data.best,finalScore);data.days++;
+ resultStats={record,earned,spent,sold,perfects,misses,bestCombo,merges,orderWins,orderMoney,festivalCount,
+ made:made.slice(),score:finalScore,start:startingCoins,end:data.coins};
+ saveProgress();showEnd();playFinalSong();
+ try{window.HANPAN?.score(finalScore)}catch(e){}
+}
+function showEnd(){
+ mode="end";let r=resultStats;
+ if(!r){showTitle();return}
+ let toyRows=r.made.map((n,i)=>n?`<div class="row"><span>${toyNames[i]}</span><b>×${n}</b></div>`:"").join("");
+ modal(
+ `<h1>${r.record?L("최고의 공장 연주회!","A record concert!"):L("오늘의 장난감 연주회","Today's toy concert")}</h1>
+ <div class="big">${fmt(r.score)}</div>
+ <p>${L("오늘 번 돈이 곧 점수예요","Your earnings are your score")}</p>
+ <canvas id="art"></canvas>
+ <div id="equalizer">${Array.from({length:24},(_,i)=>`<i style="height:7px;background:${machineColors[i%7]}"></i>`).join("")}</div>
+ <p id="concertLabel" class="small">${L("내 공장의 멜로디 연주 중 ♪","Playing your factory melody ♪")}</p>
+ <div class="row"><span>${L("완성한 장난감","Toys made")}</span><b>${r.sold}</b></div>
+ ${toyRows}
+ <div class="row"><span>${L("완벽한 박자","Perfect beats")}</span><b>${r.perfects}</b></div>
+ <div class="row"><span>${L("최고 연속 기록","Best streak")}</span><b>×${r.bestCombo}</b></div>
+ <div class="row"><span>${L("기계 합체","Machine merges")}</span><b>${r.merges}</b></div>
+ <div class="row"><span>${L("주문 완료","Orders filled")}</span><b>${r.orderWins}</b></div>
+ <div class="row"><span>${L("주문 보상 포함","Order rewards included")}</span><b>+${fmt(r.orderMoney)}</b></div>
+ <div class="row"><span>${L("오늘 지출","Today's spending")}</span><b>−${fmt(r.spent)}</b></div>
+ <div class="row"><span>${L("남은 동전","Coins remaining")}</span><b>${fmt(r.end)}</b></div>
+ <div class="row"><span>${L("최고 점수","Best score")}</span><b>${fmt(data.best)}</b></div>
+ <div class="save" id="saveStatus">${saveText}</div>`,
+ `<div class="buttons"><button class="secondary" id="replay">${L("다시 듣기 ♪","Replay ♪")}</button>
+ <button class="secondary" id="home">${L("첫 화면","Home")}</button></div>
+ <button class="main" id="again">${L("다시 하기 · 다음 날","Play again · Next day")}</button>`
+ );
+ titleArt(true);
+ bind("replay",()=>{if(muted)toggleSound();playFinalSong()});
+ bind("again",startGame);
+ bind("home",()=>{finalPlaying=false;replaceMusicBus();showTitle()})
+}
+function updateConcert(){
+ if(mode!=="end")return;
+ let playing=!!(audio&&finalPlaying&&!muted&&audio.currentTime<finalEnd);
+ let t=playing?audio.currentTime-finalStart:0;
+ let bars=document.querySelectorAll("#equalizer i");
+ let current=playing?Math.floor(Math.max(0,t)/stepDuration())%16:-1;
+ for(let i=0;i<bars.length;i++){
+ let m=data.machines[i%16];
+ let h=playing?6+(m?12:3)+Math.abs(Math.sin(t*7+i*.67))*10+(i%16===current?13:0):6;
+ bars[i].style.height=Math.min(38,h)+"px"
+ }
+ let label=document.getElementById("concertLabel");
+ if(label)label.textContent=playing?L("내 공장의 멜로디 연주 중 ♪","Playing your factory melody ♪"):L("다시 듣기로 공장 노래를 들어 보세요","Replay your factory song whenever you like");
+ if(audio&&finalPlaying&&audio.currentTime>=finalEnd)finalPlaying=false
+}
+function drawBackdrop(){
+ g.drawImage(sceneCache,0,0,400,720);
+ for(let i=0;i<7;i++){
+ let a=clock*.25+i*TAU/7;
+ let x=200+Math.cos(a)*138,y=307+Math.sin(a)*152;
+ machineArt(i,x,y,1.15,1,.35+.3*Math.sin(clock*3+i),false,clock+i)
+ }
+ toy(2,200,307,2.35,clock,1);
+ box(0,0,400,100,0,"#2b4a5f");box(0,515,400,205,0,"#2b4a5f");
+ for(let i=0;i<13;i++){
+ let x=14+i*31,y=570+Math.sin(clock+i)*26;
+ note(x,y,.8,machineColors[i%7])
+ }
+}
+document.addEventListener("visibilitychange",()=>{
+ hidden=document.hidden;stopDrag();
+ if(hidden){
+ if(saveDirty)saveProgress();
+ if(mode==="play")pauseGame();
+ if(audio)audio.suspend().catch(()=>{})
+ }else{
+ last=performance.now();
+ if(audio&&mode!=="pause"&&mode!=="guide"&&mode!=="toys")audio.resume().catch(()=>{})
+ }
+});
+window.addEventListener("pagehide",()=>{if(saveDirty)saveProgress()});
+function frame(now){
+ let real=Math.max(0,(now-last)/1000);last=now;
+ if(hidden){requestAnimationFrame(frame);return}
+ clock+=real;
+ if(mode==="play"){
+ let dt=Math.min(real,.25);
+ if(!audio||audio.state!=="running")fallbackTime+=dt;
+ update(dt)
+ }
+ g=ctx;g.setTransform(2,0,0,2,0,0);g.globalAlpha=1;g.lineCap="round";g.lineJoin="round";
+ if(slots.length===16&&mode!=="title"&&mode!=="loading"){
+ drawGame();
+ if(mode==="end")updateConcert()
+ }else drawBackdrop();
+ requestAnimationFrame(frame)
+}
+
+buildCache();
+content.innerHTML=`<h1>${L("노래하는 장난감 공장","Singing Toy Factory")}</h1><p>${L("작은 악단이 출근하고 있어요…","The little orchestra is arriving…")}</p>`;
+footer.innerHTML=`<button class="main" disabled>${L("불러오는 중…","Loading…")}</button>`;
+loadProgress();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

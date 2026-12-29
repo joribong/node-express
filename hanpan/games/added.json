@@ -3746,5 +3746,39 @@
    "calm",
    "funny"
   ]
+ },
+ {
+  "id": "beeflight",
+  "title": {
+   "ko": "붕붕 꿀벌 비행 3D",
+   "en": "Buzzy Bee Flight 3D"
+  },
+  "how": {
+   "ko": "내가 꿀벌이 되어 꽃밭을 날아요! 꽃을 이어서 스치면 노래가 완성되고, 꿀을 모으면 친구 벌이 늘어나요.",
+   "en": "Be the bee! Skim flower after flower to play a song, bring nectar home, and grow a whole swarm of friends."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "toyfactory",
+  "title": {
+   "ko": "노래하는 장난감 공장",
+   "en": "Singing Toy Factory"
+  },
+  "how": {
+   "ko": "벨트 옆에 동물 기계를 놓으면 내 공장이 노래해요. 금빛으로 반짝일 때 톡 치면 장난감 값이 세 배! 같은 기계는 합쳐 보세요.",
+   "en": "Place animal machines along the belt and your factory plays a song. Tap on the golden beat for triple value, and merge matching machines."
+  },
+  "thumb": true,
+  "made": "chatgpt",
+  "kinds": [
+   "brain",
+   "quick",
+   "funny"
+  ]
  }
 ]
