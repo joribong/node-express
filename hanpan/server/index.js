@@ -98,8 +98,8 @@ const games = async () => { if (Date.now() - shelf.at > 300_000) shelf = { at: D
 const links = (list, l) => `<ul>${list.map(g => `<li><a href="/g/${esc(g.id)}">${esc(pick(g.title, l))}</a></li>`).join('')}</ul>`;
 const show = (req, res, title, about, status = 200, thumb = null, body = '', find = true) => {
   const l = langOf(req), url = cfg.siteUrl + req.path;
-  const more = status === 200 && find ? `<link rel="canonical" href="${esc(url)}?l=${l}">` + ['ko', 'en'].map(x => `<link rel="alternate" hreflang="${x}" href="${esc(url)}?l=${x}">`).join('') : '<meta name="robots" content="noindex">';
-  res.status(status).set({ 'Cache-Control': 'no-cache', Vary: 'Accept-Language' }).type('html').send(page.replace(/\{\{(\w+)\}\}/g, (_, k) => (k === 'body' ? body : k === 'more' ? more : esc({ lang: l, title, about, url, image: cfg.siteUrl + (thumb ? `/thumb/${thumb}.jpg` : '/card.jpg'), contact: cfg.contact }[k] ?? ''))));
+  const more = status === 200 && find ? `<link rel="canonical" href="${esc(url)}?l=${l}">` + ['ko', 'en'].map(x => `<link rel="alternate" hreflang="${x}" href="${esc(url)}?l=${x}">`).join('') : '<meta name="robots" content="noindex">', soon = req.path === '/' ? '<link rel="preload" as="fetch" href="/api/home" crossorigin><link rel="preload" as="image" href="/img/band.webp">' : '';
+  res.status(status).set({ 'Cache-Control': 'no-cache', Vary: 'Accept-Language' }).type('html').send(page.replace(/\{\{(\w+)\}\}/g, (_, k) => (k === 'body' ? body : k === 'more' ? soon + more : esc({ lang: l, title, about, url, image: cfg.siteUrl + (thumb ? `/thumb/${thumb}.jpg` : '/card.jpg'), contact: cfg.contact }[k] ?? ''))));
 };
 const plain = wrap(async (req, res) => {
   const l = langOf(req), w = WORDS[l];
@@ -122,7 +122,8 @@ app.get('/c/:id', wrap(async (req, res) => {
   try { const d = await S.readDuel(req.params.id); show(req, res, w.duelTitle(d.name || w.friend, w.num(d.score)), pick(d.title, l) + ' · ' + w.name, 200, d.thumb && d.game); }
   catch (e) { if (e.status !== 404) throw e; show(req, res, w.gone, w.about, 404); }
 }));
-app.use(express.static(PUBLIC, { index: false }));
+// 그림은 하루 동안 다시 묻지 않습니다. 코드는 올릴 때마다 바로 바뀌어야 하므로 매번 확인합니다.
+app.use(express.static(PUBLIC, { index: false, setHeaders: (res, f) => { if (/\.(jpg|webp|png|svg)$/.test(f)) res.set('Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800'); } }));
 app.use((req, res, next) => next(S.fail(404, 'gone')));
 app.use((err, req, res, next) => {
   if (!err.status || err.status >= 500) console.error(err);

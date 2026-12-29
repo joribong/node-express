@@ -27,6 +27,7 @@ for d in sorted(pathlib.Path(sys.argv[1]).iterdir()):
     s = min(im.size); l, t = (im.width - s) // 2, (im.height - s) // 2
     (root / 'public' / 'thumb').mkdir(exist_ok=True)
     im.crop((l, t, l + s, t + s)).resize((400, 400), Image.LANCZOS).save(root / 'public' / 'thumb' / f'{slug}.jpg', quality=86)
+    im.crop((l, t, l + s, t + s)).resize((360, 360), Image.LANCZOS).save(root / 'public' / 'thumb' / f'{slug}.webp', quality=74, method=6)  # 카드에는 가벼운 webp, 공유 그림에는 jpg를 씁니다.
     (root / 'games' / f'{slug}.html').write_text(code)
     print('바뀜' if slug in games else '새 게임', slug, meta['title']['ko'])
     games[slug] = {'id': slug, 'title': meta['title'], 'how': meta['description'], 'thumb': True, **({'made': meta['made']} if meta.get('made') else {}),
@@ -37,7 +38,8 @@ book.write_text(json.dumps(list(games.values()), ensure_ascii=False, indent=1) +
 LOOK = """<style id="start-look">body:has(>#ov) canvas{transition:transform .3s ease-out}body:has(>#ov:not([hidden])):not(:has(#h1:not(:empty))) canvas{transform:translateY(-13vh)}
 body #ov h1{text-shadow:0 0 6px var(--kb),0 0 14px var(--kb),0 0 24px var(--kb)}
 body #ov #play{min-width:min(74%,300px);min-height:58px;font-size:22px;border-radius:18px;background:#ffcb2e;color:#2a1c3a;border:3px solid #2a1c3a;box-shadow:0 5px 0 #2a1c3a}body #ov #play:active{transform:translateY(3px);box-shadow:0 2px 0 #2a1c3a}
-@media(max-height:440px){body #ov{gap:7px;padding:8px 16px 12px}body #ov h1{font-size:24px;margin:0}body #ov p{font-size:14px;max-width:44em}body #ov #play{min-height:44px;font-size:18px}}</style>
+@media(max-height:440px){body #ov{gap:7px;padding:8px 16px 12px}body #ov h1{font-size:24px;margin:0}body #ov p{font-size:14px;max-width:44em}body #ov #play{min-height:44px;font-size:18px}}
+@media(max-height:330px){body #ov:has(#big) :is(.r,.md){display:none}}</style>
 <script>addEventListener('load',()=>document.body.style.setProperty('--kb',getComputedStyle(document.body).backgroundColor))</script>
 """
 for f in sorted((root / 'games').glob('*.html')):

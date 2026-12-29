@@ -2,7 +2,8 @@
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>고양이 합창단</title><style id="start-look">body:has(>#ov) canvas{transition:transform .3s ease-out}body:has(>#ov:not([hidden])):not(:has(#h1:not(:empty))) canvas{transform:translateY(-13vh)}
 body #ov h1{text-shadow:0 0 6px var(--kb),0 0 14px var(--kb),0 0 24px var(--kb)}
 body #ov #play{min-width:min(74%,300px);min-height:58px;font-size:22px;border-radius:18px;background:#ffcb2e;color:#2a1c3a;border:3px solid #2a1c3a;box-shadow:0 5px 0 #2a1c3a}body #ov #play:active{transform:translateY(3px);box-shadow:0 2px 0 #2a1c3a}
-@media(max-height:440px){body #ov{gap:7px;padding:8px 16px 12px}body #ov h1{font-size:24px;margin:0}body #ov p{font-size:14px;max-width:44em}body #ov #play{min-height:44px;font-size:18px}}</style>
+@media(max-height:440px){body #ov{gap:7px;padding:8px 16px 12px}body #ov h1{font-size:24px;margin:0}body #ov p{font-size:14px;max-width:44em}body #ov #play{min-height:44px;font-size:18px}}
+@media(max-height:330px){body #ov:has(#big) :is(.r,.md){display:none}}</style>
 <script>addEventListener('load',()=>document.body.style.setProperty('--kb',getComputedStyle(document.body).backgroundColor))</script>
 </head><body>
 <script>
