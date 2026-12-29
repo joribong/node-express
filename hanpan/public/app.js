@@ -23,14 +23,19 @@
   let book = { g: {}, days: [] };
   try { const o = JSON.parse(localStorage.getItem('book')); if (o && typeof o.g === 'object' && Array.isArray(o.days)) book = o; } catch { /* 새 수첩 */ }
   const keepBook = () => { try { localStorage.setItem('book', JSON.stringify(book)); } catch { /* 저장이 막힌 브라우저 */ } };
-  const today = () => { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].join('-'); };
+  const today = (at = Date.now()) => { const d = new Date(at); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].join('-'); };
   const owned = () => Object.keys(book.g).length;
   function stamp(id, v, daily) {
     const old = book.g[id], e = old || { b: null, n: 0 }, isNew = !old, shine = daily && !e.s;
+    // 오늘 처음 하는 판이면 지난번까지의 최고 기록을 따로 적어 둡니다. 그 기록을 넘으면 금딱지가 됩니다.
+    if (old && today(e.t) !== today()) e.o = e.b;
+    const gold = !e.c && e.o != null && v > e.o; if (gold) e.c = 1;
     e.n++; e.t = Date.now(); if (e.b === null || v > e.b) e.b = v; if (daily) e.s = 1; book.g[id] = e;
     if (book.days.at(-1) !== today()) book.days = [...book.days, today()].slice(-400);
-    keepBook(); return { isNew, shine };
+    keepBook(); return { isNew, shine, gold };
   }
+  // 지난번의 나: 오늘이 아닌 날에 남긴 기록 가운데 가장 최근 것
+  const rival = games => { const [id, e] = Object.entries(book.g).filter(([id, e]) => !e.c && games.some(g => g.id === id) && (today(e.t) !== today() ? e.b > 0 : e.o > 0)).sort((a, b) => b[1].t - a[1].t)[0] || []; return id && { g: games.find(g => g.id === id), v: today(e.t) !== today() ? e.b : e.o }; };
   const recent = games => Object.entries(book.g).sort((a, b) => b[1].t - a[1].t).map(([id]) => games.find(g => g.id === id)).filter(Boolean);
   const cover = g => (g.thumb ? h('span', { class: 'art pic' }, h('img', { src: A.thumb(g.id), alt: '', loading: 'lazy', width: 400, height: 400 })) : h('span', { class: 'art', html: ddakji(g.id, t(g.title)) }));
   const maker = g => (g.kind === 'user' ? w.by(g.by || w.noName) : g.made ? w.withAi(w.made[g.made]) : w.ours);
@@ -60,7 +65,7 @@
     const row = ids => ids.map(id => d.games.find(g => g.id === id)).filter(Boolean), funs = d.games.filter(g => g.fun).map(g => g.id), first = ids => [...new Set([...funs.filter(i => ids.includes(i)), ...ids])];
     // 큰 자리 두 개에 나온 게임은 바로 아래 줄에서 빼고, 추천 줄의 게임은 갈래 줄의 뒤쪽으로 보냅니다.
     const big = row(FIRST), picks = row([...new Set([...funs, ...PICKS])]).filter(g => !big.includes(g)), top = picks.slice(0, 8), later = list => [...list.filter(g => !top.includes(g) && !big.includes(g)), ...list.filter(g => top.includes(g) || big.includes(g))];
-    const music = later(row(first(MUSIC))), grow = later(row(first(GROW))), solid = later(row(first(SOLID))), did = recent(d.games).slice(0, 12);
+    const music = later(row(first(MUSIC))), grow = later(row(first(GROW))), solid = later(row(first(SOLID))), did = recent(d.games).slice(0, 12), old = rival(d.games);
     const mark = A.pick && await marks(d.games); if (mine !== token) return;
     const any = () => { const pool = [...big, ...picks.slice(0, 40)], left = pool.filter(g => !book.g[g.id]), from = left.length ? left : pool; A.go('/g/' + from[Math.floor(Math.random() * from.length)].id); };
     const grid = h('div', { class: 'grid', id: 'all' }), chips = Object.entries(w.kinds).filter(([k]) => !k || d.games.some(g => g.kinds?.includes(k))).map(([k, v]) => btn(v, () => { kind = k; shown = 24; fill(); }, 'chip', { 'data-k': k }));
@@ -76,7 +81,7 @@
       h('section', { class: 'hero' }, h('div', { class: 'band', 'aria-hidden': 'true' }, h('img', { src: A.pic('band.webp'), alt: '', width: 900, height: 585 }), h('img', { src: A.pic('bee.webp'), alt: '', class: 'bee' }), h('img', { src: A.pic('bits.webp'), alt: '', class: 'bits' })),
         h('div', { class: 'say' }, h('h1', {}, w.heroT), h('p', {}, w.heroS(d.games.length))),
         h('div', { class: 'two' }, big.map(g => link('/g/' + g.id, { class: 'bigcard' }, h('span', { class: 'lid' }, cover(g), bestOf(g)), h('b', {}, t(g.title)), h('small', {}, line(g)), h('span', { class: 'go' }, book.g[g.id] ? w.again : w.go))))),
-      h('section', { class: 'daily' }, day && link('/g/' + day.id, { class: 'dcard', id: 'daily' }, cover(day), h('span', {}, h('small', {}, w.dailyT), h('b', {}, t(day.title)), h('small', {}, book.g[day.id]?.s ? w.dailyDone : w.dailyS))), btn(w.any, any, 'btn dark', { id: 'any' })),
+      h('section', { class: 'daily' }, old && link('/g/' + old.g.id, { class: 'dcard old', id: 'rival' }, cover(old.g), h('span', {}, h('small', {}, w.rivalT), h('b', {}, t(old.g.title)), h('small', {}, w.rivalS(w.num(old.v))))), day && link('/g/' + day.id, { class: 'dcard', id: 'daily' }, cover(day), h('span', {}, h('small', {}, w.dailyT), h('b', {}, t(day.title)), h('small', {}, book.g[day.id]?.s ? w.dailyDone : w.dailyS))), btn(w.any, any, 'btn dark', { id: 'any' })),
       h('main', {}, d.mine.length ? [h('h2', {}, w.mineT), h('ul', { class: 'mine' }, d.mine.map(g => h('li', {}, link('/g/' + g.id, {}, t(g.title)), h('span', { class: 'tag ' + g.status }, w[g.status]), h('small', {}, w.players(g.players)),
         btn(w.del, async e => { const b = e.currentTarget; if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = w.delSure; return; } try { await A.call('DELETE', '/game/' + g.id); route(); } catch (x) { wrong(x); } }, 'text'))))] : null,
       mark || null,
@@ -120,7 +125,7 @@
       const gap = foe && +(foe.score - v).toFixed(2), who = foe && (foe.name || w.friend);
       const head = foe ? (gap < 0 ? w.won(who) : gap === 0 ? w.tie(who) : w.lost(who, w.num(gap)) + (foe.score > 0 && v > 0 ? ' ' + w.part(Math.floor(v / foe.score * 100)) : '')) : old === null || v > old ? w.newBest : w.yourBest + ' ' + w.num(board.best);
       under.className = 'under' + (foe && gap < 0 ? ' win' : ''); under.hidden = false;
-      under.replaceChildren(...[got.isNew || got.shine ? link('/album', { class: 'got' + (got.shine ? ' shine' : '') }, cover(g), h('span', {}, h('b', {}, got.shine ? w.gotShine : w.gotNew), h('small', {}, w.purseNow(owned())))) : null, h('div', { class: 'res' }, h('strong', {}, w.num(v)), h('p', {}, h('b', {}, head), h('span', {}, (board.daily ? w.todayRank : w.rank)(board.rank, board.total))), btn('×', () => { under.hidden = true; }, 'x', { 'aria-label': w.close })),
+      under.replaceChildren(...[got.isNew || got.shine || got.gold ? link('/album', { class: 'got' + (got.gold ? ' gold' : got.shine ? ' shine' : '') }, cover(g), h('span', {}, h('b', {}, got.gold ? w.gotGold : got.shine ? w.gotShine : w.gotNew), h('small', {}, w.purseNow(owned())))) : null, h('div', { class: 'res' }, h('strong', {}, w.num(v)), h('p', {}, h('b', {}, head), h('span', {}, (board.daily ? w.todayRank : w.rank)(board.rank, board.total))), btn('×', () => { under.hidden = true; }, 'x', { 'aria-label': w.close })),
         h('div', { class: 'row' }, foe && gap > 0 ? btn(w.retry, restart, 'btn yellow', { id: 'retry' }) : btn(foe && gap < 0 ? w.sendBack : w.send, challenge, 'btn yellow', { id: 'send' }), btn(w.next, nextGame, 'btn dark', { id: 'next' })), h('div', { class: 'row thin' }, foe && gap > 0 ? btn(w.send, challenge, 'text') : btn(w.again, restart, 'text'), btn(g.liked ? w.liked : w.like, async e => { const b = e.currentTarget; g.liked = !g.liked; b.textContent = g.liked ? w.liked : w.like; b.setAttribute('aria-pressed', g.liked); A.call('POST', `/game/${id}/like`, { on: g.liked }).catch(wrong); }, 'text', { 'aria-pressed': String(g.liked) }), btn(board.daily ? w.boardToday : w.board, () => { sheet(w.board, ranks(board)); }, 'text'))].filter(Boolean));
     }
     function challenge() {
@@ -152,7 +157,7 @@
     put(h('header', { class: 'top' }, link('/', { class: 'icon', 'aria-label': w.back }, '←'), h('h1', {}, w.albumT)),
       h('main', { class: 'album' }, h('section', { class: 'tally' }, h('strong', {}, String(has.length), h('i', {}, ' / ' + d.games.length)), h('div', {}, h('b', {}, w.ranks[step][1]), h('span', {}, up ? w.upTo(up[0] - has.length, up[1]) : w.topRank), h('span', {}, w.dayCount(book.days.length))), h('div', { class: 'gauge' }, h('i', { style: `width:${up ? Math.round((has.length - w.ranks[step][0]) / (up[0] - w.ranks[step][0]) * 100) : 100}%` }))),
         h('p', { class: 'lead' }, w.albumS),
-        has.length ? h('div', { class: 'tiles', id: 'tiles' }, has.map(g => link('/g/' + g.id, { class: 'tile' + (book.g[g.id].s ? ' shine' : '') }, cover(g), h('b', {}, t(g.title)), h('small', {}, w.num(book.g[g.id].b))))) : null,
+        has.length ? h('div', { class: 'tiles', id: 'tiles' }, has.map(g => link('/g/' + g.id, { class: 'tile' + (book.g[g.id].c ? ' gold' : book.g[g.id].s ? ' shine' : '') }, cover(g), h('b', {}, t(g.title)), h('small', {}, w.num(book.g[g.id].b))))) : null,
         h('h2', {}, w.albumLeft(left.length)), h('div', { class: 'tiles', id: 'left' }, left.slice(0, 30).map(g => link('/g/' + g.id, { class: 'tile empty' }, h('span', { class: 'blank', 'aria-hidden': 'true' }, '?'), h('b', {}, t(g.title)), h('small', {}, line(g)))))));
     document.title = w.albumT + ' · ' + w.name;
   }
