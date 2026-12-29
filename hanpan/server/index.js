@@ -133,8 +133,12 @@ app.use((err, req, res, next) => {
 });
 
 async function start(port = cfg.port) {
-  await db.setup();
+  // 데이터베이스도 잠들어 있다 깨는 중일 수 있어, 한 번 실패했다고 바로 꺼지지 않고 1분쯤 더 기다립니다.
+  for (let n = 1; ; n++) {
+    try { await db.setup(); break; }
+    catch (e) { console.error('DB 준비 실패', n, e.code || '', e.message); if (n >= 6) throw e; await new Promise(r => setTimeout(r, n * 3000)); }
+  }
   return new Promise(r => { const s = app.listen(port, () => r(s)); });
 }
-if (require.main === module) start().then(() => console.log('딱지파크: ' + cfg.siteUrl));
+if (require.main === module) start().then(() => console.log('딱지파크: ' + cfg.siteUrl), () => process.exit(1));
 module.exports = { start };

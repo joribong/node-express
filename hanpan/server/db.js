@@ -1,4 +1,5 @@
 // DATABASE_URL이 있으면 PostgreSQL을, 없으면 설치가 필요 없는 PGlite를 씁니다(개발용).
+const crypto = require('crypto');
 const path = require('path');
 const fs = require('fs');
 const { databaseUrl } = require('./config');
@@ -60,10 +61,14 @@ async function setup() {
   await prepare();
   await exec(SCHEMA);
   const ours = require('../games/list');
+  // 무료 서버는 잠들었다 깰 때마다 여기를 지나갑니다. 바뀐 게임만 다시 써서 빨리 열리고 데이터베이스 사용량도 아낍니다.
+  const had = new Map((await q(`select id, hash from games where kind = 'ours' and not (checked and status <> 'live')`)).map(g => [g.id, g.hash]));
   for (const g of ours) {
     const code = fs.readFileSync(path.join(__dirname, '..', 'games', g.id + '.html'), 'utf8');
-    await q(`insert into games (id, kind, title, how, code, hash, status, checked, thumb, kinds, made_with) values ($1,'ours',$2,$3,$4,$1,'live',true,$5,$6,$7)
-      on conflict (id) do update set title = excluded.title, how = excluded.how, code = excluded.code, thumb = excluded.thumb, kinds = excluded.kinds, made_with = excluded.made_with, status = case when games.checked then 'live' else games.status end`, [g.id, JSON.stringify(g.title), JSON.stringify(g.how), code, !!g.thumb, JSON.stringify(g.kinds), g.made || '']);
+    const hash = crypto.createHash('sha256').update(JSON.stringify(g) + code).digest('hex');
+    if (had.get(g.id) === hash) continue;
+    await q(`insert into games (id, kind, title, how, code, hash, status, checked, thumb, kinds, made_with) values ($1,'ours',$2,$3,$4,$8,'live',true,$5,$6,$7)
+      on conflict (id) do update set title = excluded.title, how = excluded.how, code = excluded.code, hash = excluded.hash, thumb = excluded.thumb, kinds = excluded.kinds, made_with = excluded.made_with, status = case when games.checked then 'live' else games.status end`, [g.id, JSON.stringify(g.title), JSON.stringify(g.how), code, !!g.thumb, JSON.stringify(g.kinds), g.made || '', hash]);
   }
   // 목록에서 뺀 우리 게임은 내립니다. 기록은 남겨 두어서, 다시 넣으면 그대로 살아납니다.
   await q(`update games set status = 'hidden' where kind = 'ours' and status = 'live' and not (id = any($1))`, [ours.map(g => g.id)]);
