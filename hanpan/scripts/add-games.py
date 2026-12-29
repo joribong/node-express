@@ -21,7 +21,7 @@ for d in sorted(pathlib.Path(sys.argv[1]).iterdir()):
     slug, meta, code = d.name, json.loads((d / 'meta.json').read_text()), (d / 'index.html').read_text()
     if not re.fullmatch(r'[a-z0-9-]{2,30}', slug) or slug in ours:
         print('건너뜀(이름):', slug); continue
-    if 'HANPAN' not in code or len(code) > 500_000:
+    if 'HANPAN' not in code or len(code) > 900_000:
         print('건너뜀(점수 없음 또는 너무 큼):', slug); continue
     im = Image.open(d / 'thumb.png').convert('RGB')
     s = min(im.size); l, t = (im.width - s) // 2, (im.height - s) // 2

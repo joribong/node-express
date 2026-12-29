@@ -3677,5 +3677,57 @@
    "quick",
    "funny"
   ]
+ },
+ {
+  "id": "rocket3d",
+  "title": {
+   "ko": "뚝딱 로켓 공장 3D",
+   "en": "Tiny Rocket Works 3D"
+  },
+  "how": {
+   "ko": "엔진과 연료통을 쌓아 나만의 로켓을 만들고 쏘아 올려요! 구름 섬에서 달, 화성, 별나라까지 얼마나 높이 갈까요?",
+   "en": "Stack engines and tanks into your own rocket, then launch! From cloud island to the Moon, Mars and the land of stars."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "crossing",
+  "title": {
+   "ko": "붕붕 교차로 대장",
+   "en": "Crossing Boss"
+  },
+  "how": {
+   "ko": "차를 톡 치면 멈추고, 다시 톡 치면 출발! 동물 친구들의 차가 부딪히지 않게 보내 주세요. 구급차에게는 길을 비켜 줘요.",
+   "en": "Tap a car to stop it, tap again to go. Keep the animal drivers from bumping, and clear the way for the ambulance!"
+  },
+  "thumb": true,
+  "made": "chatgpt",
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "wakemoon",
+  "title": {
+   "ko": "잠든 달을 깨워라",
+   "en": "Wake the Moon"
+  },
+  "how": {
+   "ko": "등불을 든 고슴도치와 다섯 그림 속을 여행해요. 문지르고 잇고 노래를 따라 하며 잠든 달을 깨워 주세요. 숨은 반딧불이 25마리도 찾아보세요.",
+   "en": "Travel through five living pictures with a hedgehog and its lantern. Rub, join and sing along to wake the moon, and find 25 hidden fireflies."
+  },
+  "thumb": true,
+  "made": "chatgpt",
+  "kinds": [
+   "brain",
+   "calm",
+   "funny"
+  ]
  }
 ]
