@@ -3231,12 +3231,12 @@
  {
   "id": "rhythmland",
   "title": {
-   "ko": "톡톡 리듬 극장",
-   "en": "Tap Tap Rhythm Theatre"
+   "ko": "톡톡 리듬 극장 3D",
+   "en": "Tap Tap Rhythm Theatre 3D"
   },
   "how": {
-   "ko": "당근 뽑기, 공 튕기기, 개구리 합창까지! 귀로 듣고 한 손가락으로 톡톡, 여섯 가지 음악 무대.",
-   "en": "Pull carrots, bounce balls, sing with frogs! Six musical stages you play by ear with one finger."
+   "ko": "당근 뽑기, 물개 농구, 개구리 합창, 코끼리 풍선까지! 한 손가락으로 톡톡, 여덟 가지 음악 무대를 열고 내 극장을 키워요.",
+   "en": "Carrot pulling, seal basketball, frog choir, elephant balloons! Play eight musical stages with one finger and grow your own theatre."
   },
   "thumb": true,
   "kinds": [
@@ -3558,6 +3558,22 @@
   "kinds": [
    "brain",
    "calm"
+  ]
+ },
+ {
+  "id": "forgebeats",
+  "title": {
+   "ko": "불꽃 대장간",
+   "en": "Forge of Beats"
+  },
+  "how": {
+   "ko": "꼬마 곰 대장장이와 박자에 맞춰 톡, 꾹, 쓱! 망치 소리가 멜로디가 되고 보물 열두 개가 진열장을 채워요.",
+   "en": "Tap, hold and swipe to the beat with a bear cub smith. Every strike plays the tune and forges a treasure."
+  },
+  "thumb": true,
+  "made": "chatgpt",
+  "kinds": [
+   "quick"
   ]
  }
 ]

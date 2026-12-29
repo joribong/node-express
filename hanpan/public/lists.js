@@ -1,9 +1,9 @@
 // 처음 화면의 줄. 직접 해 보고 고른 것이고, 인기 순위가 아닙니다. 서버(오늘의 한 판)와 화면이 함께 씁니다.
 (function (root) {
   const LISTS = {
-    first: ['honeybees', 'rhythmland'],
-    picks: ['honeybees', 'rhythmland', 'beathero', 'forestmart', 'magnetking', 'desertrain', 'songgarden', 'dragonranch', 'marblebox', 'bearband', 'fruitbeat', 'obby3d', 'moonmine', 'planetgrow', 'beatrider', 'pianotiles', 'octo', 'sandbox', 'groomer', 'holecity', 'fossil', 'dj', 'pottery', 'spelltower', 'boo', 'petleague', 'island', 'puprun', 'hexvillage', 'metro', 'hedgehog', 'catking', 'detective', 'snow', 'ants', 'cloud', 'claw', 'cart', 'attic', 'photo', 'park', 'bowling', 'pinball', 'fishing', 'chicken', 'croc', 'frog', 'ghosts', 'sketch', 'snatch'],
-    music: ['songgarden', 'bearband', 'marblebox', 'rhythmland', 'beatrider', 'fruitbeat', 'rhythmtug', 'drumbuddy', 'starwalk', 'pianotiles', 'dj', 'sushi', 'catchoir', 'ricecake', 'ropejump'],
+    first: ['honeybees', 'forgebeats'],
+    picks: ['honeybees', 'forgebeats', 'rhythmland', 'beathero', 'forestmart', 'magnetking', 'desertrain', 'songgarden', 'dragonranch', 'marblebox', 'bearband', 'fruitbeat', 'obby3d', 'moonmine', 'planetgrow', 'beatrider', 'pianotiles', 'octo', 'sandbox', 'groomer', 'holecity', 'fossil', 'dj', 'pottery', 'spelltower', 'boo', 'petleague', 'island', 'puprun', 'hexvillage', 'metro', 'hedgehog', 'catking', 'detective', 'snow', 'ants', 'cloud', 'claw', 'cart', 'attic', 'photo', 'park', 'bowling', 'pinball', 'fishing', 'chicken', 'croc', 'frog', 'ghosts', 'sketch', 'snatch'],
+    music: ['rhythmland', 'forgebeats', 'beathero', 'songgarden', 'bearband', 'marblebox', 'beatrider', 'fruitbeat', 'rhythmtug', 'drumbuddy', 'starwalk', 'pianotiles', 'dj', 'sushi', 'catchoir', 'ricecake', 'ropejump'],
     grow: ['honeybees', 'forestmart', 'magnetking', 'dragonranch', 'planetgrow', 'aquarium', 'moonmine', 'antking', 'holecity', 'hexvillage', 'metro', 'island', 'garden', 'petleague', 'chicken', 'merchant', 'factory', 'mergeshop', 'mushking'],
     solid: ['obby3d', 'forestmart', 'holecity', 'beatrider', 'kart3d', 'coaster3d', 'heli3d', 'icebump', 'sheepmow', 'mushking', 'chess3d', 'flipdisc', 'taxi3d', 'beetle', 'pigball', 'blockisle', 'skyflight', 'bunnydash', 'cheesemaze', 'bathblast', 'kitchen', 'tinystar', 'sneakcat', 'carsoccer', 'archery3d', 'forklift', 'jellytower', 'cube3d']
   };
