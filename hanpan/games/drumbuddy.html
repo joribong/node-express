@@ -134,8 +134,8 @@ deer(G){bod(G,{c:'#c99a6a',b:'#fff3e0',f:'#8a5f3c',h:'#d8aa7a',mo:0});for(const 
 const lpx=(a,b,t)=>a+(b-a)*t,WHO=['hog','frog','rabbit','fox','owl','bear','squirrel','deer'],
 /* place on the stage: x, step, z */ST=[[-3.25,0,-.4],[3.25,0,-.4],[-2.05,1,-2.7],[2.05,1,-2.7],[-4.55,1,-2.7],[4.55,1,-2.7],[-3.1,2,-4.9],[3.1,2,-4.9]],HY=[0,1.15,2.5],
 SKY=[['#8fd3ff','#e8f8ff'],['#a5d8ff','#fff3d0'],['#ffc58a','#ffeec4'],['#ff9f8a','#ffdcae'],['#c77bb5','#ffc09a'],['#6d55b5','#e59ac0'],['#3f3d8f','#a679c4'],['#2a2b70','#7a5fb8'],['#1f1f5c','#6a4fb0']],
-TB=.52,camB={e:[0,SN(TB)*60,CS(TB)*60],t:[0,0,0],w:180/60/40,near:20,far:100,l:[-.4,.9,.35]},at=(X,Y)=>[(X-180)/40,(300-Y)/40*CS(TB),-(300-Y)/40*SN(TB)],
-camS={e:[0,4.6,11.5],t:[0,-1.15,-.6],w:.47,near:2,far:80,l:[-.45,.8,.65]},
+TB=.52,camB={e:[0,SN(TB)*60,CS(TB)*60],t:[0,0,0],w:180/60/40,near:20,far:100,q:1.6,l:[-.4,.9,.35]},at=(X,Y)=>[(X-180)/40,(300-Y)/40*CS(TB),-(300-Y)/40*SN(TB)],
+camS={e:[0,4.6,11.5],t:[0,-1.15,-.6],w:.47,near:2,far:80,q:1.6,l:[-.45,.8,.65]},
 make=()=>{if(M)return M;M={};const m=f=>{const G=G3.geo();f(G);return G.mesh()};for(const k of[...WHO,'raccoon'])M[k]=m(AN[k]);
 M.sh=m(G=>G.tube(0,0,0,.62,.62,.012,'#33284a',18));
 const drum=(c,r,h)=>G=>{G.tube(0,0,0,r*.93,r,h,c,26,'#fffbe8');G.tube(0,h-.1,0,r*1.05,r*1.05,.12,c,26,'#fffbe8');G.tube(0,0,0,r*.98,r*.98,.1,'#ffffff',26);for(let i=0;i<14;i++){const a=i/14*6.283;sb(G,SN(a)*r*.985,h*.36+(i%2)*h*.26,CS(a)*r*.985,.06,'#fff3b8',.06,.06)}G.tube(0,h+.021,0,r*.6,r*.6,.006,c,22);G.tube(0,h+.028,0,r*.44,r*.44,.006,'#fffbe8',22);G.tube(0,h+.035,0,r*.22,r*.22,.006,c,16)};
