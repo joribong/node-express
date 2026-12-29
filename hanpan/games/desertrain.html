@@ -68,7 +68,7 @@ function trace(s){let prev;for(let pt of s.p){if(pt&&prev)dig(s,...prev,...pt);p
 function tick(s,live=false){
  const {l,a,wet,x}=s,t=++s.t
  let period=l<2?2:l<5?3:4
- if(t%period===0&&s.out<360){
+ if(t%period===0&&s.out<540&&(s.dug||!live)){
  for(let j=0;j<(l===7?2:1);j++){
  let i=3500+(j?76:s.p[0][0])+((t/period|0)%5)-2
  if(!a[i]){a[i]=j?7:6;s.out++}
@@ -99,7 +99,7 @@ function tick(s,live=false){
  }
  let b=i+100
  if(a[b]===3){s.steam++;a[i]=0;if(live&&t%4===0)burst(u*4,y*4,'#fff9e3',3);continue}
- if(a[b]===4&&++wet[b]>=15){a[b]=0;wet[b]=0}
+ if(a[b]===4&&++wet[b]>=8){a[b]=0;wet[b]=0}
  let r=l===9&&t%4===0?1:((i*31+t*13+y)%7<3?1:-1)
  let m=i
  if(l===9&&t%4===0&&u<99&&!a[b+1])m=b+1
@@ -420,9 +420,9 @@ function drawPlay(){
  let v=(time*112+j*93)%440-20;line([v,180+40*j],[v+17,180+40*j],2,white)}
  for(let j=0;j<(level===7?2:1);j++){
  let u=(j?76:s.p[0][0])*4+2
- if(s.out<360)for(let h=-1;h<=1;h++)oval(u+7*h,130+(s.t*2+h*6)%14,2,5,j?pink:blue,1)
+ if(s.out<540)for(let h=-1;h<=1;h++)oval(u+7*h,130+(s.t*2+h*6)%14,2,5,j?pink:blue,1)
  at(u,119+3*Math.sin(time*3),.68,cloud)}
- if(hinted||level===0&&!s.dug){
+ if(hinted||level===0&&s.got<10){
  let prev
  for(let pt of s.p){
  if(prev&&pt){
@@ -449,7 +449,7 @@ function drawPlay(){
  label(s.got+' / '+s.need,152,53,14,ink,2,white)
  let t=Math.ceil(left)
  label(Math.floor(t/60)+':'+String(t%60).padStart(2,'0'),276,52,21,t<30?'#ce3441':ink)
- let tip=s.out>=360&&!delay?L('물이 부족하면 다시 파기를 눌러요','Out of rain? Tap Reset to refill.'):tips[level],mid=tip.lastIndexOf(' ',Math.ceil(tip.length*.62))
+ let tip=s.out>=540&&!delay?L('물이 부족하면 다시 파기를 눌러요','Out of rain? Tap Reset to refill.'):tips[level],mid=tip.lastIndexOf(' ',Math.ceil(tip.length*.62))
  if(tip.length>(ko?12:21)&&mid>0){
  label(tip.slice(0,mid),200,636,15,ink,4,white,190)
  label(tip.slice(mid+1),200,655,15,ink,4,white,190)
@@ -473,7 +473,7 @@ function frame(now){
  }else{
  left=Math.max(0,left-dt)
  if(!left)finish()
- else{acc+=Math.min(.2,dt)*60
+ else{acc+=Math.min(.2,dt)*(s.dug&&active===null?96:60)
  while(acc>=1&&!delay){acc--;tick(s,true);if(s.got>=s.need)win()}}}}
  dt=Math.min(dt,.05);shake=Math.max(0,shake-40*dt);pop=Math.max(0,pop-5*dt)
  c.save()

@@ -3643,5 +3643,39 @@
    "funny",
    "two"
   ]
+ },
+ {
+  "id": "ottersurf",
+  "title": {
+   "ko": "수달 서퍼 파도타기",
+   "en": "Otter Surf"
+  },
+  "how": {
+   "ko": "파도를 타고 내려가 속도를 모은 뒤 하늘로 날아올라요. 빙글 돌고 반듯하게 착지하면 큰 점수! 펠리컨과 하이파이브도 해요.",
+   "en": "Drop down the wave for speed, then fly off the top. Spin, land straight and score big. High-five the pelicans on the way!"
+  },
+  "thumb": true,
+  "made": "gemini",
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "popghost",
+  "title": {
+   "ko": "쏙 들어가는 유령",
+   "en": "Pop-in Ghost"
+  },
+  "how": {
+   "ko": "우산, 고양이, 자전거 속으로 쏙! 밀어서 옮겨 타며 하늘에서 콤보를 이어요. 너구리의 유령 청소기를 조심하세요.",
+   "en": "Pop into umbrellas, cats and bicycles! Swipe to jump from one to the next and keep the combo in the air. Watch out for the raccoon's ghost vacuum."
+  },
+  "thumb": true,
+  "made": "gemini",
+  "kinds": [
+   "quick",
+   "funny"
+  ]
  }
 ]

@@ -549,7 +549,7 @@ function begin(){
  initAudio();mode="play";sent=false;elapsed=0;score=0;load=0;partsEarned=0;repelled=0;meteorCount=0;
  travel=0;startedMoving=false;movedRecently=0;unlocked=0;tutorial=0;
  input=null;aim={x:0,y:-1};keys.clear();cargo=[];flying=[];pouring=[];particles=[];floaters=[];
- activeDeposit=null;meteor=null;nextMeteor=18;nextEnemy=14;nextSpawn=0;
+ activeDeposit=null;homing=false;meteor=null;nextMeteor=18;nextEnemy=14;nextSpawn=0;
  overdrive=false;combo=0;lastCatch=-10;shake=0;flash=.4;worldId=0;autoRefill=0;
  player={x:CENTER,y:CENTER+130,vx:0,vy:0,dash:0,cd:0,joy:0,hurt:0,phase:0,dir:0,inv:0};
  cam={x:player.x,y:player.y};
@@ -794,6 +794,7 @@ function updateWorldItems(dt){
  }
  }
 }
+let homing=false;
 function updatePlayer(dt){
  player.cd=Math.max(0,player.cd-dt);player.dash=Math.max(0,player.dash-dt);
  player.joy=Math.max(0,player.joy-dt);player.hurt=Math.max(0,player.hurt-dt);player.inv=Math.max(0,player.inv-dt);
@@ -807,6 +808,8 @@ function updatePlayer(dt){
  dy=Number(keys.has("arrowdown")||keys.has("s"))-Number(keys.has("arrowup")||keys.has("w"))
  }
  let mag=Math.hypot(dx,dy);
+ if(mag>.1&&input)homing=false;
+ if(homing&&mag<=.1){let hx=CENTER-player.x,hy=CENTER-player.y,hd=Math.max(1,Math.hypot(hx,hy));dx=hx/hd;dy=hy/hd;mag=1}
  if(mag>.1){
  aim={x:dx/mag,y:dy/mag};
  if(mag>1){dx/=mag;dy/=mag}
@@ -828,8 +831,10 @@ function updatePlayer(dt){
  player.phase+=traveled*.017;
  cam.x=mix(cam.x,clamp(player.x,174,MAP-174),1-Math.exp(-10*dt));
  cam.y=mix(cam.y,clamp(player.y,204,MAP-204),1-Math.exp(-10*dt));
- if(nearFurnace()&&load>0&&clock>toastUntil){
- notify(L("지금 손을 떼면 제련!","Release now to smelt!"),.75)
+ if(nearFurnace()&&homing)homing=load>0&&!activeDeposit;
+ if(nearFurnace()&&load>0&&!activeDeposit&&(homing||load>=capacity()*.12||clock>toastUntil)){
+ if(load>=capacity()*.12||homing)deposit();
+ else notify(L("지금 손을 떼면 제련!","Release now to smelt!"),.75)
  }
 }
 function updateEffects(dt){
@@ -1074,9 +1079,9 @@ function drawHud(){
  drawSound(374,28);
  for(let i=0;i<3;i++){
  let x=7+i*130,sel=planet===i,open=i<=unlocked;
- box(x,57,126,36,12,sel?"#fff2cb":open?"#4e7282":"#344d5c",sel?"#ffbb50":"#5d7f8d",sel?2.5:1.3);
+ box(x,57,126,36,12,sel?"#fff2cb":open?"#ffd97d":"#344d5c",sel?"#ffbb50":open?"#ff9f2e":"#5d7f8d",sel?2.5:1.3);
  planetIcon(i,x+18,75,.82);
- text(planetNames[i],x+35,open?75:69,ko?12:11,sel?INK:open?"#f1faf1":"#9eb4bf","left",850,86);
+ text(planetNames[i],x+35,open?75:69,ko?12:11,open?INK:"#9eb4bf","left",850,86);
  if(!open)text(unlockAt[i]+" kg",x+35,83,9,"#d0b781","left")
  }
  box(10,99,380,5,2.5,"#172d3b");box(10,99,380*clamp(1-elapsed/180,0,1),5,2.5,overdrive?"#ffae55":"#76dfba")
@@ -1109,7 +1114,7 @@ function drawBottom(){
  text(overdrive?L("자력 폭주 · 무제한","OVERDRIVE · UNLIMITED"):fmt(load)+" / "+fmt(cap)+" kg",200,581.5,10,"#fff9db","center",900);
  let s="";
  if(clock<toastUntil)s=toast;
- else if(nearFurnace()&&load>0)s=L("손을 떼면 고물을 녹여요!","Release to smelt your scrap!");
+ else if(nearFurnace()&&load>0)s=L("고물을 녹여요!","Smelting your scrap!");
  else if(load>=cap*.85&&!overdrive)s=L("용광로로 돌아가세요!","Return to the furnace!");
  else if(elapsed<10)s=L("끌어서 이동 · 가까운 고물이 착착!","Drag to move · Scrap sticks automatically!");
  else if(overdrive)s=L("끝나기 전에 용광로에서 제련하세요!","Smelt before time runs out!");
@@ -1168,7 +1173,7 @@ function pointHome(){
  let dx=CENTER-player.x,dy=CENTER-player.y;
  let d=Math.hypot(dx,dy);
  if(d>0){aim={x:dx/d,y:dy/d}}
- notify(L("주황 화살표 방향으로 끌어주세요!","Drag toward the orange arrow!"),2.2);
+ homing=true;notify(L("용광로로 돌아가요!","Heading to the furnace!"),1.6);
  burst(player.x,player.y,"#fff5b3",8,1);sound(0)
 }
 function pointerDown(p,id){
