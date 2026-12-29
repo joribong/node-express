@@ -3812,5 +3812,22 @@
    "calm",
    "funny"
   ]
+ },
+ {
+  "id": "chickparade",
+  "title": {
+   "ko": "삐약삐약 병아리 대행진 3D",
+   "en": "Chick Parade 3D"
+  },
+  "how": {
+   "ko": "한 마리가 백 마리로! 더 많이 불어나는 문을 재빨리 골라 병아리 떼를 키우고, 심술 고양이 대장을 물리치세요.",
+   "en": "One chick becomes a hundred! Pick the gate that grows your flock the most, dodge the traps and chase off the grumpy cat."
+  },
+  "thumb": true,
+  "kinds": [
+   "brain",
+   "quick",
+   "funny"
+  ]
  }
 ]

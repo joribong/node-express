@@ -2,6 +2,7 @@
 window.LINES = {
   capybara: ["퐁당 담그고 뽀득 밀기", "Soak, scrub and stack"],
   pirate3d: ["보물 캐서 배 키우기", "Dig treasure, grow your ship"],
+  chickparade: ["병아리 떼 불리기", "Grow a giant chick crowd"],
   washday: ["물줄기로 반짝 씻기", "Spray it sparkling clean"],
   peekaboo: ["마을을 돌려 동물 찾기", "Spin the village, find friends"],
   toyfactory: ["기계를 놓아 노래 만드는 공장", "Build a belt that sings"],

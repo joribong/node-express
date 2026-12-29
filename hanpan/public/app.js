@@ -16,7 +16,7 @@
   const copy = (s, ok) => navigator.clipboard.writeText(s).then(() => toast(ok), () => toast(w.fail));
   let kind = '', token = 0, leave = () => {}, made = { idea: '', code: '', title: '', how: '', made: '' };
 
-  const { first: FIRST, picks: PICKS, music: MUSIC, grow: GROW, solid: SOLID, story: STORY, party: PARTY } = window.LISTS, LINES = window.LINES || {};
+  const { first: FIRST, picks: PICKS, music: MUSIC, grow: GROW, solid: SOLID, story: STORY, party: PARTY, sets: SETS } = window.LISTS, LINES = window.LINES || {};
   const line = g => LINES[g.id]?.[lang === 'ko' ? 0 : 1] || t(g.how);
   // ---------- 내 딱지 ----------
   // 한 판을 끝낸 게임의 딱지를 이 브라우저에만 모읍니다. 서버로는 보내지 않습니다.
@@ -34,6 +34,8 @@
     if (book.days.at(-1) !== today()) book.days = [...book.days, today()].slice(-400);
     keepBook(); return { isNew, shine, gold };
   }
+  const setNames = { music: w => w.musicT, grow: w => w.growT, story: w => w.storyT, solid: w => w.solidT, party: w => w.partyT };
+  const setOf = id => Object.keys(SETS).find(k => SETS[k].includes(id)), setHas = k => SETS[k].filter(id => book.g[id]).length;
   // 지난번의 나: 오늘이 아닌 날에 남긴 기록 가운데 가장 최근 것
   const rival = games => { const [id, e] = Object.entries(book.g).filter(([id, e]) => !e.c && games.some(g => g.id === id) && (today(e.t) !== today() ? e.b > 0 : e.o > 0)).sort((a, b) => b[1].t - a[1].t)[0] || []; return id && { g: games.find(g => g.id === id), v: today(e.t) !== today() ? e.b : e.o }; };
   const recent = games => Object.entries(book.g).sort((a, b) => b[1].t - a[1].t).map(([id]) => games.find(g => g.id === id)).filter(Boolean);
@@ -127,7 +129,7 @@
       const gap = foe && +(foe.score - v).toFixed(2), who = foe && (foe.name || w.friend);
       const head = foe ? (gap < 0 ? w.won(who) : gap === 0 ? w.tie(who) : w.lost(who, w.num(gap)) + (foe.score > 0 && v > 0 ? ' ' + w.part(Math.floor(v / foe.score * 100)) : '')) : old === null || v > old ? w.newBest : w.yourBest + ' ' + w.num(board.best);
       under.className = 'under' + (foe && gap < 0 ? ' win' : ''); under.hidden = false;
-      under.replaceChildren(...[got.isNew || got.shine || got.gold ? link('/album', { class: 'got' + (got.gold ? ' gold' : got.shine ? ' shine' : '') }, cover(g), h('span', {}, h('b', {}, got.gold ? w.gotGold : got.shine ? w.gotShine : w.gotNew), h('small', {}, w.purseNow(owned())))) : null, h('div', { class: 'res' }, h('strong', {}, w.num(v)), h('p', {}, h('b', {}, head), h('span', {}, (board.daily ? w.todayRank : w.rank)(board.rank, board.total))), btn('×', () => { under.hidden = true; }, 'x', { 'aria-label': w.close })),
+      under.replaceChildren(...[got.isNew || got.shine || got.gold ? link('/album', { class: 'got' + (got.gold ? ' gold' : got.shine ? ' shine' : '') }, cover(g), h('span', {}, h('b', {}, got.gold ? w.gotGold : got.shine ? w.gotShine : w.gotNew), h('small', {}, got.isNew && setOf(id) ? (setHas(setOf(id)) === 6 ? w.setDone(setNames[setOf(id)](w)) : w.setNow(setNames[setOf(id)](w), setHas(setOf(id)))) : w.purseNow(owned())))) : null, h('div', { class: 'res' }, h('strong', {}, w.num(v)), h('p', {}, h('b', {}, head), h('span', {}, (board.daily ? w.todayRank : w.rank)(board.rank, board.total))), btn('×', () => { under.hidden = true; }, 'x', { 'aria-label': w.close })),
         h('div', { class: 'row' }, foe && gap > 0 ? btn(w.retry, restart, 'btn yellow', { id: 'retry' }) : btn(foe && gap < 0 ? w.sendBack : w.send, challenge, 'btn yellow', { id: 'send' }), btn(w.next, nextGame, 'btn dark', { id: 'next' })), h('div', { class: 'row thin' }, foe && gap > 0 ? btn(w.send, challenge, 'text') : btn(w.again, restart, 'text'), btn(g.liked ? w.liked : w.like, async e => { const b = e.currentTarget; g.liked = !g.liked; b.textContent = g.liked ? w.liked : w.like; b.setAttribute('aria-pressed', g.liked); A.call('POST', `/game/${id}/like`, { on: g.liked }).catch(wrong); }, 'text', { 'aria-pressed': String(g.liked) }), btn(board.daily ? w.boardToday : w.board, () => { sheet(w.board, ranks(board)); }, 'text'))].filter(Boolean));
     }
     function challenge() {
@@ -159,7 +161,9 @@
     put(h('header', { class: 'top' }, link('/', { class: 'icon', 'aria-label': w.back }, '←'), h('h1', {}, w.albumT)),
       h('main', { class: 'album' }, h('section', { class: 'tally' }, h('strong', {}, String(has.length), h('i', {}, ' / ' + d.games.length)), h('div', {}, h('b', {}, w.ranks[step][1]), h('span', {}, up ? w.upTo(up[0] - has.length, up[1]) : w.topRank), h('span', {}, w.dayCount(book.days.length))), h('div', { class: 'gauge' }, h('i', { style: `width:${up ? Math.round((has.length - w.ranks[step][0]) / (up[0] - w.ranks[step][0]) * 100) : 100}%` }))),
         h('p', { class: 'lead' }, w.albumS),
-        has.length ? h('div', { class: 'tiles', id: 'tiles' }, has.map(g => link('/g/' + g.id, { class: 'tile' + (book.g[g.id].c ? ' gold' : book.g[g.id].s ? ' shine' : '') }, cover(g), h('b', {}, t(g.title)), h('small', {}, w.num(book.g[g.id].b))))) : null,
+        h('h2', {}, w.setT), h('div', { class: 'sets', id: 'sets' }, Object.keys(SETS).sort((a, b) => setHas(b) % 6 - setHas(a) % 6).map(k => h('section', { class: 'set' + (setHas(k) === 6 ? ' full' : '') }, h('b', {}, setNames[k](w)), h('span', {}, setHas(k) === 6 ? w.setFull : setHas(k) + ' / 6'),
+          h('div', {}, SETS[k].map(id => d.games.find(g => g.id === id)).filter(Boolean).map(g => link('/g/' + g.id, { class: book.g[g.id] ? 'on' : '', title: t(g.title), 'aria-label': t(g.title) }, cover(g))))))),
+        has.length ? h('h2', {}, w.hasT(has.length)) : null, has.length ? h('div', { class: 'tiles', id: 'tiles' }, has.map(g => link('/g/' + g.id, { class: 'tile' + (book.g[g.id].c ? ' gold' : book.g[g.id].s ? ' shine' : '') }, cover(g), h('b', {}, t(g.title)), h('small', {}, w.num(book.g[g.id].b))))) : null,
         h('h2', {}, w.albumLeft(left.length)), h('div', { class: 'tiles', id: 'left' }, left.slice(0, 30).map(g => link('/g/' + g.id, { class: 'tile empty' }, h('span', { class: 'blank', 'aria-hidden': 'true' }, '?'), h('b', {}, t(g.title)), h('small', {}, line(g)))))));
     document.title = w.albumT + ' · ' + w.name;
   }

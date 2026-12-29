@@ -860,7 +860,7 @@ h1{
     const m=machine.getBoundingClientRect();
     screenW=b.width;
     screenH=b.height;
-    dpr=Math.min(3,devicePixelRatio||1);
+    dpr=Math.min(2,devicePixelRatio||1);
     canvas.width=Math.round(screenW*dpr);
     canvas.height=Math.round(screenH*dpr);
     ctx.setTransform(dpr,0,0,dpr,0,0);
@@ -2285,7 +2285,7 @@ h1{
 
     if(shadow){
       c.shadowColor="#291e5240";
-      c.shadowBlur=4.5;
+      c.shadowBlur=0;
       c.shadowOffsetY=3;
     }
 

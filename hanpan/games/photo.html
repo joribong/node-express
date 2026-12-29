@@ -2402,7 +2402,7 @@ function resize(){
   const r=game.getBoundingClientRect();
   W=r.width;
   H=r.height;
-  DPR=Math.min(2.5,devicePixelRatio||1);
+  DPR=Math.min(2,devicePixelRatio||1);
 
   canvas.width=Math.round(W*DPR);
   canvas.height=Math.round(H*DPR);
