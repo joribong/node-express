@@ -117,9 +117,10 @@
     const g = d.game, title = t(g.title); let board = d.board, timer, seen = false;
     const st = stage(id, { score: v => { clearTimeout(timer); timer = setTimeout(() => ended(v), 900); }, error: () => { if (!seen) { seen = true; toast(w.hintErr); } } });
     const under = h('div', { class: 'under', hidden: true });
+    if (MUSIC.includes(id) && !play.told) { play.told = true; setTimeout(() => mine === token && toast(w.soundOn), 700); } // 소리가 중요한 게임은 처음 한 번만 알려 줍니다.
     const restart = () => { under.hidden = true; st.start(); };
     // 방금 한 것과 같은 갈래에서 아직 안 해 본 게임을 먼저 권합니다.
-    const kin = [MUSIC, GROW, SOLID].find(l => l.includes(id)) || PICKS, near = [...new Set([...kin, ...PICKS])].filter(x => x !== id && !book.g[x]).slice(0, 12);
+    const kin = [MUSIC, PARTY, STORY, GROW, SOLID].find(l => l.includes(id)) || PICKS, near = [...new Set([...(SETS[setOf(id)] || []), ...kin, ...PICKS])].filter(x => x !== id && !book.g[x]).slice(0, 12);
     const nextGame = async () => { try { A.go('/g/' + (await A.call('GET', '/next?not=' + encodeURIComponent(id) + '&from=' + near.join(','))).id); } catch (e) { wrong(e); } };
     async function ended(v) {
       const old = board.best;
