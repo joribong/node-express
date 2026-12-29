@@ -88,17 +88,33 @@ app.use('/api', api);
 app.use('/font', express.static(path.dirname(require.resolve('@fontsource/black-han-sans/package.json')), { maxAge: '30d' }));
 const page = fs.readFileSync(path.join(PUBLIC, 'index.html'), 'utf8');
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-const langOf = req => (/^\s*ko/i.test(req.headers['accept-language'] || '') ? 'ko' : 'en');
+// 검색으로 온 로봇은 말을 알려 주지 않으므로, 주소 끝의 ?l=ko 또는 ?l=en으로 나눕니다.
+const langOf = req => (['ko', 'en'].includes(req.query.l) ? req.query.l : /^\s*ko/i.test(req.headers['accept-language'] || '') ? 'ko' : 'en');
 const pick = (t, l) => t[l] || t.any || t.en;
-const show = (req, res, title, about, status = 200, thumb = null) => {
-  const l = langOf(req);
-  res.status(status).set({ 'Cache-Control': 'no-cache', Vary: 'Accept-Language' }).type('html').send(page.replace(/\{\{(\w+)\}\}/g, (_, k) => esc({ lang: l, title, about, url: cfg.siteUrl + req.path, image: cfg.siteUrl + (thumb ? `/thumb/${thumb}.jpg` : '/card.jpg'), contact: cfg.contact }[k] ?? '')));
+const nobody = { id: '00000000-0000-0000-0000-000000000000' };
+let shelf = { at: 0, list: [] }; // 검색 로봇에게 보여 줄 게임 목록. 5분 동안 다시 묻지 않습니다.
+const games = async () => { if (Date.now() - shelf.at > 300_000) shelf = { at: Date.now(), list: (await S.home(nobody)).games }; return shelf.list; };
+// 화면을 그리는 코드가 돌기 전에, 그리고 검색 로봇에게 보이는 글입니다.
+const links = (list, l) => `<ul>${list.map(g => `<li><a href="/g/${esc(g.id)}">${esc(pick(g.title, l))}</a></li>`).join('')}</ul>`;
+const show = (req, res, title, about, status = 200, thumb = null, body = '', find = true) => {
+  const l = langOf(req), url = cfg.siteUrl + req.path;
+  const more = status === 200 && find ? `<link rel="canonical" href="${esc(url)}?l=${l}">` + ['ko', 'en'].map(x => `<link rel="alternate" hreflang="${x}" href="${esc(url)}?l=${x}">`).join('') : '<meta name="robots" content="noindex">';
+  res.status(status).set({ 'Cache-Control': 'no-cache', Vary: 'Accept-Language' }).type('html').send(page.replace(/\{\{(\w+)\}\}/g, (_, k) => (k === 'body' ? body : k === 'more' ? more : esc({ lang: l, title, about, url, image: cfg.siteUrl + (thumb ? `/thumb/${thumb}.jpg` : '/card.jpg'), contact: cfg.contact }[k] ?? ''))));
 };
-const plain = (req, res) => { const w = WORDS[langOf(req)]; show(req, res, w.name + ' · ' + w.slogan, w.about); };
+const plain = wrap(async (req, res) => {
+  const l = langOf(req), w = WORDS[l];
+  show(req, res, w.name + ' · ' + w.slogan, w.about, 200, null, req.path === '/' ? `<div class="pre"><h1>${esc(w.name)}</h1><p>${esc(w.about)}</p>${links(await games(), l)}</div>` : '');
+});
+app.get('/robots.txt', (req, res) => res.type('text').send(`User-agent: *\nDisallow: /raw/\nSitemap: ${cfg.siteUrl}/sitemap.xml\n`));
+app.get('/sitemap.xml', limit('map', 20), wrap(async (req, res) => {
+  const at = ['/', ...(await games()).map(g => '/g/' + g.id)].map(p => cfg.siteUrl + p);
+  res.type('xml').send(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${at.flatMap(u => ['ko', 'en'].map(l => `<url><loc>${esc(u)}?l=${l}</loc></url>`)).join('')}</urlset>`);
+}));
 app.get(['/', '/new', '/rules', '/album'], plain);
 app.get('/g/:id', wrap(async (req, res) => {
   const l = langOf(req), w = WORDS[l];
-  try { const { game: g } = await S.game(req.params.id, await known(req) || { id: '00000000-0000-0000-0000-000000000000' }); show(req, res, pick(g.title, l) + ' · ' + w.name, pick(g.how, l) || w.about, 200, g.thumb && g.id); }
+  try { const { game: g } = await S.game(req.params.id, await known(req) || nobody), all = await games(), i = Math.max(0, all.findIndex(x => x.id === g.id));
+    show(req, res, pick(g.title, l) + ' · ' + w.name, pick(g.how, l) || w.about, 200, g.thumb && g.id, `<div class="pre"><h1>${esc(pick(g.title, l))}</h1><p>${esc(pick(g.how, l) || '')}</p><p><a href="/">${esc(w.name)}</a></p>${links([...all, ...all].slice(i + 1, i + 13), l)}</div>`, all.some(x => x.id === g.id)); } // 확인 전인 게임은 검색에 나오지 않게 합니다.
   catch (e) { if (e.status !== 404) throw e; show(req, res, w.gone, w.about, 404); }
 }));
 app.get('/c/:id', wrap(async (req, res) => {

@@ -95,3 +95,10 @@ test('주인만 게임을 고르고, 별로인 게임은 목록에서만 빠집�
   await v.api('POST', '/picks', { id: 'omok', v: 0 }, key); assert.equal((await v.api('GET', '/picks', null, key)).picks.length, 1);
   assert.equal((await v.api('POST', '/picks', { id: 'nope', v: 1 }, key)).status, 404);
 });
+
+test('검색 로봇은 게임 이름과 목록을 글로 받고, 확인 전인 게임은 받지 않습니다', async () => {
+  const v = visitor(), get = async p => (await v('GET', p)).text, id = await publish(v), map = await get('/sitemap.xml');
+  assert.ok(!map.includes(id)); assert.match(await get('/g/' + id), /noindex/);
+  assert.match(map, /\/g\/omok\?l=ko/); assert.match(await get('/robots.txt'), /Sitemap: /);
+  assert.match(await get('/g/omok?l=ko'), /<h1>오목 한 판<\/h1>/); assert.match(await get('/?l=en'), /<li><a href="\/g\/omok">/); assert.match(await get('/g/nope'), /noindex/);
+});
