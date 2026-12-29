@@ -3592,5 +3592,21 @@
    "brain",
    "funny"
   ]
+ },
+ {
+  "id": "pirate3d",
+  "title": {
+   "ko": "토끼 해적의 보물 바다 3D",
+   "en": "Bunny Pirate Treasure Sea 3D"
+  },
+  "how": {
+   "ko": "배를 몰아 섬의 보물을 파내고, 대포와 돛을 키우고, 바다 대장을 물리쳐요! 다섯 바다를 누비는 해적 모험.",
+   "en": "Sail to islands, dig up treasure, build a mightier ship and beat the boss of all five seas!"
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny"
+  ]
  }
 ]
