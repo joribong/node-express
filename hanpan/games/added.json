@@ -3608,5 +3608,23 @@
    "quick",
    "funny"
   ]
+ },
+ {
+  "id": "capybara",
+  "title": {
+   "ko": "카피바라 온천 마을",
+   "en": "Capybara Hot Springs"
+  },
+  "how": {
+   "ko": "손님을 온천에 퐁당! 물을 데우고 등을 뽀득뽀득 밀고 머리에 귤을 쌓아요. 작은 온천이 별빛 마을이 될 때까지.",
+   "en": "Plop guests into the spring, warm the water, scrub backs and stack mandarins. Grow a starlit village."
+  },
+  "thumb": true,
+  "made": "chatgpt",
+  "kinds": [
+   "brain",
+   "calm",
+   "funny"
+  ]
  }
 ]
