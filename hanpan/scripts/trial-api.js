@@ -7,7 +7,7 @@
   const bad = code => { throw Object.assign(new Error(code), { code }); };
   const list = () => [...d.mine, ...GAMES], find = id => list().find(g => g.id === id) || bad('gone');
   const face = g => ({ ...g, code: undefined, players: d.plays[g.id] ? 1 : 0, liked: !!d.plays[g.id]?.liked, mine: g.kind === 'user', by: g.kind === 'user' ? d.name : '' });
-  const day = GAMES[Math.floor(Date.now() / 864e5) % GAMES.length].id;
+  const day = LISTS.daily[Math.floor(Date.now() / 864e5) % LISTS.daily.length];
   const board = id => { const b = d.best[id] ?? null; return { daily: id === day, best: b, rank: b === null ? null : 1, total: b === null ? 0 : 1, top: b === null ? [] : [{ best: b, name: d.name, me: true }] }; };
   const newId = () => Math.random().toString(36).slice(2, 10);
   const A = window.API = {
@@ -16,7 +16,7 @@
     async call(method, path, b = {}) {
       const [, a, id, act] = path.split('?')[0].split('/');
       if (a === 'home') return { daily: day, games: list().filter(g => g.status === 'live').map(face), mine: d.mine.filter(g => g.status !== 'draft').map(face), firstPlayers: 100 };
-      if (a === 'next') { const not = path.split('not=')[1], c = list().filter(g => g.status === 'live' && g.id !== not), n = c.filter(g => !d.plays[g.id]), p = n.length ? n : c; return { id: p[Math.floor(Math.random() * p.length)].id }; }
+      if (a === 'next') { const u = new URLSearchParams(path.split('?')[1]), not = u.get('not'), near = (u.get('from') || '').split(','), c = list().filter(g => g.status === 'live' && g.id !== not), n = c.filter(g => !d.plays[g.id]), m = n.filter(g => near.includes(g.id)), p = m.length ? m : n.length ? n : c; return { id: p[Math.floor(Math.random() * p.length)].id }; }
       if (a === 'duel') return d.duels[id] || bad('gone');
       if (a === 'draft') {
         const code = WRAP.clean(b.code), title = b.title.trim(); if (!title) bad('title'); if (code.length > 5e5) bad('big'); if (!WRAP.looksLikeGame(code)) bad('code'); if (list().some(g => g.status !== 'draft' && g.code === code)) bad('same');
@@ -33,6 +33,7 @@
     },
     load: (frame, id) => { frame.srcdoc = WRAP.wrap(find(id).code); },
     thumb: id => find(id).pic,
+    pic: name => PICS[name],
     path: () => '/' + location.hash.slice(1).replace('-', '/'),
     href: path => '#' + path.slice(1).replace('/', '-'),
     go(path) { const to = A.href(path); if (location.hash === to || (to === '#' && !location.hash)) dispatchEvent(new Event('popstate')); else if (to === '#') location.hash = 'home'; else location.hash = to; }

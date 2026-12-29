@@ -71,7 +71,7 @@ api.post('/picks', limit('picks', 60), picker, small, J(req => S.setPick(req.bod
 api.get('/duel/:id', J(req => S.readDuel(req.params.id)));
 api.use(who);
 api.get('/home', J(req => S.home(req.me)));
-api.get('/next', J(req => S.next(req.me, req.query.not)));
+api.get('/next', J(req => S.next(req.me, req.query.not, req.query.from)));
 api.post('/name', small, J(req => S.rename(req.me, req.body.name)));
 api.post('/draft', limit('draft', 12), express.json({ limit: '2mb' }), J(req => S.draft(req.me, netOf(req), req.body)));
 api.get('/game/:id', J(req => S.game(req.params.id, req.me)));

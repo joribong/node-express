@@ -1,3 +1,4 @@
+const LISTS = require('../public/lists');
 const crypto = require('crypto');
 const cfg = require('./config');
 const { q } = require('./db');
@@ -34,7 +35,7 @@ async function dailyId() {
   if (now) return now.game;
   // 어제와 겹치지 않게, 날짜로 섞은 순서에서 하나를 고릅니다.
   await q(`insert into daily (day, game) select $1::date, g.id from games g where ${SHOWN}
-    order by (g.id in (select game from daily where day >= $1::date - 5 and day < $1::date)), md5(g.id || $2) limit 1 on conflict (day) do update set game = excluded.game`, [day, day]);
+    order by (g.id = any($3)) desc, (g.id in (select game from daily where day >= $1::date - 21 and day < $1::date)), md5(g.id || $2) limit 1 on conflict (day) do update set game = excluded.game`, [day, day, LISTS.daily]);
   return (await q('select game from daily where day = $1', [day]))[0].game;
 }
 
@@ -92,10 +93,11 @@ async function like(id, me, on) {
 async function rename(me, name) { await q('update people set name = $2 where id = $1', [me.id, text(name, 12)]); }
 
 // 아직 100명이 안 해 본 새 게임을 먼저 내보내, 처음 올린 사람도 반드시 손님을 만나게 합니다.
-async function next(me, not) {
+async function next(me, not, from) {
+  const near = String(from || '').split(',').slice(0, 20);
   const [g] = await q(`select g.id from games g left join plays mine on mine.game = g.id and mine.person = $1
     where ${SHOWN} and g.id <> $2 order by (mine.person is null) desc,
-    (g.kind = 'user' and g.owner is distinct from $1 and (select count(*) from plays x where x.game = g.id) < $3) desc, random() limit 1`, [me.id, String(not || ''), cfg.firstPlayers]);
+    (g.kind = 'user' and g.owner is distinct from $1 and (select count(*) from plays x where x.game = g.id) < $3) desc, (g.id = any($4)) desc, random() limit 1`, [me.id, String(not || ''), cfg.firstPlayers, near]);
   if (!g) throw fail(404, 'gone');
   return { id: g.id };
 }

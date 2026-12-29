@@ -3,9 +3,12 @@
   const num = l => v => Number(v).toLocaleString(l, { maximumFractionDigits: 2 });
   const WORDS = {
     ko: {
+      heroT: '한 판만 하고 가요', heroS: n => `가입 없이 바로 하는 무료 게임 ${n}개`, purse: n => `내 딱지 ${n}`, didT: '최근에 한 게임', dailyDone: '오늘의 반짝이 딱지를 받았어요', retry: '다시 도전', sendBack: '되갚기 보내기', part: p => `(목표의 ${p}%)`,
+      gotNew: '새 딱지를 얻었어요!', gotShine: '반짝이 딱지를 얻었어요!', purseNow: n => `모은 딱지 ${n}장 보기`, albumT: '내 딱지', albumS: '게임을 한 판 끝내면 그 게임의 딱지를 얻어요. 오늘의 한 판을 끝내면 반짝이로 바뀌어요. 하루 빠져도 사라지지 않고, 이 브라우저에만 남아요.', albumLeft: n => `아직 못 얻은 딱지 ${n}장`, upTo: (n, t) => `${n}장 더 모으면 ${t}`, topRank: '더 오를 곳이 없어요!', dayCount: n => `놀러 온 날 ${n}일`,
+      ranks: [[0, '구경꾼'], [3, '딱지 새내기'], [10, '골목 딱지꾼'], [25, '동네 딱지왕'], [50, '딱지 박사'], [100, '딱지 도사'], [200, '전설의 딱지']],
       num: num('ko'), name: '딱지파크', slogan: '누구나 올리고 바로 한 판', about: 'AI로 만든 작은 게임을 올리고, 설치 없이 바로 하고, 친구에게 점수로 도전하세요.',
-      make: '게임 올리기', any: '아무거나 한 판', back: '뒤로', home: '처음으로', rules: '이용 규칙', load: '여는 중…', close: '닫기', cancel: '취소',
-      dailyT: '오늘의 한 판', dailyS: '전 세계가 오늘 하루 같은 게임으로 겨뤄요', go: '지금 하기',
+      make: '게임 올리기', any: '추천작 아무거나', back: '뒤로', home: '처음으로', rules: '이용 규칙', load: '여는 중…', close: '닫기', cancel: '취소',
+      dailyT: '오늘의 한 판', dailyS: '끝내면 반짝이 딱지를 받아요', go: '지금 하기',
       freshT: '첫 손님을 기다려요', freshS: n => `새 게임은 ${n}명이 해 볼 때까지 '다음 게임'에 먼저 나와요`, moreGames: '게임 더 보기', find: '게임 찾기', findNone: '그런 게임은 아직 없어요. 다른 말로 찾아보세요.', pickT: '이것부터 해 보세요', musicT: '박자와 음악으로 노는 게임', growT: '조금씩 키우는 재미', pkT: '내가 고르는 중', pkCount: (a, b, c) => `재밌어요 ${a} · 별로예요 ${b} · 아직 안 고름 ${c}`, pkGo: '안 고른 게임 하러 가기', pkHidden: n => `숨긴 게임 ${n}개`, pkFuns: n => `재밌다고 한 게임 ${n}개`, pkBack: '다시 보이기', pkCancel: '취소', pkFun: '👍 재밌어요', pkDull: '👎 별로예요', pkNext: '다음 ▶', pkFunOk: '앞쪽에 보여 줄게요', pkDullOk: '목록에서 숨겼어요. 언제든 되돌릴 수 있어요', pkUndo: '표시를 지웠어요', pkDone: '모두 골랐어요!', solidT: '입체로 움직이는 3D 게임', allT: '모든 게임', kinds: { '': '전체', brain: '머리 쓰기', quick: '순발력', calm: '느긋하게', funny: '웃긴 것', two: '둘이서' }, mineT: '내가 올린 게임', ours: '딱지파크 제작', withAi: n => n + '로 만든 게임', by: n => n + ' 만듦', noName: '이름 없는 제작자',
       players: n => (n ? n + '명이 했어요' : '첫 손님이 되어 보세요'), likes: n => '좋아요 ' + n,
       waiting: '확인 중', live: '공개됨', hidden: '내려감', del: '지우기', delSure: '정말 지울까요?',
@@ -25,9 +28,12 @@
       rulesB: [['올릴 수 있는 게임', '직접 만들었거나 AI로 만든 게임, 또는 올릴 권리가 있는 게임이면 됩니다.'], ['올릴 수 없는 게임', '남의 게임이나 캐릭터를 베낀 것, 선정적이거나 지나치게 잔인한 것, 혐오나 괴롭힘, 도박, 비밀번호나 돈을 요구하는 것은 내립니다.'], ['확인과 신고', '새 게임은 운영자가 확인한 뒤 목록에 나옵니다. 신고가 쌓이면 확인할 때까지 자동으로 숨깁니다.'], ['격리', '올라온 게임은 갇힌 상자 안에서 돌아갑니다. 다른 서버로 정보를 보내거나 사이트의 기록을 읽을 수 없습니다. 그래도 게임 안에 개인정보를 적지 마세요.'], ['기록', '가입이 없습니다. 이 브라우저를 알아보는 쿠키 하나로 점수와 올린 게임을 기억합니다. 쿠키를 지우면 내 게임을 고칠 수 없습니다.'], ['점수', '점수는 재미를 위한 것입니다. 상금이나 보상은 없습니다.']], contact: '문의와 저작권 신고: '
     },
     en: {
+      heroT: 'Just one more round', heroS: n => `${n} free games, no sign-up`, purse: n => `My tiles ${n}`, didT: 'Recently played', dailyDone: 'You have today’s shiny tile', retry: 'Try again', sendBack: 'Send one back', part: p => `(${p}% of the target)`,
+      gotNew: 'You got a new tile!', gotShine: 'You got a shiny tile!', purseNow: n => `See your ${n} tiles`, albumT: 'My tiles', albumS: 'Finish a round to get that game’s tile. Finish the game of the day and it turns shiny. Tiles stay even if you miss a day, and are kept in this browser only.', albumLeft: n => `${n} tiles to find`, upTo: (n, t) => `${n} more to become ${t}`, topRank: 'You are at the very top!', dayCount: n => `Days visited: ${n}`,
+      ranks: [[0, 'Visitor'], [3, 'Tile Rookie'], [10, 'Alley Flipper'], [25, 'Block Champion'], [50, 'Tile Scholar'], [100, 'Tile Sage'], [200, 'Tile Legend']],
       num: num('en'), name: 'Ddakji Park', slogan: 'Post a game, play a round', about: 'Post small games made with AI, play them instantly, and challenge friends to beat your score.',
       make: 'Post a game', any: 'Surprise me', back: 'Back', home: 'Home', rules: 'Rules', load: 'Loading…', close: 'Close', cancel: 'Cancel',
-      dailyT: 'Today’s round', dailyS: 'The whole world plays the same game today', go: 'Play now',
+      dailyT: 'Today’s round', dailyS: 'Finish it for a shiny tile', go: 'Play now',
       freshT: 'Waiting for first players', freshS: n => `New games come up first in “Next game” until ${n} people have played`, moreGames: 'Show more games', find: 'Find a game', findNone: 'No game like that yet. Try another word.', pickT: 'Start with these', musicT: 'Music and rhythm', growT: 'Grow it bit by bit', pkT: 'Sorting', pkCount: (a, b, c) => `Fun ${a} · Dull ${b} · Not sorted ${c}`, pkGo: 'Play an unsorted game', pkHidden: n => `Hidden games: ${n}`, pkFuns: n => `Fun games: ${n}`, pkBack: 'Show again', pkCancel: 'Undo', pkFun: '👍 Fun', pkDull: '👎 Dull', pkNext: 'Next ▶', pkFunOk: 'It will show up front', pkDullOk: 'Hidden from the lists. You can bring it back', pkUndo: 'Mark removed', pkDone: 'All sorted!', solidT: '3D games', allT: 'All games', kinds: { '': 'All', brain: 'Brainy', quick: 'Quick', calm: 'Easygoing', funny: 'Funny', two: 'For two' }, mineT: 'My games', ours: 'made by Ddakji Park', withAi: n => 'made with ' + n, by: n => 'by ' + n, noName: 'unnamed maker',
       players: n => (n ? n + (n === 1 ? ' player' : ' players') : 'Be the first to play'), likes: n => n + (n === 1 ? ' like' : ' likes'),
       waiting: 'In review', live: 'Public', hidden: 'Taken down', del: 'Delete', delSure: 'Really delete?',

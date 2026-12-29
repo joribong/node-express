@@ -2731,8 +2731,8 @@
  {
   "id": "honeybees",
   "title": {
-   "ko": "꿀벌 마을 키우기",
-   "en": "Honey Village"
+   "ko": "꿀벌 마을 키우기 3D",
+   "en": "Honey Village 3D"
   },
   "how": {
    "ko": "꿀벌을 늘리고 새 꽃을 심어 5분 동안 꿀을 산더미처럼 모으세요. 곰이 오면 쫓아내요!",
@@ -3490,6 +3490,74 @@
   "kinds": [
    "brain",
    "two"
+  ]
+ },
+ {
+  "id": "forestmart",
+  "title": {
+   "ko": "토끼 사장님의 숲속 마트 3D",
+   "en": "Bunny's Forest Mart 3D"
+  },
+  "how": {
+   "ko": "당근을 따서 등에 쌓고 진열대로! 번 돈으로 사과밭, 빵 굽는 화덕, 일꾼까지 늘려 숲에서 제일 큰 마트를 만들어요.",
+   "en": "Pick carrots, stack them on your back and fill the shelves. Grow from one little stand to the biggest mart in the forest."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "calm",
+   "funny"
+  ]
+ },
+ {
+  "id": "beathero",
+  "title": {
+   "ko": "둥둥 용사 달이의 리듬 모험 3D",
+   "en": "Beat Hero: Rhythm Quest 3D"
+  },
+  "how": {
+   "ko": "박자에 맞춰 칼! 방패! 내가 때릴 때마다 노래가 완성돼요. 다섯 나라를 돌며 동물 악단을 모으고 용사를 키워요.",
+   "en": "Sword! Shield! Every hit plays the song. Cross five lands, gather an animal band and power up your little hero."
+  },
+  "thumb": true,
+  "kinds": [
+   "quick",
+   "funny"
+  ]
+ },
+ {
+  "id": "magnetking",
+  "title": {
+   "ko": "자석왕의 고물 행성",
+   "en": "Magnet King's Junk Planets"
+  },
+  "how": {
+   "ko": "자석 모자를 쓴 꼬마 로봇! 나사부터 우주선까지 온몸에 착착 붙여 용광로에 쏟아부으면 더 센 자석이 돼요.",
+   "en": "A little robot with a magnet hat! Pull in screws, cars and rockets, melt them down and power up."
+  },
+  "thumb": true,
+  "made": "chatgpt",
+  "kinds": [
+   "brain",
+   "quick",
+   "calm"
+  ]
+ },
+ {
+  "id": "desertrain",
+  "title": {
+   "ko": "사막에 비를 내려줘",
+   "en": "Bring Rain to the Desert"
+  },
+  "how": {
+   "ko": "모래를 쓱쓱 파서 물길을 내요. 새싹이 깨어나고 아기 낙타가 목욕하면 내 오아시스가 자라요.",
+   "en": "Drag through the sand to guide the rain. Wake the sprouts, bathe a baby camel and grow your oasis."
+  },
+  "thumb": true,
+  "made": "chatgpt",
+  "kinds": [
+   "brain",
+   "calm"
   ]
  }
 ]
